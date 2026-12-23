@@ -13,6 +13,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
 import net.minecraft.text.Text;
@@ -37,7 +38,7 @@ class PlanTextTest {
                 .map(PlanText::role),
             Arrays.stream(PlanRefusal.values()).map(PlanText::refused),
             Arrays.stream(PlanVerdict.values()).map(PlanText::verdict),
-            Stream.of(PlanText.bonus(3)))
+            Stream.of(PlanText.bonus(3), PlanText.missing(List.of("Ada"))))
         .flatMap(lines -> lines);
   }
 

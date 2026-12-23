@@ -9,6 +9,7 @@ import com.grahambartley.heistcraft.crew.CrewPlan;
 import com.grahambartley.heistcraft.crew.CrewViews;
 import com.grahambartley.heistcraft.crew.Crews;
 import com.grahambartley.heistcraft.crew.PlanChoices;
+import com.grahambartley.heistcraft.network.PlanAnswerPayload;
 import com.grahambartley.heistcraft.network.PlanCommitPayload;
 import com.grahambartley.heistcraft.network.PlanSheetPayload;
 import com.grahambartley.heistcraft.plan.BlueprintBinding;
@@ -47,7 +48,14 @@ public final class PlanDesk {
   public static void register() {
     ServerPlayNetworking.registerGlobalReceiver(
         PlanCommitPayload.ID,
-        (payload, context) -> commit(context.player(), payload.board(), payload.choices()));
+        (payload, context) ->
+            answer(context.player(), commit(context.player(), payload.board(), payload.choices())));
+  }
+
+  private static void answer(final ServerPlayerEntity player, final Optional<PlanRefusal> refusal) {
+    if (ServerPlayNetworking.canSend(player, PlanAnswerPayload.ID)) {
+      ServerPlayNetworking.send(player, new PlanAnswerPayload(refusal));
+    }
   }
 
   public static void pin(
@@ -135,7 +143,6 @@ public final class PlanDesk {
                         ? Optional.of(PlanRefusal.COVER_BLOWN)
                         : Optional.empty());
     if (refusal.isPresent()) {
-      refuse(player, refusal.get());
       return refusal;
     }
     final MinecraftServer server = player.getServerWorld().getServer();

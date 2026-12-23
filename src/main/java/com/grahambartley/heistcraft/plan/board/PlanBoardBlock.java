@@ -103,7 +103,10 @@ public class PlanBoardBlock extends HorizontalFacingBlock implements BlockEntity
       final BlockHitResult hit) {
     if (player instanceof ServerPlayerEntity user
         && world.getBlockEntity(pos) instanceof PlanBoardBlockEntity board) {
-      if (user.isSneaking()) {
+      final ItemStack offHand = user.getOffHandStack();
+      if (!state.get(PLANNED) && offHand.isOf(Blueprints.blueprint())) {
+        PlanDesk.pin(user, board, offHand);
+      } else if (user.isSneaking()) {
         PlanDesk.takeBack(user, board);
       } else {
         PlanDesk.open(user, board);

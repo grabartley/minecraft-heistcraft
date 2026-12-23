@@ -3,8 +3,10 @@ package com.grahambartley.heistcraft.plan.follow;
 import com.grahambartley.heistcraft.HeistCraft;
 import com.grahambartley.heistcraft.config.ServerConfigHolder;
 import com.grahambartley.heistcraft.crew.Crew;
+import com.grahambartley.heistcraft.crew.CrewNotices;
 import com.grahambartley.heistcraft.crew.CrewPlan;
 import com.grahambartley.heistcraft.crew.CrewRoster;
+import com.grahambartley.heistcraft.crew.CrewViews;
 import com.grahambartley.heistcraft.crew.Crews;
 import com.grahambartley.heistcraft.plan.PlanText;
 import com.grahambartley.heistcraft.vault.VaultEvents;
@@ -18,6 +20,7 @@ import com.grahambartley.heistcraft.vault.site.VaultWay;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.Event;
@@ -84,7 +87,10 @@ public final class PlanRunTicker {
                             book.update(
                                 DimensionKey.of(world, site),
                                 new PlanVisitor(crew.id(), player.getUuid()),
-                                visit -> visit.taking(emeralds))));
+                                visit ->
+                                    PlanPresence.inside(site, player)
+                                        ? visit.taking(emeralds)
+                                        : visit.left().taking(emeralds))));
   }
 
   private static void lostTake(final ServerPlayerEntity player) {
@@ -208,9 +214,26 @@ public final class PlanRunTicker {
               crew ->
                   crew.planFor(key)
                       .ifPresent(
-                          plan ->
-                              book.settle(key, crew)
-                                  .ifPresent(visits -> judge(world, book, crew, plan, visits))));
+                          plan -> {
+                            tellWhoIsMissing(world, book, key, crew);
+                            book.settle(key, crew)
+                                .ifPresent(visits -> judge(world, book, crew, plan, visits));
+                          }));
+    }
+  }
+
+  private static void tellWhoIsMissing(
+      final ServerWorld world, final PlanRunBook book, final DimensionKey site, final Crew crew) {
+    final Set<UUID> missing = book.newlyMissing(site, crew);
+    if (!missing.isEmpty() && ServerConfigHolder.current().heists().planBonus() > 0) {
+      CrewNotices.announce(
+          world.getServer(),
+          crew,
+          PlanText.missing(
+              crew.members().stream()
+                  .filter(missing::contains)
+                  .map(member -> CrewViews.nameOf(world.getServer(), member))
+                  .toList()));
     }
   }
 
@@ -236,11 +259,13 @@ public final class PlanRunTicker {
                             .seeing(false, covers.burned(plan.site().key(), entry.getKey())))
                 .toList());
     for (final UUID member : crew.members()) {
-      final int take = visits.get(member).emeralds();
-      if (verdict == PlanVerdict.FOLLOWED && take > 0) {
-        book.reward(plan.site(), member, take, percent);
-      } else if (world.getServer().getPlayerManager().getPlayer(member)
-          instanceof ServerPlayerEntity online) {
+      final int bonus =
+          verdict == PlanVerdict.FOLLOWED
+              ? book.reward(plan.site(), member, visits.get(member).emeralds(), percent)
+              : 0;
+      if (bonus == 0
+          && world.getServer().getPlayerManager().getPlayer(member)
+              instanceof ServerPlayerEntity online) {
         online.sendMessage(PlanText.verdict(verdict), false);
       }
     }

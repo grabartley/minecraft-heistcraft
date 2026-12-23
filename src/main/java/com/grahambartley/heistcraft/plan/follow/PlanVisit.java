@@ -85,7 +85,7 @@ public record PlanVisit(
   }
 
   public PlanVisit taking(final int more) {
-    final PlanVisit settled = ways.isEmpty() ? reachedTheVault() : this;
+    final PlanVisit settled = inside || ways.isEmpty() ? reachedTheVault() : this;
     return inside
         ? settled.withTake(carried + more, banked)
         : settled.withTake(carried, banked + more);

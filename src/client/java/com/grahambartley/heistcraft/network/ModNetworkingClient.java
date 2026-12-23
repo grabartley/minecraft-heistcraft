@@ -56,6 +56,13 @@ public final class ModNetworkingClient {
         PlanSheetPayload.ID,
         (payload, context) -> context.client().setScreen(new PlanScreen(payload.sheet())));
     ClientPlayNetworking.registerGlobalReceiver(
+        PlanAnswerPayload.ID,
+        (payload, context) -> {
+          if (context.client().currentScreen instanceof PlanScreen screen) {
+            screen.answered(payload.refusal());
+          }
+        });
+    ClientPlayNetworking.registerGlobalReceiver(
         GuardMarksPayload.ID, (payload, context) -> MarkedGuards.receive(payload));
     ClientPlayNetworking.registerGlobalReceiver(
         RangedSoundPayload.ID,

@@ -6,6 +6,7 @@ import com.grahambartley.heistcraft.crew.Role;
 import com.grahambartley.heistcraft.plan.board.PlanRefusal;
 import com.grahambartley.heistcraft.plan.follow.PlanVerdict;
 import com.grahambartley.heistcraft.vault.site.VaultWay;
+import java.util.List;
 import java.util.Optional;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
@@ -50,6 +51,10 @@ public final class PlanText {
     return of(verdict.key())
         .copy()
         .formatted(verdict == PlanVerdict.FOLLOWED ? Formatting.GREEN : Formatting.GRAY);
+  }
+
+  public static Text missing(final List<String> members) {
+    return of("missing", String.join(", ", members)).copy().formatted(Formatting.GRAY);
   }
 
   public static Text bonus(final int emeralds) {

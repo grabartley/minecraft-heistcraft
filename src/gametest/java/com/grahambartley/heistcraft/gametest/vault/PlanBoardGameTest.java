@@ -560,8 +560,10 @@ public final class PlanBoardGameTest implements FabricGameTest {
     final ServerPlayerEntity pinner = planner(context, "plan-pinner").player();
     final ServerPlayerEntity member = planner(context, "plan-stays").player();
     CrewTestSupport.crewOf(pinner, member);
-    pinner.setStackInHand(Hand.MAIN_HAND, casedBlueprint(context, rig));
+    pinner.setStackInHand(Hand.OFF_HAND, casedBlueprint(context, rig));
     VaultLootSupport.use(context, pinner, BOARD);
+    context.assertTrue(
+        pinner.getOffHandStack().isEmpty(), "A Blueprint in the off hand should be pinned too");
     final PlanBoardBlockEntity board = context.getBlockEntity(BOARD);
     Crews.of(pinner.getServer()).change(roster -> roster.leave(pinner.getUuid()));
 

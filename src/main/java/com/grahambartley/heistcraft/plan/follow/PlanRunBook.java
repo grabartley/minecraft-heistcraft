@@ -32,6 +32,7 @@ public final class PlanRunBook {
   private final Map<DimensionKey, Map<UUID, PlanTally>> tallies = new HashMap<>();
   private final Map<UUID, Integer> owed = new HashMap<>();
   private final Map<DimensionKey, Set<PlanVisitor>> outside = new HashMap<>();
+  private final Map<DimensionKey, Map<UUID, Set<UUID>>> named = new HashMap<>();
 
   private boolean changed;
 
@@ -85,10 +86,31 @@ public final class PlanRunBook {
     return visitsOf(site, crew).values().stream().anyMatch(visit -> visit.emeralds() > 0);
   }
 
+  public Set<UUID> newlyMissing(final DimensionKey site, final Crew crew) {
+    final Set<UUID> missing = holdsTake(site, crew.id()) ? notBeenIn(site, crew) : Set.of();
+    final Set<UUID> before =
+        named.computeIfAbsent(site, key -> new HashMap<>()).put(crew.id(), missing);
+    return missing.equals(before) ? Set.of() : missing;
+  }
+
+  private Set<UUID> notBeenIn(final DimensionKey site, final Crew crew) {
+    final Map<UUID, PlanVisit> ours = visitsOf(site, crew.id());
+    return anyoneInside(crew, ours)
+        ? Set.of()
+        : crew.members().stream()
+            .filter(member -> !ours.containsKey(member))
+            .collect(Collectors.toUnmodifiableSet());
+  }
+
+  private static boolean anyoneInside(final Crew crew, final Map<UUID, PlanVisit> ours) {
+    return crew.members().stream()
+        .map(ours::get)
+        .anyMatch(visit -> visit != null && visit.inside());
+  }
+
   public Optional<Map<UUID, PlanVisit>> settle(final DimensionKey site, final Crew crew) {
     final Map<UUID, PlanVisit> ours = visitsOf(site, crew.id());
-    if (ours.isEmpty()
-        || crew.members().stream().map(ours::get).anyMatch(seen -> seen != null && seen.inside())) {
+    if (ours.isEmpty() || anyoneInside(crew, ours)) {
       return Optional.empty();
     }
     if (ours.values().stream().allMatch(visit -> visit.emeralds() == 0)) {
@@ -130,6 +152,7 @@ public final class PlanRunBook {
     changed |= visits.remove(site) != null;
     changed |= tallies.remove(site) != null;
     outside.remove(site);
+    named.remove(site);
   }
 
   public void owe(final UUID player, final int emeralds) {

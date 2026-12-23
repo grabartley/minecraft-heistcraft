@@ -1,6 +1,6 @@
 package com.grahambartley.heistcraft.client.gui.plan;
 
-import com.grahambartley.heistcraft.client.gui.blueprint.BlueprintScreen;
+import com.grahambartley.heistcraft.client.gui.blueprint.BlueprintInk;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
@@ -97,9 +97,7 @@ final class ChalkButton extends PressableWidget {
         getY(),
         width,
         height,
-        lit || on
-            ? BlueprintScreen.CHALK
-            : active ? BlueprintScreen.LINE : BlueprintScreen.OTHER_LEVEL);
+        lit || on ? BlueprintInk.CHALK : active ? BlueprintInk.LINE : BlueprintInk.OTHER_LEVEL);
     final TextRenderer font = MinecraftClient.getInstance().textRenderer;
     final Text text = value.get();
     final int room = width - PAD * 2;
@@ -111,7 +109,7 @@ final class ChalkButton extends PressableWidget {
         getX() + (width - drawn) / 2,
         getY() + (height - font.fontHeight) / 2 + 1,
         room,
-        lit || on ? BlueprintScreen.CHALK : BlueprintScreen.LINE);
+        lit || on ? BlueprintInk.CHALK : BlueprintInk.LINE);
   }
 
   static void drawTrimmed(

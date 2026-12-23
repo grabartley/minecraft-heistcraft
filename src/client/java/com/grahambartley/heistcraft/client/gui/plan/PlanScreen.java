@@ -1,16 +1,18 @@
 package com.grahambartley.heistcraft.client.gui.plan;
 
-import com.grahambartley.heistcraft.client.gui.blueprint.BlueprintScreen;
+import com.grahambartley.heistcraft.client.gui.blueprint.BlueprintInk;
 import com.grahambartley.heistcraft.client.gui.blueprint.BlueprintSheet;
 import com.grahambartley.heistcraft.client.sound.ClientSoundPlayer;
 import com.grahambartley.heistcraft.crew.Approach;
 import com.grahambartley.heistcraft.network.PlanCommitPayload;
 import com.grahambartley.heistcraft.plan.PlanText;
 import com.grahambartley.heistcraft.plan.board.PlanBoards;
+import com.grahambartley.heistcraft.plan.board.PlanRefusal;
 import com.grahambartley.heistcraft.plan.board.PlanSheet;
 import com.grahambartley.heistcraft.vault.VaultTypes;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
@@ -48,6 +50,8 @@ public final class PlanScreen extends Screen {
   private final List<ChalkButton> buttons = new ArrayList<>();
   private final List<GearToggle> gear = new ArrayList<>();
   private GearShelf shelf = new GearShelf(0);
+  private Optional<PlanRefusal> refusal = Optional.empty();
+  private boolean sent;
   private int left;
   private int top;
 
@@ -174,8 +178,18 @@ public final class PlanScreen extends Screen {
   }
 
   private void commit() {
-    ClientPlayNetworking.send(new PlanCommitPayload(sheet.board(), draft.choices()));
-    close();
+    if (!sent) {
+      sent = true;
+      ClientPlayNetworking.send(new PlanCommitPayload(sheet.board(), draft.choices()));
+    }
+  }
+
+  public void answered(final Optional<PlanRefusal> answer) {
+    sent = false;
+    refusal = answer;
+    if (answer.isEmpty()) {
+      close();
+    }
   }
 
   @Override
@@ -209,7 +223,7 @@ public final class PlanScreen extends Screen {
         title,
         left + (WIDTH - textRenderer.getWidth(title)) / 2,
         top + INSET,
-        BlueprintScreen.CHALK,
+        BlueprintInk.CHALK,
         false);
     if (!shown()) {
       final Text waiting = PlanText.of("screen.waiting", sheet.members().getFirst().name());
@@ -239,7 +253,7 @@ public final class PlanScreen extends Screen {
           page,
           left + WIDTH - INSET - textRenderer.getWidth(page),
           top + GEAR_TOP,
-          BlueprintScreen.LINE,
+          BlueprintInk.LINE,
           false);
     }
     for (int row = 0; row < sheet.members().size(); row++) {
@@ -250,17 +264,27 @@ public final class PlanScreen extends Screen {
           rightColumn(),
           top + BODY + LABEL + 3 + row * ChalkButton.HEIGHT,
           NAME_WIDTH - 4,
-          row == 0 ? BlueprintScreen.CHALK : BlueprintScreen.LINE);
+          row == 0 ? BlueprintInk.CHALK : BlueprintInk.LINE);
     }
-    ChalkButton.drawTrimmed(
-        context,
-        textRenderer,
-        footer(),
-        left + INSET,
-        top + FOOTER_LINE + 4,
-        WIDTH - INSET * 2 - (sheet.leading() ? COMMIT_WIDTH + 4 : 0),
-        BlueprintScreen.LINE);
+    drawFooter(context);
     tooltip(context, mouseX, mouseY);
+  }
+
+  private void drawFooter(final DrawContext context) {
+    final int room = WIDTH - INSET * 2 - (sheet.leading() ? COMMIT_WIDTH + 4 : 0);
+    if (refusal.isPresent()) {
+      final Text why = PlanText.refused(refusal.get());
+      drawWrapped(context, why, left + INSET, top + FOOTER_LINE, room);
+    } else {
+      ChalkButton.drawTrimmed(
+          context,
+          textRenderer,
+          footer(),
+          left + INSET,
+          top + FOOTER_LINE + 4,
+          room,
+          BlueprintInk.LINE);
+    }
   }
 
   private Text footer() {
@@ -273,14 +297,14 @@ public final class PlanScreen extends Screen {
   }
 
   private void label(final DrawContext context, final String key, final int x, final int y) {
-    context.drawText(textRenderer, PlanText.of(key), x, y, BlueprintScreen.CHALK, false);
+    context.drawText(textRenderer, PlanText.of(key), x, y, BlueprintInk.CHALK, false);
   }
 
   private void drawWrapped(
       final DrawContext context, final Text text, final int x, final int y, final int room) {
     int line = y;
     for (final OrderedText row : textRenderer.wrapLines(text, room)) {
-      context.drawText(textRenderer, row, x, line, BlueprintScreen.LINE, false);
+      context.drawText(textRenderer, row, x, line, BlueprintInk.LINE, false);
       line += textRenderer.fontHeight;
     }
   }
@@ -296,8 +320,7 @@ public final class PlanScreen extends Screen {
                     .filter(button -> under(button, mouseX, mouseY))
                     .findFirst()
                     .flatMap(button -> button.cutText(textRenderer)))
-        .ifPresent(
-            lines -> BlueprintScreen.drawTooltip(context, textRenderer, lines, mouseX, mouseY));
+        .ifPresent(lines -> BlueprintInk.drawTooltip(context, textRenderer, lines, mouseX, mouseY));
   }
 
   private static boolean under(final ClickableWidget widget, final int mouseX, final int mouseY) {
@@ -331,14 +354,14 @@ public final class PlanScreen extends Screen {
     final int titleLine = top + TITLE_LINE;
     final int footerLine = top + FOOTER_LINE - 2;
     for (int x = x1 + GRID_STEP; x < x2; x += GRID_STEP) {
-      context.fill(x, titleLine + 1, x + 1, footerLine, BlueprintScreen.GRID);
+      context.fill(x, titleLine + 1, x + 1, footerLine, BlueprintInk.GRID);
     }
     for (int y = titleLine + GRID_STEP; y < footerLine; y += GRID_STEP) {
-      context.fill(x1 + 1, y, x2 - 1, y + 1, BlueprintScreen.GRID);
+      context.fill(x1 + 1, y, x2 - 1, y + 1, BlueprintInk.GRID);
     }
-    context.drawBorder(x1, y1, x2 - x1, y2 - y1, BlueprintScreen.LINE);
-    context.fill(x1, titleLine, x2, titleLine + 1, BlueprintScreen.LINE);
-    context.fill(x1, footerLine, x2, footerLine + 1, BlueprintScreen.LINE);
+    context.drawBorder(x1, y1, x2 - x1, y2 - y1, BlueprintInk.LINE);
+    context.fill(x1, titleLine, x2, titleLine + 1, BlueprintInk.LINE);
+    context.fill(x1, footerLine, x2, footerLine + 1, BlueprintInk.LINE);
   }
 
   @Override

@@ -1,6 +1,6 @@
 package com.grahambartley.heistcraft.client.gui.plan;
 
-import com.grahambartley.heistcraft.client.gui.blueprint.BlueprintScreen;
+import com.grahambartley.heistcraft.client.gui.blueprint.BlueprintInk;
 import com.grahambartley.heistcraft.plan.PlanText;
 import java.util.List;
 import java.util.function.BooleanSupplier;
@@ -54,11 +54,7 @@ final class GearToggle extends PressableWidget {
     }
     if (on || active && isSelected()) {
       context.drawBorder(
-          getX(),
-          getY(),
-          width,
-          height,
-          isSelected() ? BlueprintScreen.CHALK : BlueprintScreen.LINE);
+          getX(), getY(), width, height, isSelected() ? BlueprintInk.CHALK : BlueprintInk.LINE);
     }
     context.drawItem(icon, getX() + 1, getY() + 1);
     if (on) {

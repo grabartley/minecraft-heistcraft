@@ -69,6 +69,18 @@ class PlanVisitTest {
   }
 
   @Test
+  @DisplayName("loot taken on a later trip counts the way that trip came in by")
+  void laterTripByAnotherWay() {
+    final PlanVisit back =
+        passing(WALKED_IN, VaultWay.MAIN).reachedTheVault().taking(5).left().cameBack();
+    final PlanVisit looted = passing(back, VaultWay.ROOF_HATCH).taking(3);
+
+    assertFalse(looted.cameOnlyBy(VaultWay.MAIN));
+    assertEquals(8, looted.emeralds());
+    assertTrue(passing(back, VaultWay.MAIN).taking(3).cameOnlyBy(VaultWay.MAIN));
+  }
+
+  @Test
   @DisplayName("a player who was never seen outside came in by no way at all")
   void startedInside() {
     final PlanVisit visit = passing(PlanVisit.begun(false), VaultWay.MAIN);

@@ -10,7 +10,6 @@ import com.grahambartley.heistcraft.plan.GuardRoute;
 import com.grahambartley.heistcraft.plan.RoomMark;
 import java.util.List;
 import java.util.Optional;
-import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.item.ItemStack;
@@ -21,17 +20,10 @@ import net.minecraft.util.math.BlockPos;
 
 public final class BlueprintScreen extends Screen {
 
-  public static final int CHALK = 0xFFF0F8FF;
-  public static final int LINE = 0xFF9ECFFF;
-  public static final int GRID = 0x2A9ECFFF;
-  public static final int ROOM_FILL = 0x269ECFFF;
-  public static final int OTHER_LEVEL = 0x669ECFFF;
-  public static final int PANEL = 0xF01E5092;
   private static final int GRID_STEP = 8;
   private static final int FRAME_GAP = 4;
   private static final int MOST_SIZE = 256;
   private static final float INSET_SHARE = 0.09f;
-  private static final int TOOLTIP_PAD = 4;
   private static final int HOVER_REACH = 4;
 
   private final Hand hand;
@@ -160,7 +152,7 @@ public final class BlueprintScreen extends Screen {
         heading,
         mapLeft + (mapSize - textRenderer.getWidth(heading)) / 2,
         mapTop + inset,
-        CHALK,
+        BlueprintInk.CHALK,
         false);
     final Optional<Text> notice = notice();
     if (notice.isPresent()) {
@@ -170,7 +162,7 @@ public final class BlueprintScreen extends Screen {
     }
     drawFooter(context, mouseX, mouseY);
     hovered(mouseX, mouseY)
-        .ifPresent(lines -> drawTooltip(context, textRenderer, lines, mouseX, mouseY));
+        .ifPresent(lines -> BlueprintInk.drawTooltip(context, textRenderer, lines, mouseX, mouseY));
   }
 
   private void drawFooter(final DrawContext context, final int mouseX, final int mouseY) {
@@ -185,43 +177,16 @@ public final class BlueprintScreen extends Screen {
         label,
         mapLeft + (mapSize - textRenderer.getWidth(label)) / 2,
         textY,
-        LINE,
+        BlueprintInk.LINE,
         false);
     for (final boolean forward : new boolean[] {false, true}) {
       final BlueprintLayout.Rect rect = arrow(forward);
       final int color =
-          !canTurn(forward) ? OTHER_LEVEL : rect.contains(mouseX, mouseY) ? CHALK : LINE;
+          !canTurn(forward)
+              ? BlueprintInk.OTHER_LEVEL
+              : rect.contains(mouseX, mouseY) ? BlueprintInk.CHALK : BlueprintInk.LINE;
       context.drawText(textRenderer, forward ? ">" : "<", rect.x1() + 2, textY, color, false);
     }
-  }
-
-  public static void drawTooltip(
-      final DrawContext context,
-      final TextRenderer textRenderer,
-      final List<Text> lines,
-      final int mouseX,
-      final int mouseY) {
-    final int lineHeight = textRenderer.fontHeight + 1;
-    final int boxWidth =
-        lines.stream().mapToInt(textRenderer::getWidth).max().orElse(0) + TOOLTIP_PAD * 2;
-    final int boxHeight = lines.size() * lineHeight + TOOLTIP_PAD * 2 - 1;
-    final int x = Math.max(2, Math.min(mouseX + 10, context.getScaledWindowWidth() - boxWidth - 2));
-    final int y =
-        Math.clamp(mouseY - 6, 2, Math.max(2, context.getScaledWindowHeight() - boxHeight - 2));
-    context.getMatrices().push();
-    context.getMatrices().translate(0, 0, 400);
-    context.fill(x, y, x + boxWidth, y + boxHeight, PANEL);
-    context.drawBorder(x, y, boxWidth, boxHeight, LINE);
-    for (int index = 0; index < lines.size(); index++) {
-      context.drawText(
-          textRenderer,
-          lines.get(index),
-          x + TOOLTIP_PAD,
-          y + TOOLTIP_PAD + index * lineHeight,
-          index == 0 ? CHALK : LINE,
-          false);
-    }
-    context.getMatrices().pop();
   }
 
   private Optional<Text> notice() {
@@ -241,7 +206,7 @@ public final class BlueprintScreen extends Screen {
     final int wrap = mapSize - inset * 2;
     final int lines = textRenderer.wrapLines(notice, wrap).size();
     final int y = mapTop + (mapSize - lines * textRenderer.fontHeight) / 2;
-    context.drawTextWrapped(textRenderer, notice, mapLeft + inset, y, wrap, LINE);
+    context.drawTextWrapped(textRenderer, notice, mapLeft + inset, y, wrap, BlueprintInk.LINE);
   }
 
   private void drawDrafting(final DrawContext context) {
@@ -252,28 +217,28 @@ public final class BlueprintScreen extends Screen {
     final int titleLine = titleLine();
     final int footerLine = footerLine();
     for (int x = left + GRID_STEP; x < right; x += GRID_STEP) {
-      context.fill(x, titleLine + 1, x + 1, footerLine, GRID);
+      context.fill(x, titleLine + 1, x + 1, footerLine, BlueprintInk.GRID);
     }
     for (int y = titleLine + GRID_STEP; y < footerLine; y += GRID_STEP) {
-      context.fill(left + 1, y, right - 1, y + 1, GRID);
+      context.fill(left + 1, y, right - 1, y + 1, BlueprintInk.GRID);
     }
-    context.drawBorder(left, top, right - left, bottom - top, LINE);
-    context.drawBorder(left - 2, top - 2, right - left + 4, bottom - top + 4, LINE);
-    context.fill(left, titleLine, right, titleLine + 1, LINE);
-    context.fill(left, footerLine, right, footerLine + 1, LINE);
+    context.drawBorder(left, top, right - left, bottom - top, BlueprintInk.LINE);
+    context.drawBorder(left - 2, top - 2, right - left + 4, bottom - top + 4, BlueprintInk.LINE);
+    context.fill(left, titleLine, right, titleLine + 1, BlueprintInk.LINE);
+    context.fill(left, footerLine, right, footerLine + 1, BlueprintInk.LINE);
   }
 
   private void drawPlan(final DrawContext context) {
     for (final CasedRoom room : record.rooms()) {
       if (!layout.onLevel(room, level)) {
-        outline(context, layout.rect(room.box()), OTHER_LEVEL);
+        outline(context, layout.rect(room.box()), BlueprintInk.OTHER_LEVEL);
       }
     }
     for (final CasedRoom room : record.rooms()) {
       if (layout.onLevel(room, level)) {
         final BlueprintLayout.Rect rect = layout.rect(room.box());
-        context.fill(rect.x1(), rect.y1(), rect.x2(), rect.y2(), ROOM_FILL);
-        outline(context, rect, LINE);
+        context.fill(rect.x1(), rect.y1(), rect.x2(), rect.y2(), BlueprintInk.ROOM_FILL);
+        outline(context, rect, BlueprintInk.LINE);
       }
     }
     for (final GuardRoute route : record.routes()) {
@@ -343,7 +308,7 @@ public final class BlueprintScreen extends Screen {
     int drawn = 0;
     while (true) {
       if ((drawn++ & 2) == 0) {
-        context.fill(x, y, x + 1, y + 1, CHALK);
+        context.fill(x, y, x + 1, y + 1, BlueprintInk.CHALK);
       }
       if (x == x1 && y == y1) {
         return;

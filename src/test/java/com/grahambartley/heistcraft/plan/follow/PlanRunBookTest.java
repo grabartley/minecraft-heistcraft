@@ -80,6 +80,34 @@ class PlanRunBookTest {
   }
 
   @Test
+  @DisplayName("members who have not been in are named once each time the crew comes out")
+  void namesTheMissing() {
+    enters(ADA);
+    book.update(BANK, in(CREW, ADA), visit -> visit.taking(5));
+    assertEquals(Set.of(), book.newlyMissing(BANK, CREW));
+
+    book.update(BANK, in(CREW, ADA), PlanVisit::left);
+    assertEquals(Set.of(BEN), book.newlyMissing(BANK, CREW));
+    assertEquals(Set.of(), book.newlyMissing(BANK, CREW));
+
+    enters(ADA);
+    assertEquals(Set.of(), book.newlyMissing(BANK, CREW));
+    book.update(BANK, in(CREW, ADA), PlanVisit::left);
+    assertEquals(Set.of(BEN), book.newlyMissing(BANK, CREW));
+
+    leaves(BEN, 0);
+    assertEquals(Set.of(), book.newlyMissing(BANK, CREW));
+  }
+
+  @Test
+  @DisplayName("nobody is missing from a trip that took nothing")
+  void nobodyMissingFromScouting() {
+    leaves(ADA, 0);
+
+    assertEquals(Set.of(), book.newlyMissing(BANK, CREW));
+  }
+
+  @Test
   @DisplayName("a trip that took nothing is forgotten without a verdict")
   void scoutingIsForgotten() {
     leaves(ADA, 0);
@@ -101,7 +129,7 @@ class PlanRunBookTest {
   }
 
   @Test
-  @DisplayName("a member who leaves the crew is still judged, but not waited for")
+  @DisplayName("a member who leaves the crew is judged on what they did so far, but not waited for")
   void departedMember() {
     leaves(ADA, 5);
     enters(BEN);

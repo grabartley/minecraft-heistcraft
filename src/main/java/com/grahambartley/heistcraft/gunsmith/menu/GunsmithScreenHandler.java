@@ -7,6 +7,7 @@ import com.grahambartley.heistcraft.gunsmith.recipe.GunsmithingRecipe;
 import com.grahambartley.heistcraft.menu.ModScreenHandlers;
 import com.grahambartley.heistcraft.sound.SoundCue;
 import com.grahambartley.heistcraft.sound.SoundPlayer;
+import com.grahambartley.shared.menus.api.ResultSlot;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.IntStream;
@@ -56,7 +57,14 @@ public class GunsmithScreenHandler extends ScreenHandler {
     this.context = context;
     this.player = inventory.player;
     this.world = inventory.player.getWorld();
-    addSlot(new BenchResultSlot(result, GunsmithLayout.RESULT, player, this::takeResult));
+    addSlot(
+        new ResultSlot(
+            result,
+            0,
+            GunsmithLayout.RESULT.x(),
+            GunsmithLayout.RESULT.y(),
+            player,
+            this::takeResult));
     addSlots(
         grid,
         0,
@@ -173,13 +181,11 @@ public class GunsmithScreenHandler extends ScreenHandler {
     if (world.isClient()) {
       return;
     }
-    final Optional<RecipeEntry<GunsmithingRecipe>> recipe = pickedRecipe();
     result.setStack(
         0,
-        recipe
+        pickedRecipe()
             .map(entry -> entry.value().craft(input(), world.getRegistryManager()))
             .orElse(ItemStack.EMPTY));
-    result.setLastRecipe(recipe.orElse(null));
   }
 
   private void takeResult(final PlayerEntity taker, final ItemStack made) {
@@ -200,10 +206,8 @@ public class GunsmithScreenHandler extends ScreenHandler {
       return;
     }
     final ItemStack stack = grid.getHeldStacks().get(slot);
-    final ItemStack left =
-        stack.getItem().hasRecipeRemainder()
-            ? new ItemStack(stack.getItem().getRecipeRemainder(), count)
-            : ItemStack.EMPTY;
+    final ItemStack each = stack.getRecipeRemainder();
+    final ItemStack left = each.copyWithCount(each.getCount() * count);
     stack.decrement(count);
     if (stack.isEmpty()) {
       grid.getHeldStacks().set(slot, left);

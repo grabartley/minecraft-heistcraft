@@ -2,6 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-23
+- **Supersedes:** the bench tabs and the recipe shapes in [ADR 0092](0092-guns-are-shared-library-data-made-in-batches-at-the-bench.md)
 
 ## Context
 
@@ -22,7 +23,7 @@
 }
 ```
 
-**The list beside the output shows only when there is a choice.** Matches are sorted by recipe id. The first starts picked, and a pick stays while the grid still matches it, so a shift-click keeps making the recipe the player chose. The server owns the pick. The list itself is `ChoiceList` from the shared `menus` module, since Volley's fletching station has the same one.
+**The list beside the output shows only when there is a choice.** Matches are sorted by recipe id. The first starts picked, and a pick stays while the grid still matches it, so a shift-click keeps making the recipe the player chose. The server owns the pick. The list itself is `ChoiceList` from the shared `menus` module, since Volley's fletching station has the same one. The output slot is `ResultSlot` from that module, for the same reason.
 
 **A gun alone in the grid lists its mods in the same place.** Clicking one takes it off straight away through `FittedMods`, the library's public API. Each mod is picked by its slot on the gun, not its place in the list, so a second click on a slow server cannot take off the wrong one. A gun with mods on it matches no recipe, whatever else is in the grid, so no recipe can use up its mods.
 

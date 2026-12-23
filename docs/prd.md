@@ -785,12 +785,12 @@ Every gun should be satisfying to fire. All of this lives in the shared `guns` m
 
 #### Stealth Weapons
 
-"Unaware" is as the domain model defines it: the attack comes from within 60° of the target's back, and the target is a watcher not yet alerted to the attacker (AWARE-7), or any other creature or player that has not seen the attacker in the last 5 seconds.
+"Unaware" is as the domain model defines it: the attack comes from within 60° of the target's back, and the target is a watcher not yet alerted to the attacker (AWARE-7), or any other creature or player that has not seen the attacker in the last 5 seconds. For a thrown knife, the attack comes from where it was thrown. A mob's back is its body's, not its head's.
 
 | ID | Weapon | Made from, at the bench | What it does | Fence |
 |---|---|---|---|---|
-| GUN-10 | Fibre wire | 4 string and 2 iron nuggets | Hold use within 2 blocks of an unaware target for 40 ticks. Both are held still, then the target dies with no sound. The struggle is fighting, a crime (HEIST-11). On a player it deals 20 damage. 32 uses | Journeyman |
-| GUN-11 | Throwing knife | An iron ingot and a stick make 4 | Thrown 20 blocks. Deals 6, or 12 to an unaware target. Silent, stacks to 8, and is picked back up | Apprentice |
+| GUN-10 | Fibre wire | 4 string and 2 iron nuggets | Hold use within 2 blocks of an unaware target for 40 ticks. Both are held still, then the target dies with no sound. Letting go sooner frees the target unhurt and costs no use. The struggle is fighting, a crime (HEIST-11). On a player it deals 20 damage. 32 uses | Journeyman |
+| GUN-11 | Throwing knife | An iron ingot and a stick make 4 | Thrown 20 blocks. Deals 6, or 12 to an unaware target. Silent, stacks to 8, and is picked back up. After 20 blocks it drops to the ground and hurts nobody | Apprentice |
 | GUN-12 | Tranquilliser pistol | Frame, short barrel, trigger group | One dart, 24 blocks true range, 1.5 second reload. A mob sleeps for 60 seconds. A player gets Blindness and Slowness IV for 5 seconds. Darts: an arrow and a fermented spider eye make 4 | Apprentice |
 | GUN-13 | Cosh | 2 leather, an iron ingot and a stick | One blow knocks an unaware target out for 120 seconds. An aware target takes 3. 200 durability | Novice |
 

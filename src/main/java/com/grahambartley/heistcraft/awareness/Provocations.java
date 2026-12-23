@@ -40,6 +40,12 @@ public final class Provocations {
     armed(thrower, Crime.EXPLOSIVE);
   }
 
+  public static void struck(final ServerPlayerEntity attacker, final LivingEntity victim) {
+    if (HeistWatchers.isWatcher(victim)) {
+      culprit(attacker).ifPresent(player -> commitAgainst(player, victim, Crime.FIGHTING, true));
+    }
+  }
+
   private static void hurt(
       final LivingEntity victim, final DamageSource source, final float dealt) {
     final Optional<ServerPlayerEntity> attacker = attacker(source);

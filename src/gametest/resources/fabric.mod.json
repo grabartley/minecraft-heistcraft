@@ -14,6 +14,8 @@
       "com.grahambartley.heistcraft.gametest.gore.DismembermentGameTest",
       "com.grahambartley.heistcraft.gametest.gunsmith.FirearmGameTest",
       "com.grahambartley.heistcraft.gametest.gunsmith.GunsmithBenchGameTest",
+      "com.grahambartley.heistcraft.gametest.stealth.StealthWeaponsGameTest",
+      "com.grahambartley.heistcraft.gametest.stealth.StealthPlayersGameTest",
       "com.grahambartley.heistcraft.gametest.vault.BlueprintGameTest",
       "com.grahambartley.heistcraft.gametest.vault.PlanBoardGameTest",
       "com.grahambartley.heistcraft.gametest.vault.FenceGameTest",

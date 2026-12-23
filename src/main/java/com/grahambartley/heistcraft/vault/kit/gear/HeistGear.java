@@ -92,13 +92,7 @@ public final class HeistGear {
                 maskMaterial,
                 ArmorItem.Type.HELMET,
                 new Item.Settings().maxDamage(MASK_DURABILITY)));
-    crowbar =
-        item(
-            "crowbar",
-            new CrowbarItem(
-                new Item.Settings()
-                    .maxDamage(CROWBAR_DURABILITY)
-                    .attributeModifiers(CrowbarItem.strikes())));
+    crowbar = item("crowbar", new CrowbarItem(new Item.Settings().maxDamage(CROWBAR_DURABILITY)));
     breachingCharge =
         item("breaching_charge", new BreachingChargeItem(new Item.Settings().maxCount(16)));
     caltrops = item("caltrops", new ThrownGearItem(new Item.Settings(), ThrownCaltropsEntity::new));

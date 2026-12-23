@@ -1,0 +1,70 @@
+package com.grahambartley.heistcraft.stealth;
+
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+import com.grahambartley.heistcraft.MinecraftBootstrapExtension;
+import java.util.UUID;
+import net.minecraft.entity.Entity;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+
+@ExtendWith(MinecraftBootstrapExtension.class)
+class HushTest {
+
+  private final Entity guard = entity();
+  private final Entity bystander = entity();
+
+  private static Entity entity() {
+    final Entity entity = mock(Entity.class);
+    when(entity.getUuid()).thenReturn(UUID.randomUUID());
+    return entity;
+  }
+
+  @AfterEach
+  void clear() {
+    Hush.clear();
+  }
+
+  @Test
+  @DisplayName("a still entity shakes nothing and can still be heard")
+  void still() {
+    Hush.still(guard);
+    assertTrue(Hush.shakesNothing(guard));
+    assertFalse(Hush.mutes(guard));
+    assertFalse(Hush.shakesNothing(bystander));
+  }
+
+  @Test
+  @DisplayName("a muted entity makes no sound and shakes nothing")
+  void mute() {
+    Hush.mute(guard);
+    assertTrue(Hush.shakesNothing(guard));
+    assertTrue(Hush.mutes(guard));
+    assertFalse(Hush.mutes(bystander));
+  }
+
+  @Test
+  @DisplayName("lifting the hush gives one entity its noise back")
+  void lift() {
+    Hush.mute(guard);
+    Hush.mute(bystander);
+    Hush.lift(guard);
+    assertFalse(Hush.shakesNothing(guard));
+    assertFalse(Hush.mutes(guard));
+    assertTrue(Hush.mutes(bystander));
+  }
+
+  @Test
+  @DisplayName("a server that stops leaves nobody hushed")
+  void clearing() {
+    Hush.mute(guard);
+    Hush.clear();
+    assertFalse(Hush.shakesNothing(guard));
+    assertFalse(Hush.mutes(guard));
+  }
+}

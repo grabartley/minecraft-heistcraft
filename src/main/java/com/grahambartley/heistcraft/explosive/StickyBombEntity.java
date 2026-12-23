@@ -3,7 +3,7 @@ package com.grahambartley.heistcraft.explosive;
 import com.grahambartley.heistcraft.sound.ExplosiveSoundEvents;
 import com.grahambartley.heistcraft.sound.SoundCue;
 import com.grahambartley.heistcraft.sound.SoundPlayer;
-import com.grahambartley.heistcraft.thrown.ThrownPropEntity;
+import com.grahambartley.heistcraft.thrown.StickingPropEntity;
 import com.grahambartley.heistcraft.vault.kit.gear.BreachingChargeEntity;
 import com.grahambartley.heistcraft.vault.kit.gear.GearTags;
 import java.util.Optional;
@@ -13,47 +13,32 @@ import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.data.DataTracker;
-import net.minecraft.entity.data.TrackedData;
-import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.vehicle.VehicleEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtHelper;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.EntityHitResult;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
-import org.joml.Vector3f;
 
-public class StickyBombEntity extends ThrownPropEntity {
+public class StickyBombEntity extends StickingPropEntity {
 
   public static final int HOST_GRACE_TICKS = 20;
   private static final String KEY_DETONATOR = "detonator";
-  private static final String KEY_BLOCK = "stuck_block";
   private static final String KEY_HOST = "host";
   private static final String KEY_OFFSET_X = "offset_x";
   private static final String KEY_OFFSET_Y = "offset_y";
   private static final String KEY_OFFSET_Z = "offset_z";
-  private static final String KEY_FACING_X = "facing_x";
-  private static final String KEY_FACING_Y = "facing_y";
-  private static final String KEY_FACING_Z = "facing_z";
-  private static final TrackedData<Vector3f> FACING =
-      DataTracker.registerData(StickyBombEntity.class, TrackedDataHandlerRegistry.VECTOR3F);
 
   @Nullable private UUID detonator;
-  @Nullable private BlockPos stuckBlock;
   @Nullable private UUID host;
   private Vec3d offset = Vec3d.ZERO;
-  private Vec3d facing = Vec3d.ZERO;
   private int hostMissing;
 
   public StickyBombEntity(final EntityType<? extends StickyBombEntity> type, final World world) {
@@ -79,27 +64,18 @@ public class StickyBombEntity extends ThrownPropEntity {
     return Optional.ofNullable(detonator);
   }
 
-  public Optional<BlockPos> stuckBlock() {
-    return Optional.ofNullable(stuckBlock);
-  }
-
   public Optional<UUID> host() {
     return Optional.ofNullable(host);
   }
 
+  @Override
   public boolean stuck() {
-    return stuckBlock != null || host != null;
+    return super.stuck() || host != null;
   }
 
   @Override
   public boolean liesOnItsSide() {
     return false;
-  }
-
-  @Override
-  public Optional<Vec3d> stuckFacing() {
-    final Vector3f tracked = getDataTracker().get(FACING);
-    return tracked.lengthSquared() > 0.5f ? Optional.of(new Vec3d(tracked)) : Optional.empty();
   }
 
   public static Direction faceOf(final Box box, final Vec3d at) {
@@ -119,12 +95,6 @@ public class StickyBombEntity extends ThrownPropEntity {
   }
 
   @Override
-  protected void initDataTracker(final DataTracker.Builder builder) {
-    super.initDataTracker(builder);
-    builder.add(FACING, new Vector3f());
-  }
-
-  @Override
   public void tick() {
     if (!stuck()) {
       super.tick();
@@ -138,8 +108,7 @@ public class StickyBombEntity extends ThrownPropEntity {
     if (!(getWorld() instanceof ServerWorld world)) {
       return;
     }
-    if (stuckBlock != null
-        && world.getBlockState(stuckBlock).getCollisionShape(world, stuckBlock).isEmpty()) {
+    if (blockGone(world)) {
       loosen();
     } else if (host != null) {
       follow(world);
@@ -162,23 +131,17 @@ public class StickyBombEntity extends ThrownPropEntity {
     final float turn = -turnOf(carrier) * MathHelper.RADIANS_PER_DEGREE;
     final Vec3d at = carrier.getPos().add(offset.rotateY(turn));
     setPosition(at.x, at.y, at.z);
-    track(facing.rotateY(turn));
+    show(facing().rotateY(turn));
   }
 
   static float turnOf(final Entity host) {
     return host instanceof LivingEntity living ? living.getBodyYaw() : host.getYaw();
   }
 
-  private void track(final Vec3d normal) {
-    getDataTracker().set(FACING, normal.toVector3f());
-  }
-
-  private void loosen() {
-    stuckBlock = null;
+  @Override
+  protected void loosen() {
     host = null;
-    facing = Vec3d.ZERO;
-    track(Vec3d.ZERO);
-    setNoGravity(false);
+    super.loosen();
   }
 
   @Override
@@ -186,12 +149,8 @@ public class StickyBombEntity extends ThrownPropEntity {
     if (stuck()) {
       return;
     }
-    stuckBlock = hit.getBlockPos().toImmutable();
-    final Vec3d at = hit.getPos();
-    setPosition(at.x, at.y, at.z);
-    facing = Vec3d.of(hit.getSide().getVector());
-    track(facing);
-    stick();
+    stickTo(hit.getBlockPos(), hit.getPos(), Vec3d.of(hit.getSide().getVector()));
+    squelch();
   }
 
   @Override
@@ -202,19 +161,16 @@ public class StickyBombEntity extends ThrownPropEntity {
     }
     final Vec3d at =
         struck.getBoundingBox().raycast(getPos(), getPos().add(getVelocity())).orElse(getPos());
-    setPosition(at.x, at.y, at.z);
     host = struck.getUuid();
     final float turn = turnOf(struck) * MathHelper.RADIANS_PER_DEGREE;
     offset = at.subtract(struck.getPos()).rotateY(turn);
     final Vec3d normal = Vec3d.of(faceOf(struck.getBoundingBox(), at).getVector());
-    facing = normal.rotateY(turn);
-    track(normal);
-    stick();
+    settle(at, normal.rotateY(turn));
+    show(normal);
+    squelch();
   }
 
-  private void stick() {
-    setVelocity(Vec3d.ZERO);
-    setNoGravity(true);
+  private void squelch() {
     if (!getWorld().isClient) {
       SoundPlayer.shared()
           .at(
@@ -233,9 +189,9 @@ public class StickyBombEntity extends ThrownPropEntity {
       return;
     }
     discard();
-    if (stuckBlock != null && weak.test(world.getBlockState(stuckBlock))) {
-      BreachingChargeEntity.openWall(world, stuckBlock, weak);
-    }
+    stuckBlock()
+        .filter(block -> weak.test(world.getBlockState(block)))
+        .ifPresent(block -> BreachingChargeEntity.openWall(world, block, weak));
     Blasts.explode(world, this, getOwner(), getPos(), Blasts.STICKY_BOMB_POWER);
   }
 
@@ -245,19 +201,11 @@ public class StickyBombEntity extends ThrownPropEntity {
     if (detonator != null) {
       nbt.putUuid(KEY_DETONATOR, detonator);
     }
-    if (stuckBlock != null) {
-      nbt.put(KEY_BLOCK, NbtHelper.fromBlockPos(stuckBlock));
-    }
     if (host != null) {
       nbt.putUuid(KEY_HOST, host);
       nbt.putDouble(KEY_OFFSET_X, offset.x);
       nbt.putDouble(KEY_OFFSET_Y, offset.y);
       nbt.putDouble(KEY_OFFSET_Z, offset.z);
-    }
-    if (stuck()) {
-      nbt.putDouble(KEY_FACING_X, facing.x);
-      nbt.putDouble(KEY_FACING_Y, facing.y);
-      nbt.putDouble(KEY_FACING_Z, facing.z);
     }
   }
 
@@ -265,20 +213,10 @@ public class StickyBombEntity extends ThrownPropEntity {
   public void readCustomDataFromNbt(final NbtCompound nbt) {
     super.readCustomDataFromNbt(nbt);
     detonator = nbt.containsUuid(KEY_DETONATOR) ? nbt.getUuid(KEY_DETONATOR) : null;
-    stuckBlock =
-        nbt.contains(KEY_BLOCK, NbtElement.INT_ARRAY_TYPE)
-            ? NbtHelper.toBlockPos(nbt, KEY_BLOCK).orElse(null)
-            : null;
     host = nbt.containsUuid(KEY_HOST) ? nbt.getUuid(KEY_HOST) : null;
     offset =
         new Vec3d(
             nbt.getDouble(KEY_OFFSET_X), nbt.getDouble(KEY_OFFSET_Y), nbt.getDouble(KEY_OFFSET_Z));
-    facing =
-        new Vec3d(
-            nbt.getDouble(KEY_FACING_X), nbt.getDouble(KEY_FACING_Y), nbt.getDouble(KEY_FACING_Z));
-    if (stuckBlock != null) {
-      track(facing);
-    }
     setNoGravity(stuck());
   }
 }

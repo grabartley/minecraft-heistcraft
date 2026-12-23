@@ -43,8 +43,8 @@ public final class Stuns {
     knockedOutUntil = clock("knocked_out_until");
     GunEvents.SUBDUED.register(
         (target, source) -> {
-          if (target instanceof MobEntity mob) {
-            knockOut(mob, SUBDUED_TICKS);
+          if (target instanceof MobEntity) {
+            knockOut(target);
           }
         });
   }
@@ -59,6 +59,14 @@ public final class Stuns {
       StunEvents.SLEPT.invoker().onStunned(mob);
     }
     return true;
+  }
+
+  public static void knockOut(final LivingEntity entity) {
+    if (entity instanceof PlayerEntity player) {
+      player.addStatusEffect(new StatusEffectInstance(StatusEffects.BLINDNESS, SUBDUED_TICKS));
+    } else if (entity instanceof MobEntity mob) {
+      knockOut(mob, SUBDUED_TICKS);
+    }
   }
 
   public static boolean knockOut(final MobEntity mob, final int ticks) {
@@ -119,6 +127,10 @@ public final class Stuns {
 
   public static long blindFor(final Entity entity) {
     return left(entity, blindUntil);
+  }
+
+  public static long knockedOutFor(final Entity entity) {
+    return left(entity, knockedOutUntil);
   }
 
   public static boolean seesNothing(final Entity entity) {

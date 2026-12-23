@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.vault.kit.gear;
 
+import com.grahambartley.heistcraft.item.ClubItem;
 import com.grahambartley.heistcraft.sound.SoundCue;
 import com.grahambartley.heistcraft.sound.SoundPlayer;
 import java.util.Map;
@@ -10,14 +11,8 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.block.BlockState;
-import net.minecraft.component.type.AttributeModifierSlot;
-import net.minecraft.component.type.AttributeModifiersComponent;
-import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.attribute.EntityAttributeModifier;
-import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemUsageContext;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -34,11 +29,10 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.event.GameEvent;
 
-public class CrowbarItem extends Item {
+public class CrowbarItem extends ClubItem {
 
   public static final double STRIKE_DAMAGE = 5.0;
   private static final double ATTACK_SPEED = 1.2;
-  private static final double PLAYER_BASE_ATTACK_SPEED = 4.0;
   private static final int TICKS_BETWEEN_SCRAPES = 10;
   private static final int HOLD_TICKS = 72000;
   private static final double REACH = 4.5;
@@ -49,7 +43,7 @@ public class CrowbarItem extends Item {
   private static final Map<UUID, Prying> PRYING = new ConcurrentHashMap<>();
 
   public CrowbarItem(final Settings settings) {
-    super(settings);
+    super(settings, STRIKE_DAMAGE, ATTACK_SPEED);
   }
 
   public static void register() {
@@ -67,25 +61,6 @@ public class CrowbarItem extends Item {
     }
     final ActionResult result = stack.useOnBlock(new ItemUsageContext(player, hand, hit));
     return world.isClient && result.isAccepted() ? ActionResult.SUCCESS : result;
-  }
-
-  public static AttributeModifiersComponent strikes() {
-    return AttributeModifiersComponent.builder()
-        .add(
-            EntityAttributes.GENERIC_ATTACK_DAMAGE,
-            new EntityAttributeModifier(
-                BASE_ATTACK_DAMAGE_MODIFIER_ID,
-                STRIKE_DAMAGE - 1.0,
-                EntityAttributeModifier.Operation.ADD_VALUE),
-            AttributeModifierSlot.MAINHAND)
-        .add(
-            EntityAttributes.GENERIC_ATTACK_SPEED,
-            new EntityAttributeModifier(
-                BASE_ATTACK_SPEED_MODIFIER_ID,
-                ATTACK_SPEED - PLAYER_BASE_ATTACK_SPEED,
-                EntityAttributeModifier.Operation.ADD_VALUE),
-            AttributeModifierSlot.MAINHAND)
-        .build();
   }
 
   @Override
@@ -164,18 +139,6 @@ public class CrowbarItem extends Item {
   public void onStoppedUsing(
       final ItemStack stack, final World world, final LivingEntity user, final int ticksLeft) {
     PRYING.remove(user.getUuid());
-  }
-
-  @Override
-  public boolean postHit(
-      final ItemStack stack, final LivingEntity target, final LivingEntity attacker) {
-    return true;
-  }
-
-  @Override
-  public void postDamageEntity(
-      final ItemStack stack, final LivingEntity target, final LivingEntity attacker) {
-    stack.damage(1, attacker, EquipmentSlot.MAINHAND);
   }
 
   private static boolean stillOn(

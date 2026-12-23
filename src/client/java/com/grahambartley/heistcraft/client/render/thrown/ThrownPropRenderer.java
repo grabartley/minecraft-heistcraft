@@ -56,7 +56,8 @@ public class ThrownPropRenderer<T extends ThrownPropEntity> extends EntityRender
         stuck.isPresent()
             ? new Quaternionf().rotationTo(UP, out)
             : tumbling(prop.spin(), prop.liesOnItsSide(), shape.girth() * scale, tickDelta);
-    final float lift = -shape.reach(turn, scale, out);
+    final float sunk = stuck.isPresent() ? (float) prop.sunkIn() : 0.0f;
+    final float lift = -shape.reach(turn, scale, out) - sunk;
     matrices.push();
     matrices.translate(out.x * lift, out.y * lift, out.z * lift);
     matrices.multiply(turn);

@@ -4,6 +4,7 @@ import com.grahambartley.heistcraft.gunsmith.Firearm;
 import com.grahambartley.heistcraft.gunsmith.GunPart;
 import com.grahambartley.heistcraft.gunsmith.Gunsmithing;
 import com.grahambartley.heistcraft.gunsmith.Round;
+import com.grahambartley.heistcraft.gunsmith.RoundKind;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.item.Item;
@@ -17,9 +18,11 @@ public final class GunsmithInfo {
   public static final String PART_KEY = KEY_PREFIX + "gun_part";
   public static final String RARE_PART_KEY = KEY_PREFIX + "rare_gun_part";
   public static final String GUN_KEY = KEY_PREFIX + "gun";
+  public static final String DART_GUN_KEY = KEY_PREFIX + "dart_gun";
   public static final String GUN_FEED_KEY = KEY_PREFIX + "gun_feed";
   public static final String SPEEDLOADER_KEY = KEY_PREFIX + "speedloader";
   public static final String ROUND_KEY = KEY_PREFIX + "round";
+  public static final String DART_KEY = KEY_PREFIX + "round_dart";
   public static final String VARIANT_KEY = KEY_PREFIX + "round_variant";
   public static final String SILVER_KEY = KEY_PREFIX + "round_silver";
 
@@ -51,10 +54,15 @@ public final class GunsmithInfo {
   }
 
   public static List<String> keysFor(final Firearm gun) {
-    return List.of(GUN_KEY, GUN_FEED_KEY);
+    return gun == Firearm.TRANQUILLISER_PISTOL
+        ? List.of(DART_GUN_KEY, GUN_KEY, GUN_FEED_KEY)
+        : List.of(GUN_KEY, GUN_FEED_KEY);
   }
 
   public static List<String> keysFor(final Round round) {
+    if (round.kind() == RoundKind.DART) {
+      return List.of(DART_KEY);
+    }
     final List<String> keys = new ArrayList<>();
     keys.add(round.standard() ? ROUND_KEY : VARIANT_KEY);
     if (round.silver()) {

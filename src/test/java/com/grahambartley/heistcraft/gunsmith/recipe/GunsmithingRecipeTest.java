@@ -14,6 +14,7 @@ import com.grahambartley.heistcraft.gunsmith.Firearm;
 import com.grahambartley.heistcraft.gunsmith.GunPart;
 import com.grahambartley.heistcraft.gunsmith.Gunsmithing;
 import com.grahambartley.heistcraft.gunsmith.Round;
+import com.grahambartley.heistcraft.stealth.StealthWeapons;
 import com.mojang.serialization.JsonOps;
 import io.netty.buffer.Unpooled;
 import java.io.IOException;
@@ -49,6 +50,7 @@ class GunsmithingRecipeTest {
   static void load() throws IOException {
     Gunsmithing.register();
     Explosives.register();
+    StealthWeapons.register();
     try (Stream<Path> files = Files.list(RECIPES)) {
       for (final Path file : files.toList()) {
         final JsonElement json =
@@ -105,6 +107,9 @@ class GunsmithingRecipeTest {
     Stream.of(Grenade.values()).map(Grenade::id).forEach(expected::add);
     expected.add(Explosives.STICKY_BOMB_NAME);
     expected.add(Explosives.DETONATOR_NAME);
+    expected.add(StealthWeapons.COSH_NAME);
+    expected.add(StealthWeapons.KNIFE_NAME);
+    expected.add(StealthWeapons.WIRE_NAME);
     assertEquals(expected.stream().sorted().toList(), SHIPPED.keySet().stream().sorted().toList());
     SHIPPED.forEach(
         (name, recipe) ->
@@ -115,34 +120,39 @@ class GunsmithingRecipeTest {
   @CsvSource(
       delimiter = '|',
       value = {
-        "gun_frame | minecraft:iron_ingot minecraft:iron_ingot minecraft:iron_ingot minecraft:iron_ingot",
-        "short_barrel | minecraft:iron_ingot minecraft:iron_ingot minecraft:copper_ingot",
-        "long_barrel | minecraft:iron_ingot minecraft:iron_ingot minecraft:iron_ingot minecraft:copper_ingot",
-        "trigger_group | minecraft:iron_ingot minecraft:redstone minecraft:tripwire_hook",
-        "gun_spring | minecraft:iron_nugget minecraft:iron_nugget",
-        "gun_stock | #minecraft:planks #minecraft:planks #minecraft:planks minecraft:leather",
-        "service_pistol | heistcraft:gun_frame heistcraft:short_barrel heistcraft:trigger_group heistcraft:gun_spring",
-        "pocket_pistol | heistcraft:gun_frame heistcraft:short_barrel heistcraft:trigger_group",
-        "revolver | heistcraft:gun_frame heistcraft:short_barrel heistcraft:trigger_group minecraft:iron_ingot minecraft:iron_ingot",
-        "pump_shotgun | heistcraft:gun_frame heistcraft:long_barrel heistcraft:trigger_group heistcraft:gun_stock",
-        "submachine_gun | heistcraft:gun_frame heistcraft:short_barrel heistcraft:trigger_group heistcraft:automatic_sear heistcraft:gun_spring",
-        "carbine | heistcraft:gun_frame heistcraft:rifled_barrel heistcraft:trigger_group heistcraft:automatic_sear heistcraft:gun_stock",
-        "marksman_rifle | heistcraft:gun_frame heistcraft:rifled_barrel heistcraft:precision_bolt heistcraft:gun_stock",
-        "speedloader | minecraft:iron_ingot minecraft:leather",
-        "frag_grenade | minecraft:iron_ingot minecraft:gunpowder minecraft:gunpowder minecraft:tripwire_hook",
-        "flashbang | minecraft:iron_ingot minecraft:gunpowder minecraft:glowstone_dust",
-        "smoke_grenade | minecraft:iron_ingot minecraft:gunpowder minecraft:charcoal",
-        "sleep_gas_grenade | minecraft:iron_ingot minecraft:gunpowder minecraft:phantom_membrane",
-        "sticky_bomb | minecraft:tnt minecraft:slime_ball minecraft:redstone",
-        "detonator | minecraft:iron_ingot minecraft:copper_ingot minecraft:redstone_torch #minecraft:buttons"
+        "gun_frame | minecraft:iron_ingot minecraft:iron_ingot minecraft:iron_ingot minecraft:iron_ingot | 1",
+        "short_barrel | minecraft:iron_ingot minecraft:iron_ingot minecraft:copper_ingot | 1",
+        "long_barrel | minecraft:iron_ingot minecraft:iron_ingot minecraft:iron_ingot minecraft:copper_ingot | 1",
+        "trigger_group | minecraft:iron_ingot minecraft:redstone minecraft:tripwire_hook | 1",
+        "gun_spring | minecraft:iron_nugget minecraft:iron_nugget | 1",
+        "gun_stock | #minecraft:planks #minecraft:planks #minecraft:planks minecraft:leather | 1",
+        "service_pistol | heistcraft:gun_frame heistcraft:short_barrel heistcraft:trigger_group heistcraft:gun_spring | 1",
+        "pocket_pistol | heistcraft:gun_frame heistcraft:short_barrel heistcraft:trigger_group | 1",
+        "revolver | heistcraft:gun_frame heistcraft:short_barrel heistcraft:trigger_group minecraft:iron_ingot minecraft:iron_ingot | 1",
+        "pump_shotgun | heistcraft:gun_frame heistcraft:long_barrel heistcraft:trigger_group heistcraft:gun_stock | 1",
+        "submachine_gun | heistcraft:gun_frame heistcraft:short_barrel heistcraft:trigger_group heistcraft:automatic_sear heistcraft:gun_spring | 1",
+        "carbine | heistcraft:gun_frame heistcraft:rifled_barrel heistcraft:trigger_group heistcraft:automatic_sear heistcraft:gun_stock | 1",
+        "marksman_rifle | heistcraft:gun_frame heistcraft:rifled_barrel heistcraft:precision_bolt heistcraft:gun_stock | 1",
+        "speedloader | minecraft:iron_ingot minecraft:leather | 1",
+        "frag_grenade | minecraft:iron_ingot minecraft:gunpowder minecraft:gunpowder minecraft:tripwire_hook | 1",
+        "flashbang | minecraft:iron_ingot minecraft:gunpowder minecraft:glowstone_dust | 1",
+        "smoke_grenade | minecraft:iron_ingot minecraft:gunpowder minecraft:charcoal | 1",
+        "sleep_gas_grenade | minecraft:iron_ingot minecraft:gunpowder minecraft:phantom_membrane | 1",
+        "sticky_bomb | minecraft:tnt minecraft:slime_ball minecraft:redstone | 1",
+        "detonator | minecraft:iron_ingot minecraft:copper_ingot minecraft:redstone_torch #minecraft:buttons | 1",
+        "tranquilliser_pistol | heistcraft:gun_frame heistcraft:short_barrel heistcraft:trigger_group | 1",
+        "sleep_dart | minecraft:arrow minecraft:fermented_spider_eye | 4",
+        "throwing_knife | minecraft:iron_ingot minecraft:stick | 4",
+        "fibre_wire | minecraft:string minecraft:string minecraft:string minecraft:string minecraft:iron_nugget minecraft:iron_nugget | 1",
+        "cosh | minecraft:leather minecraft:leather minecraft:iron_ingot minecraft:stick | 1"
       })
-  @DisplayName("each assemble recipe takes the PRD's parts")
-  void assembleMatchesThePrd(final String name, final String parts) {
+  @DisplayName("each assemble recipe takes the PRD's parts and makes the PRD's amount")
+  void assembleMatchesThePrd(final String name, final String parts, final int made) {
     final AssembleRecipe recipe = assertInstanceOf(AssembleRecipe.class, SHIPPED.get(name));
     assertEquals(
         Stream.of(parts.split(" ")).sorted().toList(),
         recipe.parts().stream().flatMap(part -> names(part).stream()).sorted().toList());
-    assertEquals(1, recipe.result().getCount());
+    assertEquals(made, recipe.result().getCount());
   }
 
   @ParameterizedTest

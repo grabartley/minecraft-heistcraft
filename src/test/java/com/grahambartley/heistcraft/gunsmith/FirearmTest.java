@@ -71,6 +71,7 @@ class FirearmTest {
     "PUMP_SHOTGUN, TWO, PUMP, BY_HAND, 2.5, 16, 6, 20, 0, 4, 8, 14, 0, 64, 500",
     "SUBMACHINE_GUN, TWO, AUTOMATIC, MAGAZINE, 3, 2, 16, 32, 3, 8, 1, 36, 48, 56, 900",
     "CARBINE, TWO, BURST, MAGAZINE, 8, 8, 40, 80, 0.5, 4, 2, 40, 52, 64, 900",
+    "TRANQUILLISER_PISTOL, ONE, SEMI, MUZZLE, 0, 4, 24, 48, 1, 5, 2, 30, 0, 0, 300",
     "MARKSMAN_RIFLE, TWO, BOLT, MAGAZINE, 18, 30, 96, 192, 0.1, 6, 10, 50, 64, 80, 500"
   })
   @DisplayName("each gun file carries the PRD's stats for that gun")
@@ -124,6 +125,15 @@ class FirearmTest {
   @DisplayName("magazine-fed guns hold as many rounds as the PRD gives their magazine")
   void magazineCapacity(final Firearm gun, final int rounds) throws IOException {
     assertEquals(rounds, info(gun).stats().integer(GunStat.CAPACITY));
+  }
+
+  @Test
+  @DisplayName("the tranquilliser pistol holds one dart, and no loud shot can come out of it")
+  void oneQuietDart() throws IOException {
+    final GunStats stats = info(Firearm.TRANQUILLISER_PISTOL).stats();
+    assertEquals(1, stats.integer(GunStat.CAPACITY));
+    assertEquals(1.0, stats.get(GunStat.SUPPRESSED));
+    assertEquals(0.0, stats.get(GunStat.FLASH));
   }
 
   @ParameterizedTest

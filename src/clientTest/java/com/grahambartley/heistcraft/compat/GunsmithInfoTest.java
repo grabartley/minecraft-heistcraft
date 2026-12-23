@@ -24,10 +24,13 @@ class GunsmithInfoTest {
 
   @ParameterizedTest
   @EnumSource(Firearm.class)
-  @DisplayName("every gun says how it is fed")
+  @DisplayName("every gun says how it is fed, and the dart gun first says what a dart does")
   void guns(final Firearm gun) {
     assertEquals(
-        List.of(GunsmithInfo.GUN_KEY, GunsmithInfo.GUN_FEED_KEY), GunsmithInfo.keysFor(gun));
+        gun == Firearm.TRANQUILLISER_PISTOL
+            ? List.of(GunsmithInfo.DART_GUN_KEY, GunsmithInfo.GUN_KEY, GunsmithInfo.GUN_FEED_KEY)
+            : List.of(GunsmithInfo.GUN_KEY, GunsmithInfo.GUN_FEED_KEY),
+        GunsmithInfo.keysFor(gun));
   }
 
   @ParameterizedTest
@@ -35,6 +38,7 @@ class GunsmithInfoTest {
     "PISTOL, heistcraft.info.round",
     "RIFLE, heistcraft.info.round",
     "SHELL, heistcraft.info.round",
+    "SLEEP_DART, heistcraft.info.round_dart",
     "SUBSONIC_PISTOL, heistcraft.info.round_variant",
     "ARMOUR_PIERCING_RIFLE, heistcraft.info.round_variant",
     "BREACHING_SHELL, heistcraft.info.round_variant"

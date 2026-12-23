@@ -43,6 +43,9 @@ the Deep Reserve.
 from hollow points to tracers. A shot to the head hits harder, a bad wound can cost an arm or a leg, and a worn gun
 is mended at an anvil. Throw frag, flash, smoke and sleep gas grenades, and set off sticky bombs from afar with a
 detonator.
+- **Go quietly.** Come up behind someone who has not noticed you. A cosh knocks them out, a fibre wire kills without a
+sound, and a throwing knife hits twice as hard and can be picked back up. A tranquilliser pistol puts them to sleep
+from across the room.
 - **Keep the heat down.** Nobody minds you walking around. Guards, villagers and iron golems take a moment to
 notice you, and a marker over their heads shows how close they are. Heat rises when one of them catches you
 trespassing, picking a lock, fighting or looting more than one box, and when you make noise, a gunshot most of all.

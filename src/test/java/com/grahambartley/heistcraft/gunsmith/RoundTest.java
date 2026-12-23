@@ -17,6 +17,7 @@ class RoundTest {
     assertEquals(Round.PISTOL, Round.of(RoundKind.PISTOL).get(0));
     assertEquals(Round.RIFLE, Round.of(RoundKind.RIFLE).get(0));
     assertEquals(Round.SHELL, Round.of(RoundKind.SHELL).get(0));
+    assertEquals(Round.SLEEP_DART, Round.of(RoundKind.DART).get(0));
     for (final RoundKind kind : RoundKind.values()) {
       assertEquals(1, Round.of(kind).stream().filter(Round::standard).count());
     }
@@ -37,6 +38,7 @@ class RoundTest {
     assertEquals(
         List.of(Round.SHELL, Round.RUBBER_SHELL, Round.BREACHING_SHELL, Round.SILVER_SHELL),
         Round.of(RoundKind.SHELL));
+    assertEquals(List.of(Round.SLEEP_DART), Round.of(RoundKind.DART));
   }
 
   @ParameterizedTest
@@ -57,7 +59,12 @@ class RoundTest {
   @EnumSource(Round.class)
   @DisplayName("every round id ends with its kind's word")
   void ids(final Round round) {
-    final String suffix = round.kind() == RoundKind.SHELL ? "_shell" : "_round";
+    final String suffix =
+        switch (round.kind()) {
+          case SHELL -> "_shell";
+          case DART -> "_dart";
+          default -> "_round";
+        };
     assertTrue(round.id().endsWith(suffix));
   }
 }

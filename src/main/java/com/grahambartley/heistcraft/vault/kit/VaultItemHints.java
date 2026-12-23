@@ -22,7 +22,11 @@ public final class VaultItemHints {
           "heist_mask",
           "crowbar",
           "breaching_charge",
-          "caltrops");
+          "caltrops",
+          "cosh",
+          "throwing_knife",
+          "fibre_wire",
+          "tranquilliser_pistol");
 
   private VaultItemHints() {}
 

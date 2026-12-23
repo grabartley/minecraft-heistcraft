@@ -1,7 +1,6 @@
 package com.grahambartley.heistcraft.mixin;
 
-import com.grahambartley.heistcraft.downed.Downed;
-import com.grahambartley.heistcraft.vault.body.BodyCarrying;
+import com.grahambartley.heistcraft.downed.HiddenHands;
 import net.minecraft.entity.Entity;
 import net.minecraft.server.network.ServerPlayerEntity;
 import org.spongepowered.asm.mixin.Mixin;
@@ -16,7 +15,7 @@ public abstract class StayOnFootMixin {
   private void heistcraft$stayOnFoot(
       final Entity vehicle, final boolean force, final CallbackInfoReturnable<Boolean> cir) {
     final ServerPlayerEntity player = (ServerPlayerEntity) (Object) this;
-    if (BodyCarrying.isCarrying(player) || Downed.isDown(player)) {
+    if (HiddenHands.areTaken(player)) {
       cir.setReturnValue(false);
     }
   }

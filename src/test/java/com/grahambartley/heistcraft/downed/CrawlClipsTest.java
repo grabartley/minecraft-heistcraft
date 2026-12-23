@@ -1,12 +1,14 @@
 package com.grahambartley.heistcraft.downed;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.grahambartley.heistcraft.MinecraftBootstrapExtension;
 import com.grahambartley.shared.animation.api.Clip;
+import com.grahambartley.shared.animation.api.ClipOption;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.Reader;
@@ -28,6 +30,13 @@ class CrawlClipsTest {
     final Vec3d before = new Vec3d(10.0, 64.0, -5.0);
     final Clip expected = crawls ? CrawlClips.CRAWL : CrawlClips.LIE;
     assertEquals(expected, CrawlClips.clipFor(before, before.add(moved, 0.0, 0.0)));
+  }
+
+  @Test
+  @DisplayName("lying still leaves the hand where it is in first person, and crawling moves it")
+  void onlyCrawlingMovesTheHand() {
+    assertTrue(CrawlClips.playOf(CrawlClips.LIE).has(ClipOption.KEEPS_HANDS_STILL));
+    assertFalse(CrawlClips.playOf(CrawlClips.CRAWL).has(ClipOption.KEEPS_HANDS_STILL));
   }
 
   @Test

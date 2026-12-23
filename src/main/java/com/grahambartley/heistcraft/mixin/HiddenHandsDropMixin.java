@@ -1,7 +1,6 @@
 package com.grahambartley.heistcraft.mixin;
 
-import com.grahambartley.heistcraft.downed.Downed;
-import com.grahambartley.heistcraft.vault.body.BodyCarrying;
+import com.grahambartley.heistcraft.downed.HiddenHands;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
@@ -20,7 +19,7 @@ public abstract class HiddenHandsDropMixin {
   @Inject(method = "dropSelectedItem", at = @At("HEAD"), cancellable = true)
   private void heistcraft$dropNothing(
       final boolean entireStack, final CallbackInfoReturnable<ItemStack> cir) {
-    if (BodyCarrying.isCarrying(player) || Downed.isDown(player)) {
+    if (HiddenHands.areTaken(player)) {
       cir.setReturnValue(ItemStack.EMPTY);
     }
   }

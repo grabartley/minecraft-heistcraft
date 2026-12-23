@@ -43,6 +43,11 @@ public final class CrawlClips {
     return now.isInRange(before, STILL_WITHIN) ? LIE : CRAWL;
   }
 
+  static ClipPlay playOf(final Clip clip) {
+    final ClipPlay play = ClipPlay.held(clip, ClipChannel.POSE).blending(BLEND_TICKS, BLEND_TICKS);
+    return clip.equals(LIE) ? play.keepingHandsStill() : play;
+  }
+
   static void stop(final ServerPlayerEntity player) {
     LAST_SEEN.remove(player.getUuid());
     PlayerClips.playing(player, ClipChannel.POSE)
@@ -58,8 +63,7 @@ public final class CrawlClips {
     if (PlayerClips.playing(player, ClipChannel.POSE)
         .filter(play -> play.clip().equals(clip))
         .isEmpty()) {
-      PlayerClips.start(
-          player, ClipPlay.held(clip, ClipChannel.POSE).blending(BLEND_TICKS, BLEND_TICKS));
+      PlayerClips.start(player, playOf(clip));
     }
   }
 }

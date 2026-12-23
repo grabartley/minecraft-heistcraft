@@ -13,7 +13,7 @@ Carrying a body already empties a player's hands and keeps them off mounts. The 
 
 **It is decided where vanilla asks for a totem.** `LivingEntity.damage` tries a totem only once a blow has taken the last health. Going down is the next answer to the same question, so a totem always goes first, and armour, absorption and other mods' damage rules have already had their say. Damage that passes through invulnerability, such as `/kill` and the void, still kills.
 
-**The server keeps the clock and the client reads the slowdown.** The time left and the attacker are a saved attachment, so logging out does not help. The client does not need either to predict movement. What it needs is whether a player is down, and the 30% speed is an attribute modifier vanilla already sends to everyone who can see them. That modifier is the one sign both sides read. Vanilla pushes a swimmer by a fixed amount that ignores the attribute, so the same 30% is applied to that push.
+**The server keeps the clock and the client reads the slowdown.** The time left and the attacker are a saved attachment, so logging out does not help. The client does not need either to predict movement. What it needs is whether a player is down, and the 30% speed is an attribute modifier vanilla already sends to everyone who can see them. That modifier is the one sign both sides read. Vanilla pushes a swimmer along, up and down by fixed amounts that ignore the attribute, so the same 30% is applied to those pushes.
 
 **Crawling and gun handling are hooks in the shared library.** `GoreEvents.CRAWLS` lays a body down as a legless one lies, and `GunEvents.MAY_HANDLE` stops reloads and the like. HeistCraft answers both and owns the rules.
 

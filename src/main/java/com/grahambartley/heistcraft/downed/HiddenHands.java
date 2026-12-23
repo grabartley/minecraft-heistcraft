@@ -11,6 +11,10 @@ public final class HiddenHands {
 
   private HiddenHands() {}
 
+  public static boolean areTaken(final PlayerEntity player) {
+    return BodyCarrying.isCarrying(player) || Downed.isDown(player);
+  }
+
   public static boolean hides(final PlayerEntity player, final EquipmentSlot slot) {
     if (slot.getType() != EquipmentSlot.Type.HAND) {
       return false;

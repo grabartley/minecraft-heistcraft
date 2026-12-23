@@ -19,27 +19,26 @@ import com.grahambartley.heistcraft.gametest.crew.CrewTestSupport;
 import com.grahambartley.heistcraft.gametest.gunsmith.FirearmTestSupport;
 import com.grahambartley.heistcraft.gametest.vault.VaultTestRig;
 import com.grahambartley.heistcraft.gunsmith.Firearm;
-import com.grahambartley.heistcraft.movement.SpeedModifiers;
 import com.grahambartley.heistcraft.network.ReviveHoldPayload;
 import com.grahambartley.heistcraft.vault.enemy.CountingOrderEntity;
 import com.grahambartley.heistcraft.vault.enemy.VaultEnemies;
 import com.grahambartley.heistcraft.vault.site.DimensionKey;
 import com.grahambartley.shared.animation.api.ClipChannel;
 import com.grahambartley.shared.animation.api.PlayerClips;
+import com.mojang.serialization.Codec;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.entity.EntityPose;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.damage.DamageType;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.registry.tag.TagKey;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
@@ -51,7 +50,9 @@ public final class DownedGameTest implements FabricGameTest {
 
   private static final String BATCH = "DownedGameTest";
   private static final String SETTING_BATCH = "DownedGameTest.withTheSettingOffAPlayerDies";
-  private static final Identifier PINNED_BY_NIGHTBORN = Identifier.of("nightborn", "downed_pinned");
+  private static final AttachmentType<String> NIGHTBORN_FACTION =
+      AttachmentRegistry.create(
+          Identifier.of("nightborn", "faction"), builder -> builder.persistent(Codec.STRING));
   private static final int LIMIT = 200;
   private static final int LONG_LIMIT = 800;
   private static final int LATER_BLOW = DownedPair.CAN_BE_HURT + 20;
@@ -333,47 +334,37 @@ public final class DownedGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = VaultTestRig.TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
-  public void aVampireAlreadyDownNightbornsWayDies(TestContext context) {
+  public void aVampireDiesInsteadOfGoingDown(TestContext context) {
     final DownedPair pair = DownedPair.inside(context);
     pair.at(
         DownedPair.CAN_BE_HURT,
         () -> {
-          SpeedModifiers.scale(pair.hurt(), PINNED_BY_NIGHTBORN, -1.0);
+          pair.hurt().setAttached(NIGHTBORN_FACTION, "vampire");
           pair.kill();
-          pair.assertDead("A vampire Nightborn already has down should die");
+          pair.assertDead("A vampire should never be downed");
           pair.finish();
         });
   }
 
   @GameTest(templateName = VaultTestRig.TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
-  public void aDownedPlayerNightbornTakesOverIsDownOnlyItsWay(TestContext context) {
+  public void aDownedPlayerWhoTurnsIntoAVampireStopsBeingDowned(TestContext context) {
     final DownedPair pair = DownedPair.inside(context);
     pair.at(
         DownedPair.CAN_BE_HURT,
         () -> {
           pair.kill();
           pair.assertDown();
-          SpeedModifiers.scale(pair.hurt(), PINNED_BY_NIGHTBORN, -1.0);
+          pair.hurt().setAttached(NIGHTBORN_FACTION, "vampire");
         });
     pair.at(
-        DownedPair.CAN_BE_HURT + 2,
+        DownedPair.CAN_BE_HURT + 21,
         () -> {
           context.assertTrue(
               !Downed.isDown(pair.hurt()) && Downed.bleeding(pair.hurt()).isEmpty(),
-              "Nightborn's downed state should replace this one");
-          context.assertTrue(pair.hurt().isAlive(), "Handing over should not kill them");
+              "A vampire should not stay downed");
+          context.assertTrue(pair.hurt().isAlive(), "Turning should not kill them");
           pair.finish();
         });
-  }
-
-  @GameTest(templateName = EMPTY_STRUCTURE)
-  public void bleedingOutIsTaggedToKillVampiresForGood(TestContext context) {
-    final TagKey<DamageType> kills =
-        TagKey.of(RegistryKeys.DAMAGE_TYPE, Identifier.of("nightborn", "kills_vampires"));
-    context.assertTrue(
-        context.getWorld().getDamageSources().create(Downed.BLED_OUT).isIn(kills),
-        "Bleeding out should count as a death a vampire cannot walk away from");
-    context.complete();
   }
 
   @GameTest(templateName = VaultTestRig.TEMPLATE, batchId = BATCH, tickLimit = LIMIT)

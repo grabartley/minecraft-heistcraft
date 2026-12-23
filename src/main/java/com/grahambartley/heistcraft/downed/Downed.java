@@ -49,7 +49,6 @@ public final class Downed {
       RegistryKey.of(RegistryKeys.DAMAGE_TYPE, Identifier.of(HeistCraft.MOD_ID, "bled_out"));
 
   private static final Identifier CRAWLING = Identifier.of(HeistCraft.MOD_ID, "downed");
-  private static final Identifier PINNED_BY_NIGHTBORN = Identifier.of("nightborn", "downed_pinned");
   private static final int TICKS_PER_SECOND = 20;
   private static final AttachmentType<BleedOut> BLEEDING =
       AttachmentRegistry.create(CRAWLING, builder -> builder.persistent(BleedOut.CODEC));
@@ -89,16 +88,12 @@ public final class Downed {
         || !ServerConfigHolder.current().heists().downedEnabled()
         || source.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY)
         || bleeding(player).isPresent()
-        || isDownAsAVampire(player)
-        || !hasCrewmateInWard(player)) {
+        || !hasCrewmateInWard(player)
+        || NeverDowned.matches(player)) {
       return false;
     }
     goDown(player, source.getAttacker());
     return true;
-  }
-
-  private static boolean isDownAsAVampire(final ServerPlayerEntity player) {
-    return SpeedModifiers.has(player, PINNED_BY_NIGHTBORN);
   }
 
   private static boolean spares(final LivingEntity victim, final DamageSource source) {
@@ -184,7 +179,7 @@ public final class Downed {
   }
 
   private static void carryOn(final ServerPlayerEntity player, final BleedOut bleed) {
-    if (VaultWards.isExempt(player) || isDownAsAVampire(player)) {
+    if (VaultWards.isExempt(player)) {
       stand(player);
       return;
     }
@@ -199,6 +194,10 @@ public final class Downed {
     }
     CrawlClips.tick(player, next.left());
     if (next.left() % TICKS_PER_SECOND == 0) {
+      if (NeverDowned.matches(player)) {
+        stand(player);
+        return;
+      }
       show(player);
     }
   }

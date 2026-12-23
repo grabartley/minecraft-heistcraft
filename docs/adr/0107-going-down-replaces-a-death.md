@@ -25,7 +25,7 @@ Carrying a body already empties a player's hands and keeps them off mounts. The 
 
 **Bleeding out has its own damage type.** It names no attacker, so nothing reacts as if a new blow had landed. Whoever put the player down is set as their attacker first, and gets the kill and the death message. If they have gone by then, nobody does.
 
-**Nightborn's vampires keep their own downed state.** Nightborn refuses a vampire's death before the totem is asked, unless the blow kills vampires for good. So an ordinary blow downs a vampire Nightborn's way, and a stake or a blow of that kind downs them HeistCraft's way. The two have different rules, so a vampire is never in both. Nightborn holds a downed vampire still with a speed modifier, `nightborn:downed_pinned`, and that is the sign HeistCraft reads. A vampire who has it and takes a blow that kills for good dies. A vampire who is down HeistCraft's way and then takes an ordinary killing blow is handed over to Nightborn's state. Bleeding out is in Nightborn's `kills_vampires` damage tag, or a vampire's time would run out and nothing would happen.
+**A Nightborn vampire is never downed here.** Nightborn has its own downed state for vampires, with different rules, and it refuses an ordinary killing blow before the totem is asked. Only a blow that kills vampires for good gets past it, such as a stake or the sun, and that should kill. So the `heistcraft:never_downed` predicate names the players who die instead of going down. It matches the vampire faction Nightborn saves on the player, which is there from the moment they turn. A predicate is data, so neither mod's code refers to the other, and a data pack can change it. A player who turns while downed stops being downed within a second.
 
 ## Consequences
 

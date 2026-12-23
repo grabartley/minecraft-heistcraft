@@ -65,11 +65,11 @@ public final class HeistGearGameTest implements FabricGameTest {
   private static final String BATCH = "heist-gear";
   private static final BlockPos LEFT = new BlockPos(1, 1, 2);
   private static final BlockPos RIGHT = new BlockPos(7, 1, 2);
-  private static final int TICKS_TO_LAND = 40;
   private static final BlockPos MIDDLE = new BlockPos(4, 1, 2);
   private static final BlockPos BOUNDARY_WALL = new BlockPos(2, 1, 1);
   private static final BlockPos SHRUNK_SITE_CORNER = new BlockPos(0, 0, 1);
   private static final int ROLLS = 400;
+  private static final int MAX_TICKS_TO_LAND = 40;
   private static final List<String> RECIPES =
       List.of(
           "noisemaker",
@@ -213,11 +213,15 @@ public final class HeistGearGameTest implements FabricGameTest {
         "The noisemaker should fly before it strikes, at x " + noisemaker.getX());
     context.assertTrue(
         noisemaker.stuckFacing().isEmpty(), "A noisemaker should not stand while in flight");
-    for (int tick = 0; tick < TICKS_TO_LAND && !hasLanded(noisemaker); tick++) {
+    for (int tick = 0; tick < MAX_TICKS_TO_LAND && !hasLanded(noisemaker); tick++) {
       noisemaker.tick();
     }
     context.assertTrue(
-        hasLanded(noisemaker), "A noisemaker that hits a creature should land and ring");
+        hasLanded(noisemaker),
+        "A noisemaker that hits a creature should land and ring, at "
+            + noisemaker.getPos()
+            + ", ringing: "
+            + noisemaker.isRinging());
     BlockPos floor = context.getAbsolutePos(MIDDLE);
     while (context.getWorld().getBlockState(floor).isAir()) {
       floor = floor.down();

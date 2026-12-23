@@ -19,13 +19,6 @@ class BoxLockTest {
     assertEquals(expected, BoxLock.of(metal));
   }
 
-  @ParameterizedTest
-  @CsvSource({"NONE,NONE", "GOLD,COPPER", "COPPER,IRON", "IRON,DIAMOND", "DIAMOND,DIAMOND"})
-  @DisplayName("a harder lock is the next pickable tier up")
-  void aHarderLockIsOneTierUp(final BoxLock lock, final BoxLock expected) {
-    assertEquals(expected, lock.harder());
-  }
-
   @Test
   @DisplayName("only a real lock has a metal to pick")
   void onlyARealLockHasAMetal() {

@@ -29,7 +29,7 @@ checkstyle {
 test {
 	useJUnitPlatform()
 	inputs.files(fileTree(rootProject.layout.projectDirectory.dir('src/main/resources/data/heistcraft')) {
-		include 'structure/**', 'worldgen/**', 'tags/worldgen/**'
+		include 'structure/**', 'worldgen/**', 'tags/worldgen/**', 'heistcraft/vault_type/**'
 	}).withPropertyName('shippedFiles').withPathSensitivity(PathSensitivity.RELATIVE)
 	inputs.file(rootProject.layout.projectDirectory.file('src/main/resources/assets/heistcraft/lang/en_us.json')).withPropertyName('langFile').withPathSensitivity(PathSensitivity.RELATIVE)
 	testLogging {
@@ -60,7 +60,7 @@ def checkStructures = tasks.register('checkStructures', JavaExec) {
 	args 'check', dataRoot.asFile.absolutePath, langFile.asFile.absolutePath, scratch.get().asFile.absolutePath
 	inputs.files(sourceSets.main.runtimeClasspath).withPropertyName('generator').withNormalizer(ClasspathNormalizer)
 	inputs.files(fileTree(dataRoot) {
-		include 'structure/**', 'worldgen/**', 'tags/worldgen/**'
+		include 'structure/**', 'worldgen/**', 'tags/worldgen/**', 'heistcraft/vault_type/**'
 	}).withPropertyName('shippedFiles').withPathSensitivity(PathSensitivity.RELATIVE)
 	inputs.file(langFile).withPropertyName('langFile').withPathSensitivity(PathSensitivity.RELATIVE)
 	outputs.dir(scratch).withPropertyName('scratch')

@@ -109,6 +109,7 @@ Shared engineering standards across all the mods in this family live in [`../sta
 | [0106](0106-heavy-loot-is-a-rule-of-the-vault.md) | Heavy loot is a rule of the vault, not of the item |
 | [0107](0107-going-down-replaces-a-death.md) | Going down replaces a death |
 | [0108](0108-the-heist-clock-judges-the-run.md) | The heist clock judges the run |
+| [0109](0109-each-vault-has-its-own-pay.md) | Each vault has its own pay |
 
 ## Writing A New Record
 

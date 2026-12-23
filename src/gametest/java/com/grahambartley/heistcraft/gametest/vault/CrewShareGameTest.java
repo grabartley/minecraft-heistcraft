@@ -48,8 +48,8 @@ public final class CrewShareGameTest implements FabricGameTest {
   private static final UUID FIXED_PLAYER = new UUID(302L, 302L);
   private static final int BOXES = 400;
   private static final int HALF = 50;
-  private static final int LEAST_FULL_GETAWAY = 8;
-  private static final int MOST_TENTH_GETAWAY = 2;
+  private static final int LEAST_FULL_GETAWAY = 4;
+  private static final int MOST_TENTH_GETAWAY = 1;
   private static final double FAR_AWAY = 1_000.0;
 
   private static VaultTestRig rig(final TestContext context) {
@@ -169,19 +169,20 @@ public final class CrewShareGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void theGetawayEmeraldsFollowTheShare(final TestContext context) {
+    final VaultTestRig rig = rig(context);
     final ServerPlayerEntity player = survivor(context).player();
     final int full =
-        GetawayLootRoll.roll(context.getWorld(), player, false, CrewTake.FULL_PERCENT)
+        GetawayLootRoll.roll(context.getWorld(), rig.site(), player, CrewTake.FULL_PERCENT, 0)
             .getFirst()
             .getCount();
     final int least =
-        GetawayLootRoll.roll(context.getWorld(), player, false, CrewShares.LOWEST)
+        GetawayLootRoll.roll(context.getWorld(), rig.site(), player, CrewShares.LOWEST, 0)
             .getFirst()
             .getCount();
     context.assertTrue(full >= LEAST_FULL_GETAWAY, "A full getaway paid " + full);
     context.assertTrue(
         least >= 1 && least <= MOST_TENTH_GETAWAY, "A tenth of a getaway paid " + least);
-    ConnectedTestPlayer.finish(context, player);
+    rig.finish(player);
   }
 
   @GameTest(templateName = TEMPLATE, batchId = LEFTOVERS_BATCH, tickLimit = LIMIT)

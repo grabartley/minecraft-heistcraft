@@ -42,7 +42,8 @@ class VaultRunEditTest {
         Map.of(WARDED, 10),
         Map.of(WARDED, Set.of(HELD)),
         Map.of(PRIZE, CLOCK),
-        Set.of(HELD));
+        Set.of(HELD),
+        Set.of(BOX));
   }
 
   @Test
@@ -70,6 +71,7 @@ class VaultRunEditTest {
     assertEquals(Map.of(WARDED, Set.of(HELD)), run.workedWith());
     assertEquals(Map.of(PRIZE, CLOCK), run.clocks());
     assertEquals(Set.of(HELD), run.shownOut());
+    assertEquals(Set.of(BOX), run.bonusesPaid());
   }
 
   @Test

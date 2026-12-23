@@ -5,9 +5,12 @@
       "rolls": {
         "type": "heistcraft:vault_rolls",
         "rolls": {
-          "type": "minecraft:uniform",
-          "min": 3,
-          "max": 6
+          "type": "heistcraft:box_rolls",
+          "rolls": {
+            "type": "minecraft:uniform",
+            "min": 3,
+            "max": 6
+          }
         }
       },
       "bonus_rolls": {
@@ -104,55 +107,6 @@
           "type": "minecraft:item",
           "name": "heistcraft:lockpick",
           "weight": 1
-        }
-      ]
-    },
-    {
-      "rolls": {
-        "type": "heistcraft:vault_rolls",
-        "rolls": {
-          "type": "minecraft:uniform",
-          "min": 1,
-          "max": 2
-        }
-      },
-      "bonus_rolls": {
-        "type": "heistcraft:crew_share",
-        "value": 0.5
-      },
-      "entries": [
-        {
-          "type": "minecraft:item",
-          "name": "minecraft:emerald",
-          "weight": 4,
-          "functions": [
-            {
-              "function": "minecraft:set_count",
-              "count": {
-                "type": "minecraft:uniform",
-                "min": 4,
-                "max": 8
-              }
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "minecraft:trident",
-          "weight": 1
-        }
-      ],
-      "conditions": [
-        {
-          "condition": "minecraft:location_check",
-          "predicate": {
-            "block": {
-              "blocks": "heistcraft:deposit_box",
-              "state": {
-                "kind": "bonus"
-              }
-            }
-          }
         }
       ]
     },

@@ -72,23 +72,7 @@ public final class VaultLootTablesGameTest implements FabricGameTest {
   }
 
   private static VaultSite as(final VaultSite site, final RegistryKey<VaultType> type) {
-    return inRun(site, type, site.runs());
-  }
-
-  private static VaultSite inRun(
-      final VaultSite site, final RegistryKey<VaultType> type, final int run) {
-    return new VaultSite(
-        site.key(),
-        type,
-        site.bounds(),
-        site.wards(),
-        site.entrance(),
-        site.fixtures(),
-        site.run(),
-        site.shift(),
-        run,
-        site.rooms(),
-        site.sockets());
+    return VaultLootSupport.inRun(site, type, site.runs());
   }
 
   @GameTest(templateName = TEMPLATE, batchId = "vault-loot-tables", tickLimit = LIMIT)
@@ -103,7 +87,7 @@ public final class VaultLootTablesGameTest implements FabricGameTest {
       }
       final List<ItemStack> rolled = new ArrayList<>();
       for (int run = 0; run < MANY_ROLLS; run++) {
-        rolled.addAll(rollMany(context, inRun(rig.site(), type, run), player, 1));
+        rolled.addAll(rollMany(context, VaultLootSupport.inRun(rig.site(), type, run), player, 1));
       }
       context.assertFalse(rolled.isEmpty(), type + " should pay");
       final boolean treasury = type == VaultTypes.BLACK_TREASURY;

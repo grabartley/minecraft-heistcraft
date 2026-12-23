@@ -7,9 +7,12 @@ import com.grahambartley.heistcraft.vault.seal.VaultWards;
 import com.grahambartley.heistcraft.vault.site.VaultRun;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.block.BlockState;
+import net.minecraft.item.ItemStack;
 import net.minecraft.screen.SimpleNamedScreenHandlerFactory;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -69,11 +72,23 @@ public final class DepositBoxOpening {
         rolled.orElseGet(
             () ->
                 box.hold(
-                    owner,
-                    VaultLootRoll.roll(
-                        world, site.get(), pos, kind, player, owner, take.percent()))),
+                    owner, rolled(world, site.get(), pos, kind, player, owner, take.percent()))),
         kind,
         player);
+  }
+
+  private static List<ItemStack> rolled(
+      final ServerWorld world,
+      final VaultSite site,
+      final BlockPos pos,
+      final DepositBoxKind kind,
+      final ServerPlayerEntity player,
+      final UUID owner,
+      final int percent) {
+    final List<ItemStack> loot =
+        new ArrayList<>(VaultLootRoll.roll(world, site, pos, kind, player, owner, percent));
+    loot.addAll(BonusPool.claim(world, site, pos, kind, player, owner, percent));
+    return loot;
   }
 
   private static void openCrewBox(

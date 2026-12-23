@@ -32,14 +32,6 @@ public enum BoxLock implements StringIdentifiable {
     return Optional.ofNullable(metal);
   }
 
-  public BoxLock harder() {
-    if (metal == null) {
-      return this;
-    }
-    final LockMetal[] metals = LockMetal.values();
-    return of(metals[Math.min(metal.ordinal() + 1, metals.length - 1)]);
-  }
-
   @Override
   public String asString() {
     return name().toLowerCase(Locale.ROOT);

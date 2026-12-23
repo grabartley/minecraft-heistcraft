@@ -62,6 +62,17 @@ class VaultPlacementsTest {
   }
 
   @Test
+  void theReserveRollsItsFewBoxesMoreOften() throws IOException {
+    VaultPlacements.write(new WorldgenData(new OutputTree(root)));
+    final JsonObject reserve =
+        JsonParser.parseString(
+                Files.readString(root.resolve("heistcraft/vault_type/deep_reserve.json")))
+            .getAsJsonObject();
+    assertEquals(
+        JsonParser.parseString("{\"min\": 8, \"max\": 11}"), reserve.getAsJsonObject("box_rolls"));
+  }
+
+  @Test
   void theTreasuryStartsAtAFixedHeight() throws IOException {
     VaultPlacements.write(new WorldgenData(new OutputTree(root)));
     final String text = Files.readString(root.resolve("worldgen/structure/black_treasury.json"));

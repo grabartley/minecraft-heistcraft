@@ -23,7 +23,7 @@ public enum DepositBoxKind implements StringIdentifiable {
   }
 
   public boolean isShared() {
-    return this == ORDINARY || this == TOP || this == BONUS;
+    return this == ORDINARY || this == TOP || this == BONUS || this == LOCKER;
   }
 
   public VaultFixture fixture() {

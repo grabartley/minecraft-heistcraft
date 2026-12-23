@@ -1,5 +1,9 @@
 {
   "deposit_boxes": 6,
+  "box_rolls": {
+    "min": 8,
+    "max": 11
+  },
   "metals": [
     "diamond"
   ],

@@ -1,0 +1,41 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": {
+        "type": "heistcraft:vault_rolls",
+        "rolls": {
+          "type": "minecraft:uniform",
+          "min": 1,
+          "max": 2
+        }
+      },
+      "bonus_rolls": {
+        "type": "heistcraft:crew_share",
+        "value": 0.5
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:diamond",
+          "weight": 70,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 6
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:netherite_scrap",
+          "weight": 30
+        }
+      ]
+    }
+  ]
+}

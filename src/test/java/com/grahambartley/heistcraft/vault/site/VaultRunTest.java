@@ -237,6 +237,7 @@ class VaultRunTest {
     saved.getAsJsonObject().remove("worked_with");
     saved.getAsJsonObject().remove("clocks");
     saved.getAsJsonObject().remove("shown_out");
+    saved.getAsJsonObject().remove("bonuses_paid");
     assertEquals(VaultRun.quiet(), VaultRun.CODEC.parse(JsonOps.INSTANCE, saved).getOrThrow());
   }
 
@@ -392,5 +393,20 @@ class VaultRunTest {
 
     assertTrue(rearmed.heldUntil().isEmpty());
     assertEquals(Set.of(PLAYER), rearmed.shownOut());
+  }
+
+  @Test
+  @DisplayName("a bonus paid is remembered for that player until the re-arm, and is saved")
+  void remembersABonus() {
+    final VaultRun paid = VaultRun.quiet().withBonusPaid(PLAYER);
+    assertTrue(paid.paidBonus(PLAYER));
+    assertFalse(paid.paidBonus(FRIEND));
+    assertFalse(paid.rearmed().paidBonus(PLAYER));
+    assertEquals(
+        paid,
+        VaultRun.CODEC
+            .parse(
+                JsonOps.INSTANCE, VaultRun.CODEC.encodeStart(JsonOps.INSTANCE, paid).getOrThrow())
+            .getOrThrow());
   }
 }

@@ -9,6 +9,7 @@ import static org.mockito.Mockito.when;
 import com.grahambartley.heistcraft.MinecraftBootstrapExtension;
 import java.util.UUID;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.ItemEntity;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -21,7 +22,11 @@ class HushTest {
   private final Entity bystander = entity();
 
   private static Entity entity() {
-    final Entity entity = mock(Entity.class);
+    return entity(Entity.class);
+  }
+
+  private static <E extends Entity> E entity(final Class<E> kind) {
+    final E entity = mock(kind);
     when(entity.getUuid()).thenReturn(UUID.randomUUID());
     return entity;
   }
@@ -88,11 +93,19 @@ class HushTest {
   @Test
   @DisplayName("what a quiet blow knocks loose lands unheard, and what falls later does not")
   void knockedLoose() {
-    final Entity later = entity();
-    Hush.quietly(guard, () -> Hush.spawned(bystander));
+    final Entity dropped = entity(ItemEntity.class);
+    final Entity later = entity(ItemEntity.class);
+    Hush.quietly(guard, () -> Hush.spawned(dropped));
     Hush.spawned(later);
-    assertTrue(Hush.shakesNothing(bystander));
+    assertTrue(Hush.shakesNothing(dropped));
     assertFalse(Hush.shakesNothing(later));
+  }
+
+  @Test
+  @DisplayName("a mob that turns up during a quiet blow can be heard")
+  void reinforcements() {
+    Hush.quietly(guard, () -> Hush.spawned(bystander));
+    assertFalse(Hush.shakesNothing(bystander));
   }
 
   @Test
@@ -106,8 +119,9 @@ class HushTest {
                 () -> {
                   throw new IllegalStateException();
                 }));
-    Hush.spawned(bystander);
+    final Entity later = entity(ItemEntity.class);
+    Hush.spawned(later);
     assertFalse(Hush.shakesNothing(guard));
-    assertFalse(Hush.shakesNothing(bystander));
+    assertFalse(Hush.shakesNothing(later));
   }
 }

@@ -43,13 +43,14 @@ public final class Unaware {
   }
 
   static boolean knowsOf(final LivingEntity target, final ServerPlayerEntity attacker) {
+    if (SIGHTINGS.sawLately(
+        target.getUuid(), attacker.getUuid(), attacker.getServerWorld().getTime())) {
+      return true;
+    }
     if (HeistWatchers.canWatch(target)) {
       return HeistWatchers.alertedTo(target, attacker);
     }
-    return target instanceof MobEntity mob && mob.getTarget() == attacker
-        || SIGHTINGS.sawLately(
-            target.getUuid(), attacker.getUuid(), attacker.getServerWorld().getTime())
-        || sees(target, attacker);
+    return target instanceof MobEntity mob && mob.getTarget() == attacker || sees(target, attacker);
   }
 
   static void noticed(final LivingEntity target, final ServerPlayerEntity attacker) {

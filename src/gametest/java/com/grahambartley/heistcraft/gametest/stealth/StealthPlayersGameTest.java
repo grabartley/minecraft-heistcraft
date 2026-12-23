@@ -16,6 +16,7 @@ import com.grahambartley.heistcraft.stealth.Garrotting;
 import com.grahambartley.heistcraft.stealth.Hush;
 import com.grahambartley.heistcraft.stealth.StealthWeapons;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.effect.StatusEffect;
@@ -229,6 +230,59 @@ public final class StealthPlayersGameTest implements FabricGameTest {
           assertFree(context, victim);
           assertFree(context, attacker);
           context.assertEquals(attacker.getMainHandStack().getDamage(), 0, "wear on the wire");
+          finish(context, attacker, victim);
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = PVP_ON_BATCH, tickLimit = TICK_LIMIT)
+  public void anAttackerGoesFreeWhenTheVictimLeaves(final TestContext context) {
+    final ServerPlayerEntity attacker = attacker(context, StealthWeapons.fibreWire());
+    final ServerPlayerEntity victim = victim(context);
+    context.runAtTick(
+        READY,
+        () -> {
+          pullWire(attacker, victim);
+          context.assertTrue(Garrotting.isHeldStill(attacker), "The attacker is held");
+          ServerPlayConnectionEvents.DISCONNECT
+              .invoker()
+              .onPlayDisconnect(victim.networkHandler, victim.getServer());
+          assertFree(context, attacker);
+          finish(context, attacker, victim);
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = PVP_ON_BATCH, tickLimit = TICK_LIMIT)
+  public void anAttackerGoesFreeWhenTheVictimDies(final TestContext context) {
+    final ServerPlayerEntity attacker = attacker(context, StealthWeapons.fibreWire());
+    final ServerPlayerEntity victim = victim(context);
+    dieInTheStruggle(context, attacker, victim, victim, attacker);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = PVP_ON_BATCH, tickLimit = TICK_LIMIT)
+  public void aVictimGoesFreeWhenTheAttackerDies(final TestContext context) {
+    final ServerPlayerEntity attacker = attacker(context, StealthWeapons.fibreWire());
+    final ServerPlayerEntity victim = victim(context);
+    dieInTheStruggle(context, attacker, victim, attacker, victim);
+  }
+
+  private static void dieInTheStruggle(
+      final TestContext context,
+      final ServerPlayerEntity attacker,
+      final ServerPlayerEntity victim,
+      final ServerPlayerEntity dying,
+      final ServerPlayerEntity survivor) {
+    context.runAtTick(
+        READY,
+        () -> {
+          pullWire(attacker, victim);
+          context.assertTrue(Garrotting.isHeldStill(survivor), "The survivor is held");
+          dying.kill();
+          context.assertFalse(dying.isAlive(), "One of them dies");
+        });
+    context.runAtTick(
+        READY + 2,
+        () -> {
+          assertFree(context, survivor);
           finish(context, attacker, victim);
         });
   }

@@ -17,6 +17,7 @@ import org.joml.Vector3f;
 
 public abstract class StickingPropEntity extends ThrownPropEntity {
 
+  private static final double LIT_FROM = 0.1;
   private static final String KEY_BLOCK = "stuck_block";
   private static final String KEY_FACING_X = "facing_x";
   private static final String KEY_FACING_Y = "facing_y";
@@ -48,6 +49,13 @@ public abstract class StickingPropEntity extends ThrownPropEntity {
   public final Optional<Vec3d> stuckFacing() {
     final Vector3f tracked = getDataTracker().get(FACING);
     return tracked.lengthSquared() > 0.5f ? Optional.of(new Vec3d(tracked)) : Optional.empty();
+  }
+
+  @Override
+  public Vec3d getClientCameraPosVec(final float tickDelta) {
+    return stuckFacing()
+        .map(outward -> getLerpedPos(tickDelta).add(outward.multiply(LIT_FROM)))
+        .orElseGet(() -> super.getClientCameraPosVec(tickDelta));
   }
 
   @Override

@@ -15,7 +15,7 @@ Vanilla has a silent flag on entities. It is saved with the mob, so a server tha
 
 **A sleep dart is a round of the shared guns module.** The tranquilliser pistol is an ordinary gun data file that does no damage. The dart is handled through the module's hit event and Fabric's damage event, so aiming, spread, range, PvP and shields are the ones every other gun has.
 
-**Watchers answer from the awareness module, everyone else from a list of sightings.** Guards, villagers and golems already track who they have noticed. For any other creature, `Unaware` looks ten times a second for who can see a player that carries one of these weapons, and remembers it for 5 seconds. Players who carry none are never looked for.
+**Watchers answer from the awareness module, everyone else from a list of sightings.** Guards, villagers and golems already track who they have noticed. For any other creature, `Unaware` looks ten times a second for who can see a player that carries one of these weapons, and remembers it for 5 seconds. A target that gets out of the wire, watcher or not, counts as having seen its attacker. Players who carry none are never looked for.
 
 **Being held still is an attribute modifier on players.** Vanilla syncs it to the client, so the client stops its own movement and does not fight the server.
 

@@ -38,6 +38,7 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.mob.WardenEntity;
 import net.minecraft.entity.passive.CowEntity;
 import net.minecraft.entity.passive.IronGolemEntity;
+import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -263,6 +264,22 @@ public final class StealthWeaponsGameTest implements FabricGameTest {
         });
   }
 
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 40)
+  public void aSleepingVillagerLetGoIsNotCaughtAgainAtOnce(final TestContext context) {
+    final ServerPlayerEntity attacker = attacker(context, StealthWeapons.fibreWire());
+    final VillagerEntity villager = context.spawnEntity(EntityType.VILLAGER, ATTACKER.south());
+    villager.setAiDisabled(true);
+    turn(villager, BACK_TURNED);
+    villager.sleep(context.getAbsolutePos(ATTACKER.south()));
+    pullWire(attacker, villager);
+    context.assertTrue(attacker.isUsingItem(), "The wire is around the villager's neck");
+    attacker.stopUsingItem();
+    context.assertFalse(attacker.isUsingItem(), "The wire comes loose");
+    pullWire(attacker, villager);
+    context.assertFalse(attacker.isUsingItem(), "The villager knows who is behind it");
+    ConnectedTestPlayer.finish(context, attacker);
+  }
+
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 80)
   public void aTotemSavesAMobFromTheWireAndItKnowsWhoDidIt(final TestContext context) {
     final ServerPlayerEntity attacker = attacker(context, StealthWeapons.fibreWire());
@@ -280,6 +297,23 @@ public final class StealthWeaponsGameTest implements FabricGameTest {
           turn(cow, BACK_TURNED);
           pullWire(attacker, cow);
           context.assertFalse(attacker.isUsingItem(), "The cow knows who is behind it");
+          ConnectedTestPlayer.finish(context, attacker);
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 40)
+  public void aStuckKnifeIsLitFromOutsideTheWall(final TestContext context) {
+    final ServerPlayerEntity attacker = attacker(context, StealthWeapons.throwingKnife());
+    throwAtAWall(context, attacker);
+    context.runAtTick(
+        KNIFE_FLIGHT,
+        () -> {
+          final ThrowingKnifeEntity knife = knives(context).getFirst();
+          context.assertTrue(knife.stuck(), "The knife stays in the wall");
+          context.assertEquals(
+              BlockPos.ofFloored(knife.getClientCameraPosVec(1.0f)),
+              context.getAbsolutePos(WALL.north()),
+              "where the knife takes its light from");
           ConnectedTestPlayer.finish(context, attacker);
         });
   }

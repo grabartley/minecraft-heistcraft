@@ -22,7 +22,7 @@ HeistCraft adds vaults to rob. Six rare structures hold illager treasuries behin
 
 A heist can be planned and shared. Every vault can be robbed unseen, in disguise, or by force, and its inside changes every run. A Blueprint records what a player cases, a Plan Board turns it into a plan for a crew, and crewmates split the take fairly. A thief seen without a mask carries a wanted level home.
 
-A heist is armed too. Heist gear, modern guns with mods built at a Gunsmith's Bench, quiet takedowns, explosives and gore shared with Nightborn open each approach. Beyond the vaults, a tax caravan, a village museum and a minecart bullion run can be robbed, and contracts, reputation and hideout upgrades give a reason to keep robbing. Every heist is defined as data.
+A heist is armed too. Heist gear, modern guns with mods built at a Gunsmith's Bench, quiet takedowns, explosives and gore shared with Nightborn open each approach. Beyond the vaults, a tax caravan, a village museum and a minecart bullion run can be robbed, and contracts, reputation, hideout upgrades and skill trees give a reason to keep robbing. Every heist is defined as data.
 
 The tools of a heist belong to the player too. Locks, keys, and lockpicks work on **every door in the game**, including the plain oak door a player placed long before installing the mod. A single door item fills whatever opening it is placed into, up to five blocks wide and five high, in styles vanilla lacks and with motions vanilla's doors cannot make: sliding aside, rising into the ceiling, lowering into a bridge, opening in halves, or opening by themselves.
 
@@ -57,7 +57,7 @@ Every rule in this document holds to these, and a new rule that breaks one does 
 | Pillar | Always | Never |
 |---|---|---|
 | **Every style is a power fantasy** | Ghost, Con and Loud pay alike (WAYS-9). What only a quiet run reaches is matched by what only a loud run reaches | A reward, a grade or a penalty that says one style is the right one |
-| **Never restricted** | A player can use anything they can hold. Robbing more places widens what a Fence trades | An item its owner is not allowed to use, or a place that has nothing for a player who finds it early (HEIST-79) |
+| **Never restricted** | A player can use anything they can hold. Robbing more places widens what a Fence trades | An item its owner is not allowed to use, gear that needs a skill (TREE-2), or a place that has nothing for a player who finds it early (HEIST-79) |
 | **Amateur to professional** | A crude way works from the start. Later gear adds a cleaner way to do the same thing | Later gear that is only a bigger number, or that makes the crude way stop working |
 | **Tools work like real ones** | A tool does what a real one could, within Minecraft's world. Something for looks is something a thief would want to wear or own | A magic answer to a problem a real tool could solve |
 | **Vanilla, with more** | The mod adds to vanilla. Where a vanilla mechanic does nothing useful it can change, behind a server setting (COMPAT-16) | A vanilla mechanic changed for good |
@@ -96,7 +96,7 @@ The first release is an alpha, and it is the heist from end to end. All six vaul
 
 It ships with the heist around the vault: three ways into every vault, guards who notice a player over time and show it above their heads and on screen, an inside that changes every run, planning with a Blueprint and a Plan Board, crews with roles and fair shares, downing, pickpocketing, watcher eyes, hounds, safes, and a heist summary, and a wanted level that follows a thief home.
 
-It ships with heist gear, modern guns with their ammo, mods and Gunsmith's Bench, stealth weapons, explosives, quiet takedowns and gore, shared with Nightborn through one library. It ships with three more jobs, the tax caravan, the village museum and the minecart bullion run, with village chests that have to be stolen from, with contracts, reputation and hideout upgrades, and with every heist defined as data. Every model, animation and sound it needs ships with it.
+It ships with heist gear, modern guns with their ammo, mods and Gunsmith's Bench, stealth weapons, explosives, quiet takedowns and gore, shared with Nightborn through one library. It ships with three more jobs, the tax caravan, the village museum and the minecart bullion run, with village chests that have to be stolen from, with contracts, reputation, hideout upgrades and three skill trees, and with every heist defined as data. Every model, animation and sound it needs ships with it.
 
 It ships with everything a heist is made of, which a builder can use with no vault in sight: locks and keys on every door, a way through for a player without the key, doors that fill their openings, doors that slide, rise, lower, and open themselves as well as swing, and knocking and doorbells. It is configurable end to end by an operator with no client mod.
 
@@ -174,7 +174,9 @@ An alpha tolerates unpolished. It never tolerates unsafe: nothing in the first r
 | **Sealed vault door** | A vault door in a vault structure, which cannot be broken |
 | **Ward** | The space a job guards. A vault structure's ward keeps out teleporting in (HEIST-6), and a tax caravan's moves with its wagon (JOB-1) |
 | **Heat** | One job's shared alarm level, from 0 to 100 |
-| **Run** | One visit to a structure, ending when the player leaves its ward or dies. A structure rolls its interior, its open side entries, and each player's boxes once per re-arm, and every run until the next re-arm shares that roll, so a player who comes back before then finds the same layout and their boxes already opened. Where a requirement says a structure rolls or a box opens once per run, that roll holds until the next re-arm |
+| **Run** | The time from one re-arm of a structure to the next. A structure rolls its interior, its open side entries and each player's boxes once per run, so every visit in one run finds the same layout, and boxes already opened stay opened. A museum's run ends when it restocks (JOB-7). Each tax caravan, and each trip of a bullion cart, is a run of its own |
+| **Visit** | One player's time inside a job's ward, from entering it to leaving it or dying |
+| **Getaway** | The visit in which a player takes a job's top prize and leaves alive, or for a museum crew, the visit JOB-7 counts as their success |
 | **Run counter** | How many times a structure has re-armed. It starts at 0 and seeds the structure's rolls (ROLL-7) |
 | **Approach** | How a vault is robbed: Ghost (unseen), Con (in disguise) or Loud (by force). Each vault favours one |
 | **Main door** | A vault structure's front entrance |
@@ -212,6 +214,8 @@ An alpha tolerates unpolished. It never tolerates unsafe: nothing in the first r
 | **Contract** | A job with one modifier, taken from a hideout's contract board, that pays a bonus when met |
 | **Grudge** | What one village holds against one player it caught stealing, from 0 to 200, which fades with time and good deeds (5.11) |
 | **Reputation** | A player's standing with the Fence, which only rises, and unlocks the Fence's contacts |
+| **Skill** | Something a player learns with skill points in the Ghost, Con or Loud tree (5.12). A passive needs no key, and a power is used from the power bar |
+| **Skill experience** | What robbing pays toward skill points (TREE-3) |
 | **Hideout upgrade** | A block bought from the Fence that works only inside a hideout |
 | **Stolen emeralds** | Emeralds paid by a deposit box, stamped as stolen, which only a Fence takes |
 | **Fence** | An illager who trades in stolen emeralds, in the way a villager trades. A shady go-between with ties to the Counting Order, feared by villagers and in hiding from the Order |
@@ -251,7 +255,7 @@ A two by one door is a vanilla-sized door, so at the default bounds the mod neve
 
 ## 5. Use Cases
 
-The use cases run in the order a heist meets them: the vault, the way through a lock, and the Fence, then planning, crews, and the wanted level that follows a thief home, then gear, guns, quiet takedowns, the other jobs, and contracts, then locks and keys, then doors, then configuration and advancements.
+The use cases run in the order a heist meets them: the vault, the way through a lock, and the Fence, then planning, crews, and the wanted level that follows a thief home, then gear, guns, quiet takedowns, the other jobs, contracts, and skills, then locks and keys, then doors, then configuration and advancements.
 
 ### 5.1 Rob A Vault
 
@@ -289,7 +293,7 @@ Vaults are on by default. They can be turned off with `vaultsEnabled`, each stru
 |---|---|
 | HEIST-9 | Each structure holds one heat value from 0 to 100, shared by everyone inside |
 | HEIST-10 | Heat bands are quiet from 0, stirring from 25, alarm from 60, and failsafe from 90 |
-| HEIST-11 | Being seen is not a crime. A watcher adds heat only when it sees a crime (AWARE-7). A crime is trespassing in a vault room or barracks, except in disguise as WAYS-4 says, picking a lock, pickpocketing, fighting, firing a gun, throwing an explosive, or looting. A snapped pick or a lock given up adds heat only if seen. Tripwires, sculk noise, loud movement, and unsuppressed shots that are heard (QUIET-2) add heat without a witness. A guard also adds heat for a body, fresh blood, or waking from a takedown (QUIET-6 to QUIET-8), and for a lamp he sees go dark (GUN-14) |
+| HEIST-11 | Being seen is not a crime. A watcher adds heat only when it sees a crime (AWARE-7). A crime is trespassing in a vault room or barracks, except in disguise as WAYS-4 says, picking a lock, pickpocketing, fighting, firing a gun, throwing an explosive, or looting. A snapped pick or a lock given up adds heat only if seen. Tripwires, sculk noise, loud movement, a door kicked in, and unsuppressed shots that are heard (QUIET-2) add heat without a witness. A guard also adds heat for a body, fresh blood, or waking from a takedown (QUIET-6 to QUIET-8), and for a lamp he sees go dark (GUN-14) |
 | HEIST-73 | Killing an NPC adds no heat unless a watcher sees it (AWARE-7), or a guard later finds the body (QUIET-6). Guards attack on sight only once a structure is at stirring or above, and only once their awareness of the player is full (AWARE-7). A struck guard fights back alone, and does not call others who did not see it |
 | HEIST-12 | Heat cools by 1 every 5 seconds while a player is at the structure and it is quiet, or stirring with no Bellringer running, scaled by `heatCooling`. It stops cooling at alarm |
 | HEIST-13 | Heat is shown through bells, the klaxon, lamps, music, enemy behaviour, and the heat panel |
@@ -314,6 +318,7 @@ Each act adds this much heat, scaled by `heatGain`. An act in the first group ad
 | Seen: looting any box after the player's first in that run | 8 |
 | A tripwire | 12 |
 | Sprinting on the ground, unless on wool or carpet or in soft boots | 1 a second |
+| Kicking in a door (5.12) | 10 |
 | Sculk hearing something | 6 |
 | A guard finding a door open that should be shut | 6 |
 
@@ -359,7 +364,7 @@ No watcher reacts the moment it sees something. Each one has its own awareness o
 | HEIST-21 | Fluids from a failsafe stay inside the vault's ward |
 | HEIST-35 | Lava from a failsafe destroys dropped items as lava always does. A world setting, on by default, controls this. Off, items that would burn go to a rescue box at the structure's entrance that only their owner can open |
 | HEIST-22 | A player who disconnects mid-heist returns where they were, and heat stays as it was. A held place stops heat resetting, and does not let it cool |
-| HEIST-78 | The alarm raises the stakes and never means certain death. At alarm or above, only a tripwire and seen looting add heat. Nothing else does, a found body, sprinting, trespassing, sculk and hounds included, so running or shooting the way out never starts the failsafe by itself. Release check: in playtests, a lone player in iron armour, carrying only what a Fence sells at that vault's level (5.3), gets out alive after at least 7 of 10 alarms |
+| HEIST-78 | The alarm raises the stakes and never means certain death. At alarm or above, only a tripwire and seen looting add heat. Nothing else does, a found body, sprinting, trespassing, sculk and hounds included, so running or shooting the way out never starts the failsafe by itself. Release check: in playtests, a lone player in iron armour, carrying only what a Fence sells at that vault's level (5.3) and with no skills learned, gets out alive after at least 7 of 10 alarms |
 | HEIST-79 | Every vault structure gives something to a player who finds it with only starter gear. One locker outside the vault room is always open, and rolls `gameplay/vault_locker` once per player, with no bonus pool (WAYS-8). A notice on a wall outside the vault room, which anyone can read, names the metal of the vault door, the picks, drill or key that open it, and the Fence level or structure each one comes from |
 
 #### Getting In
@@ -380,13 +385,13 @@ Every vault can be robbed three ways: Ghost (unseen), Con (in disguise) and Loud
 |---|---|
 | WAYS-1 | Every vault can be entered, looted and left by each of Ghost, Con and Loud |
 | WAYS-2 | Each vault template holds 2 to 4 side entry sockets. Each run opens `sideEntriesOpen` of them, 2 by default, and one of them is always of the vault's favoured approach. The rest are bricked up with shell for that run |
-| WAYS-3 | A side entry is one of five kinds. A sewer grate opens with a crowbar in 4 seconds. A roof hatch is reached by grappling hook and opens by hand. A vent is a 1 by 1 crawl, 6 to 12 blocks long, taken in the swimming pose. A weak wall opens only to a breaching charge or a sticky bomb, and raises heat to alarm. A staff door opens with a staff key, from a pickpocketed guard (COOP-5) or a forged copy (PLAN-9) |
+| WAYS-3 | A side entry is one of five kinds. A sewer grate opens with a crowbar in 4 seconds. A roof hatch is reached by grappling hook and opens by hand. A vent is a 1 by 1 crawl, 6 to 12 blocks long, taken in the swimming pose. A weak wall opens only to a breaching charge or a sticky bomb, and raises heat to alarm. A staff door opens with a staff key, from a pickpocketed guard (COOP-5) or a forged copy (PLAN-9), and has an iron lock that can be picked |
 | WAYS-4 | A Counting Order uniform is worn in the chest slot, with an armour value of 3. While a player wears one inside a Counting Order structure and their suspicion is below 100, trespassing (HEIST-11) is not a crime |
 | WAYS-5 | A disguised player shows tells to each Counting Order member who can see them (AWARE-2), and each tell fills his awareness of them (AWARE-5): 5 a second while within 4 blocks of him, 10 while they sprint, 15 while they hold a weapon other than a pocket pistol or a concealed gun (5.9), 10 while they carry a loot bag, and 8 while they stand in a vault room or barracks. Rates add up and are scaled by `suspicionGain`, and halved for a run with forged papers (REP-2). Awareness falls as AWARE-8 says. The player's suspicion is the highest awareness any Counting Order member of the structure holds of them, never a Ledger Eye, shown under the heat panel |
 | WAYS-6 | A disguised player's suspicion reaches 100 when any Counting Order member's awareness of them does, from any source in AWARE-4 to AWARE-6 |
 | WAYS-7 | At 100 the player's cover is blown: heat rises to alarm, and their uniform is burned for that structure until it re-arms, so it no longer disguises them there |
 | WAYS-8 | At alarm, each barracks squad leaves its lockers open. A barracks holds 2 to 4 lockers, in the room or, where shutters close it at alarm, in the hall just outside its door. Each rolls the `gameplay/vault_locker` table once per player: 3 to 5 rolls of food, arrows, iron, gold, 2 to 5 stolen emeralds, or a uniform. The first of these a player opens at alarm also rolls the vault's bonus pool (HEIST-31). A structure with no barracks has 2 of these lockers beside the way out that HEIST-19 keeps, which open at alarm too |
-| WAYS-9 | Release check: in playtests, emeralds per minute for Ghost, Con and Loud runs of one vault are within 15% of each other |
+| WAYS-9 | Release check: in playtests, emeralds per minute for Ghost, Con and Loud runs of one vault are within 15% of each other, with no skills learned and again with each run's own tree filled |
 
 Mixing is allowed. A run can start as a con and go loud when cover is blown.
 
@@ -446,7 +451,7 @@ A successful heist should feel great every time, and make the player feel like a
 | REWARD-2 | How well it went is judged on three things: whether the player got all the loot, how many times anyone in the crew was downed or killed, and whether the player found a unique. All the loot means every deposit box and the prize chest. The bonus box (HEIST-31), barracks lockers (WAYS-8) and the crew box (SHARE-4) do not count toward it, and neither do safes, footlockers and pickpocketed items |
 | REWARD-3 | On a success, as the player gets out, a success sound and an animated banner in the top third of the screen play together. The banner shows the result's name and an emblem that draws itself in, and the results table below sets what each outcome adds. A unique found in the run adds its picture beside the emblem and one more second |
 | REWARD-4 | Each approach has its own version of the sound and the banner, equal in length and loudness. Ghost: low strings and a soft bell, with an emblem that forms out of smoke. Con: a light brass line and a card snap, with an emblem stamped like a wax seal. Loud: drums and horns, with an emblem struck in sparks |
-| REWARD-5 | A run counts as Loud once heat reached alarm or the player fired an unsuppressed gun inside. Otherwise it is Con if the player wore a uniform inside in disguise, and Ghost if not |
+| REWARD-5 | A visit counts as Loud once heat was at alarm or above during it, or the player fired an unsuppressed gun in it. Otherwise it is Con if the player wore a uniform inside in disguise, and Ghost if not |
 | REWARD-6 | Four moments each have their own sound and visual, and none is made dull so that another stands out. Opening the vault door: a deep boom, and dust from the frame, over 2 seconds. Opening the prize chest: as UNIQUE-5 says. Getting out: the banner. Seeing the total: the emeralds count up over 2 seconds with a coin sound that climbs in pitch and lands on a final chord (COOP-10) |
 | REWARD-7 | Each player sees and hears the result of their own run. The banner never takes the controls away, never covers the middle third of the screen, and never makes the alarm or an enemy quieter |
 
@@ -473,7 +478,7 @@ The prize chest gives players a reason to rob a structure again.
 
 | Structure | Common | Uncommon | Rare |
 |---|---|---|---|
-| Waystation Strongroom | **Toll Keeper's Cap.** A head item for looks | **Road Warden's Cosh.** A cosh (GUN-13) that knocks out for 180 seconds instead of 120, with 400 durability | **Pocket Watch.** Carried, it shows the time spent in the current run and that vault's time limit (COOP-11) under the heat panel |
+| Waystation Strongroom | **Toll Keeper's Cap.** A head item for looks | **Road Warden's Cosh.** A cosh (GUN-13) that knocks out for 180 seconds instead of 120, with 400 durability | **Pocket Watch.** Carried, it shows the time spent in the current visit and that vault's time limit (COOP-11) under the heat panel |
 | Tidewatch Customs House | **Harbour Master's Coat.** A chest item for looks | **Smuggler's Case.** A loot bag that looks like luggage, so carrying it is no tell for a disguised player (WAYS-5) | **Boarding Hook.** A grappling hook (KIT-5) that reaches 32 blocks instead of 24, with 256 uses |
 | The Old Mint | **Engraver's Loupe.** Held in the other hand while picking, it adds 20% to the pick's hint reach | **Recut Die.** Carried, it strikes the Order's stamp off, so a Fence launders 2 stolen emeralds into 1 instead of 3 | **Gilding Kit.** Fitted to any gun, it plates the metal in gold, the only way to get a gold gun. It takes no mod slot, changes only its looks and comes off again |
 | The Bank | **Banker's Waistcoat.** A chest item for looks | **Diamond Drill Bit.** Carried by the player who places a thermal drill, it cuts the drill's time by a third. 4 uses | **Cashier's Pistol.** A pocket pistol with a suppressor built in, which takes no slot and never wears out |
@@ -515,14 +520,14 @@ These fill the gaps between planning and payout: getting a downed friend out, ne
 | COOP-2 | Guards attack a downed player as any other. A player alone in a ward is never downed |
 | COOP-3 | **Weather and time.** Outdoors, rain makes every heard-at range 75% as far. At night, a guard outdoors sees less far, as AWARE-2 says |
 | COOP-4 | **Shift change.** Guard posts change at in-game dawn and dusk for 30 seconds, while half of them stand empty |
-| COOP-5 | **Pickpocketing.** Sneak within 1.5 blocks of an unaware Counting Order member and hold use for 40 ticks to take one thing. A Turnkey has a staff key half the time. With a wax tablet in the other hand, it takes an impression instead (PLAN-9). Otherwise it rolls `gameplay/pickpocket` once: 1 to 3 stolen emeralds 60% of the time, 4 to 8 gold nuggets 25%, a lockpick 10% and a gold lock 5%. Pickpocketing is a crime (HEIST-11), and draws notice from the victim too if he can see them (AWARE-2) |
+| COOP-5 | **Pickpocketing.** Sneak within 1.5 blocks of an unaware Counting Order member and hold use for 40 ticks to take one thing. A Turnkey has a staff key half the time. With a wax tablet in the other hand, it takes an impression instead (PLAN-9). Otherwise it rolls `gameplay/pickpocket` once: 1 to 3 stolen emeralds 60% of the time, 4 to 8 gold nuggets 25%, a lockpick 10% and a gold lock 5%. Each player can take one thing from each member once per run. Pickpocketing is a crime (HEIST-11), and draws notice from the victim too if he can see them (AWARE-2) |
 | COOP-6 | **Watcher eyes.** A Ledger Eye is a wall block that watches for crimes as AWARE-2 says, sweeping 90° every 4 seconds. A wire kit turns it off in 3 seconds as Engineer or 6 without, and a redstone jammer turns it off while jammed. Breaking one is a crime. It has no recipe and drops nothing |
 | COOP-7 | **Guard hounds.** Bank, Deep Reserve and Black Treasury runs hold 1 to 2 Counting Order hounds. A hound smells a player within 6 blocks through walls and barks, adding 10 noise heat at most once every 5 seconds. Cooked meat thrown near it distracts it for 20 seconds, and a sleep dart puts it to sleep |
 | COOP-8 | **Pings.** A rebindable key, the middle mouse button by default, marks the block or creature the player looks at within 128 blocks for their crew for 10 seconds, at most once a second |
 | COOP-9 | **Safes.** Bank, Deep Reserve and Black Treasury runs hold one combination safe. Its dial has 3 numbers from 0 to 39. Turning it with a stethoscope in the other hand gives a click at each right number. Without one, a thermal drill opens it in 90 seconds and raises heat as it does on a door (HEIST-24). It rolls `gameplay/vault_safe` once per player: 8 to 14 stolen emeralds and 2 rolls of the vault's hardest box table |
-| COOP-10 | **Heist summary.** When a player leaves a ward having taken anything, a vanilla-style screen shows the time inside, the approach (REWARD-5), the result (REWARD-2), any unique found, times downed, kills, knock-outs, boxes opened, emeralds taken, plan bonus, contract bonus and crew cuts. The approach is shown as a style and never as a grade. The total counts up as a moment of its own (REWARD-6). It opens once the success visual has played. Any key closes it |
-| COOP-11 | **Elite challenges.** Each vault has 3: under its time limit (Waystation 6 minutes, Customs House 8, Mint 10, Bank 14, Deep Reserve 16, Black Treasury 20), nobody downed or killed, and all the loot (REWARD-2). Each one met pays 10% more of that run's emeralds. All three in one run grant that vault's elite advancement |
-| COOP-12 | **Records.** The game keeps each player's best time and best take per vault type as statistics, shown on the summary screen |
+| COOP-10 | **Heist summary.** When a player leaves a ward having taken anything, a vanilla-style screen shows the time inside, the approach (REWARD-5), the result (REWARD-2), any unique found, times downed, kills, knock-outs, boxes opened, emeralds taken, plan bonus, contract bonus, crew cuts and skill experience (TREE-14), all for that visit. The approach is shown as a style and never as a grade. The total counts up as a moment of its own (REWARD-6). It opens once the success visual has played. Any key closes it |
+| COOP-11 | **Elite challenges.** Each vault has 3: a getaway under its time limit (Waystation 6 minutes, Customs House 8, Mint 10, Bank 14, Deep Reserve 16, Black Treasury 20), nobody downed or killed, and all the loot (REWARD-2). Each one met pays 10% more of that run's emeralds. All three in one run grant that vault's elite advancement |
+| COOP-12 | **Records.** The game keeps each player's best getaway time, and most stolen emeralds taken in one getaway, per vault type as statistics, shown on the summary screen |
 
 #### Building The Structures
 
@@ -628,7 +633,7 @@ What each level sells is under The Fence's Shelf below. The Fence's contacts and
 | FENCE-3 | A Fence launders stolen emeralds into ordinary ones, 3 for 1, up to 32 ordinary ones between restocks, so a player is never stuck with them |
 | FENCE-4 | A Fence levels by selling goods. They reach Apprentice after sales worth 34 stolen emeralds, which is about two Waystations, and each later level after 60 more. Laundering teaches nothing. `fencePriceScale` scales their prices, not how fast they learn |
 | FENCE-5 | With `vaultsEnabled`, `stolenOnly` or `fenceEnabled` off, stolen emeralds spend anywhere, and a Fence still standing takes both kinds |
-| FENCE-6 | A Fence's offers follow `vaultsEnabled` and `drillEnabled`. With vaults off they drop survey maps, drills, Blueprints and laundering, and keep the rest of their shelf. With `wantedEnabled` off they do not lower wanted levels. With `gunsEnabled` off they sell no guns, ammo or gun mods |
+| FENCE-6 | A Fence's offers follow `vaultsEnabled` and `drillEnabled`. With vaults off they drop survey maps, drills, Blueprints and laundering, and keep the rest of their shelf. With `wantedEnabled` off they do not lower wanted levels. With `skillsEnabled` off they do not make a player forget skills. With `gunsEnabled` off they sell no guns, ammo or gun mods |
 | FENCE-7 | With `vaultsEnabled` and `fenceEnabled` on, `hideoutChance` of newly generated villages hold one hideout, in the village's style, in plains, desert, savanna, snowy, and taiga villages |
 | FENCE-8 | A hideout is reached by a hidden way down from an ordinary building, with a clue above ground. It stays dry and survives a raid |
 | FENCE-9 | A hideout holds one persistent Fence, who never despawns, and their job site block, which has no recipe, sits in the creative tab, and drops nothing when broken |
@@ -640,11 +645,12 @@ What each level sells is under The Fence's Shelf below. The Fence's contacts and
 
 #### The Fence's Shelf
 
-Prices are in stolen emeralds, scaled by `fencePriceScale`. A Fence restocks as a villager does. Between restocks they sell 1 each of soft boots, the signet and a lowered wanted level, 2 each of Steel Picks, Master Picks, thermal drills and each survey map, and 4 of everything else.
+Prices are in stolen emeralds, scaled by `fencePriceScale`. A Fence restocks as a villager does. Between restocks they sell 1 each of soft boots, the signet, a lowered wanted level and forgetting skills, 2 each of Steel Picks, Master Picks, thermal drills and each survey map, and 4 of everything else.
 
 | Fence level | Item | Price |
 |---|---|---|
 | Novice | Lowering a wanted level | 8, 16 or 32, by level (WANTED-5) |
+| Novice | Forgetting every skill, for all points back | 16 (TREE-6) |
 | Novice | Rope cutters | 8 |
 | Novice | Blueprint | 2 |
 | Novice | Survey map to a Customs House | 12 |
@@ -710,7 +716,7 @@ Planning is optional, and a planned run is safer and pays 15% more. A blind run 
 | PLAN-5 | Looking through a spyglass at a Counting Order member for 1 second, with a Blueprint in the other hand, marks him. A marked guard is outlined through walls for every crew member for `markSeconds`, 60 by default, and his patrol route is drawn on the Blueprint |
 | PLAN-6 | A Blueprint goes out of date when its structure re-arms. It then shows "Out of date" and records nothing until it is used to start a new casing, which clears it |
 | PLAN-7 | A Plan Board is crafted from 4 paper, 4 sticks and a map. Placing a cased Blueprint on it opens the plan screen. The crew leader picks the approach, the way in, the way out, a role for each crew member and a gear checklist, then commits the plan. A crew holds one committed plan per structure |
-| PLAN-8 | A run follows its plan when every crew member entered by the planned way in, and, for Ghost, heat never reached alarm, or, for Con, no crew member's cover was blown. A run that follows its plan pays every crew member `planBonus`, 15% by default, on top of their take |
+| PLAN-8 | A heist follows its plan when, on their getaways, every crew member entered by the planned way in, and, for Ghost, heat never reached alarm, or, for Con, no crew member's cover was blown. Visits before that, such as casing, do not count. A heist that follows its plan pays every crew member `planBonus`, 15% by default, on top of their take |
 | PLAN-9 | Prep jobs are optional. Each gives one advantage that lasts until the structure re-arms, listed below |
 
 | Prep job | How | Advantage |
@@ -1213,24 +1219,126 @@ Being inside a museum at night, or fighting there, adds heat and no grudge. Hurt
 
 **Enforcement:** the server owns each job's heat, its route, and each player's roll, which chests belong to a village, and who was caught.
 
-### 5.12 Take A Contract And Build A Name
+### 5.12 Take A Contract, Build A Name And Learn New Skills
 
 **Actor:** the player without the key.
 
-A contract board, reputation and hideout upgrades give a reason to keep robbing.
+A contract board, reputation, hideout upgrades and skill trees give a reason to keep robbing.
 
 | Requirement | Statement |
 |---|---|
 | CONTRACT-1 | Every hideout has a contract board block, which has no recipe, sits in the creative tab and drops nothing when broken. It shows 3 contracts and replaces any that are finished or expired at each in-game dawn |
-| CONTRACT-2 | A contract names one job within 2000 blocks and one modifier: No kills, no Counting Order member dies. Fast, ward entry to exit in under 10 minutes. Clean name, the player's wanted level stays 0. The ledger, bring out the Clerk's ledger, an extra item in that run. Ghost, heat never reaches stirring. Loud, survive the failsafe. A modifier is offered only for a job that can meet it |
+| CONTRACT-2 | A contract names one job within 2000 blocks and one modifier, judged on the player's getaway: No kills, no Counting Order member dies. Fast, a getaway of under 10 minutes. Clean name, the player's wanted level stays 0. The ledger, bring out the Clerk's ledger, an extra item in that run. Ghost, heat never reaches stirring. Loud, survive the failsafe. A modifier is offered only for a job that can meet it |
 | CONTRACT-3 | A finished contract pays 50% of that run's stolen emeralds again, from the Fence, and 3 reputation. A museum and a bullion run pay no stolen emeralds, so their contracts pay 12 and 18. `contractBonus` scales all three |
 | REP-1 | Each player has reputation, starting at 0. Any heist they take a share from gives 1, and a contract gives 3. It never falls |
-| REP-2 | Reputation unlocks contacts at the Fence. At 10, the Forger: a staff key for a named structure without an impression for 12 stolen emeralds, or forged papers for 8, which halve suspicion gain (WAYS-5) for one run. At 25, the Inside Man: for 16, one staff door of a named structure stands unlocked on its next run. At 40, the Armourer: Fence-only mods cost 20% less |
+| REP-2 | Reputation unlocks contacts at the Fence. At 10, the Forger: a staff key for a named structure without an impression for 12 stolen emeralds, or forged papers for 8, which halve suspicion gain (WAYS-5) for one run. At 25, the Inside Man: for 16, one staff door of a named structure stands unlocked until it next re-arms. At 40, the Armourer: Fence-only mods cost 20% less |
 | HIDE-1 | Hideout upgrades are blocks bought from the Fence, which work only inside a hideout. The Gun Rack, 32 stolen emeralds, holds 8 guns and clears their wear each in-game night. The Planning Table, 24, shows every crew member's Blueprints of one structure merged into one map. The Safe House Bed, 20, sets a respawn point, and wanted levels fall twice as fast while its owner sleeps in it |
 
 `contractsEnabled` turns contracts off, and `contractBonus` sets what a finished contract pays.
 
-**Enforcement:** the server owns contracts, whether one was met, and every player's reputation.
+#### Skill Trees
+
+Every job teaches a thief something. A player spends what they learn in three trees, one for each approach: **Ghost**, **Con** and **Loud**. They can fill one tree, mix all three, and in time learn everything.
+
+| Requirement | Statement |
+|---|---|
+| TREE-1 | Each tree has 10 skills and costs 30 skill points to fill. All three are open to every player from the start, and learning from one never closes another |
+| TREE-2 | No item, place, trade, role or plan ever needs a skill. A skill makes the player better at something everyone can already do, or adds a move of its own. No skill is tied to an approach, though one that needs a disguise, or guards, does nothing without them. Where a skill changes a number stated elsewhere in this document, the number stated there is without skills |
+| TREE-3 | Robbing pays skill experience, as the table below says, by the job and never by the approach. A player is paid in full when their heist succeeds (REWARD-1, JOB-7), as they leave the ward. In a vault structure, a player who opened a deposit box and then dies in the ward, or leaves it without the top prize, is paid a quarter. A run pays a player no more than its full amount, so a quarter already paid comes off the rest. A pair of bullion stations pays each player once every `rearmDays`, or once ever at 0, however many carts they rob. A contract's experience is paid with the contract, on top of the run's |
+| TREE-4 | The first skill point costs 200 experience and each one after costs 1% more than the one before, rounded to the nearest whole number. One Waystation pays the first point. Averaged over the six vaults, filling one tree takes about 14 successful heists, and all three about 56. A player whose points, earned and given (TREE-18), are enough for every skill earns no more |
+| TREE-5 | A skill is learned on the skill screen, anywhere and at any time, for its cost in points. It needs the skills named beside it first, each at rank 1 or higher. Ranks are learned in order, and each replaces the one before |
+| TREE-6 | Skills are never lost, on death or otherwise. A Fence makes a player forget every skill and gives back every point spent, for the price in 5.3. This empties the power bar, and cooldowns go on |
+| TREE-7 | A passive needs no key. A power is used from the power bar, which has five slots with a rebindable key each: R, G, V, B and N by default. On the skill screen the player drags a power onto a slot, drags one slot onto another to swap them, and drags a power off to clear its slot. A power on no slot cannot be used. A power just learned goes to the first empty slot from the second on, then to the first slot, and stays off the bar if it is full. While the player holds a gun that is not full, a key shared with reload only reloads (AMMO-3) |
+| TREE-8 | A power costs nothing but its cooldown, and what its row says. It cannot be used while downed, picking a lock, carrying a body, or held still by another player or creature. If it has no target or a condition is not met, it is not used, no cooldown starts, and the action bar says why. Using one is not a crime, a tell or a noise unless its row says so. Effects end on death or disconnecting. Cooldowns run in game time and go on through both |
+| TREE-9 | A power never works on a player. In the skill tables, a guard is a Turnkey, Clerk or Bellringer who is not in a bounty party. A power never works on a Bailiff, the Auditor, a hound or a bounty party unless its row names them, and no Ghost or Con power that acts on guards works on a Bellringer running for his pull. A guard counts as alerted while he is alerted to any player |
+| TREE-10 | A skill that heals, or changes damage dealt or taken, does so only inside a job's ward or while a bounty party hunts the player, and never changes damage between players. A change to how a gun handles, or to how far the player can fall, works anywhere. Gun handling changes only for HeistCraft's guns |
+| TREE-11 | Cuts to the same number from skills, roles, uniques, gun mods and forged papers multiply together, and never take away more than 80% in all. A skill or unique that sets a number to 0 is not held to this |
+| TREE-12 | No skill raises what a job pays |
+| TREE-13 | The skill screen opens with a rebindable key, K by default, and is titled Tricks Of The Trade. It is drawn as a blueprint pinned to a workbench, in the style of the plan screen, and is never a plain menu. Each tree is a band read left to right, Ghost over Con over Loud, with its approach's emblem (REWARD-4). A skill sits one column right of the deepest skill it needs. Its line is drawn in chalk, lights up once the skill is learned, and crosses no skill and no line it is not joined to. Hovering a skill shows its rank, what the next rank does in real numbers, its cost and what it needs. The top of the screen shows free points, points spent, and a bar of experience toward the next point. The power bar sits at the bottom. The points and the power bar stay in place while the trees scroll by mouse wheel, scrollbar or keys, and the screen zooms out as one piece only where it would not fit otherwise |
+| TREE-14 | The heist summary (COOP-10) shows the experience a visit paid, filling its bar. Experience paid on death, or with a contract, shows above the hotbar instead, after the respawn if there is one, as "+50 skill experience" with its own number. A new point plays a short rising chime, `heistcraft:skill_point`, and shows "You learned something" above the hotbar, with the skill screen's key |
+| TREE-15 | Skills, their ranks, costs, needs and places on the screen are data. The server checks TREE-13's layout rules when it starts, and logs any skill that breaks them |
+| TREE-16 | With Nightborn installed, one key opens one skill screen with a tab for each mod the player has a tree in. The power bar has a page of five slots for each mod, on the same five keys, and a rebindable key, full stop by default, turns the page. Experience, points and skills stay separate, and neither mod's skills change the other's |
+| TREE-17 | `skillsEnabled` off, no skill works, no experience is paid, and the skill key says "Skills are off in this world". What a player has learned is kept for when it is turned on again. `skillXpScale` scales all experience paid |
+| TREE-18 | `/heistcraft skills points <player> <amount>` gives a player points, which do not raise the cost of the next one, and `/heistcraft skills reset <player>` makes them forget every skill at no cost. Both need operator permission level 2 |
+
+| Job | Skill experience |
+|---|---|
+| Waystation Strongroom | 200 |
+| Tidewatch Customs House | 300 |
+| The Old Mint | 400 |
+| The Bank | 600 |
+| The Deep Reserve | 700 |
+| The Black Treasury | 900 |
+| Tax caravan | 100 |
+| Village museum, minecart bullion run | 200 |
+| A finished contract | 150 |
+
+**Ghost.** Nobody ever knows the player was there.
+
+| Skill | Kind | Cost by rank | Needs | Cooldown | What it does |
+|---|---|---|---|---|---|
+| Light Feet | Passive | 1, 1, 2 | None | | Sprinting adds 25%, 50%, then 75% less heat, and the player falls 1, 2, then 3 blocks further before taking damage |
+| Low Profile | Passive | 1, 1, 2 | Light Feet | | A sneaking player is seen from 7, 6, then 5 blocks instead of 8 (AWARE-2) |
+| Soft Touch | Passive | 1, 1, 2 | Light Feet | | Strain builds 10%, 20%, then 30% slower while picking a lock. With the minigame off, picking takes that much less time |
+| Whistle | Power | 2 | Light Feet | 15 s | The nearest guard within 16 blocks who is not alerted, and has not answered a whistle in the last 60 seconds, walks to where the player stood, looks around for 5 seconds, then goes back to his post |
+| Quick Crouch | Passive | 1, 1 | Low Profile | | The player sneaks at 45%, then 60% of walking speed instead of 30%. Swift Sneak adds to it, up to walking speed |
+| Listen | Power | 2 | Low Profile | 45 s | For 10 seconds the player hears so well that every Counting Order member and hound, a Bailiff, the Auditor and bounty parties included, within 20 blocks who moved, spoke or attacked in the last 2 seconds is outlined through walls. Sprinting ends it |
+| Slip Away | Power | 2 | Low Profile | 60 s | Only while no watcher can see the player. Every guard within 24 blocks who is alerted to them or searching for them loses the trail: he searches the spot where he last saw them once (AWARE-9), then goes back to his post. His awareness drops to 50 at once and falls from there. A Ledger Eye's drops to 0. A structure's heat stays as it is |
+| Dead Weight | Passive | 1, 2 | Whistle | | Rank 1 carries a body at 80% speed instead of 60%. Rank 2 carries one at full walking speed, and a guard the player drops with a cosh or fibre wire while sneaking falls into their arms, already carried and with no sound |
+| Blind Spot | Power | 4 | Slip Away and Dead Weight | 300 s | For 12 seconds every watcher's sight range to the player, a Bailiff's and the Auditor's included, is 4 blocks, as one more of the ranges in AWARE-2. It ends if the player hurts anything, fires a gun or throws an explosive |
+| Long Night | Passive | 3 | Blind Spot | | A creature the player knocks out or puts to sleep stays down 50% longer, and Ghost cooldowns are 20% shorter |
+
+**Con.** The player walks in the front door and nobody says a word.
+
+| Skill | Kind | Cost by rank | Needs | Cooldown | What it does |
+|---|---|---|---|---|---|
+| Straight Face | Passive | 1, 1, 2 | None | | Every tell (WAYS-5) fills awareness 15%, 30%, then 45% slower |
+| Easy Stride | Passive | 1, 1 | Straight Face | | Sprinting in disguise is a tell of 5 a second instead of 10, then none. It still makes noise |
+| Light Fingers | Passive | 1, 1, 2 | Straight Face | | Pickpocketing takes 32, 24, then 16 ticks instead of 40, and a key impression 2.5, 2, then 1.5 seconds instead of 3. At rank 3 pickpocketing a Turnkey gives a staff key as well as a roll of `gameplay/pickpocket` (COOP-5) |
+| Smooth Talk | Power | 2 | Straight Face | 45 s | In disguise, on a guard the player looks at within 4 blocks who is not alerted. He and every other guard within 6 blocks of him who is not alerted loses all awareness of them, and for 20 seconds nothing they do is a tell to those guards |
+| Grease A Palm | Power | 2 | Light Fingers | 60 s | In disguise or not, on a guard the player looks at within 3 blocks who is not alerted. It costs 3 stolen emeralds. For 45 seconds he looks the other way: his awareness of the player stays at 0, and he does nothing about a body, blood, a dark lamp or an open door he sees. It ends if the player hurts him, or he hears an unsuppressed shot |
+| Belongs Here | Passive | 2, 2 | Easy Stride | | Standing in a vault room or barracks in disguise is a tell of 4 a second instead of 8, then none |
+| Give An Order | Power | 2 | Smooth Talk | 45 s | In disguise, the player looks at a Turnkey or Clerk within 8 blocks who is not alerted and uses it, then uses it again within 10 seconds on a block within 24. He walks as near to it as he can get, stays for 20 seconds, then goes back to his post. Without the second use, nothing happens and no cooldown starts |
+| Quick Change | Power | 3 | Give An Order | None | Once per run, in a structure where a uniform is a disguise (WAYS-4), and only while no watcher can see the player. The player spends 2 seconds turning out a uniform they wear or carry, and taking damage stops it, leaving it unused. The uniform is then worn, and disguises them in that structure even if one was burned there (WAYS-7). Every guard and Ledger Eye there loses all awareness of them. So does a Bailiff, who goes back to his post, even at alarm, until he is alerted to them again |
+| Surprise Inspection | Power | 4 | Belongs Here and Quick Change | 300 s | In disguise, at quiet or stirring heat. Every guard within 16 blocks who is not alerted stops, turns to the nearest wall and stands to attention for 20 seconds, seeing nothing. It ends for a guard who is hurt, and for all of them if one hears an unsuppressed shot |
+| Nothing To See | Passive | 3 | Surprise Inspection | | The first time in each run that the player's cover is blown, heat rises to stirring instead of alarm, unless it is already higher. Con cooldowns are 20% shorter |
+
+**Loud.** The player is the hero of an action film.
+
+| Skill | Kind | Cost by rank | Needs | Cooldown | What it does |
+|---|---|---|---|---|---|
+| Grit | Passive | 1, 1, 2 | None | | The player takes 10%, 20%, then 30% less damage, from anything vanilla's Resistance effect helps against |
+| Fast Hands | Passive | 1, 1, 2 | Grit | | Reloads take 10%, 20%, then 30% less time, and recoil is cut by the same |
+| Kick It In | Power | 2 | Grit | 15 s | Kicks open a shut door that swings on hinges, within 2 blocks, with no lock or a gold or copper one. The lock stays on the door, unlocked. Counting Order members, a Bailiff and hounds included, and hostile mobs within 2 blocks behind the door take 4 damage, are thrown back 3 blocks and cannot act for 2 seconds. It is a crime as picking a lock is, adds heat as the table in 5.1 says, and sets off an alarmed lock. It never opens a vault door, a staff door, a door that a hand could not open with its lock off (DOOR-3), or a locked door with `lockpickingEnabled` off |
+| Heavy Lifter | Passive | 1, 2 | Grit | | A loot bag's two slowdowns (SHARE-6) are 5% and 15% instead of 10% and 25%, then none and 10%. At rank 2 the player can sprint at any weight |
+| Adrenaline | Power | 2 | Grit | 45 s | Heals 6 health over 4 seconds, and gives Speed I for 8 |
+| Drill Hand | Passive | 1, 1, 2 | Kick It In | | A thermal drill the player places takes 10%, 20%, then 30% less time, on a door or a safe |
+| First Through The Door | Passive | 2 | Kick It In | | Inside a ward, for 5 seconds after the player opens a locked door with a lockpick, drill, kick, Skeleton Key, explosive or breaching shell, or blows open a weak wall, their guns deal 25% more damage, and aim time and sprint to fire time are halved |
+| Heads Down | Power | 2 | Fast Hands | 60 s | For 8 seconds, a guard hit by the player's shots, or passed by one within 3 blocks, ducks for 2 seconds. A ducking guard does not move, attack or ring a bell. After ducking, a guard cannot be made to duck again for 2 seconds |
+| Showdown | Power | 4 | Heads Down and First Through The Door | 300 s | For 12 seconds reloads take half the time, hip shots use the gun's aimed spread, and the player takes 25% less damage. Each Counting Order member they kill or knock out adds 1 second, up to 20 in all |
+| Last One Standing | Passive | 3 | Showdown | | Once per run, inside a ward, damage that would down or kill the player leaves them at 4 health instead, and nothing hurts them for 2 seconds. It does not stop damage from another player, the void or `/kill`, in either part. It comes before a totem of undying, and does not count as being downed. Loud cooldowns are 20% shorter |
+
+Each power's clip plays alongside the effect and never delays it, except Quick Change, whose clip is the change itself. The user sees their arms in first person, and everyone else sees the whole body.
+
+| Power | What everyone sees and hears | What only the user sees and hears |
+|---|---|---|
+| Whistle | Two fingers to the mouth, and a low two-note whistle heard for 16 blocks | A ripple on the ground where the guard will go |
+| Listen | A hand cupped to the ear | The world's other sounds drop to half, and each outlined guard's footsteps are heard clearly |
+| Slip Away | The player ducks a shoulder and turns. No sound | A soft breath out, and each marker that clears drains away |
+| Blind Spot | The player drops low, arms in. No sound | The screen's edges darken, with a slow heartbeat until it ends |
+| Smooth Talk | An open-handed shrug, and the guard's short grunt of agreement | His marker drains away |
+| Grease A Palm | A coin passed low from hand to hand, with a clink heard for 4 blocks | A small coin over the guard until it wears off |
+| Give An Order | A pointed finger, a finger snap, and the guard's reply | An outline on the chosen guard, then on the chosen block |
+| Quick Change | A coat turned and pulled on, with cloth sounds heard for 4 blocks | A ring that fills round the crosshair over the 2 seconds |
+| Surprise Inspection | A clap, a stiff salute, and boots stamping together | A small clock beside the power bar |
+| Kick It In | A boot to the door and a deep wooden or metal slam, heard for 24 blocks | A short camera shake (FEEL-5) |
+| Adrenaline | A fist to the chest and a sharp breath | Three quick heartbeats, and the screen's edges warm for a moment |
+| Heads Down | A braced, leaning stance. Ducking guards cover their heads and shout | A crack on each shot that makes a guard duck |
+| Showdown | A roll of the shoulders and a drum hit heard for 16 blocks | Low drums until it ends, with a beat for each second added |
+
+**Not supported:** a class a player must choose; powers used on players; Counting Order members with skills; experience for doors, picking, kills or trades.
+
+**Enforcement:** the server owns contracts, whether one was met, and every player's reputation. It also owns experience, points, skills, cooldowns and every power's effect. A client asks to learn a skill, fill a slot or use a power, and the server checks it.
 
 ### 5.13 Lock A Door And Carry The Key
 
@@ -1862,7 +1970,7 @@ An operator on a headless box, over SSH, with no client mod installed, changes a
 | CFG-5 | Out-of-range values are clamped on load, so a bad edit never prevents a server starting |
 | CFG-6 | A minimum above its maximum is reconciled downward on load, logged, and written back |
 | CFG-7 | The command path rejects an invalid value with a clear message rather than silently clamping it |
-| CFG-8 | Every mutating configuration command node requires operator permission level 2. The crew commands change no configuration, and CREW-2 sets their level |
+| CFG-8 | Every mutating configuration command node requires operator permission level 2. The crew commands change no configuration, and CREW-2 sets their level. The skill commands need level 2 too (TREE-18) |
 | CFG-9 | A status command reports current values in readable form |
 | CFG-10 | Changes take effect without a restart |
 | CFG-11 | Changes persist across restart |
@@ -1982,10 +2090,12 @@ Every feature below has one settings section, following the same shape: one type
 | `jobs` | `grudgeFadePerDay` | 20 | 1 to 200 |
 | `jobs` | `contractsEnabled` | On | |
 | `jobs` | `contractBonus` | 50% | 0 to 200% |
+| `skills` | `skillsEnabled` | On | |
+| `skills` | `skillXpScale` | 100% | 10 to 500% |
 
 | Requirement | Statement |
 |---|---|
-| CFG-14 | Every on or off choice, number, chance, duration, and radius in a feature's rules is an option, with the default this document states. Structure layouts and advancement criteria are data, changed by a data pack. The heat and pay tables in 5.1, the HEIST, AWARE, REWARD, UNIQUE, WAYS, PLAN, CREW, SHARE, WANTED, ROLL, COOP, FENCE, KIT, GUN, BOOM, AMMO, MOD, BENCH, QUIET, GORE, JOB, VILLAGE, CONTRACT, REP, and HIDE requirements with their tables, the Fence's Shelf table and its vault box chances, and a Muscle's drill range in HEIST-24, are the exception: only the options in the `heists`, `wanted`, `guns`, `gore`, and `jobs` sections, and the existing options they name, are settings, and every other number in them is a fixed design value. A gun's stats are the defaults in its data file, and a job's facts are in its heist definition (SCALE-1), both data a pack can change |
+| CFG-14 | Every on or off choice, number, chance, duration, and radius in a feature's rules is an option, with the default this document states. Structure layouts and advancement criteria are data, changed by a data pack. The heat and pay tables in 5.1, the HEIST, AWARE, REWARD, UNIQUE, WAYS, PLAN, CREW, SHARE, WANTED, ROLL, COOP, FENCE, KIT, GUN, BOOM, AMMO, MOD, BENCH, QUIET, GORE, JOB, VILLAGE, CONTRACT, REP, HIDE, and TREE requirements with their tables, the Fence's Shelf table and its vault box chances, and a Muscle's drill range in HEIST-24, are the exception: only the options in the `heists`, `wanted`, `guns`, `gore`, `jobs`, and `skills` sections, and the existing options they name, are settings, and every other number in them is a fixed design value. A gun's stats are the defaults in its data file, and a job's facts are in its heist definition (SCALE-1), both data a pack can change |
 | CFG-15 | Each feature has one settings section, and adding a section takes no change to the command tree or the screen beyond naming it |
 | CFG-16 | Every option has a label and a tooltip, shown on the screen and in the command's feedback |
 | CFG-17 | An option that picks a metal is a choice from the five metal tiers, in both the command and the screen |
@@ -2081,6 +2191,8 @@ Vault advancements are hidden, and form their own branch from the root. Casing T
 | Quiet As A Mouse | Sculk door | Robbing a Deep Reserve at quiet heat | Challenge |
 | Tax Evasion | Sovereign Key | Defeating the Auditor | Challenge |
 | Home Sweet Vault | Deed | Retiring a structure with a Deed | Goal |
+| Tricks Of The Trade | Stethoscope | Learning a first skill | Task |
+| Master Of The Craft | Whisper Pick | Learning every skill in one tree, at every rank | Challenge |
 
 Each vault also has a hidden elite advancement, earned by meeting all three of its elite challenges in one run (COOP-11). It follows Casing The Joint.
 
@@ -2112,7 +2224,7 @@ A player reads the Crew's Notebook to learn how to do anything in the mod. It is
 |---|---|
 | GUIDE-1 | The guide is one book, the Crew's Notebook, built on Patchouli through the shared `journal` module (LINK-8). Its cover, pages and fonts are in the mod's style |
 | GUIDE-2 | Every player is given one the first time they join a world with the mod. It is also crafted at a crafting table from a book and an iron nugget, shapeless, and a Fence sells it at Novice (5.3) |
-| GUIDE-3 | It covers every mechanic in this document: doors and their styles, locks, keys and keyrings, picking and the minigame, alarms and knocking, the Locksmith, vaults and heat, the three ways in, guards and awareness, crews and fair loot, planning, the Fence and laundering, wanted levels, contracts and reputation, the other jobs, stealing from villages and making up for it, gear, guns and controls, ammo, mods, the bench, explosives, stealth weapons and gore |
+| GUIDE-3 | It covers every mechanic in this document: doors and their styles, locks, keys and keyrings, picking and the minigame, alarms and knocking, the Locksmith, vaults and heat, the three ways in, guards and awareness, crews and fair loot, planning, the Fence and laundering, wanted levels, contracts and reputation, skills and powers, the other jobs, stealing from villages and making up for it, gear, guns and controls, ammo, mods, the bench, explosives, stealth weapons and gore |
 | GUIDE-4 | An entry about something the player has not met yet stays hidden until the advancement behind it is earned. Controls, doors, locks and guns are open from the start |
 | GUIDE-5 | It is written by people who live in the world: a notebook added to by several crews, in a heist voice, with notes in the margin, warnings underlined and lines struck out. It names controls by the player's own keys and never speaks of players, settings or mods |
 | GUIDE-6 | Most entries carry a pencil sketch on the page after their first, drawn from the mod's own models in a blueprint and graphite style, as Nightborn's plates are drawn from its models (its GUIDE-6) |
@@ -2124,7 +2236,7 @@ A player reads the Crew's Notebook to learn how to do anything in the mod. It is
 
 ## 6. Permissions
 
-HeistCraft has no ownership model and no permission system for doors. Access to a locked door is proven by an item, and the only permission concept in the mod is operator permission over configuration. The crew commands have one rule of their own: only a crew's leader invites and kicks (CREW-2).
+HeistCraft has no ownership model and no permission system for doors. Access to a locked door is proven by an item, and the only permission concept in the mod is operator permission, over configuration and the skill commands (TREE-18). The crew commands have one rule of their own: only a crew's leader invites and kicks (CREW-2).
 
 **The adversary is a modified client.** Every rule that matters is decided on the server. Hiding a control, greying out a field, or omitting a screen is never the enforcement of a rule.
 
@@ -2136,7 +2248,7 @@ HeistCraft has no ownership model and no permission system for doors. Access to 
 | Open a locked door | No, rattles | No, rattles | No, rattles | No, rattles |
 | Lock or unlock a door | No | Yes, matching UUID | No | No, unless holding a matching key |
 | Apply a lock to a door without a built-in lock | Yes, holding a lock | Yes | Yes | Yes |
-| Unlock without a key | No | n/a | Yes, unless netherite | No, unless holding a lockpick |
+| Unlock without a key | No, except a gold or copper lock with Kick It In (5.12) | n/a | Yes, unless netherite | As any player, or as a lockpick holder while holding one |
 | Break a door and recover its lock or built-in id | Yes, except a sealed vault door | Yes, except a sealed vault door | Yes, except a sealed vault door | Yes, except a sealed vault door |
 | Knock, and ring a doorbell | Yes | Yes | Yes | Yes |
 | Operate a keyhole switch | No | Yes, matching UUID | Yes, by picking, unless netherite | No, unless holding a matching key |
@@ -2146,6 +2258,8 @@ HeistCraft has no ownership model and no permission system for doors. Access to 
 | Pull a Gate Lever | Yes | Yes | Yes | Yes |
 | Create, join, leave, or list a crew | Yes | Yes | Yes | Yes |
 | Invite to or kick from a crew they lead | Yes | Yes | Yes | Yes |
+| Learn a skill, fill their power bar, and use a power they learned | Yes | Yes | Yes | Yes |
+| Give a player skill points, or make them forget for free | No | No | No | Yes, level 2 |
 | Hurt another player with a gun, stealth weapon, or explosive | Only with the server's PvP on | Only with the server's PvP on | Only with the server's PvP on | Only with the server's PvP on |
 | Read configuration | Yes | Yes | Yes | Yes |
 | Change configuration | No | No | No | Yes, level 2 |
@@ -2154,15 +2268,15 @@ Operator permission carries no authority over locks. An operator holds no master
 
 | Requirement | Statement |
 |---|---|
-| PERM-1 | Access to a lock is proven by holding a matching key, and by nothing else. A sealed vault door has its own ways in: HEIST-23, HEIST-24, HEIST-26, and HEIST-36 |
+| PERM-1 | Access to a lock is proven by holding a matching key, and by nothing else. PERM-7 lists the ways past a lock without one. A sealed vault door has its own ways in: HEIST-23, HEIST-24, HEIST-26, and HEIST-36 |
 | PERM-2 | There is no ownership, no trust list, and no permission model for doors |
-| PERM-3 | Operator permission governs configuration only, and grants no privileged access to any lock |
+| PERM-3 | Operator permission governs configuration and the skill commands (TREE-18) only, and grants no privileged access to any lock |
 | PERM-4 | Every mutating configuration path requires operator permission level 2, whether reached from a command or from a screen |
 | PERM-5 | Every access decision is made on the server against server-held state |
 | PERM-6 | A client is never trusted to report which items it holds, whether it solved a pick, or what a configuration value is |
-| PERM-7 | A lock on a door nobody holds a key for is administered by nobody. It is opened by picking it, by breaking the door, or, for a fitted lock, by breaking the lock with a breaching shell (LOCK-20), except on a sealed vault door |
+| PERM-7 | A lock on a door nobody holds a key for is administered by nobody. It is opened by picking it, by Kick It In if the lock is gold or copper (5.12), by breaking the door, or, for a fitted lock, by breaking the lock with a breaching shell (LOCK-20), except on a sealed vault door |
 | PERM-8 | Any player holding a lock may apply it to any door that takes one, including one they did not place. Because there is no ownership, the mod does not distinguish the two |
-| PERM-9 | The counterplay to an unwanted lock is the counterplay to any lock: pick it, break the door and take the lock, or the door itself for a built-in lock, or break a fitted lock with a breaching shell (5.8). A sealed vault door cannot be broken |
+| PERM-9 | The counterplay to an unwanted lock is the counterplay to any lock: the ways past it in PERM-7. Breaking the door gives the lock, or the door itself for a built-in lock. A sealed vault door cannot be broken |
 
 ## 7. Client And Server
 
@@ -2189,6 +2303,7 @@ Operator permission carries no authority over locks. An operator holds no master
 | Suspicion, casing, plans, crews, roles, shares, wanted levels, and each run's interior | Draws the suspicion reading, the Blueprint map, the plan screen, pings, the wanted bells, and the heist summary from what it is sent |
 | Every shot, hit, jam, reload, explosion, fitted mod, and limb roll, every bench recipe, and every structure repair | Draws the gun, its pose and mods, the view kick, zoom, sway and crosshair spread, shots, smoke, muzzle flash, casings, impacts, hit marks, shake, the ammo counter, and gore at its `goreLevel`, and sends when it starts and stops aiming |
 | Each job's route and heat, who owns a village's chests, every grudge, contracts, and reputation | Draws the contract board and the Fence's contacts from what it is sent |
+| Skill experience, points, skills, cooldowns, and what every power does | Draws the skill screen, the power bar and each power's cues, and sends what the player asks to learn, slot or use |
 
 | Requirement | Statement |
 |---|---|
@@ -2223,6 +2338,7 @@ Concurrency exists whatever the player count. A hopper and a hand-opened contain
 | PLAYER-1 | A picking attempt belongs to one player and does not survive their disconnection |
 | PLAYER-2 | Client state is per installation, stored in the client's configuration directory, and never sent anywhere |
 | PLAYER-3 | Refusal and rattle messages are delivered to the acting player. The rattle is a door sound, so everyone nearby hears it, as they do knocks and chimes. The sound stays private only for a refused second lock or a lock refused because locks are off |
+| PLAYER-4 | A player's skill experience, points, skills, cooldowns and power bar are synced only to them. Other players see a power's clip and hear its sounds, and nothing else |
 
 ## 8. Non-Functional Requirements
 
@@ -2284,6 +2400,7 @@ Rows are what must survive; columns are the ways a world can interrupt it.
 | Whether a chest belongs to a village | Survives | Survives | Survives | Unaffected |
 | A village's grudge against a player, and what they can still give back | Survives, and keeps counting down | Survives | Survives | Survives |
 | The uniques a player has found, their unique chance for each kind of structure, and the structures they have robbed | Unaffected | Survives | Survives | Survives |
+| A player's skill experience, points, skills, power bar and cooldowns | Unaffected | Survives | Survives | Survives |
 | A player's reputation, and a hideout's contracts | Unaffected | Survives | Survives | Survives |
 | A gun's rounds, wear, and fitted mods | Survives, on the item | Survives, on the item | Survives, on the item | Stays on the item wherever it goes |
 | A body in a ward, until its structure re-arms | Survives | Survives | Survives | Unaffected |
@@ -2338,7 +2455,7 @@ Rows are what must survive; columns are the ways a world can interrupt it.
 
 ### Compatibility With Nightborn
 
-Guns, gore and awareness are written once, in the shared library repo, `grabartley/minecraft-shared`, and each mod nests the modules it uses inside its own jar. No separate library mod is published.
+Guns, gore, awareness and skill trees are written once, in the shared library repo, `grabartley/minecraft-shared`, and each mod nests the modules it uses inside its own jar. No separate library mod is published.
 
 | Requirement | Statement |
 |---|---|
@@ -2350,6 +2467,7 @@ Guns, gore and awareness are written once, in the shared library repo, `grabartl
 | LINK-8 | The shared `journal` module holds the Patchouli guidebook plumbing both mods use: giving a book, hiding an entry until its advancement is earned, live pages, and the plate style. It moves out of Nightborn, which keeps its two journals as content on it. HeistCraft's notebook (5.36) is content on it too |
 | LINK-9 | The shared `animation` module plays player clips in first and third person, blends them, and syncs them to other clients. It moves out of Nightborn, whose player clips become content on it. Guns, explosives and gear in both mods use it |
 | LINK-10 | The shared `menus` module holds the scrolling list of items the Gunsmith's Bench shows beside its output (BENCH-3), and the output slot itself. Volley's fletching station has both too |
+| LINK-11 | The shared `skills` module holds what both mods' skill trees do: experience and points, ranks and costs, needs, skills as data, the skill screen and its layout checks, the power bar and its pages, power keys, cooldowns, and a power's clip, sound and cue. It moves out of Nightborn, whose trees, saved data, default keys and balance stay as they are. Blood costs, stages, ranks, choosing bloodlines and paths, and mobs that use powers stay in Nightborn, on hooks the module provides. HeistCraft's three trees are content on it (5.12) |
 | LINK-7 | The shared `awareness` module holds the per-watcher, per-player awareness value and its four states, its sync to the client, the marker and wedge drawing, their sounds, and their client options. Each mod supplies its own watchers and what draws their notice, as HeistCraft does in AWARE-1 to AWARE-11 |
 
 ### Heists As Data
@@ -2358,7 +2476,7 @@ A new heist should be data, not code. This extends HEIST-77 to every job.
 
 | Requirement | Statement |
 |---|---|
-| SCALE-1 | Every job, the six vaults and the three new jobs, is one heist definition in `heistcraft:heists/<job>.json`: its structure or spawn rule, favoured approach, side entry sockets, room pools, guard roster and loot tables, and for a vault its failsafe, elite challenge time and Fence level. Code reads these files and holds no per-job facts |
+| SCALE-1 | Every job, the six vaults and the three new jobs, is one heist definition in `heistcraft:heists/<job>.json`: its structure or spawn rule, favoured approach, side entry sockets, room pools, guard roster, loot tables and skill experience, 200 if it gives none, and for a vault its failsafe, elite challenge time and Fence level. Code reads these files and holds no per-job facts |
 | SCALE-2 | A data pack can add a heist with a new definition, templates and loot tables, and no code |
 | SCALE-3 | Prep jobs, contract modifiers, gear, guns and mods are data too, so a data pack or another mod can add them |
 
@@ -2379,6 +2497,7 @@ Every model and animation is authored in the bbmodel MCP, to the same bar as the
 | ART-9 | Every other action the player takes with the mod has a player clip in first and third person: prying with the crowbar, cutting and smashing glass, firing and riding the grappling hook, planting a breaching charge, throwing knives, noisemakers and caltrops, swinging the cosh, the fibre wire from the attacker's side, pickpocketing, carrying a knocked-out body, oiling a gun, picking a lock, ringing a doorbell and knocking, and working at the Gunsmith's Bench |
 | ART-10 | Player clips blend in and out over 2 to 4 ticks and never snap. They are drawn through the shared `animation` module (LINK-9), and every clip is data, so a resource pack can change it |
 | ART-11 | The prize chest has its own model, its opening clips (UNIQUE-5), and a light for an ordinary prize and for a unique. The success sounds and visuals for each approach and result (REWARD-3, REWARD-4), the loot screen, and the first find sound and notice (UNIQUE-6) are the mod's own, made as one set |
+| ART-13 | Every power has the player clip, the sounds and the cue that 5.12 lists for it. Every skill, passive or power, has its own icon. Guards have clips for looking around, taking a coin, taking an order, standing to attention at a wall, ducking, and being thrown by a door. The skill screen, its point graphic and the experience bar are the mod's own art |
 | ART-12 | Every unique has its own model or sprite, and looks like something special at a glance |
 
 ## 9. Release Criteria

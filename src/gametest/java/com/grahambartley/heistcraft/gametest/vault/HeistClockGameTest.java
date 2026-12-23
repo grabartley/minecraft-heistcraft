@@ -26,7 +26,9 @@ import com.grahambartley.heistcraft.vault.twin.TwinKeyholes;
 import com.mojang.authlib.GameProfile;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicBoolean;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.block.BlockState;
 import net.minecraft.block.WallMountedBlock;
 import net.minecraft.block.enums.BlockFace;
 import net.minecraft.item.ItemStack;
@@ -40,8 +42,11 @@ import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.World;
+import net.minecraft.world.explosion.Explosion;
+import net.minecraft.world.explosion.ExplosionBehavior;
 
 public final class HeistClockGameTest implements FabricGameTest {
 
@@ -182,6 +187,40 @@ public final class HeistClockGameTest implements FabricGameTest {
 
     context.assertTrue(context.getBlockState(LOCKED_DOOR).isAir(), "The door should blow open");
     assertRunning(context, rig, player, "Blowing a locked door open");
+    rig.finish(player);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aBlastSetOffByAnotherDoesNotTakeTheCredit(final TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerPlayerEntity player = survivor(context, GUARD_POST).player();
+    lockedDoor(context);
+    final ServerWorld world = context.getWorld();
+    final Vec3d at = Vec3d.ofCenter(context.getAbsolutePos(LOCKED_DOOR));
+    final AtomicBoolean another = new AtomicBoolean();
+    final ExplosionBehavior setsOffAnother =
+        new ExplosionBehavior() {
+          @Override
+          public boolean canDestroyBlock(
+              final Explosion explosion,
+              final BlockView view,
+              final BlockPos pos,
+              final BlockState state,
+              final float power) {
+            if (another.compareAndSet(false, true)) {
+              world.createExplosion(
+                  null, at.x, at.y + BLAST * 4, at.z, 0.0f, World.ExplosionSourceType.NONE);
+            }
+            return true;
+          }
+        };
+
+    world.createExplosion(
+        player, null, setsOffAnother, at, BLAST, false, World.ExplosionSourceType.TNT);
+
+    context.assertTrue(context.getBlockState(LOCKED_DOOR).isAir(), "The door should blow open");
+    context.assertTrue(another.get(), "The second blast should go off inside the first");
+    assertRunning(context, rig, player, "Setting off the first blast");
     rig.finish(player);
   }
 

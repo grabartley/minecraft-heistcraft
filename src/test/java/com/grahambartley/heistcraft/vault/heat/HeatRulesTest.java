@@ -55,12 +55,24 @@ class HeatRulesTest {
   }
 
   @ParameterizedTest
-  @CsvSource({"true,0,100,true", "false,0,100,false", "false,101,100,true", "false,100,100,false"})
-  @DisplayName("a hold counts as inside until it runs out, and being there always counts")
+  @CsvSource({
+    "true,0,100,false,true",
+    "false,0,100,false,false",
+    "false,101,100,false,true",
+    "false,100,100,false,false",
+    "false,101,100,true,false",
+    "true,101,100,true,true"
+  })
+  @DisplayName(
+      "a hold counts as inside until it runs out or a re-arm is due, and being there always counts")
   void countsAsInside(
-      final boolean present, final long heldUntil, final long now, final boolean expected) {
+      final boolean present,
+      final long heldUntil,
+      final long now,
+      final boolean rearmDue,
+      final boolean expected) {
     final Map<UUID, Long> holds = heldUntil == 0L ? Map.of() : Map.of(new UUID(0L, 1L), heldUntil);
-    assertEquals(expected, HeatRules.countsAsInside(present, holds, now));
+    assertEquals(expected, HeatRules.countsAsInside(present, holds, now, rearmDue));
   }
 
   @ParameterizedTest

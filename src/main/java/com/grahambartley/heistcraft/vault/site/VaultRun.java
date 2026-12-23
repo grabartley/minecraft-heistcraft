@@ -174,7 +174,7 @@ public record VaultRun(
         edit -> {
           edit.heat = updatedHeat;
           edit.band = updatedBand;
-          if (updatedBand.atLeast(HeatBand.ALARM)) {
+          if (updatedBand.atLeast(HeatBand.ALARM) && !band.atLeast(HeatBand.ALARM)) {
             edit.clocks = each(clocks, HeistClock::withAlarm);
           }
         });
@@ -205,7 +205,7 @@ public record VaultRun(
       final Collection<UUID> crew, final Set<UUID> online, final long now, final long today) {
     final Map<UUID, HeistClock> grown = new HashMap<>(clocks);
     for (final UUID player : crew) {
-      grown.computeIfAbsent(player, id -> startedClock(online.contains(id), now));
+      grown.computeIfAbsent(player, id -> HeistClock.started(now, online.contains(id)));
     }
     return edited(
         edit -> {
@@ -214,11 +214,6 @@ public record VaultRun(
             edit.clockStartedDay = today;
           }
         });
-  }
-
-  private HeistClock startedClock(final boolean online, final long now) {
-    final HeistClock clock = HeistClock.started(now, online);
-    return band.atLeast(HeatBand.ALARM) ? clock.withAlarm() : clock;
   }
 
   public VaultRun withClocksCounted(final Set<UUID> online, final long now) {

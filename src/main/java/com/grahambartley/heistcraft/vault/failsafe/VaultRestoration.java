@@ -6,6 +6,7 @@ import com.grahambartley.heistcraft.vault.VaultEvents;
 import com.grahambartley.heistcraft.vault.alarm.VaultLamps;
 import com.grahambartley.heistcraft.vault.alarm.VaultShutters;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
+import com.grahambartley.heistcraft.vault.site.GameDays;
 import com.grahambartley.heistcraft.vault.site.SiteChunks;
 import com.grahambartley.heistcraft.vault.site.VaultRun;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
@@ -22,7 +23,6 @@ import net.minecraft.util.math.ChunkPos;
 public final class VaultRestoration {
 
   public static final long RETRY_TICKS = 600L;
-  private static final long TICKS_PER_DAY = 24000L;
 
   private VaultRestoration() {}
 
@@ -45,14 +45,20 @@ public final class VaultRestoration {
   }
 
   public static void rearmWhenDue(final ServerWorld world, final VaultSite site) {
-    final int days = ServerConfigHolder.current().vaults().rearmDays();
-    if (site.run().rearmDue(world.getTimeOfDay() / TICKS_PER_DAY, days)
-        && !VaultRestores.of(world).isRunning(site.key())) {
+    if (isRearmDue(world, site) && !VaultRestores.of(world).isRunning(site.key())) {
       rearm(world, site);
     }
-    if (site.run().crewsForgotten(world.getTime(), days * TICKS_PER_DAY)) {
+    if (site.run().crewsForgotten(world.getTime(), rearmDays() * GameDays.TICKS_PER_DAY)) {
       VaultSites.of(world).updateRun(site.key(), VaultRun::withoutCrews);
     }
+  }
+
+  public static boolean isRearmDue(final ServerWorld world, final VaultSite site) {
+    return site.run().rearmDue(GameDays.today(world), rearmDays());
+  }
+
+  private static int rearmDays() {
+    return ServerConfigHolder.current().vaults().rearmDays();
   }
 
   private static void step(final ServerWorld world) {

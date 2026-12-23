@@ -5,9 +5,12 @@ import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
 import com.grahambartley.heistcraft.vault.world.VaultAdoption;
 import com.grahambartley.heistcraft.vault.world.VaultStructure;
+import com.grahambartley.heistcraft.vault.world.VaultThreshold;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
@@ -142,6 +145,21 @@ public final class VaultStructureRig {
     final VaultStructureRig rig = new VaultStructureRig(world, structure, start);
     rig.placeEveryChunk();
     return rig;
+  }
+
+  public static List<BlockPos> layGroundOutside(
+      final ServerWorld world, final VaultThreshold door) {
+    final BlockPos step = door.floor().offset(door.out());
+    final List<BlockPos> ground =
+        BlockPos.stream(step.add(-1, 0, -1), step.add(1, 0, 1))
+            .filter(pos -> world.getBlockState(pos).isAir())
+            .map(BlockPos::toImmutable)
+            .toList();
+    ground.forEach(
+        pos ->
+            world.setBlockState(
+                pos, Blocks.STONE.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE));
+    return ground;
   }
 
   private void placeEveryChunk() {

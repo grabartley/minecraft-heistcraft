@@ -318,8 +318,8 @@ public final class VaultStructureGameTest implements FabricGameTest {
       final TestContext context, final Spec spec, final VaultSite site) {
     final ServerWorld world = context.getWorld();
     final Optional<VaultThreshold> door = Doorstep.threshold(world, site);
-    final List<BlockPos> ground = door.map(found -> groundOutside(world, found)).orElse(List.of());
-    ground.forEach(pos -> world.setBlockState(pos, Blocks.STONE.getDefaultState(), QUIETLY));
+    final List<BlockPos> ground =
+        door.map(found -> VaultStructureRig.layGroundOutside(world, found)).orElse(List.of());
     final Optional<BlockPos> doorstep = Doorstep.walkedTo(world, site);
     ground.forEach(pos -> world.setBlockState(pos, Blocks.AIR.getDefaultState(), QUIETLY));
     final BlockPos from = door.map(VaultThreshold::floor).orElse(site.entrance());
@@ -335,14 +335,6 @@ public final class VaultStructureGameTest implements FabricGameTest {
                 doorstep.orElseThrow().getZ())
             <= doorstep.orElseThrow().getY(),
         spec.structure() + " doorstep " + doorstep + " is under a roof");
-  }
-
-  private static List<BlockPos> groundOutside(final ServerWorld world, final VaultThreshold door) {
-    final BlockPos step = door.floor().offset(door.out());
-    return BlockPos.stream(step.add(-1, 0, -1), step.add(1, 0, 1))
-        .filter(pos -> world.getBlockState(pos).isAir())
-        .map(BlockPos::toImmutable)
-        .toList();
   }
 
   private static void provesItsOwnFittings(

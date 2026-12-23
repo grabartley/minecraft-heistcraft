@@ -26,7 +26,7 @@ public final class Doorstep {
   private Doorstep() {}
 
   public static BlockPos of(final ServerWorld world, final VaultSite site) {
-    return walkedTo(world, site).orElseGet(site::entrance);
+    return walkedTo(world, site).or(() -> aboveTheStep(world, site)).orElseGet(site::entrance);
   }
 
   public static Optional<BlockPos> walkedTo(final ServerWorld world, final VaultSite site) {
@@ -39,6 +39,13 @@ public final class Doorstep {
         .nearest(
             stepOutside(world, site).orElseGet(site::entrance),
             feet -> !site.contains(feet) || !site.warded(feet) && inTheOpen(world, feet));
+  }
+
+  private static Optional<BlockPos> aboveTheStep(final ServerWorld world, final VaultSite site) {
+    return stepOutside(world, site)
+        .filter(step -> world.getDimension().hasSkyLight())
+        .map(step -> world.getTopPosition(Heightmap.Type.MOTION_BLOCKING, step))
+        .filter(top -> top.getY() > world.getBottomY());
   }
 
   private static Optional<BlockPos> stepOutside(final ServerWorld world, final VaultSite site) {

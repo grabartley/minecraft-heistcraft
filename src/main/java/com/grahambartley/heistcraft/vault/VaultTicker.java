@@ -35,8 +35,10 @@ final class VaultTicker {
     HeistClocks.second(world, site);
     HeldPlaces.second(world, site);
     final boolean present = VaultOccupants.track(world, site);
+    final VaultSite tracked = sites.latest(site);
     final boolean anyoneInside =
-        HeatRules.countsAsInside(present, sites.latest(site).run().heldUntil(), now);
+        HeatRules.countsAsInside(
+            present, tracked.run().heldUntil(), now, VaultRestoration.isRearmDue(world, tracked));
     if (anyoneInside) {
       sites.updateRun(site.key(), run -> run.withLastInside(now));
     }

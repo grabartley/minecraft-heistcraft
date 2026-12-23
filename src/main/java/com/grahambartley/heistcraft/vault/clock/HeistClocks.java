@@ -4,6 +4,7 @@ import com.grahambartley.heistcraft.crew.CrewRoster;
 import com.grahambartley.heistcraft.crew.Crews;
 import com.grahambartley.heistcraft.lock.LockUseEvents;
 import com.grahambartley.heistcraft.vault.seal.VaultWards;
+import com.grahambartley.heistcraft.vault.site.GameDays;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
 import java.util.Collection;
@@ -20,8 +21,6 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 
 public final class HeistClocks {
-
-  private static final long TICKS_PER_DAY = 24000L;
 
   private HeistClocks() {}
 
@@ -44,7 +43,8 @@ public final class HeistClocks {
     sites.updateRun(
         site.get().key(),
         run ->
-            run.withClocksStarted(crews, online(world.getServer()), world.getTime(), today(world)));
+            run.withClocksStarted(
+                crews, online(world.getServer()), world.getTime(), GameDays.today(world)));
   }
 
   public static void second(final ServerWorld world, final VaultSite site) {
@@ -59,10 +59,6 @@ public final class HeistClocks {
     return server.getPlayerManager().getPlayerList().stream()
         .map(ServerPlayerEntity::getUuid)
         .collect(Collectors.toSet());
-  }
-
-  private static long today(final ServerWorld world) {
-    return world.getTimeOfDay() / TICKS_PER_DAY;
   }
 
   private static Set<UUID> crewsOf(final MinecraftServer server, final Collection<UUID> openers) {

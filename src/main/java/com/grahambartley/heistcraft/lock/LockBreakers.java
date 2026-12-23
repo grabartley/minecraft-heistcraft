@@ -1,5 +1,7 @@
 package com.grahambartley.heistcraft.lock;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.Optional;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -10,43 +12,61 @@ import net.minecraft.world.World;
 
 public final class LockBreakers {
 
-  private static RegistryKey<World> dimension;
-  private static BlockPos anchor;
-  private static boolean creative;
-  private static PlayerEntity breaker;
+  private static final Break NONE = new Break(null, null, false, null);
+  private static final Deque<Break> INTERRUPTED = new ArrayDeque<>();
+
+  private static Break current = NONE;
 
   private LockBreakers() {}
 
   public static void starts(
       final ServerWorld world, final PlayerEntity player, final BlockPos pos) {
-    dimension = world.getRegistryKey();
-    anchor = LockAnchor.of(world, pos).orElse(null);
-    creative = player != null && player.isCreative();
-    breaker = player;
-  }
-
-  public static void blasts(final ServerWorld world, final Entity culprit) {
-    finishes();
-    dimension = world.getRegistryKey();
-    breaker = culprit instanceof PlayerEntity player ? player : null;
-  }
-
-  static Optional<PlayerEntity> breakerIn(final ServerWorld world) {
-    return Optional.ofNullable(breaker).filter(player -> world.getRegistryKey().equals(dimension));
+    current =
+        new Break(
+            world.getRegistryKey(),
+            LockAnchor.of(world, pos).orElse(null),
+            player != null && player.isCreative(),
+            player);
   }
 
   public static void finishes() {
-    dimension = null;
-    anchor = null;
-    creative = false;
-    breaker = null;
+    current = NONE;
+  }
+
+  public static void blastStarts(final ServerWorld world, final Entity culprit) {
+    INTERRUPTED.push(current);
+    current =
+        new Break(
+            world.getRegistryKey(),
+            null,
+            false,
+            culprit instanceof PlayerEntity player ? player : null);
+  }
+
+  public static void blastFinishes() {
+    current = INTERRUPTED.isEmpty() ? NONE : INTERRUPTED.pop();
+  }
+
+  static void forgetAll() {
+    INTERRUPTED.clear();
+    finishes();
+  }
+
+  static Optional<PlayerEntity> breakerIn(final ServerWorld world) {
+    return Optional.ofNullable(current.breaker())
+        .filter(player -> world.getRegistryKey().equals(current.dimension()));
   }
 
   public static boolean consumeCreativeAt(final ServerWorld world, final BlockPos pos) {
-    if (!creative || !world.getRegistryKey().equals(dimension) || !pos.equals(anchor)) {
+    if (!current.creative()
+        || !world.getRegistryKey().equals(current.dimension())
+        || !pos.equals(current.anchor())) {
       return false;
     }
     finishes();
     return true;
   }
+
+  private record Break(
+      RegistryKey<World> dimension, BlockPos anchor, boolean creative, PlayerEntity breaker) {}
 }

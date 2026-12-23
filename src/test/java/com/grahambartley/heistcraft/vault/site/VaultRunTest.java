@@ -313,16 +313,23 @@ class VaultRunTest {
     "true,NONE,true",
     "false,NONE,false",
     "true,BEFORE,true",
-    "true,ACROSS,false",
+    "true,ACROSS,true",
+    "true,WHILE_AWAY,true",
     "true,DURING,false",
     "true,AFTER,true"
   })
-  @DisplayName("a quiet run needs a quiet prize and no alarm while the clock ran")
+  @DisplayName(
+      "a quiet run needs a quiet prize, and heat must not reach alarm while the clock runs")
   void quietRuns(final boolean quietPrize, final Alarm alarm, final boolean expected) {
     VaultRun run = VaultRun.quiet();
     run = alarm == Alarm.BEFORE ? rung(run) : run;
     run = alarm == Alarm.ACROSS ? run.withHeat(70, HeatBand.ALARM) : run;
-    run = run.withClocksStarted(Set.of(PLAYER), CREW, 0L, 0L).withHeat(0, HeatBand.QUIET);
+    run = run.withClocksStarted(Set.of(PLAYER), CREW, 0L, 0L);
+    run = alarm == Alarm.WHILE_AWAY ? run.withClockPaused(PLAYER, 10L) : run;
+    run = alarm == Alarm.WHILE_AWAY ? run.withHeat(70, HeatBand.ALARM) : run;
+    run = alarm == Alarm.WHILE_AWAY ? run.withClockResumed(PLAYER, 20L) : run;
+    run = run.band() == HeatBand.ALARM ? run.withHeat(95, HeatBand.FAILSAFE) : run;
+    run = run.withHeat(0, HeatBand.QUIET);
     run = alarm == Alarm.DURING ? rung(run) : run;
     run = run.withGetawayOwed(PLAYER);
     run = quietPrize ? run.withQuietPrize(PLAYER) : run;
@@ -339,6 +346,7 @@ class VaultRunTest {
     NONE,
     BEFORE,
     ACROSS,
+    WHILE_AWAY,
     DURING,
     AFTER
   }

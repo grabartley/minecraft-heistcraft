@@ -246,7 +246,7 @@ straight away with no restart.
 | `waystationRarity`, `customsHouseRarity`, `mintRarity`, `bankRarity`, `deepReserveRarity`, `blackTreasuryRarity` | 100 | The same for one structure, from 25 to 400%, on top of `vaultRarity` |
 | `heatStirring`, `heatAlarm`, `heatFailsafe` | 25, 60, 90 | The heat each stage starts at, from 1 to 100, in that order |
 | `heatResetMinutes` | 5 | Minutes after the last player leaves before a vault falls back to quiet, from 1 to 60 |
-| `disconnectHoldMinutes` | 60 | How long your place inside is kept after you log out, from 0 to 240 minutes. After that you come back outside the main door |
+| `disconnectHoldMinutes` | 60 | How long your place inside is kept, and heat holds, after you log out, from 0 to 240 minutes. After that you come back outside the main door |
 | `sealsPerReserve` | 1 | Seals each player gets from a Deep Reserve, from 1 to 3 |
 | `heatGain` | 100 | How fast heat rises, from 10 to 500% |
 | `heatCooling` | 100 | How fast heat falls, from 0 to 500% |

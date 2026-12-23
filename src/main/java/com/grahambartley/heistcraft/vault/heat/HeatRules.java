@@ -36,8 +36,11 @@ public final class HeatRules {
   }
 
   public static boolean countsAsInside(
-      final boolean present, final Map<UUID, Long> heldUntil, final long now) {
-    return present || heldUntil.values().stream().anyMatch(until -> until > now);
+      final boolean present,
+      final Map<UUID, Long> heldUntil,
+      final long now,
+      final boolean rearmDue) {
+    return present || !rearmDue && heldUntil.values().stream().anyMatch(until -> until > now);
   }
 
   public static boolean resets(

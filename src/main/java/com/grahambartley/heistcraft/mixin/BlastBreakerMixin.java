@@ -36,7 +36,7 @@ public class BlastBreakerMixin {
     final ServerWorld world = (ServerWorld) (Object) this;
     final DamageSource blast =
         damageSource == null ? Explosion.createDamageSource(world, entity) : damageSource;
-    LockBreakers.blasts(world, blast.getAttacker());
+    LockBreakers.blastStarts(world, blast.getAttacker());
   }
 
   @Inject(method = "createExplosion", at = @At("RETURN"))
@@ -54,6 +54,6 @@ public class BlastBreakerMixin {
       final ParticleEffect emitterParticle,
       final RegistryEntry<SoundEvent> soundEvent,
       final CallbackInfoReturnable<Explosion> info) {
-    LockBreakers.finishes();
+    LockBreakers.blastFinishes();
   }
 }

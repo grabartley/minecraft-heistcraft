@@ -15,15 +15,17 @@
 
 **Locks report that they were opened, and the vault listens.** The lock package may not know about vaults. It fires one event for a turned key, a finished pick, a keyhole switch and a broken lock. Vault doors, drills, boxes, twin keyholes and attacks on the Counting Order start the clock directly. A rule test lists every file that can start it, so a new one has to be added on purpose.
 
-**A blast is traced to whoever set it off.** A lock broken by an explosion has no player attached. The explosion's own attacker is remembered while it runs, and is used as the breaker.
+**A blast is traced to whoever set it off.** A lock broken by an explosion has no player attached. The explosion's own attacker is remembered while it runs, and is used as the breaker. A blast set off by another blast hands back to the first when it ends.
 
-**An alarm that is still ringing when the clock starts counts.** One that ended before does not.
+**An alarm counts against the clocks that are running when heat reaches it.** One that began before a clock started, or while its player was disconnected, does not, even if it is still ringing. The top prize still has to be taken at quiet heat.
 
 **A quiet run can be lost after the prize.** HEIST-17 asks that heat never reached alarm while the clock ran, and the clock runs until the getaway. So an alarm on the way out shuts the bonus box and loses Smooth Criminal, which is earned at the getaway. Quiet As A Mouse is still earned at the prize, as its text says.
 
 **The first clock sets the re-arm day.** It is written once in a run and nothing moves it. A structure nobody started a heist in has no day and does not re-arm.
 
-**When a hold ends, the player is walked out, not placed.** `Doorstep` starts at the main door and walks through doors, steps and ladders to the nearest place to stand under open sky. Picking the block in front of the door would fail for a Bank, whose door opens under a portico, and for the Mint, whose door opens into a tunnel. The main door is the one the structure's `siting` names. A structure that names none uses its entrance mark, which is by the door in all of them. The Deep Reserve's mark is at the foot of its lift, so it needs the named door. The Nether has no sky, so there a place counts as open with 16 blocks of air above it. If the way is blocked, the player comes back at the entrance mark. The player is moved when they next join, because an offline player cannot be.
+**When a hold ends, the player is walked out, not placed.** `Doorstep` starts at the main door and walks through doors, steps and ladders to the nearest place to stand under open sky. Picking the block in front of the door would fail for a Bank, whose door opens under a portico, and for the Mint, whose door opens into a tunnel. The main door is the one the structure's `siting` names. A structure that names none uses its entrance mark, which is by the door in all of them. The Deep Reserve's mark is at the foot of its lift, so it needs the named door. The Nether has no sky, so there a place counts as open with 16 blocks of air above it. If there is no way to walk out, the player comes back on top of whatever buries the doorway, and at the entrance mark where there is no named door or no sky. The player is moved when they next join, because an offline player cannot be.
+
+**A held place never delays a re-arm.** While a hold lasts, heat stays as it was. Once the re-arm day comes, held places stop counting as somebody inside, so heat resets and the structure re-arms as if it were empty. That ends the hold. A place is held anywhere in the structure, not only in its ward, because the rooms around the ward are rebuilt too.
 
 **A plan reads the clock.** Before the crew's clock starts, a visit is scouting and is forgotten when the player leaves. From then on the ways a member came in by are kept for the rest of the run.
 

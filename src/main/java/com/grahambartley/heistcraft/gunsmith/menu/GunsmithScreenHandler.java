@@ -44,6 +44,7 @@ public class GunsmithScreenHandler extends ScreenHandler {
   private final CraftingResultInventory result = new CraftingResultInventory();
   private List<RecipeEntry<GunsmithingRecipe>> matches = List.of();
   private List<BenchChoice> choices = List.of();
+  private List<ItemStack> shown = List.of();
 
   public GunsmithScreenHandler(final int syncId, final PlayerInventory inventory) {
     this(syncId, inventory, ScreenHandlerContext.EMPTY);
@@ -86,7 +87,7 @@ public class GunsmithScreenHandler extends ScreenHandler {
   }
 
   public List<ItemStack> choices() {
-    return choices.stream().map(BenchChoice::shown).toList();
+    return shown;
   }
 
   public int button(final int choice) {
@@ -139,6 +140,7 @@ public class GunsmithScreenHandler extends ScreenHandler {
             .map(gun -> gun.mods(world))
             .filter(mods -> !mods.isEmpty())
             .orElseGet(this::matchesToPickFrom);
+    shown = choices.stream().map(BenchChoice::shown).toList();
     showResult();
     super.onContentChanged(changed);
   }

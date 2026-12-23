@@ -105,7 +105,6 @@ public class GunsmithScreen extends HandledScreen<GunsmithScreenHandler> {
   @Override
   public boolean mouseScrolled(
       final double mouseX, final double mouseY, final double horizontal, final double vertical) {
-    return choices.wheel(mouseX, mouseY, vertical)
-        || super.mouseScrolled(mouseX, mouseY, horizontal, vertical);
+    return choices.wheel(vertical) || super.mouseScrolled(mouseX, mouseY, horizontal, vertical);
   }
 }

@@ -72,7 +72,8 @@ public final class BlueprintItem extends Item {
     return site.isPresent();
   }
 
-  static Optional<VaultSite> siteOf(final MinecraftServer server, final BlueprintRecord record) {
+  public static Optional<VaultSite> siteOf(
+      final MinecraftServer server, final BlueprintRecord record) {
     return record
         .binding()
         .flatMap(

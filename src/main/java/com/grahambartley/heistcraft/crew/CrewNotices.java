@@ -60,6 +60,14 @@ public final class CrewNotices {
         });
   }
 
+  public static Text founded() {
+    return Text.translatable("heistcraft.command.crew." + CrewOutcome.CREATED.key());
+  }
+
+  public static void announce(final MinecraftServer server, final Crew crew, final Text message) {
+    announce(server, crew, message, null);
+  }
+
   public static Text listing(final MinecraftServer server, final Crew crew, final int maxSize) {
     final MutableText members = Text.empty();
     for (int i = 0; i < crew.members().size(); i++) {
@@ -85,6 +93,11 @@ public final class CrewNotices {
     final Text message =
         Text.translatable(PREFIX + key, CrewViews.nameOf(server, subject))
             .formatted(Formatting.GRAY);
+    announce(server, crew, message, skip);
+  }
+
+  private static void announce(
+      final MinecraftServer server, final Crew crew, final Text message, final UUID skip) {
     for (final UUID member : crew.members()) {
       final ServerPlayerEntity online = server.getPlayerManager().getPlayer(member);
       if (online != null && !member.equals(skip)) {

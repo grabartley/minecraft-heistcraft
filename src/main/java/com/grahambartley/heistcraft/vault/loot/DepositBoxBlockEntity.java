@@ -157,12 +157,15 @@ public final class DepositBoxBlockEntity extends BlockEntity implements PickTarg
     }
   }
 
-  void taken(final PlayerEntity player) {
+  void taken(final PlayerEntity player, final int emeralds) {
     markDirty();
-    if (takenBy.add(player.getUuid())
-        && world instanceof ServerWorld server
-        && player instanceof ServerPlayerEntity taker) {
-      BoxTakings.taken(server, pos, getCachedState().get(DepositBoxBlock.KIND), taker);
+    final boolean first = takenBy.add(player.getUuid());
+    if (world instanceof ServerWorld server && player instanceof ServerPlayerEntity taker) {
+      final DepositBoxKind kind = getCachedState().get(DepositBoxBlock.KIND);
+      if (first) {
+        BoxTakings.taken(server, pos, kind, taker);
+      }
+      BoxTakings.emeraldsTaken(server, pos, kind, taker, emeralds);
     }
   }
 

@@ -47,6 +47,7 @@ public final class ConfigJsonSections {
   static final String KEY_AWARENESS_INDICATORS = "awarenessIndicators";
   static final String KEY_MARK_SECONDS = "markSeconds";
   static final String KEY_INTERIOR_REROLL_ENABLED = "interiorRerollEnabled";
+  static final String KEY_PLAN_BONUS = "planBonus";
   static final String KEY_SWITCHES = "switches";
   static final String KEY_ALARMS = "alarms";
   static final String KEY_LOCKSMITH = "locksmith";
@@ -500,6 +501,7 @@ public final class ConfigJsonSections {
     section.addProperty(KEY_AWARENESS_INDICATORS, config.awarenessIndicators());
     section.addProperty(KEY_MARK_SECONDS, config.markSeconds());
     section.addProperty(KEY_INTERIOR_REROLL_ENABLED, config.interiorRerollEnabled());
+    section.addProperty(KEY_PLAN_BONUS, config.planBonus());
     return section;
   }
 
@@ -511,7 +513,8 @@ public final class ConfigJsonSections {
         readBoolean(object, KEY_AWARENESS_INDICATORS, HeistConfig.DEFAULT_AWARENESS_INDICATORS),
         readInt(object, KEY_MARK_SECONDS, HeistConfig.DEFAULT_MARK_SECONDS),
         readBoolean(
-            object, KEY_INTERIOR_REROLL_ENABLED, HeistConfig.DEFAULT_INTERIOR_REROLL_ENABLED));
+            object, KEY_INTERIOR_REROLL_ENABLED, HeistConfig.DEFAULT_INTERIOR_REROLL_ENABLED),
+        readInt(object, KEY_PLAN_BONUS, HeistConfig.DEFAULT_PLAN_BONUS));
   }
 
   private static FenceConfig readFence(final JsonObject object) {

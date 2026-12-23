@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.vault.loot;
 
+import java.util.Collection;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
@@ -22,6 +23,13 @@ public final class StolenStamp {
 
   public static boolean isStolen(final ItemStack stack) {
     return stack.contains(VaultItems.stolen());
+  }
+
+  public static int emeraldsIn(final Collection<ItemStack> stacks) {
+    return stacks.stream()
+        .filter(stack -> stack.isOf(Items.EMERALD))
+        .mapToInt(ItemStack::getCount)
+        .sum();
   }
 
   public static int carriedBy(final PlayerEntity player) {

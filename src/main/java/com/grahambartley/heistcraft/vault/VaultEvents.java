@@ -123,6 +123,16 @@ public final class VaultEvents {
                 }
               });
 
+  public static final Event<EmeraldsTaken> EMERALDS_TAKEN =
+      EventFactory.createArrayBacked(
+          EmeraldsTaken.class,
+          listeners ->
+              (world, site, player, emeralds) -> {
+                for (final EmeraldsTaken listener : listeners) {
+                  listener.onEmeraldsTaken(world, site, player, emeralds);
+                }
+              });
+
   public static final Event<SiteNoise> NOISE =
       EventFactory.createArrayBacked(
           SiteNoise.class,
@@ -166,6 +176,13 @@ public final class VaultEvents {
         ServerPlayerEntity player,
         BlockPos box,
         boolean topPrize);
+  }
+
+  @FunctionalInterface
+  public interface EmeraldsTaken {
+
+    void onEmeraldsTaken(
+        ServerWorld world, VaultSite site, ServerPlayerEntity player, int emeralds);
   }
 
   @FunctionalInterface

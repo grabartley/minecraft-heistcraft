@@ -4,8 +4,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.heistcraft.tools.structures.template.Fixture;
+import com.grahambartley.heistcraft.tools.structures.template.Pos;
 import com.grahambartley.heistcraft.tools.structures.template.Template;
 import java.util.List;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
@@ -35,5 +37,15 @@ class ReserveGalleryTest {
   void hasAnEntranceAWayOutAndARescueBox(final String variant) {
     final var kinds = ReserveGallery.build(variant).fixtures().stream().map(Fixture::kind).toList();
     assertTrue(kinds.containsAll(List.of("entrance", "way_out", "warden_post", "box_rescue")));
+  }
+
+  @Test
+  void marksTheEntranceUnderTheShaft() {
+    assertEquals(
+        List.of(new Pos(5, 2, 4)),
+        ReserveGallery.build("a").fixtures().stream()
+            .filter(f -> f.kind().equals("entrance"))
+            .map(Fixture::pos)
+            .toList());
   }
 }

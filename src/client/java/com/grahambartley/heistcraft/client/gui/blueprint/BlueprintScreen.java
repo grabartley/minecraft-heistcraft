@@ -10,6 +10,7 @@ import com.grahambartley.heistcraft.plan.GuardRoute;
 import com.grahambartley.heistcraft.plan.RoomMark;
 import java.util.List;
 import java.util.Optional;
+import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.item.ItemStack;
@@ -168,7 +169,8 @@ public final class BlueprintScreen extends Screen {
       drawPlan(context);
     }
     drawFooter(context, mouseX, mouseY);
-    hovered(mouseX, mouseY).ifPresent(lines -> drawTooltip(context, lines, mouseX, mouseY));
+    hovered(mouseX, mouseY)
+        .ifPresent(lines -> drawTooltip(context, textRenderer, lines, mouseX, mouseY));
   }
 
   private void drawFooter(final DrawContext context, final int mouseX, final int mouseY) {
@@ -193,14 +195,19 @@ public final class BlueprintScreen extends Screen {
     }
   }
 
-  private void drawTooltip(
-      final DrawContext context, final List<Text> lines, final int mouseX, final int mouseY) {
+  public static void drawTooltip(
+      final DrawContext context,
+      final TextRenderer textRenderer,
+      final List<Text> lines,
+      final int mouseX,
+      final int mouseY) {
     final int lineHeight = textRenderer.fontHeight + 1;
     final int boxWidth =
         lines.stream().mapToInt(textRenderer::getWidth).max().orElse(0) + TOOLTIP_PAD * 2;
     final int boxHeight = lines.size() * lineHeight + TOOLTIP_PAD * 2 - 1;
-    final int x = Math.max(2, Math.min(mouseX + 10, width - boxWidth - 2));
-    final int y = Math.clamp(mouseY - 6, 2, Math.max(2, height - boxHeight - 2));
+    final int x = Math.max(2, Math.min(mouseX + 10, context.getScaledWindowWidth() - boxWidth - 2));
+    final int y =
+        Math.clamp(mouseY - 6, 2, Math.max(2, context.getScaledWindowHeight() - boxHeight - 2));
     context.getMatrices().push();
     context.getMatrices().translate(0, 0, 400);
     context.fill(x, y, x + boxWidth, y + boxHeight, PANEL);

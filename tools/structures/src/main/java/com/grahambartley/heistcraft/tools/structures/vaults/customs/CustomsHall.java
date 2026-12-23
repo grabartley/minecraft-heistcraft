@@ -100,6 +100,7 @@ final class CustomsHall {
     VaultFixtures.lamp(t, 18, 8, 15);
     t.set(18, 9, 15, of("chain", "axis", "y"));
     VaultFixtures.marker(t, 15, 3, 15, "entrance");
+    VaultFixtures.marker(t, 15, 3, 4, "sea_door_way");
     Furnishing.onlyAir(t, 13, 3, 12, 17, 3, 15, "cyan_carpet");
   }
 }

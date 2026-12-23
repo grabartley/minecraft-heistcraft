@@ -3,6 +3,7 @@ package com.grahambartley.heistcraft.tools.structures.vaults.customs;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.grahambartley.heistcraft.tools.structures.template.Fixture;
 import com.grahambartley.heistcraft.tools.structures.template.Pos;
 import com.grahambartley.heistcraft.tools.structures.template.Template;
 import java.util.List;
@@ -31,5 +32,15 @@ class CustomsHallTest {
     assertEquals(
         CustomsHall.TAX,
         CustomsHall.build("temperate", "b").blockData().get(new Pos(17, 17, 11)).get("Book"));
+  }
+
+  @Test
+  void marksTheWayInFromTheSeaDoor() {
+    assertEquals(
+        List.of(new Pos(15, 17, 4)),
+        CustomsHall.build("temperate", "a").fixtures().stream()
+            .filter(f -> f.kind().equals("sea_door_way"))
+            .map(Fixture::pos)
+            .toList());
   }
 }

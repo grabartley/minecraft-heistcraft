@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.grahambartley.heistcraft.gametest.crew.CrewPlans;
 import com.grahambartley.heistcraft.vault.site.DimensionKey;
 import java.util.List;
 import java.util.Map;
@@ -58,7 +59,7 @@ class CrewTest {
         Crew.founded(ID, ADA)
             .withMember(BEN)
             .withInvite(CAL)
-            .withPlan(new CrewPlan(BANK, Map.of(ADA, Role.MASTERMIND, BEN, Role.LOCKSMITH)));
+            .withPlan(CrewPlans.withRoles(BANK, Map.of(ADA, Role.MASTERMIND, BEN, Role.LOCKSMITH)));
 
     final Crew read =
         Crew.CODEC

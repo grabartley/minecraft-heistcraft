@@ -142,7 +142,7 @@ final class ReserveGallery {
   }
 
   private static void fixtures(final Template t) {
-    VaultFixtures.marker(t, 5, 2, 7, "entrance");
+    VaultFixtures.marker(t, 5, 2, 4, "entrance");
     VaultFixtures.box(t, 1, 2, 7, "east", "rescue");
     VaultFixtures.marker(t, 10, 2, 7, "warden_post");
     VaultFixtures.marker(t, 14, 2, 7, "way_out");

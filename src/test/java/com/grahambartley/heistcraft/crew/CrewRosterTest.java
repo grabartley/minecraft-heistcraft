@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.grahambartley.heistcraft.gametest.crew.CrewPlans;
 import com.grahambartley.heistcraft.vault.site.DimensionKey;
 import java.util.List;
 import java.util.Map;
@@ -213,7 +214,7 @@ class CrewRosterTest {
   @DisplayName("a kicked member leaves the crew and its plans")
   void kick() {
     crewOf(ADA, BEN, CAL);
-    roster.commit(ADA, BANK, Map.of(BEN, Role.LOCKSMITH, CAL, Role.LOOKOUT));
+    roster.commit(ADA, CrewPlans.withRoles(BANK, Map.of(BEN, Role.LOCKSMITH, CAL, Role.LOOKOUT)));
 
     assertEquals(CrewOutcome.KICKED, roster.kick(ADA, BEN));
 
@@ -228,9 +229,15 @@ class CrewRosterTest {
   void onePlanPerStructure() {
     crewOf(ADA, BEN);
 
-    assertEquals(CrewOutcome.COMMITTED, roster.commit(ADA, BANK, Map.of(BEN, Role.MUSCLE)));
-    assertEquals(CrewOutcome.COMMITTED, roster.commit(ADA, MINT, Map.of(BEN, Role.WHEELMAN)));
-    assertEquals(CrewOutcome.COMMITTED, roster.commit(ADA, BANK, Map.of(BEN, Role.ENGINEER)));
+    assertEquals(
+        CrewOutcome.COMMITTED,
+        roster.commit(ADA, CrewPlans.withRoles(BANK, Map.of(BEN, Role.MUSCLE))));
+    assertEquals(
+        CrewOutcome.COMMITTED,
+        roster.commit(ADA, CrewPlans.withRoles(MINT, Map.of(BEN, Role.WHEELMAN))));
+    assertEquals(
+        CrewOutcome.COMMITTED,
+        roster.commit(ADA, CrewPlans.withRoles(BANK, Map.of(BEN, Role.ENGINEER))));
 
     assertEquals(2, roster.crewOf(ADA).orElseThrow().plans().size());
     assertEquals(Optional.of(Role.ENGINEER), roster.roleOf(BEN, BANK));
@@ -243,9 +250,13 @@ class CrewRosterTest {
   void commitRules() {
     crewOf(ADA, BEN);
 
-    assertEquals(CrewOutcome.NOT_LEADER, roster.commit(BEN, BANK, Map.of(BEN, Role.MUSCLE)));
-    assertEquals(CrewOutcome.NOT_IN_CREW, roster.commit(CAL, BANK, Map.of()));
-    assertEquals(CrewOutcome.ROLE_FOR_STRANGER, roster.commit(ADA, BANK, Map.of(CAL, Role.MUSCLE)));
+    assertEquals(
+        CrewOutcome.NOT_LEADER,
+        roster.commit(BEN, CrewPlans.withRoles(BANK, Map.of(BEN, Role.MUSCLE))));
+    assertEquals(CrewOutcome.NOT_IN_CREW, roster.commit(CAL, CrewPlans.withRoles(BANK, Map.of())));
+    assertEquals(
+        CrewOutcome.ROLE_FOR_STRANGER,
+        roster.commit(ADA, CrewPlans.withRoles(BANK, Map.of(CAL, Role.MUSCLE))));
     assertTrue(roster.crewOf(ADA).orElseThrow().plans().isEmpty());
   }
 

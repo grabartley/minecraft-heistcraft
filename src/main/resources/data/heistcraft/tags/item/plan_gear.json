@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    "heistcraft:lockpick",
+    "heistcraft:steel_pick",
+    "heistcraft:stethoscope",
+    "heistcraft:thermal_drill",
+    "heistcraft:rope_cutters",
+    "heistcraft:crowbar",
+    "heistcraft:breaching_charge",
+    "heistcraft:noisemaker",
+    "heistcraft:caltrops",
+    "heistcraft:wax_tablet",
+    "heistcraft:wire_kit",
+    "heistcraft:counting_order_uniform",
+    "heistcraft:heist_mask",
+    "heistcraft:smoke_grenade",
+    "heistcraft:flashbang",
+    "minecraft:spyglass"
+  ]
+}

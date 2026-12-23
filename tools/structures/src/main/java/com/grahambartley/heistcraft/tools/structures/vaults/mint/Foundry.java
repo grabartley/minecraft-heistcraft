@@ -97,7 +97,7 @@ final class Foundry {
     VaultFixtures.marker(t, 32, 2, 10, "turnkey_post");
     VaultFixtures.marker(t, 26, 2, 11, "bellringer_post");
     VaultFixtures.marker(t, 36, 2, 8, "bailiff_post");
-    VaultFixtures.marker(t, 3, 2, 7, "entrance");
+    VaultFixtures.marker(t, 3, 2, 11, "entrance");
     VaultFixtures.box(t, 1, 2, 6, "east", "rescue");
     VaultFixtures.marker(t, 2, 2, 11, "way_out");
     VaultFixtures.marker(t, 7, 2, 11, "way_out");
@@ -107,6 +107,7 @@ final class Foundry {
     t.air(2, H - 1, 2, 4, H - 1, 4);
     t.fill(2, H - 2, 2, 4, H - 2, 4, AIR);
     t.fill(3, 2, 3, 3, H - 1, 3, AIR);
+    VaultFixtures.marker(t, 3, 2, 3, "vent_way");
     for (int y = 2; y < H; y++) {
       t.set(3, y, 4, of("ladder", "facing", "north"));
     }

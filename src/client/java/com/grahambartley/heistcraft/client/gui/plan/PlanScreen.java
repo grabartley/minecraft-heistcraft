@@ -1,0 +1,314 @@
+package com.grahambartley.heistcraft.client.gui.plan;
+
+import com.grahambartley.heistcraft.client.gui.blueprint.BlueprintScreen;
+import com.grahambartley.heistcraft.client.gui.blueprint.BlueprintSheet;
+import com.grahambartley.heistcraft.client.sound.ClientSoundPlayer;
+import com.grahambartley.heistcraft.crew.Approach;
+import com.grahambartley.heistcraft.network.PlanCommitPayload;
+import com.grahambartley.heistcraft.plan.PlanText;
+import com.grahambartley.heistcraft.plan.board.PlanBoards;
+import com.grahambartley.heistcraft.plan.board.PlanSheet;
+import com.grahambartley.heistcraft.vault.VaultTypes;
+import java.util.ArrayList;
+import java.util.List;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.widget.ClickableWidget;
+import net.minecraft.item.Item;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.sound.SoundEvents;
+import net.minecraft.text.OrderedText;
+import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
+
+public final class PlanScreen extends Screen {
+
+  private static final int WIDTH = 312;
+  private static final int HEIGHT = 232;
+  private static final int PAPER = 128;
+  private static final int EDGE = 12;
+  private static final int INSET = 12;
+  private static final int COLUMN = 138;
+  private static final int TITLE_LINE = 23;
+  private static final int BODY = 28;
+  private static final int LABEL = 11;
+  private static final int GEAR_TOP = 154;
+  private static final int FOOTER_LINE = 206;
+  private static final int COMMIT_WIDTH = 86;
+  private static final int NAME_WIDTH = 62;
+  private static final int APPROACH_GAP = 3;
+  private static final int WAY_IN_TOP = 91;
+  private static final int WAY_OUT_TOP = 122;
+  private static final int GRID_STEP = 8;
+  private static final int GEAR_IN_ROW = 16;
+
+  private final PlanSheet sheet;
+  private final PlanDraft draft;
+  private final List<ChalkButton> buttons = new ArrayList<>();
+  private final List<GearToggle> gear = new ArrayList<>();
+  private int left;
+  private int top;
+
+  public PlanScreen(final PlanSheet sheet) {
+    super(Text.translatable(VaultTypes.nameKey(sheet.structure())));
+    this.sheet = sheet;
+    draft = PlanDraft.of(sheet);
+  }
+
+  private boolean shown() {
+    return sheet.leading() || sheet.committed().isPresent();
+  }
+
+  private int rightColumn() {
+    return left + WIDTH - INSET - COLUMN;
+  }
+
+  @Override
+  protected void init() {
+    left = (width - WIDTH) / 2;
+    top = (height - HEIGHT) / 2;
+    buttons.clear();
+    gear.clear();
+    if (!shown()) {
+      return;
+    }
+    final int tab = (COLUMN - APPROACH_GAP * 2) / Approach.values().length;
+    for (final Approach approach : Approach.values()) {
+      add(
+          ChalkButton.choice(
+              left + INSET + approach.ordinal() * (tab + APPROACH_GAP),
+              top + BODY + LABEL,
+              tab,
+              PlanText.approach(approach),
+              () -> draft.approach() == approach,
+              () -> draft.approach(approach)));
+    }
+    add(
+        ChalkButton.cycle(
+            left + INSET,
+            top + WAY_IN_TOP + LABEL,
+            COLUMN,
+            PlanText.of("screen.way_in"),
+            () -> PlanText.way(draft.wayIn()),
+            draft::turnWayIn));
+    add(
+        ChalkButton.cycle(
+            left + INSET,
+            top + WAY_OUT_TOP + LABEL,
+            COLUMN,
+            PlanText.of("screen.way_out"),
+            () -> PlanText.way(draft.wayOut()),
+            draft::turnWayOut));
+    for (int row = 0; row < sheet.members().size(); row++) {
+      final PlanSheet.Member member = sheet.members().get(row);
+      add(
+          ChalkButton.cycle(
+              rightColumn() + NAME_WIDTH,
+              top + BODY + LABEL + row * ChalkButton.HEIGHT,
+              COLUMN - NAME_WIDTH,
+              Text.literal(member.name()),
+              () -> PlanText.role(draft.roleOf(member.id())),
+              steps -> draft.turnRole(member.id(), steps)));
+    }
+    addGear();
+    if (sheet.leading()) {
+      final ChalkButton commit =
+          ChalkButton.choice(
+              left + WIDTH - INSET - COMMIT_WIDTH,
+              top + FOOTER_LINE + 1,
+              COMMIT_WIDTH,
+              PlanText.of("screen.commit"),
+              () -> false,
+              this::commit);
+      add(commit);
+    }
+  }
+
+  private void addGear() {
+    int index = 0;
+    for (final RegistryEntry<Item> entry : Registries.ITEM.iterateEntries(PlanBoards.GEAR)) {
+      final Item item = entry.value();
+      final Identifier id = Registries.ITEM.getId(item);
+      final GearToggle toggle =
+          new GearToggle(
+              left + INSET + index % GEAR_IN_ROW * GearToggle.SIZE,
+              top + GEAR_TOP + LABEL + index / GEAR_IN_ROW * GearToggle.SIZE,
+              item,
+              () -> draft.brings(id),
+              () -> carries(item),
+              () -> draft.toggleGear(id));
+      toggle.active = sheet.editable();
+      gear.add(addDrawableChild(toggle));
+      index++;
+    }
+  }
+
+  private void add(final ChalkButton button) {
+    button.active = sheet.editable();
+    buttons.add(addDrawableChild(button));
+  }
+
+  private boolean carries(final Item item) {
+    return client != null
+        && client.player != null
+        && client.player.getInventory().containsAny(stack -> stack.isOf(item));
+  }
+
+  private void commit() {
+    ClientPlayNetworking.send(new PlanCommitPayload(sheet.board(), draft.choices()));
+    close();
+  }
+
+  @Override
+  public boolean mouseScrolled(
+      final double mouseX, final double mouseY, final double horizontal, final double vertical) {
+    if (super.mouseScrolled(mouseX, mouseY, horizontal, vertical)) {
+      ClientSoundPlayer.of(client).playInterface(SoundEvents.UI_BUTTON_CLICK.value(), 1.0f, 0.25f);
+      return true;
+    }
+    return false;
+  }
+
+  @Override
+  public void renderBackground(
+      final DrawContext context, final int mouseX, final int mouseY, final float delta) {
+    super.renderBackground(context, mouseX, mouseY, delta);
+    drawPaper(context);
+    drawDrafting(context);
+  }
+
+  @Override
+  public void render(
+      final DrawContext context, final int mouseX, final int mouseY, final float delta) {
+    super.render(context, mouseX, mouseY, delta);
+    context.drawText(
+        textRenderer,
+        title,
+        left + (WIDTH - textRenderer.getWidth(title)) / 2,
+        top + INSET,
+        BlueprintScreen.CHALK,
+        false);
+    if (!shown()) {
+      final Text waiting = PlanText.of("screen.waiting", sheet.members().getFirst().name());
+      drawWrapped(
+          context,
+          waiting,
+          left + INSET * 2,
+          top + HEIGHT / 2 - textRenderer.fontHeight,
+          WIDTH - INSET * 4);
+      return;
+    }
+    label(context, "screen.approach", left + INSET, top + BODY);
+    drawWrapped(
+        context,
+        PlanText.approachHint(draft.approach()),
+        left + INSET,
+        top + BODY + LABEL + ChalkButton.HEIGHT + 3,
+        COLUMN);
+    label(context, "screen.way_in", left + INSET, top + WAY_IN_TOP);
+    label(context, "screen.way_out", left + INSET, top + WAY_OUT_TOP);
+    label(context, "screen.crew", rightColumn(), top + BODY);
+    label(context, "screen.gear", left + INSET, top + GEAR_TOP);
+    for (int row = 0; row < sheet.members().size(); row++) {
+      ChalkButton.drawTrimmed(
+          context,
+          textRenderer,
+          Text.literal(sheet.members().get(row).name()),
+          rightColumn(),
+          top + BODY + LABEL + 3 + row * ChalkButton.HEIGHT,
+          NAME_WIDTH - 4,
+          row == 0 ? BlueprintScreen.CHALK : BlueprintScreen.LINE);
+    }
+    ChalkButton.drawTrimmed(
+        context,
+        textRenderer,
+        footer(),
+        left + INSET,
+        top + FOOTER_LINE + 4,
+        WIDTH - INSET * 2 - (sheet.leading() ? COMMIT_WIDTH + 4 : 0),
+        BlueprintScreen.LINE);
+    tooltip(context, mouseX, mouseY);
+  }
+
+  private Text footer() {
+    return sheet.crewInside()
+        ? PlanText.of("screen.crew_inside")
+        : PlanText.of("screen.bonus", sheet.bonusPercent());
+  }
+
+  private void label(final DrawContext context, final String key, final int x, final int y) {
+    context.drawText(textRenderer, PlanText.of(key), x, y, BlueprintScreen.CHALK, false);
+  }
+
+  private void drawWrapped(
+      final DrawContext context, final Text text, final int x, final int y, final int room) {
+    int line = y;
+    for (final OrderedText row : textRenderer.wrapLines(text, room)) {
+      context.drawText(textRenderer, row, x, line, BlueprintScreen.LINE, false);
+      line += textRenderer.fontHeight;
+    }
+  }
+
+  private void tooltip(final DrawContext context, final int mouseX, final int mouseY) {
+    gear.stream()
+        .filter(toggle -> under(toggle, mouseX, mouseY))
+        .findFirst()
+        .map(GearToggle::lines)
+        .or(
+            () ->
+                buttons.stream()
+                    .filter(button -> under(button, mouseX, mouseY))
+                    .findFirst()
+                    .flatMap(button -> button.cutText(textRenderer)))
+        .ifPresent(
+            lines -> BlueprintScreen.drawTooltip(context, textRenderer, lines, mouseX, mouseY));
+  }
+
+  private static boolean under(final ClickableWidget widget, final int mouseX, final int mouseY) {
+    return mouseX >= widget.getX()
+        && mouseX < widget.getRight()
+        && mouseY >= widget.getY()
+        && mouseY < widget.getBottom();
+  }
+
+  private void drawPaper(final DrawContext context) {
+    final int middle = PAPER - EDGE * 2;
+    for (int x = 0; x < WIDTH; ) {
+      final int u = x < EDGE ? x : x >= WIDTH - EDGE ? PAPER - (WIDTH - x) : EDGE;
+      final int across = x == 0 || x >= WIDTH - EDGE ? EDGE : Math.min(middle, WIDTH - EDGE - x);
+      for (int y = 0; y < HEIGHT; ) {
+        final int v = y < EDGE ? y : y >= HEIGHT - EDGE ? PAPER - (HEIGHT - y) : EDGE;
+        final int down = y == 0 || y >= HEIGHT - EDGE ? EDGE : Math.min(middle, HEIGHT - EDGE - y);
+        context.drawTexture(
+            BlueprintSheet.PAPER, left + x, top + y, u, v, across, down, PAPER, PAPER);
+        y += down;
+      }
+      x += across;
+    }
+  }
+
+  private void drawDrafting(final DrawContext context) {
+    final int x1 = left + INSET - 5;
+    final int x2 = left + WIDTH - INSET + 5;
+    final int y1 = top + INSET - 5;
+    final int y2 = top + HEIGHT - INSET + 5;
+    final int titleLine = top + TITLE_LINE;
+    final int footerLine = top + FOOTER_LINE - 2;
+    for (int x = x1 + GRID_STEP; x < x2; x += GRID_STEP) {
+      context.fill(x, titleLine + 1, x + 1, footerLine, BlueprintScreen.GRID);
+    }
+    for (int y = titleLine + GRID_STEP; y < footerLine; y += GRID_STEP) {
+      context.fill(x1 + 1, y, x2 - 1, y + 1, BlueprintScreen.GRID);
+    }
+    context.drawBorder(x1, y1, x2 - x1, y2 - y1, BlueprintScreen.LINE);
+    context.fill(x1, titleLine, x2, titleLine + 1, BlueprintScreen.LINE);
+    context.fill(x1, footerLine, x2, footerLine + 1, BlueprintScreen.LINE);
+  }
+
+  @Override
+  public boolean shouldPause() {
+    return false;
+  }
+}

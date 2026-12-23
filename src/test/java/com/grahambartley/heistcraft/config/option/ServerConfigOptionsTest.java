@@ -217,6 +217,7 @@ class ServerConfigOptionsTest {
             "heists.awarenessIndicators",
             "heists.markSeconds",
             "heists.interiorRerollEnabled",
+            "heists.planBonus",
             "guns.gunDamage",
             "guns.explosivesBreakBlocks",
             "guns.explosivesBreakBlocksInWard",

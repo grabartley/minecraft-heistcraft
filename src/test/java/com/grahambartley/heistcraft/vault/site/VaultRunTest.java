@@ -206,6 +206,18 @@ class VaultRunTest {
     assertEquals(Optional.empty(), rearmed.withGetawayOwed(PLAYER).owedCrewOf(PLAYER));
   }
 
+  @ParameterizedTest
+  @CsvSource({"99,100,-1,false", "100,100,-1,true", "100,0,-1,false", "100,100,2,false"})
+  @DisplayName("an unrobbed vault forgets its crews once it has stood empty for long enough")
+  void forgetsCrews(
+      final long now, final long ticksEmpty, final long robbedDay, final boolean forgotten) {
+    final VaultRun run =
+        VaultRun.quiet().withWardSecond(Set.of(PLAYER)).withLastRobbedDay(robbedDay);
+    assertEquals(forgotten, run.crewsForgotten(now, ticksEmpty));
+    assertFalse(run.withoutCrews().crewsForgotten(now, ticksEmpty));
+    assertEquals(0, run.withoutCrews().wardSecondsOf(PLAYER));
+  }
+
   @Test
   @DisplayName("a run saved before crews were tracked still loads")
   void loadsWithoutCrewRecords() {

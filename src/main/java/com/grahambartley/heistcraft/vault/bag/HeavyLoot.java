@@ -25,15 +25,11 @@ public final class HeavyLoot {
         && VaultSites.of(world).activeAt(place).isPresent();
   }
 
-  static boolean needsBagHere(final PlayerEntity player, final ItemStack stack) {
-    return needsBagAt(player.getBlockPos(), player, stack);
-  }
-
   static boolean keepsIn(final ItemStack bag, final PlayerEntity player) {
     final boolean keeps =
         ItemStore.contents(bag).stream()
             .findFirst()
-            .filter(next -> needsBagHere(player, next))
+            .filter(next -> needsBagAt(player.getBlockPos(), player, next))
             .isPresent();
     if (keeps) {
       player.sendMessage(Text.translatable(NEEDS_BAG_KEY), true);

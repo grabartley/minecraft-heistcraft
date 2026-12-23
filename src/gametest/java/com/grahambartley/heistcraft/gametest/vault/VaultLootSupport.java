@@ -15,6 +15,8 @@ import com.grahambartley.shared.menus.api.ItemStore;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.UnaryOperator;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.BundleContentsComponent;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.screen.slot.SlotActionType;
@@ -31,6 +33,12 @@ final class VaultLootSupport {
   private static final int BAGS = 2;
 
   private VaultLootSupport() {}
+
+  static ItemStack bagOf(final ItemStack... loot) {
+    final ItemStack bag = new ItemStack(LootBags.item());
+    bag.set(DataComponentTypes.BUNDLE_CONTENTS, new BundleContentsComponent(List.of(loot)));
+    return bag;
+  }
 
   static DepositBoxBlockEntity place(
       final TestContext context, final BlockPos relative, final DepositBoxKind kind) {

@@ -17,8 +17,6 @@ import java.util.UUID;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BarrelBlockEntity;
-import net.minecraft.component.DataComponentTypes;
-import net.minecraft.component.type.BundleContentsComponent;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.passive.AllayEntity;
@@ -92,7 +90,8 @@ public final class VaultRoomRescueGameTest implements FabricGameTest {
     final ServerPlayerEntity thrower = ConnectedTestPlayer.join(context).inSurvival().player();
     final BlockBox room = rolled.site().sockets().getFirst().box();
     final LootBagEntity bag =
-        LootBagEntity.thrown(world, thrower, bagOf(new ItemStack(Items.GOLD_BLOCK, 2)));
+        LootBagEntity.thrown(
+            world, thrower, VaultLootSupport.bagOf(new ItemStack(Items.GOLD_BLOCK, 2)));
     bag.setPosition(RerolledVault.openFloor(world, room));
     world.spawnEntity(bag);
     VaultRestoration.rearm(world, rolled.site());
@@ -121,19 +120,13 @@ public final class VaultRoomRescueGameTest implements FabricGameTest {
         });
   }
 
-  private static ItemStack bagOf(final ItemStack loot) {
-    final ItemStack bag = new ItemStack(LootBags.item());
-    bag.set(DataComponentTypes.BUNDLE_CONTENTS, new BundleContentsComponent(List.of(loot)));
-    return bag;
-  }
-
   @GameTest(templateName = TEMPLATE, batchId = LATE_BATCH, tickLimit = RerolledVault.LIMIT)
   public void aLootBagLoadingInAWaitingRoomMovesToTheEntrance(final TestContext context) {
     final ServerWorld world = context.getWorld();
     final RerolledVault rolled = RerolledVault.armedForAMove(world, 360);
     final BlockBox room = rolled.site().sockets().getFirst().box();
     final LootBagEntity bag = new LootBagEntity(LootBags.entity(), world);
-    bag.setItem(bagOf(new ItemStack(Items.GOLD_BLOCK, 2)));
+    bag.setItem(VaultLootSupport.bagOf(new ItemStack(Items.GOLD_BLOCK, 2)));
     bag.setPosition(RerolledVault.openFloor(world, room));
     PendingRoomRescues.onLoad(bag, world);
     final boolean stayedWhileNotWaiting = !bag.isRemoved();

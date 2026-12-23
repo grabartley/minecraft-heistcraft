@@ -16,7 +16,7 @@ public final class HeavyPickup {
       final PlayerEntity player,
       final ItemStack stack,
       final BooleanSupplier carryLoose) {
-    if (!HeavyLoot.needsBagHere(player, stack)) {
+    if (!HeavyLoot.needsBagAt(item.getBlockPos(), player, stack)) {
       return carryLoose.getAsBoolean();
     }
     if (HeavyLoot.stow(player, ItemStack.EMPTY, stack) > 0) {

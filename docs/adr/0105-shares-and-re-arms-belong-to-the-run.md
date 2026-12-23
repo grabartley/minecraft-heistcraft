@@ -31,6 +31,7 @@
 
 - Every vault template carries a crew box and two keyholes, so a data pack that replaces a vault room must add its own or go without.
 - With `perPlayerLoot` off there is one shared roll at full share, and the minute inside is not asked for.
-- With `locksEnabled` or `lockpickingEnabled` off a re-arm rolls no box locks, as when a site is first found. No box shows a padlock that nobody has to pick, and boxes lock again at the first re-arm after locks are turned back on.
+- With `locksEnabled` or `lockpickingEnabled` off, a re-arm takes every box lock away, as does first finding a site. No box is left showing a padlock that nobody has to pick, and boxes lock again at the first re-arm after locks are turned back on.
+- A vault nobody robbed never re-arms, so its crew records would last for ever. They are cleared once it has stood empty for `rearmDays`.
 - A vault generated before this change has no crew box. The Waystation gains one when a re-arm rebuilds its vault room, but the other vaults have no room pools to rebuild from.
 - A world saved before this change can hold shares that were spent under the old rule in a vault that was never marked as robbed. Such a vault arms again the next time a re-arm is due, so those shares are not lost for ever.

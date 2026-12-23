@@ -64,12 +64,6 @@ public final class HeavyLootClicksGameTest implements FabricGameTest {
     return ConnectedTestPlayer.join(context).inSurvival().standingAt(context, STAND).player();
   }
 
-  private static ItemStack bagOf(final ItemStack... loot) {
-    final ItemStack bag = new ItemStack(LootBags.item());
-    bag.set(DataComponentTypes.BUNDLE_CONTENTS, new BundleContentsComponent(List.of(loot)));
-    return bag;
-  }
-
   private static int goldIn(final Stream<ItemStack> stacks) {
     return stacks.filter(stack -> stack.isOf(Items.GOLD_BLOCK)).mapToInt(ItemStack::getCount).sum();
   }
@@ -180,7 +174,9 @@ public final class HeavyLootClicksGameTest implements FabricGameTest {
     final VaultTestRig rig = rig(context);
     final ServerPlayerEntity player = survivor(context);
     final ScreenHandler screen = player.playerScreenHandler;
-    player.getInventory().setStack(BAG_SLOT, bagOf(new ItemStack(Items.GOLD_BLOCK, FIT_IN_A_BAG)));
+    player
+        .getInventory()
+        .setStack(BAG_SLOT, VaultLootSupport.bagOf(new ItemStack(Items.GOLD_BLOCK, FIT_IN_A_BAG)));
     screen.onSlotClick(BAG_ON_SCREEN, RIGHT_CLICK, SlotActionType.PICKUP, player);
     context.assertTrue(baggedGold(player) == FIT_IN_A_BAG, "An empty hand takes no gold out");
     screen.onSlotClick(BAG_ON_SCREEN, LEFT_CLICK, SlotActionType.PICKUP, player);
@@ -219,7 +215,7 @@ public final class HeavyLootClicksGameTest implements FabricGameTest {
     bundle.set(
         DataComponentTypes.BUNDLE_CONTENTS,
         new BundleContentsComponent(List.of(new ItemStack(Items.GOLD_BLOCK))));
-    final ItemStack full = bagOf(new ItemStack(Items.GOLD_BLOCK, FIT_IN_A_BAG));
+    final ItemStack full = VaultLootSupport.bagOf(new ItemStack(Items.GOLD_BLOCK, FIT_IN_A_BAG));
     for (final ItemStack inner : List.of(new ItemStack(LootBags.item()), full, bundle)) {
       final ItemStack outer = new ItemStack(LootBags.item());
       player.getInventory().setStack(BAG_SLOT, outer);

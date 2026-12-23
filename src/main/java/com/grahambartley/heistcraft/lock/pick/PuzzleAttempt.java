@@ -114,6 +114,10 @@ public record PuzzleAttempt(
     return pause.isRunning();
   }
 
+  boolean isReloading() {
+    return isPaused() && pause.reason() == PickFinish.RELOADING;
+  }
+
   public PuzzleAttempt reloading(
       final PuzzleDifficulty nextDifficulty,
       final PickTier nextRating,

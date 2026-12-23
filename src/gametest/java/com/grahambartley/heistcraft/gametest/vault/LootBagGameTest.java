@@ -15,8 +15,6 @@ import com.grahambartley.shared.menus.api.ItemStore;
 import java.util.List;
 import java.util.Optional;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
-import net.minecraft.component.DataComponentTypes;
-import net.minecraft.component.type.BundleContentsComponent;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.attribute.EntityAttributes;
@@ -40,6 +38,7 @@ public final class LootBagGameTest implements FabricGameTest {
   private static final int LANDS_WITHIN = 60;
   private static final int BAG_SLOT = 8;
   private static final BlockPos BOX = new BlockPos(6, 1, 7);
+  private static final double FAR_OUTSIDE = 40.0;
   private static final BlockPos STAND = new BlockPos(5, 1, 7);
   private static final double CLOSE = 1.0e-6;
   private static final double HIGH_UP = 60.0;
@@ -50,12 +49,6 @@ public final class LootBagGameTest implements FabricGameTest {
 
   private static ConnectedTestPlayer survivor(final TestContext context, final BlockPos at) {
     return ConnectedTestPlayer.join(context).inSurvival().standingAt(context, at);
-  }
-
-  private static ItemStack bagOf(final ItemStack... loot) {
-    final ItemStack bag = new ItemStack(LootBags.item());
-    bag.set(DataComponentTypes.BUNDLE_CONTENTS, new BundleContentsComponent(List.of(loot)));
-    return bag;
   }
 
   private static int held(final ItemStack bag, final Item item) {
@@ -106,6 +99,13 @@ public final class LootBagGameTest implements FabricGameTest {
     context.assertTrue(
         drop.isAlive() && VaultLootSupport.carried(player) == 0,
         "Without a bag the gold block stays on the floor");
+    final Vec3d inside = player.getPos();
+    player.setPosition(inside.add(0, 0, -FAR_OUTSIDE));
+    drop.onPlayerCollision(player);
+    context.assertTrue(
+        drop.isAlive() && VaultLootSupport.carried(player) == 0,
+        "Reaching in from outside the vault changes nothing");
+    player.setPosition(inside);
     final ItemStack bag = new ItemStack(LootBags.item());
     player.getInventory().setStack(BAG_SLOT, bag);
     drop.onPlayerCollision(player);
@@ -118,13 +118,13 @@ public final class LootBagGameTest implements FabricGameTest {
   public void aLoadedBagSlowsItsCarrierAndAFullOneStopsSprinting(final TestContext context) {
     final ServerPlayerEntity player = survivor(context, STAND).player();
     final double walking = player.getAttributeValue(EntityAttributes.GENERIC_MOVEMENT_SPEED);
-    carry(player, bagOf(new ItemStack(Items.GOLD_INGOT, 12)));
+    carry(player, VaultLootSupport.bagOf(new ItemStack(Items.GOLD_INGOT, 12)));
     assertSpeed(context, player, walking);
-    carry(player, bagOf(new ItemStack(Items.GOLD_INGOT, 13)));
+    carry(player, VaultLootSupport.bagOf(new ItemStack(Items.GOLD_INGOT, 13)));
     assertSpeed(context, player, walking * 0.90);
     context.assertFalse(BagBurden.stopsSprinting(player), "Over 50 still sprints");
     player.setSprinting(true);
-    carry(player, bagOf(new ItemStack(Items.GOLD_INGOT, 21)));
+    carry(player, VaultLootSupport.bagOf(new ItemStack(Items.GOLD_INGOT, 21)));
     context.assertFalse(player.isSprinting(), "Over 80 stops a sprint");
     assertSpeed(context, player, walking * 0.75);
     player.setSprinting(true);
@@ -149,7 +149,8 @@ public final class LootBagGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void aThrownBagLandsWithinEightBlocksWithEverythingInIt(final TestContext context) {
     final ServerPlayerEntity thrower = survivor(context, new BlockPos(1, 1, 2)).player();
-    final ItemStack bag = bagOf(new ItemStack(Items.GOLD_BLOCK, 2), new ItemStack(Items.BREAD, 5));
+    final ItemStack bag =
+        VaultLootSupport.bagOf(new ItemStack(Items.GOLD_BLOCK, 2), new ItemStack(Items.BREAD, 5));
     final LootBagEntity thrown = thrownBy(context, thrower, bag);
     final Vec3d from = thrown.getPos();
     TestWaits.when(
@@ -209,7 +210,7 @@ public final class LootBagGameTest implements FabricGameTest {
     final ServerWorld world = context.getWorld();
     final ServerPlayerEntity thrower = survivor(context, new BlockPos(1, 1, 2)).player();
     final LootBagEntity thrown =
-        thrownBy(context, thrower, bagOf(new ItemStack(Items.GOLD_BLOCK, 2)));
+        thrownBy(context, thrower, VaultLootSupport.bagOf(new ItemStack(Items.GOLD_BLOCK, 2)));
     TestWaits.when(
         context,
         LANDS_WITHIN,
@@ -246,7 +247,7 @@ public final class LootBagGameTest implements FabricGameTest {
     final ServerPlayerEntity thrower = survivor(context, new BlockPos(4, 1, 1)).player();
     final ServerPlayerEntity catcher = survivor(context, new BlockPos(4, 1, 3)).player();
     final LootBagEntity thrown =
-        thrownBy(context, thrower, bagOf(new ItemStack(Items.GOLD_BLOCK, 2)));
+        thrownBy(context, thrower, VaultLootSupport.bagOf(new ItemStack(Items.GOLD_BLOCK, 2)));
     thrown.onPlayerCollision(thrower);
     context.assertTrue(thrown.isAlive(), "The bag leaves the thrower's hands");
     thrown.onPlayerCollision(catcher);
@@ -274,7 +275,7 @@ public final class LootBagGameTest implements FabricGameTest {
     final ServerPlayerEntity player = survivor(context, STAND).player();
     final ItemStack emeralds = new ItemStack(Items.EMERALD, 7);
     StolenStamp.stamp(emeralds);
-    player.getInventory().setStack(BAG_SLOT, bagOf(emeralds));
+    player.getInventory().setStack(BAG_SLOT, VaultLootSupport.bagOf(emeralds));
     context.assertTrue(StolenStamp.carriedBy(player) == 7, "A bag does not hide stolen emeralds");
     ConnectedTestPlayer.finish(context, player);
   }

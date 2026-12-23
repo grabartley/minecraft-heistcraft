@@ -47,7 +47,7 @@ public final class PuzzleResolution {
       final ServerPlayerEntity player,
       final PuzzleAttempt attempt,
       final PickEnding ending) {
-    final boolean letGo = ending == PickEnding.ABANDONED && !attempt.isPaused();
+    final boolean letGo = ending == PickEnding.ABANDONED && !attempt.isReloading();
     final boolean broke =
         letGo && Lockpicks.chip(player, PickWear.LETTING_GO + attempt.leftoverWear());
     LockFeedback.give(

@@ -203,6 +203,17 @@ public record VaultRun(
     return lastRobbedDay == NEVER_ROBBED ? !sharesTaken.isEmpty() : today - lastRobbedDay >= days;
   }
 
+  public boolean crewsForgotten(final long now, final long ticksEmpty) {
+    return ticksEmpty > 0
+        && lastRobbedDay == NEVER_ROBBED
+        && !(wardSeconds.isEmpty() && workedWith.isEmpty())
+        && now - lastInsideTick >= ticksEmpty;
+  }
+
+  public VaultRun withoutCrews() {
+    return withCrewRecord(Map.of(), Map.of(), owedCrews);
+  }
+
   public VaultRun asRetired() {
     return edited(edit -> edit.retired = true);
   }

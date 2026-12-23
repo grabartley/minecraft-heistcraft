@@ -211,6 +211,7 @@ class PuzzleAttemptTest {
     assertEquals(PickTier.DIAMOND, reloading.rating());
     assertEquals(next, reloading.condition());
     assertTrue(reloading.isPaused());
+    assertTrue(reloading.isReloading());
   }
 
   @Test
@@ -241,6 +242,8 @@ class PuzzleAttemptTest {
     assertEquals(0, next.turn());
     assertTrue(next.strain() > 0);
     assertEquals(PickFinish.HALF_DONE, next.pause().reason());
+    assertTrue(next.isPaused());
+    assertFalse(next.isReloading());
     assertEquals(next.strain(), next.pauseTicked().strain());
   }
 

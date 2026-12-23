@@ -92,18 +92,15 @@ public final class DepositBoxBlock extends BlockWithEntity implements VaultFixtu
   @Override
   public void found(
       final ServerWorld world, final VaultSite site, final BlockPos pos, final BlockState state) {
-    if (BoxPicking.locksApply()) {
-      world.setBlockState(
-          pos,
-          state.with(
-              LOCK,
-              BoxLockRules.roll(
-                  state.get(KIND),
-                  VaultTypes.of(world, site.type()),
-                  Random.create(
-                      InteriorRoll.seed(world.getSeed(), site.key(), site.runs()) ^ pos.asLong()))),
-          Block.NOTIFY_LISTENERS);
-    }
+    final BoxLock lock =
+        BoxPicking.locksApply()
+            ? BoxLockRules.roll(
+                state.get(KIND),
+                VaultTypes.of(world, site.type()),
+                Random.create(
+                    InteriorRoll.seed(world.getSeed(), site.key(), site.runs()) ^ pos.asLong()))
+            : BoxLock.NONE;
+    world.setBlockState(pos, state.with(LOCK, lock), Block.NOTIFY_LISTENERS);
   }
 
   @Override

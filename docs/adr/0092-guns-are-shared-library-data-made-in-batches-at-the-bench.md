@@ -1,6 +1,6 @@
 # ADR 0092: Guns are shared library data, made in batches at the bench
 
-- **Status:** Accepted
+- **Status:** Superseded in its bench tabs and recipe shapes by [ADR 0104](0104-the-gunsmiths-bench-is-one-shapeless-grid.md)
 - **Date:** 2026-12-18
 
 ## Context

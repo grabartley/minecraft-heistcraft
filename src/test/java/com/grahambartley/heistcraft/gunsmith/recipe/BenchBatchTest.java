@@ -12,18 +12,18 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 @ExtendWith(MinecraftBootstrapExtension.class)
-class LoadBatchTest {
+class BenchBatchTest {
 
   @Test
-  @DisplayName("the output and counts cannot be changed from outside")
+  @DisplayName("a batch cannot be changed from outside")
   void defensiveCopies() {
-    final List<Integer> taken = new ArrayList<>(List.of(1, 1, 2, 0));
-    final ItemStack output = new ItemStack(Items.ARROW, 12);
-    final LoadBatch batch = new LoadBatch(taken, output);
-    taken.set(0, 9);
+    final List<Integer> taken = new ArrayList<>(List.of(1, 2));
+    final ItemStack output = new ItemStack(Items.ARROW, 6);
+    final BenchBatch batch = new BenchBatch(taken, output);
+    taken.clear();
     output.setCount(1);
-    batch.output().setCount(3);
-    assertEquals(List.of(1, 1, 2, 0), batch.taken());
-    assertEquals(12, batch.output().getCount());
+    batch.output().setCount(2);
+    assertEquals(List.of(1, 2), batch.taken());
+    assertEquals(6, batch.output().getCount());
   }
 }

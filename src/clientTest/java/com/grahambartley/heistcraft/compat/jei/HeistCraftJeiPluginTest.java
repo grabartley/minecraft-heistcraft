@@ -21,7 +21,6 @@ import com.grahambartley.heistcraft.compat.TestDoors;
 import com.grahambartley.heistcraft.compat.TestDyes;
 import com.grahambartley.heistcraft.compat.TestLocks;
 import com.grahambartley.heistcraft.gunsmith.recipe.GunsmithingDisplay;
-import com.grahambartley.heistcraft.gunsmith.recipe.GunsmithingRecipe;
 import com.grahambartley.heistcraft.lock.KeyCopyingRecipe;
 import com.grahambartley.heistcraft.registry.DoorKind;
 import com.grahambartley.heistcraft.registry.RegisteredDoor;
@@ -71,7 +70,6 @@ class HeistCraftJeiPluginTest {
         List.of(
             new GunsmithingDisplay(
                 Identifier.of("heistcraft", "gunsmithing/gun_frame"),
-                GunsmithingRecipe.Kind.ASSEMBLE,
                 List.of(),
                 ItemStack.EMPTY,
                 Optional.empty()));

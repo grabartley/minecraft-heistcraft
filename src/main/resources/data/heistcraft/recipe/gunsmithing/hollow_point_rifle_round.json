@@ -1,17 +1,15 @@
 {
   "type": "heistcraft:gunsmithing",
-  "tab": "load",
-  "bullet": {
+  "ingredients": [
+    {
+      "item": "minecraft:flint"
+    }
+  ],
+  "rounds": {
     "ingredient": {
       "item": "heistcraft:rifle_round"
     }
   },
-  "modifier": {
-    "ingredient": {
-      "item": "minecraft:flint"
-    }
-  },
-  "converts": true,
   "result": {
     "id": "heistcraft:hollow_point_rifle_round",
     "count": 24

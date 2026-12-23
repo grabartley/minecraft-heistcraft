@@ -1,6 +1,5 @@
 {
   "type": "heistcraft:gunsmithing",
-  "tab": "assemble",
   "ingredients": [
     {
       "tag": "c:dyes"

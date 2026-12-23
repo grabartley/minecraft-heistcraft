@@ -20,7 +20,6 @@ import com.grahambartley.heistcraft.compat.TestDoors;
 import com.grahambartley.heistcraft.compat.TestDyes;
 import com.grahambartley.heistcraft.compat.TestLocks;
 import com.grahambartley.heistcraft.gunsmith.recipe.GunsmithingDisplay;
-import com.grahambartley.heistcraft.gunsmith.recipe.GunsmithingRecipe;
 import com.grahambartley.heistcraft.lock.LockMetal;
 import com.grahambartley.heistcraft.registry.DoorKind;
 import com.grahambartley.heistcraft.registry.RegisteredDoor;
@@ -175,8 +174,7 @@ class HeistCraftEmiPluginTest {
   }
 
   private static GunsmithingDisplay display(final Identifier id) {
-    return new GunsmithingDisplay(
-        id, GunsmithingRecipe.Kind.ASSEMBLE, List.of(), ItemStack.EMPTY, Optional.empty());
+    return new GunsmithingDisplay(id, List.of(), ItemStack.EMPTY, Optional.empty());
   }
 
   private HeistCraftEmiPlugin plugin(final List<RegisteredDoor> doors) {

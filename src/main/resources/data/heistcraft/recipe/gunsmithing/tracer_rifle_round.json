@@ -1,17 +1,15 @@
 {
   "type": "heistcraft:gunsmithing",
-  "tab": "load",
-  "bullet": {
+  "ingredients": [
+    {
+      "item": "minecraft:glowstone_dust"
+    }
+  ],
+  "rounds": {
     "ingredient": {
       "item": "heistcraft:rifle_round"
     }
   },
-  "modifier": {
-    "ingredient": {
-      "item": "minecraft:glowstone_dust"
-    }
-  },
-  "converts": true,
   "result": {
     "id": "heistcraft:tracer_rifle_round",
     "count": 24

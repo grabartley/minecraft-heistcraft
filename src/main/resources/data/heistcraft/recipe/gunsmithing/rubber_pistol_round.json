@@ -1,17 +1,15 @@
 {
   "type": "heistcraft:gunsmithing",
-  "tab": "load",
-  "bullet": {
+  "ingredients": [
+    {
+      "item": "minecraft:kelp"
+    }
+  ],
+  "rounds": {
     "ingredient": {
       "item": "heistcraft:pistol_round"
     }
   },
-  "modifier": {
-    "ingredient": {
-      "item": "minecraft:kelp"
-    }
-  },
-  "converts": true,
   "result": {
     "id": "heistcraft:rubber_pistol_round",
     "count": 24

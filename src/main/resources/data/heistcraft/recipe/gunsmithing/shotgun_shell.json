@@ -1,22 +1,25 @@
 {
   "type": "heistcraft:gunsmithing",
-  "tab": "load",
-  "casing": {
-    "ingredient": {
+  "ingredients": [
+    {
       "item": "minecraft:paper"
-    }
-  },
-  "powder": {
-    "ingredient": {
+    },
+    {
       "item": "minecraft:gunpowder"
-    }
-  },
-  "bullet": {
-    "ingredient": {
+    },
+    {
       "item": "minecraft:iron_nugget"
     },
-    "count": 4
-  },
+    {
+      "item": "minecraft:iron_nugget"
+    },
+    {
+      "item": "minecraft:iron_nugget"
+    },
+    {
+      "item": "minecraft:iron_nugget"
+    }
+  ],
   "result": {
     "id": "heistcraft:shotgun_shell",
     "count": 6

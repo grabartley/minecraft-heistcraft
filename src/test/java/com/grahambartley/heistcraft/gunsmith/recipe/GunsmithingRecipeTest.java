@@ -1,11 +1,12 @@
 package com.grahambartley.heistcraft.gunsmith.recipe;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.grahambartley.heistcraft.MinecraftBootstrapExtension;
 import com.grahambartley.heistcraft.explosive.Explosives;
@@ -22,16 +23,23 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Stream;
+import net.fabricmc.fabric.api.recipe.v1.ingredient.DefaultCustomIngredients;
+import net.minecraft.component.ComponentChanges;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.recipe.Ingredient;
 import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.registry.Registries;
+import net.minecraft.text.Text;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -155,44 +163,18 @@ class GunsmithingRecipeTest {
         "net | minecraft:string minecraft:string minecraft:string minecraft:string minecraft:slime_ball | 1",
         "harpoon | minecraft:iron_ingot minecraft:string | 1",
         "paint_pellet | #c:dyes | 8",
-        "flare | minecraft:paper minecraft:gunpowder minecraft:glowstone_dust | 2"
+        "flare | minecraft:paper minecraft:gunpowder minecraft:glowstone_dust | 2",
+        "pistol_round | minecraft:copper_ingot minecraft:gunpowder minecraft:iron_nugget minecraft:iron_nugget | 12",
+        "rifle_round | minecraft:copper_ingot minecraft:gunpowder minecraft:iron_nugget minecraft:iron_nugget | 6",
+        "shotgun_shell | minecraft:paper minecraft:gunpowder minecraft:iron_nugget minecraft:iron_nugget minecraft:iron_nugget minecraft:iron_nugget | 6"
       })
-  @DisplayName("each assemble recipe takes the PRD's parts and makes the PRD's amount")
-  void assembleMatchesThePrd(final String name, final String parts, final int made) {
-    final AssembleRecipe recipe = assertInstanceOf(AssembleRecipe.class, SHIPPED.get(name));
+  @DisplayName("each part, gun and gear recipe takes the PRD's parts and makes the PRD's amount")
+  void partsMatchThePrd(final String name, final String parts, final int made) {
+    final GunsmithingRecipe recipe = SHIPPED.get(name);
     assertEquals(
         Stream.of(parts.split(" ")).sorted().toList(),
-        recipe.parts().stream().flatMap(part -> names(part).stream()).sorted().toList());
-    assertEquals(made, recipe.result().getCount());
-  }
-
-  @ParameterizedTest
-  @CsvSource(
-      delimiter = '|',
-      value = {
-        "pistol_round | pistol | minecraft:copper_ingot | minecraft:gunpowder | minecraft:iron_nugget | 2 | 12",
-        "rifle_round | rifle | minecraft:copper_ingot | minecraft:gunpowder | minecraft:iron_nugget | 2 | 6",
-        "shotgun_shell | | minecraft:paper | minecraft:gunpowder | minecraft:iron_nugget | 4 | 6"
-      })
-  @DisplayName("standard rounds take a casing, powder and bullets, in the PRD's mode and amount")
-  void standardRounds(
-      final String name,
-      final String mode,
-      final String casing,
-      final String powder,
-      final String bullet,
-      final int bullets,
-      final int made) {
-    final LoadRecipe recipe = assertInstanceOf(LoadRecipe.class, SHIPPED.get(name));
-    assertEquals(
-        Optional.ofNullable(mode)
-            .map(wanted -> LoadMode.valueOf(wanted.toUpperCase(java.util.Locale.ROOT))),
-        recipe.mode());
-    assertEquals(List.of(casing), names(recipe.casing().orElseThrow().ingredient()));
-    assertEquals(List.of(powder), names(recipe.powder().orElseThrow().ingredient()));
-    assertEquals(List.of(bullet), names(recipe.bullet().orElseThrow().ingredient()));
-    assertEquals(bullets, recipe.bullet().orElseThrow().count());
-    assertTrue(recipe.modifier().isEmpty());
+        recipe.ingredients().stream().flatMap(part -> names(part).stream()).sorted().toList());
+    assertTrue(recipe.rounds().isEmpty());
     assertEquals(made, recipe.result().getCount());
   }
 
@@ -220,15 +202,12 @@ class GunsmithingRecipeTest {
       final String modifier,
       final boolean converts,
       final int made) {
-    final LoadRecipe recipe = assertInstanceOf(LoadRecipe.class, SHIPPED.get(name));
-    assertTrue(recipe.casing().isEmpty());
-    assertTrue(recipe.powder().isEmpty());
-    assertTrue(recipe.mode().isEmpty());
-    assertEquals(List.of("heistcraft:" + from), names(recipe.bullet().orElseThrow().ingredient()));
-    assertEquals(converts ? 1 : made, recipe.bullet().orElseThrow().count());
-    assertEquals(List.of(modifier), names(recipe.modifier().orElseThrow().ingredient()));
-    assertEquals(1, recipe.modifier().orElseThrow().count());
-    assertEquals(converts, recipe.converts());
+    final GunsmithingRecipe recipe = SHIPPED.get(name);
+    final RoundsUsed rounds = recipe.rounds().orElseThrow();
+    assertEquals(List.of("heistcraft:" + from), names(rounds.ingredient()));
+    assertEquals(converts ? Optional.empty() : Optional.of(made), rounds.count());
+    assertEquals(1, recipe.ingredients().size());
+    assertEquals(List.of(modifier), names(recipe.ingredients().getFirst()));
     assertEquals(made, recipe.result().getCount());
   }
 
@@ -242,22 +221,19 @@ class GunsmithingRecipeTest {
           buf.clear();
           GunsmithingRecipe.PACKET_CODEC.encode(buf, recipe);
           final GunsmithingRecipe read = GunsmithingRecipe.PACKET_CODEC.decode(buf);
-          assertSame(recipe.getClass(), read.getClass(), name);
-          assertEquals(recipe.kind(), read.kind(), name);
           assertTrue(ItemStack.areEqual(recipe.result(), read.result()), name);
           assertEquals(
-              recipe.getIngredients().stream().map(GunsmithingRecipeTest::matching).toList(),
-              read.getIngredients().stream().map(GunsmithingRecipeTest::matching).toList(),
+              recipe.ingredients().stream().map(GunsmithingRecipeTest::matching).toList(),
+              read.ingredients().stream().map(GunsmithingRecipeTest::matching).toList(),
               name);
-          if (recipe instanceof LoadRecipe load) {
-            final LoadRecipe back = (LoadRecipe) read;
-            assertEquals(load.mode(), back.mode(), name);
-            assertEquals(load.converts(), back.converts(), name);
-            assertEquals(
-                load.slots().stream().map(slot -> slot.map(CountedIngredient::count)).toList(),
-                back.slots().stream().map(slot -> slot.map(CountedIngredient::count)).toList(),
-                name);
-          }
+          assertEquals(
+              recipe.rounds().map(rounds -> matching(rounds.ingredient())),
+              read.rounds().map(rounds -> matching(rounds.ingredient())),
+              name);
+          assertEquals(
+              recipe.rounds().flatMap(RoundsUsed::count),
+              read.rounds().flatMap(RoundsUsed::count),
+              name);
         });
   }
 
@@ -270,5 +246,175 @@ class GunsmithingRecipeTest {
     assertSame(Gunsmithing.benchItem(), recipe.createIcon().getItem());
     assertSame(Gunsmithing.recipeType(), recipe.getType());
     assertSame(Gunsmithing.recipeSerializer(), recipe.getSerializer());
+  }
+
+  private static GunsmithingInput input(final ItemStack... stacks) {
+    final List<ItemStack> cells =
+        new ArrayList<>(Collections.nCopies(GunsmithingInput.GRID_SIZE, ItemStack.EMPTY));
+    for (int slot = 0; slot < stacks.length; slot++) {
+      cells.set(slot, stacks[slot]);
+    }
+    return new GunsmithingInput(cells);
+  }
+
+  private static ItemStack rounds(final int count) {
+    return new ItemStack(Gunsmithing.round(Round.PISTOL), count);
+  }
+
+  private static List<Integer> takenFrom(final BenchBatch batch, final int slots) {
+    return batch.taken().subList(0, slots);
+  }
+
+  @Test
+  @DisplayName("ingredients match in any slots and any order, one item from each slot")
+  void shapeless() {
+    final BenchBatch batch =
+        SHIPPED
+            .get("pistol_round")
+            .batch(
+                input(
+                    new ItemStack(Items.IRON_NUGGET, 5),
+                    ItemStack.EMPTY,
+                    new ItemStack(Items.GUNPOWDER, 3),
+                    new ItemStack(Items.IRON_NUGGET),
+                    new ItemStack(Items.COPPER_INGOT, 2)))
+            .orElseThrow();
+    assertEquals(List.of(1, 0, 1, 1, 1), takenFrom(batch, 5));
+    assertSame(Gunsmithing.round(Round.PISTOL), batch.output().getItem());
+    assertEquals(12, batch.output().getCount());
+  }
+
+  @Test
+  @DisplayName("a missing ingredient, or one too many, matches nothing")
+  void wrongIngredients() {
+    final GunsmithingRecipe spring = SHIPPED.get("gun_spring");
+    final ItemStack nugget = new ItemStack(Items.IRON_NUGGET);
+    assertTrue(spring.batch(input(nugget)).isEmpty());
+    assertTrue(spring.batch(input(new ItemStack(Items.IRON_NUGGET, 2))).isEmpty());
+    assertTrue(spring.batch(input(nugget, nugget, nugget)).isEmpty());
+    assertTrue(spring.batch(input(nugget, new ItemStack(Items.STICK))).isEmpty());
+    assertTrue(spring.batch(input(nugget, nugget)).isPresent());
+  }
+
+  private static ItemStack named(final Item item, final String name) {
+    final ItemStack stack = new ItemStack(item);
+    stack.set(DataComponentTypes.CUSTOM_NAME, Text.literal(name));
+    return stack;
+  }
+
+  private static Ingredient onlyNamed(final Item item, final String name) {
+    return DefaultCustomIngredients.components(
+        Ingredient.ofItems(item),
+        ComponentChanges.builder().add(DataComponentTypes.CUSTOM_NAME, Text.literal(name)).build());
+  }
+
+  @Test
+  @DisplayName("an ingredient that asks for components takes only items that have them")
+  void componentIngredients() {
+    final GunsmithingRecipe recipe =
+        new GunsmithingRecipe(
+            List.of(onlyNamed(Items.PAPER, "Permit"), Ingredient.ofItems(Items.PAPER)),
+            Optional.empty(),
+            new ItemStack(Items.BOOK));
+    final ItemStack permit = named(Items.PAPER, "Permit");
+    final ItemStack paper = new ItemStack(Items.PAPER);
+    assertTrue(recipe.batch(input(permit, paper)).isPresent());
+    assertTrue(recipe.batch(input(paper, permit)).isPresent());
+    assertTrue(recipe.batch(input(paper, paper)).isEmpty());
+    assertTrue(recipe.batch(input(named(Items.PAPER, "Receipt"), paper)).isEmpty());
+  }
+
+  @Test
+  @DisplayName(
+      "a lone ingredient that asks for components, and rounds beside it, work the same way")
+  void componentIngredientWithRounds() {
+    final GunsmithingRecipe recipe =
+        new GunsmithingRecipe(
+            List.of(onlyNamed(Items.PAPER, "Permit")),
+            Optional.of(
+                new RoundsUsed(
+                    Ingredient.ofItems(Gunsmithing.round(Round.PISTOL)), Optional.empty())),
+            new ItemStack(Items.ARROW, 24));
+    assertTrue(recipe.batch(input(rounds(5), named(Items.PAPER, "Permit"))).isPresent());
+    assertTrue(recipe.batch(input(rounds(5), new ItemStack(Items.PAPER))).isEmpty());
+  }
+
+  @ParameterizedTest
+  @CsvSource({"1, 1", "23, 23", "24, 24", "25, 24", "64, 24"})
+  @DisplayName("a conversion makes as many rounds as went in, up to a batch")
+  void conversions(final int present, final int made) {
+    final BenchBatch batch =
+        SHIPPED
+            .get("hollow_point_pistol_round")
+            .batch(input(new ItemStack(Items.FLINT, 2), rounds(present)))
+            .orElseThrow();
+    assertEquals(made, batch.output().getCount());
+    assertEquals(List.of(1, made), takenFrom(batch, 2));
+  }
+
+  @Test
+  @DisplayName("rounds split over several slots count together, first slots first")
+  void splitRounds() {
+    final BenchBatch batch =
+        SHIPPED
+            .get("hollow_point_pistol_round")
+            .batch(input(rounds(10), new ItemStack(Items.FLINT), rounds(10), rounds(10)))
+            .orElseThrow();
+    assertEquals(24, batch.output().getCount());
+    assertEquals(List.of(10, 1, 10, 4), takenFrom(batch, 4));
+  }
+
+  @Test
+  @DisplayName("a fixed batch needs all its rounds and uses no more")
+  void fixedBatch() {
+    final GunsmithingRecipe piercing = SHIPPED.get("armour_piercing_rifle_round");
+    final ItemStack diamond = new ItemStack(Items.DIAMOND);
+    final Item rifle = Gunsmithing.round(Round.RIFLE);
+    assertTrue(piercing.batch(input(diamond, new ItemStack(rifle, 11))).isEmpty());
+    final BenchBatch batch = piercing.batch(input(diamond, new ItemStack(rifle, 20))).orElseThrow();
+    assertEquals(List.of(1, 12), takenFrom(batch, 2));
+    assertEquals(12, batch.output().getCount());
+  }
+
+  @Test
+  @DisplayName("a modifier without rounds, or rounds without a modifier, matches nothing")
+  void halfAConversion() {
+    final GunsmithingRecipe hollow = SHIPPED.get("hollow_point_pistol_round");
+    assertTrue(hollow.batch(input(new ItemStack(Items.FLINT))).isEmpty());
+    assertTrue(hollow.batch(input(rounds(24))).isEmpty());
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+    "0, false, false",
+    "1, false, true",
+    "9, false, true",
+    "10, false, false",
+    "8, true, true",
+    "9, true, false"
+  })
+  @DisplayName("a recipe must need something and fit the nine slots, counting one for its rounds")
+  void validation(final int ingredients, final boolean rounds, final boolean valid) {
+    final JsonObject json = new JsonObject();
+    final JsonArray list = new JsonArray();
+    for (int index = 0; index < ingredients; index++) {
+      list.add(item("minecraft:stick"));
+    }
+    json.add("ingredients", list);
+    if (rounds) {
+      final JsonObject used = new JsonObject();
+      used.add("ingredient", item("minecraft:arrow"));
+      json.add("rounds", used);
+    }
+    final JsonObject result = new JsonObject();
+    result.addProperty("id", "minecraft:torch");
+    json.add("result", result);
+    assertEquals(valid, GunsmithingRecipe.CODEC.codec().parse(JsonOps.INSTANCE, json).isSuccess());
+  }
+
+  private static JsonObject item(final String id) {
+    final JsonObject json = new JsonObject();
+    json.addProperty("item", id);
+    return json;
   }
 }

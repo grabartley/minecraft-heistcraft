@@ -4,9 +4,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.google.gson.JsonParser;
 import com.grahambartley.heistcraft.MinecraftBootstrapExtension;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -19,14 +24,31 @@ import net.minecraft.util.Identifier;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 @ExtendWith(MinecraftBootstrapExtension.class)
 class GunsmithingDisplayTest {
 
   private static final Identifier ID = Identifier.of("heistcraft", "gunsmithing/test");
+  private static final int WIDEST_LETTER = 6;
+  private static final int WIDEST_IDEOGRAPH = 9;
 
-  private static Optional<CountedIngredient> want(final Item item, final int count) {
-    return Optional.of(new CountedIngredient(Ingredient.ofItems(item), count));
+  private static GunsmithingRecipe recipe(final ItemStack result, final Item... ingredients) {
+    return new GunsmithingRecipe(
+        Stream.of(ingredients).map(Ingredient::ofItems).toList(), Optional.empty(), result);
+  }
+
+  private static GunsmithingRecipe conversion(
+      final Ingredient modifier, final Optional<Integer> count) {
+    return new GunsmithingRecipe(
+        List.of(modifier),
+        Optional.of(new RoundsUsed(Ingredient.ofItems(Items.ARROW), count)),
+        new ItemStack(Items.SPECTRAL_ARROW, 24));
+  }
+
+  private static GunsmithingDisplay display(final GunsmithingRecipe recipe) {
+    return GunsmithingDisplay.of(new RecipeEntry<>(ID, recipe));
   }
 
   private static String key(final GunsmithingDisplay display) {
@@ -34,87 +56,69 @@ class GunsmithingDisplayTest {
   }
 
   @Test
-  @DisplayName("assemble parts fill a 3 by 3 grid left to right, top to bottom, one each")
-  void assembleGrid() {
-    final List<Ingredient> parts =
-        List.of(
-            Ingredient.ofItems(Items.IRON_INGOT),
-            Ingredient.ofItems(Items.STICK),
-            Ingredient.ofItems(Items.LEATHER),
-            Ingredient.ofItems(Items.REDSTONE));
+  @DisplayName("ingredients fill a 3 by 3 grid left to right, top to bottom, one each")
+  void grid() {
     final GunsmithingDisplay display =
-        GunsmithingDisplay.assembled(ID, new AssembleRecipe(parts, new ItemStack(Items.CROSSBOW)));
-    assertEquals(GunsmithingRecipe.Kind.ASSEMBLE, display.tab());
-    assertEquals(4, display.inputs().size());
-    assertEquals(0, display.inputs().get(0).x());
-    assertEquals(36, display.inputs().get(2).x());
-    assertEquals(0, display.inputs().get(3).x());
-    assertEquals(18, display.inputs().get(3).y());
-    assertEquals(Items.REDSTONE, display.inputs().get(3).stacks().get(0).getItem());
-    assertEquals(1, display.inputs().get(0).stacks().get(0).getCount());
+        display(
+            recipe(
+                new ItemStack(Items.CROSSBOW),
+                Items.IRON_INGOT,
+                Items.STICK,
+                Items.LEATHER,
+                Items.REDSTONE));
+    assertEquals(
+        List.of(0, 18, 36, 0), display.inputs().stream().map(GunsmithingDisplay.Input::x).toList());
+    assertEquals(
+        List.of(0, 0, 0, 18), display.inputs().stream().map(GunsmithingDisplay.Input::y).toList());
+    assertEquals(Items.REDSTONE, display.inputs().get(3).stacks().getFirst().getItem());
+    assertTrue(
+        display.inputs().stream().allMatch(input -> input.stacks().getFirst().getCount() == 1));
     assertEquals(Items.CROSSBOW, display.output().getItem());
     assertTrue(display.note().isEmpty());
   }
 
   @Test
   @DisplayName(
-      "load inputs sit in the casing, powder, bullet column with counts, and note the mode")
-  void loadLayout() {
-    final LoadRecipe recipe =
-        new LoadRecipe(
-            Optional.of(LoadMode.RIFLE),
-            want(Items.COPPER_INGOT, 1),
-            want(Items.GUNPOWDER, 1),
-            want(Items.IRON_NUGGET, 2),
-            Optional.empty(),
-            false,
-            new ItemStack(Items.ARROW, 6));
-    final GunsmithingDisplay display = GunsmithingDisplay.loaded(ID, recipe);
-    assertEquals(3, display.inputs().size());
-    assertEquals(
-        List.of(0, 18, 36), display.inputs().stream().map(GunsmithingDisplay.Input::y).toList());
-    assertEquals(2, display.inputs().get(2).stacks().get(0).getCount());
-    assertEquals(6, display.output().getCount());
-    assertEquals(GunsmithingDisplay.KEY + "mode.rifle", key(display));
-  }
-
-  @Test
-  @DisplayName(
-      "a conversion shows a full batch of rounds beside the modifier and says how it counts")
+      "a conversion shows a full batch of rounds, then the modifier, and says how it counts")
   void conversion() {
-    final LoadRecipe recipe =
-        new LoadRecipe(
-            Optional.empty(),
-            Optional.empty(),
-            Optional.empty(),
-            want(Items.ARROW, 1),
-            want(Items.SLIME_BALL, 1),
-            true,
-            new ItemStack(Items.SPECTRAL_ARROW, 24));
-    final GunsmithingDisplay display = GunsmithingDisplay.loaded(ID, recipe);
+    final GunsmithingDisplay display =
+        display(conversion(Ingredient.ofItems(Items.SLIME_BALL), Optional.empty()));
     assertEquals(2, display.inputs().size());
-    final GunsmithingDisplay.Input bullet = display.inputs().get(0);
-    final GunsmithingDisplay.Input modifier = display.inputs().get(1);
-    assertEquals(24, bullet.stacks().get(0).getCount());
-    assertEquals(36, bullet.y());
-    assertEquals(GunsmithingDisplay.MODIFIER_X, modifier.x());
-    assertEquals(1, modifier.stacks().get(0).getCount());
-    assertEquals(GunsmithingDisplay.KEY + "converts", key(display));
+    final ItemStack rounds = display.inputs().get(0).stacks().getFirst();
+    final ItemStack modifier = display.inputs().get(1).stacks().getFirst();
+    assertEquals(Items.ARROW, rounds.getItem());
+    assertEquals(24, rounds.getCount());
+    assertEquals(Items.SLIME_BALL, modifier.getItem());
+    assertEquals(1, modifier.getCount());
+    assertEquals(GunsmithingDisplay.UP_TO_KEY, key(display));
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @ValueSource(strings = {"de_de", "en_us", "es_es", "fr_fr", "pt_br", "ru_ru", "zh_cn"})
+  @DisplayName("the note under a conversion fits on one line of the panel in every language")
+  void noteFits(final String language) throws IOException {
+    final String note =
+        JsonParser.parseString(
+                Files.readString(
+                    Path.of("src/main/resources/assets/heistcraft/lang", language + ".json")))
+            .getAsJsonObject()
+            .get(GunsmithingDisplay.UP_TO_KEY)
+            .getAsString()
+            .formatted(24);
+    final int widest =
+        note.codePoints()
+            .map(letter -> Character.isIdeographic(letter) ? WIDEST_IDEOGRAPH : WIDEST_LETTER)
+            .sum();
+    assertTrue(widest <= GunsmithingDisplay.WIDTH, note + " can be " + widest + " wide");
   }
 
   @Test
-  @DisplayName("a load recipe with no mode and no conversion has no note")
-  void noLoadNote() {
-    final LoadRecipe recipe =
-        new LoadRecipe(
-            Optional.empty(),
-            want(Items.PAPER, 1),
-            want(Items.GUNPOWDER, 1),
-            want(Items.IRON_NUGGET, 4),
-            Optional.empty(),
-            false,
-            new ItemStack(Items.ARROW, 6));
-    assertTrue(GunsmithingDisplay.loaded(ID, recipe).note().isEmpty());
+  @DisplayName("a fixed batch shows its own count of rounds and needs no note")
+  void fixedBatch() {
+    final GunsmithingDisplay display =
+        display(conversion(Ingredient.ofItems(Items.SLIME_BALL), Optional.of(4)));
+    assertEquals(4, display.inputs().getFirst().stacks().getFirst().getCount());
+    assertTrue(display.note().isEmpty());
   }
 
   @Test
@@ -124,24 +128,15 @@ class GunsmithingDisplayTest {
     final RecipeEntry<GunsmithingRecipe> silver =
         new RecipeEntry<>(
             Identifier.of("heistcraft", "gunsmithing/a_silver"),
-            new LoadRecipe(
-                Optional.empty(),
-                Optional.empty(),
-                Optional.empty(),
-                want(Items.ARROW, 1),
-                Optional.of(new CountedIngredient(Ingredient.fromTag(nothing), 1)),
-                true,
-                new ItemStack(Items.SPECTRAL_ARROW, 24)));
+            conversion(Ingredient.fromTag(nothing), Optional.empty()));
     final RecipeEntry<GunsmithingRecipe> second =
         new RecipeEntry<>(
             Identifier.of("heistcraft", "gunsmithing/c"),
-            new AssembleRecipe(
-                List.of(Ingredient.ofItems(Items.STICK)), new ItemStack(Items.TORCH)));
+            recipe(new ItemStack(Items.TORCH), Items.STICK));
     final RecipeEntry<GunsmithingRecipe> first =
         new RecipeEntry<>(
             Identifier.of("heistcraft", "gunsmithing/b"),
-            new AssembleRecipe(
-                List.of(Ingredient.ofItems(Items.COAL)), new ItemStack(Items.TORCH)));
+            recipe(new ItemStack(Items.TORCH), Items.COAL));
     final List<GunsmithingDisplay> shown =
         GunsmithingDisplay.makeable(List.of(second, silver, first));
     assertEquals(
@@ -155,8 +150,7 @@ class GunsmithingDisplayTest {
   void defensiveCopies() {
     final ItemStack output = new ItemStack(Items.ARROW, 6);
     final GunsmithingDisplay display =
-        new GunsmithingDisplay(
-            ID, GunsmithingRecipe.Kind.LOAD, List.of(), output, Optional.empty());
+        new GunsmithingDisplay(ID, List.of(), output, Optional.empty());
     output.setCount(1);
     display.output().setCount(2);
     assertEquals(6, display.output().getCount());

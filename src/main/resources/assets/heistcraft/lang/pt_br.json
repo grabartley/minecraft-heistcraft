@@ -1092,7 +1092,7 @@
   "block.heistcraft.gunsmith_bench": "Bancada de armeiro",
   "container.heistcraft.gunsmith_bench": "Bancada de armeiro",
   "emi.category.heistcraft.gunsmithing": "Armaria",
-  "heistcraft.recipe_viewer.gunsmithing.up_to": "Tantas quantas você colocar, até %s",
+  "heistcraft.recipe_viewer.gunsmithing.up_to": "Até %s por vez",
   "item.heistcraft.gun_frame": "Armação",
   "item.heistcraft.short_barrel": "Cano curto",
   "item.heistcraft.long_barrel": "Cano longo",

@@ -1092,7 +1092,7 @@
   "block.heistcraft.gunsmith_bench": "Верстак оружейника",
   "container.heistcraft.gunsmith_bench": "Верстак оружейника",
   "emi.category.heistcraft.gunsmithing": "Оружейное дело",
-  "heistcraft.recipe_viewer.gunsmithing.up_to": "Сколько положишь, но не больше %s",
+  "heistcraft.recipe_viewer.gunsmithing.up_to": "До %s за раз",
   "item.heistcraft.gun_frame": "Рамка оружия",
   "item.heistcraft.short_barrel": "Короткий ствол",
   "item.heistcraft.long_barrel": "Длинный ствол",

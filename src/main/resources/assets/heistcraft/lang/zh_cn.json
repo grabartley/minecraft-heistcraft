@@ -1092,7 +1092,7 @@
   "block.heistcraft.gunsmith_bench": "枪匠工作台",
   "container.heistcraft.gunsmith_bench": "枪匠工作台",
   "emi.category.heistcraft.gunsmithing": "枪匠工艺",
-  "heistcraft.recipe_viewer.gunsmithing.up_to": "放入多少就制作多少，最多 %s",
+  "heistcraft.recipe_viewer.gunsmithing.up_to": "每次最多 %s 发",
   "item.heistcraft.gun_frame": "枪身",
   "item.heistcraft.short_barrel": "短枪管",
   "item.heistcraft.long_barrel": "长枪管",

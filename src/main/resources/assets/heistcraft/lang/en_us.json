@@ -1092,7 +1092,7 @@
   "block.heistcraft.gunsmith_bench": "Gunsmith's Bench",
   "container.heistcraft.gunsmith_bench": "Gunsmith's Bench",
   "emi.category.heistcraft.gunsmithing": "Gunsmithing",
-  "heistcraft.recipe_viewer.gunsmithing.up_to": "As many as went in, up to %s",
+  "heistcraft.recipe_viewer.gunsmithing.up_to": "Up to %s at a time",
   "item.heistcraft.gun_frame": "Gun Frame",
   "item.heistcraft.short_barrel": "Short Barrel",
   "item.heistcraft.long_barrel": "Long Barrel",

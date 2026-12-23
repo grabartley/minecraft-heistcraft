@@ -4,7 +4,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.google.gson.JsonParser;
 import com.grahambartley.heistcraft.MinecraftBootstrapExtension;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -20,11 +24,15 @@ import net.minecraft.util.Identifier;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 @ExtendWith(MinecraftBootstrapExtension.class)
 class GunsmithingDisplayTest {
 
   private static final Identifier ID = Identifier.of("heistcraft", "gunsmithing/test");
+  private static final int WIDEST_LETTER = 6;
+  private static final int WIDEST_IDEOGRAPH = 9;
 
   private static GunsmithingRecipe recipe(final ItemStack result, final Item... ingredients) {
     return new GunsmithingRecipe(
@@ -83,6 +91,25 @@ class GunsmithingDisplayTest {
     assertEquals(Items.SLIME_BALL, modifier.getItem());
     assertEquals(1, modifier.getCount());
     assertEquals(GunsmithingDisplay.UP_TO_KEY, key(display));
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @ValueSource(strings = {"de_de", "en_us", "es_es", "fr_fr", "pt_br", "ru_ru", "zh_cn"})
+  @DisplayName("the note under a conversion fits on one line of the panel in every language")
+  void noteFits(final String language) throws IOException {
+    final String note =
+        JsonParser.parseString(
+                Files.readString(
+                    Path.of("src/main/resources/assets/heistcraft/lang", language + ".json")))
+            .getAsJsonObject()
+            .get(GunsmithingDisplay.UP_TO_KEY)
+            .getAsString()
+            .formatted(24);
+    final int widest =
+        note.codePoints()
+            .map(letter -> Character.isIdeographic(letter) ? WIDEST_IDEOGRAPH : WIDEST_LETTER)
+            .sum();
+    assertTrue(widest <= GunsmithingDisplay.WIDTH, note + " can be " + widest + " wide");
   }
 
   @Test

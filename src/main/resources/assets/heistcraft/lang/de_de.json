@@ -1092,7 +1092,7 @@
   "block.heistcraft.gunsmith_bench": "Büchsenmacherbank",
   "container.heistcraft.gunsmith_bench": "Büchsenmacherbank",
   "emi.category.heistcraft.gunsmithing": "Büchsenmacherei",
-  "heistcraft.recipe_viewer.gunsmithing.up_to": "So viele, wie hineingelegt werden, bis zu %s",
+  "heistcraft.recipe_viewer.gunsmithing.up_to": "Bis zu %s auf einmal",
   "item.heistcraft.gun_frame": "Waffenrahmen",
   "item.heistcraft.short_barrel": "Kurzer Lauf",
   "item.heistcraft.long_barrel": "Langer Lauf",

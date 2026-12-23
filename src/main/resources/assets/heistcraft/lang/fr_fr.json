@@ -1092,7 +1092,7 @@
   "block.heistcraft.gunsmith_bench": "Établi d'armurier",
   "container.heistcraft.gunsmith_bench": "Établi d'armurier",
   "emi.category.heistcraft.gunsmithing": "Armurerie",
-  "heistcraft.recipe_viewer.gunsmithing.up_to": "Autant que tu en mets, jusqu'à %s",
+  "heistcraft.recipe_viewer.gunsmithing.up_to": "Jusqu'à %s à la fois",
   "item.heistcraft.gun_frame": "Carcasse d'arme",
   "item.heistcraft.short_barrel": "Canon court",
   "item.heistcraft.long_barrel": "Canon long",

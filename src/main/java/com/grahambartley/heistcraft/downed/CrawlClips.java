@@ -6,10 +6,12 @@ import com.grahambartley.shared.animation.api.ClipChannel;
 import com.grahambartley.shared.animation.api.ClipHand;
 import com.grahambartley.shared.animation.api.ClipPlay;
 import com.grahambartley.shared.animation.api.PlayerClips;
+import com.grahambartley.shared.guns.api.GunChannels;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Vec3d;
 
@@ -20,7 +22,9 @@ public final class CrawlClips {
   public static final Clip LIE = new Clip(SET, "downed_still");
   public static final Clip AIM = new Clip(SET, "downed_gun");
   public static final ClipChannel GUN_ARM =
-      new ClipChannel(Identifier.of(HeistCraft.MOD_ID, "downed_gun"), 50);
+      new ClipChannel(
+          Identifier.of(HeistCraft.MOD_ID, "downed_gun"),
+          GunChannels.move(Hand.MAIN_HAND).priority() + 1);
 
   private static final int BLEND_TICKS = 4;
   private static final int LOOK_EVERY = 5;

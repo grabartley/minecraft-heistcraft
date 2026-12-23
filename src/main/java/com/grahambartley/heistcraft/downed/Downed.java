@@ -49,6 +49,7 @@ public final class Downed {
       RegistryKey.of(RegistryKeys.DAMAGE_TYPE, Identifier.of(HeistCraft.MOD_ID, "bled_out"));
 
   private static final Identifier CRAWLING = Identifier.of(HeistCraft.MOD_ID, "downed");
+  private static final Identifier PINNED_BY_NIGHTBORN = Identifier.of("nightborn", "downed_pinned");
   private static final int TICKS_PER_SECOND = 20;
   private static final AttachmentType<BleedOut> BLEEDING =
       AttachmentRegistry.create(CRAWLING, builder -> builder.persistent(BleedOut.CODEC));
@@ -75,6 +76,10 @@ public final class Downed {
     return entity instanceof PlayerEntity && SpeedModifiers.has(entity, CRAWLING);
   }
 
+  public static double slowed(final LivingEntity entity, final double push) {
+    return isDown(entity) ? push * (1.0 + SPEED_LOST) : push;
+  }
+
   public static Optional<BleedOut> bleeding(final ServerPlayerEntity player) {
     return Optional.ofNullable(player.getAttached(BLEEDING));
   }
@@ -84,11 +89,16 @@ public final class Downed {
         || !ServerConfigHolder.current().heists().downedEnabled()
         || source.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY)
         || bleeding(player).isPresent()
+        || isDownAsAVampire(player)
         || !hasCrewmateInWard(player)) {
       return false;
     }
     goDown(player, source.getAttacker());
     return true;
+  }
+
+  private static boolean isDownAsAVampire(final ServerPlayerEntity player) {
+    return SpeedModifiers.has(player, PINNED_BY_NIGHTBORN);
   }
 
   private static boolean spares(final LivingEntity victim, final DamageSource source) {
@@ -174,7 +184,7 @@ public final class Downed {
   }
 
   private static void carryOn(final ServerPlayerEntity player, final BleedOut bleed) {
-    if (VaultWards.isExempt(player)) {
+    if (VaultWards.isExempt(player) || isDownAsAVampire(player)) {
       stand(player);
       return;
     }
@@ -195,21 +205,13 @@ public final class Downed {
 
   private static void bleedOut(final ServerPlayerEntity player, final BleedOut bleed) {
     final ServerWorld world = player.getServerWorld();
-    bleed
-        .attacker()
-        .map(world::getEntity)
-        .filter(LivingEntity.class::isInstance)
-        .map(LivingEntity.class::cast)
-        .ifPresent(attacker -> blame(player, attacker));
+    final Entity attacker = bleed.attacker().map(world::getEntity).orElse(null);
+    player.setAttacker(attacker instanceof LivingEntity living ? living : null);
+    player.setAttacking(attacker instanceof PlayerEntity killer ? killer : null);
     player.damage(world.getDamageSources().create(BLED_OUT), Float.MAX_VALUE);
     if (bleeding(player).isPresent()) {
       stand(player);
     }
-  }
-
-  private static void blame(final ServerPlayerEntity player, final LivingEntity attacker) {
-    player.setAttacker(attacker);
-    player.setAttacking(attacker instanceof PlayerEntity killer ? killer : null);
   }
 
   static void show(final ServerPlayerEntity player) {

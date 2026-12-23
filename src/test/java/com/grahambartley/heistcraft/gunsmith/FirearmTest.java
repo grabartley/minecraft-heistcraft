@@ -397,10 +397,37 @@ class FirearmTest {
     final JsonObject held =
         model(gun).getAsJsonObject("display").getAsJsonObject("thirdperson_righthand");
     assertEquals(Vec3d.ZERO, vector(held, "rotation"));
-    final Vec3d from = displayed(held, vector(part.orElseThrow(), "from"));
-    final Vec3d to = displayed(held, vector(part.orElseThrow(), "to"));
-    return new Box(
-        -1.0 - from.x, 10.0 - from.z, -2.0 - from.y, -1.0 - to.x, 10.0 - to.z, -2.0 - to.y);
+    return corners(part.orElseThrow()).stream()
+        .map(corner -> displayed(held, corner))
+        .map(point -> new Vec3d(-1.0 - point.x, 10.0 - point.z, -2.0 - point.y))
+        .map(point -> new Box(point, point))
+        .reduce(Box::union)
+        .orElseThrow();
+  }
+
+  private static List<Vec3d> corners(final JsonObject part) {
+    final Vec3d from = vector(part, "from");
+    final Vec3d to = vector(part, "to");
+    return Stream.of(from.x, to.x)
+        .flatMap(x -> Stream.of(from.y, to.y).map(y -> new Vec3d(x, y, 0.0)))
+        .flatMap(xy -> Stream.of(from.z, to.z).map(z -> xy.add(0.0, 0.0, z)))
+        .map(corner -> turned(part, corner))
+        .toList();
+  }
+
+  private static Vec3d turned(final JsonObject part, final Vec3d point) {
+    if (!part.has("rotation")) {
+      return point;
+    }
+    final JsonObject rotation = part.getAsJsonObject("rotation");
+    assertEquals("x", rotation.get("axis").getAsString());
+    final double angle = Math.toRadians(rotation.get("angle").getAsDouble());
+    final Vec3d origin = vector(rotation, "origin");
+    final Vec3d arm = point.subtract(origin);
+    return origin.add(
+        arm.x,
+        arm.y * Math.cos(angle) - arm.z * Math.sin(angle),
+        arm.y * Math.sin(angle) + arm.z * Math.cos(angle));
   }
 
   private static Vec3d displayed(final JsonObject display, final Vec3d point) {

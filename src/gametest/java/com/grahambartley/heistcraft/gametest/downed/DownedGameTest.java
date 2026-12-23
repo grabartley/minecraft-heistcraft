@@ -19,6 +19,7 @@ import com.grahambartley.heistcraft.gametest.crew.CrewTestSupport;
 import com.grahambartley.heistcraft.gametest.gunsmith.FirearmTestSupport;
 import com.grahambartley.heistcraft.gametest.vault.VaultTestRig;
 import com.grahambartley.heistcraft.gunsmith.Firearm;
+import com.grahambartley.heistcraft.movement.SpeedModifiers;
 import com.grahambartley.heistcraft.network.ReviveHoldPayload;
 import com.grahambartley.heistcraft.vault.enemy.CountingOrderEntity;
 import com.grahambartley.heistcraft.vault.enemy.VaultEnemies;
@@ -50,6 +51,7 @@ public final class DownedGameTest implements FabricGameTest {
 
   private static final String BATCH = "DownedGameTest";
   private static final String SETTING_BATCH = "DownedGameTest.withTheSettingOffAPlayerDies";
+  private static final Identifier PINNED_BY_NIGHTBORN = Identifier.of("nightborn", "downed_pinned");
   private static final int LIMIT = 200;
   private static final int LONG_LIMIT = 800;
   private static final int LATER_BLOW = DownedPair.CAN_BE_HURT + 20;
@@ -303,8 +305,69 @@ public final class DownedGameTest implements FabricGameTest {
         });
   }
 
+  @GameTest(templateName = VaultTestRig.TEMPLATE, batchId = BATCH, tickLimit = LONG_LIMIT)
+  public void nobodyGetsTheKillWhenWhoeverPutThemDownIsGone(TestContext context) {
+    final DownedPair pair = DownedPair.inside(context);
+    final MobEntity attacker = context.spawnEntity(EntityType.HUSK, VaultTestRig.OUTSIDE);
+    attacker.setAiDisabled(true);
+    final int end = DownedPair.CAN_BE_HURT + BleedOut.TICKS;
+    pair.at(
+        DownedPair.CAN_BE_HURT,
+        () ->
+            pair.hurt().damage(attacker.getDamageSources().mobAttack(attacker), DownedPair.LETHAL));
+    pair.at(
+        end - 20,
+        () -> {
+          attacker.discard();
+          pair.hurt().setAttacking(pair.mate());
+          pair.hurt().setAttacker(pair.mate());
+        });
+    pair.at(
+        end,
+        () -> {
+          pair.assertDead("They should die when the time runs out");
+          context.assertTrue(
+              pair.hurt().getPrimeAdversary() == null, "A later attacker should not get the kill");
+          pair.finish();
+        });
+  }
+
+  @GameTest(templateName = VaultTestRig.TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aVampireAlreadyDownNightbornsWayDies(TestContext context) {
+    final DownedPair pair = DownedPair.inside(context);
+    pair.at(
+        DownedPair.CAN_BE_HURT,
+        () -> {
+          SpeedModifiers.scale(pair.hurt(), PINNED_BY_NIGHTBORN, -1.0);
+          pair.kill();
+          pair.assertDead("A vampire Nightborn already has down should die");
+          pair.finish();
+        });
+  }
+
+  @GameTest(templateName = VaultTestRig.TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aDownedPlayerNightbornTakesOverIsDownOnlyItsWay(TestContext context) {
+    final DownedPair pair = DownedPair.inside(context);
+    pair.at(
+        DownedPair.CAN_BE_HURT,
+        () -> {
+          pair.kill();
+          pair.assertDown();
+          SpeedModifiers.scale(pair.hurt(), PINNED_BY_NIGHTBORN, -1.0);
+        });
+    pair.at(
+        DownedPair.CAN_BE_HURT + 2,
+        () -> {
+          context.assertTrue(
+              !Downed.isDown(pair.hurt()) && Downed.bleeding(pair.hurt()).isEmpty(),
+              "Nightborn's downed state should replace this one");
+          context.assertTrue(pair.hurt().isAlive(), "Handing over should not kill them");
+          pair.finish();
+        });
+  }
+
   @GameTest(templateName = EMPTY_STRUCTURE)
-  public void bleedingOutKillsAVampireForGood(TestContext context) {
+  public void bleedingOutIsTaggedToKillVampiresForGood(TestContext context) {
     final TagKey<DamageType> kills =
         TagKey.of(RegistryKeys.DAMAGE_TYPE, Identifier.of("nightborn", "kills_vampires"));
     context.assertTrue(

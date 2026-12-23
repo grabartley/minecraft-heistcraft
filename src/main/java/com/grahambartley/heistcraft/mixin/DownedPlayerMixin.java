@@ -23,9 +23,7 @@ public abstract class DownedPlayerMixin {
 
   @ModifyReturnValue(method = "getOffGroundSpeed", at = @At("RETURN"))
   private float heistcraft$steerSlowlyInTheAir(final float push) {
-    return Downed.isDown((PlayerEntity) (Object) this)
-        ? (float) (push * (1.0 + Downed.SPEED_LOST))
-        : push;
+    return (float) Downed.slowed((PlayerEntity) (Object) this, push);
   }
 
   @Inject(method = "checkFallFlying", at = @At("HEAD"), cancellable = true)

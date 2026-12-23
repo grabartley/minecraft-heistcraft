@@ -23,9 +23,9 @@ Carrying a body already empties a player's hands and keeps them off mounts. The 
 
 **The first half second is safe.** A shotgun's pellets are separate hits in one tick, so without it one shell would put a player down and finish them.
 
-**Bleeding out has its own damage type.** It names no attacker, so nothing reacts as if a new blow had landed. Whoever put the player down is set as their attacker first, and gets the kill and the death message.
+**Bleeding out has its own damage type.** It names no attacker, so nothing reacts as if a new blow had landed. Whoever put the player down is set as their attacker first, and gets the kill and the death message. If they have gone by then, nobody does.
 
-**Nightborn's vampires keep their own downed state.** Nightborn refuses a vampire's death before the totem is asked, unless the blow kills vampires for good. So an ordinary blow downs a vampire Nightborn's way, and a stake or a blow of that kind downs them HeistCraft's way. The two have different rules, so they stay apart. Bleeding out is in Nightborn's `kills_vampires` damage tag, or a vampire's time would run out and nothing would happen.
+**Nightborn's vampires keep their own downed state.** Nightborn refuses a vampire's death before the totem is asked, unless the blow kills vampires for good. So an ordinary blow downs a vampire Nightborn's way, and a stake or a blow of that kind downs them HeistCraft's way. The two have different rules, so a vampire is never in both. Nightborn holds a downed vampire still with a speed modifier, `nightborn:downed_pinned`, and that is the sign HeistCraft reads. A vampire who has it and takes a blow that kills for good dies. A vampire who is down HeistCraft's way and then takes an ordinary killing blow is handed over to Nightborn's state. Bleeding out is in Nightborn's `kills_vampires` damage tag, or a vampire's time would run out and nothing would happen.
 
 ## Consequences
 

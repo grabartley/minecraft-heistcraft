@@ -12,10 +12,12 @@ import com.grahambartley.shared.animation.api.ClipChannel;
 import com.grahambartley.shared.animation.api.ClipHand;
 import com.grahambartley.shared.animation.api.ClipOption;
 import com.grahambartley.shared.animation.api.ClipPlay;
+import com.grahambartley.shared.guns.api.GunChannels;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
+import net.minecraft.util.Hand;
 import net.minecraft.util.math.Vec3d;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -43,12 +45,14 @@ class CrawlClipsTest {
   }
 
   @Test
-  @DisplayName("the arm with the gun points where the player looks, over the crawl")
+  @DisplayName(
+      "the arm with the gun points where the player looks, over the crawl and a held gun's moves")
   void gunArmFollowsTheLook() {
     final ClipPlay aiming = CrawlClips.aiming();
     assertTrue(aiming.has(ClipOption.FOLLOWS_LOOK));
     assertEquals(ClipHand.ONLY_MAIN, aiming.hand());
     assertTrue(aiming.channel().priority() > ClipChannel.POSE.priority());
+    assertTrue(aiming.channel().priority() > GunChannels.move(Hand.MAIN_HAND).priority());
     assertTrue(aiming.channel().priority() < ClipChannel.ACTION.priority());
   }
 

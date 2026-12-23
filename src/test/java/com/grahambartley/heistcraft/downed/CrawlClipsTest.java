@@ -8,7 +8,10 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.grahambartley.heistcraft.MinecraftBootstrapExtension;
 import com.grahambartley.shared.animation.api.Clip;
+import com.grahambartley.shared.animation.api.ClipChannel;
+import com.grahambartley.shared.animation.api.ClipHand;
 import com.grahambartley.shared.animation.api.ClipOption;
+import com.grahambartley.shared.animation.api.ClipPlay;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.Reader;
@@ -40,7 +43,17 @@ class CrawlClipsTest {
   }
 
   @Test
-  @DisplayName("both clips ship in the mod's animation file")
+  @DisplayName("the arm with the gun points where the player looks, over the crawl")
+  void gunArmFollowsTheLook() {
+    final ClipPlay aiming = CrawlClips.aiming();
+    assertTrue(aiming.has(ClipOption.FOLLOWS_LOOK));
+    assertEquals(ClipHand.ONLY_MAIN, aiming.hand());
+    assertTrue(aiming.channel().priority() > ClipChannel.POSE.priority());
+    assertTrue(aiming.channel().priority() < ClipChannel.ACTION.priority());
+  }
+
+  @Test
+  @DisplayName("every clip ships in the mod's animation file")
   void clipsShip() throws IOException {
     final String path =
         "/assets/%s/animations/%s.animation.json"
@@ -51,6 +64,7 @@ class CrawlClipsTest {
           JsonParser.parseReader(reader).getAsJsonObject().getAsJsonObject("animations");
       assertTrue(clips.has(CrawlClips.CRAWL.name()));
       assertTrue(clips.has(CrawlClips.LIE.name()));
+      assertTrue(clips.has(CrawlClips.AIM.name()));
     }
   }
 }

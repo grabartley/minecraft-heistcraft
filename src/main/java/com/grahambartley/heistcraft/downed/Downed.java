@@ -26,6 +26,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
@@ -65,6 +66,8 @@ public final class Downed {
           }
         });
     ServerTickEvents.END_SERVER_TICK.register(Downed::tick);
+    ServerPlayConnectionEvents.DISCONNECT.register(
+        (handler, server) -> CrawlClips.forget(handler.getPlayer()));
     ServerLifecycleEvents.SERVER_STOPPED.register(server -> CrawlClips.clear());
   }
 
@@ -206,9 +209,7 @@ public final class Downed {
 
   private static void blame(final ServerPlayerEntity player, final LivingEntity attacker) {
     player.setAttacker(attacker);
-    if (attacker instanceof PlayerEntity killer) {
-      player.setAttacking(killer);
-    }
+    player.setAttacking(attacker instanceof PlayerEntity killer ? killer : null);
   }
 
   static void show(final ServerPlayerEntity player) {

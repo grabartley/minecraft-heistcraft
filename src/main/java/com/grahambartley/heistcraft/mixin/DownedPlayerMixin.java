@@ -2,6 +2,7 @@ package com.grahambartley.heistcraft.mixin;
 
 import com.grahambartley.heistcraft.downed.Downed;
 import com.grahambartley.heistcraft.downed.DownedLimits;
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import org.spongepowered.asm.mixin.Mixin;
@@ -18,6 +19,13 @@ public abstract class DownedPlayerMixin {
     if (Downed.isDown((PlayerEntity) (Object) this)) {
       ci.cancel();
     }
+  }
+
+  @ModifyReturnValue(method = "getOffGroundSpeed", at = @At("RETURN"))
+  private float heistcraft$steerSlowlyInTheAir(final float push) {
+    return Downed.isDown((PlayerEntity) (Object) this)
+        ? (float) (push * (1.0 + Downed.SPEED_LOST))
+        : push;
   }
 
   @Inject(method = "checkFallFlying", at = @At("HEAD"), cancellable = true)

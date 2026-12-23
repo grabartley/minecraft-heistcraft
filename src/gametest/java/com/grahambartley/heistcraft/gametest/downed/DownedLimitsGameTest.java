@@ -210,6 +210,39 @@ public final class DownedLimitsGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = VaultTestRig.TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aDownedPlayerSteersAFallAtThirtyPercent(TestContext context) {
+    final DownedPair pair = DownedPair.inside(context);
+    pair.at(
+        DownedPair.CAN_BE_HURT,
+        () -> {
+          pair.kill();
+          final double standing = steered(context, pair.mate());
+          context.assertTrue(standing > 0.0, "A standing player should steer as they fall");
+          assertNear(
+              context, steered(context, pair.hurt()) / standing, "share of steering in the air");
+          pair.finish();
+        });
+  }
+
+  @GameTest(templateName = VaultTestRig.TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aDownedPlayerCannotClimbSnow(TestContext context) {
+    final DownedPair pair = DownedPair.inside(context);
+    final BlockPos snow = VaultTestRig.INSIDE.east();
+    pair.at(
+        DownedPair.CAN_BE_HURT,
+        () -> {
+          pair.kill();
+          context.setBlockState(snow, Blocks.POWDER_SNOW.getDefaultState());
+          context.assertTrue(
+              climbsSnow(context, pair.mate(), snow), "Leather boots should climb powder snow");
+          context.assertTrue(
+              !climbsSnow(context, pair.hurt(), snow), "A downed player should not climb it");
+          context.setBlockState(snow, Blocks.AIR.getDefaultState());
+          pair.finish();
+        });
+  }
+
+  @GameTest(templateName = VaultTestRig.TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void aDownedPlayerCannotHopOutOfWater(TestContext context) {
     final DownedPair pair = DownedPair.inside(context);
     final BlockPos pool = VaultTestRig.INSIDE.east();
@@ -273,10 +306,32 @@ public final class DownedLimitsGameTest implements FabricGameTest {
     return swimmer.getVelocity().y > 0.2;
   }
 
+  private static double steered(final TestContext context, final ServerPlayerEntity like) {
+    final PlayerEntity falling = moving(context, like, VaultTestRig.INSIDE.east().up());
+    falling.setOnGround(false);
+    falling.travel(new Vec3d(0.0, 0.0, 1.0));
+    return falling.getVelocity().horizontalLength();
+  }
+
+  private static boolean climbsSnow(
+      final TestContext context, final ServerPlayerEntity like, final BlockPos snow) {
+    final PlayerEntity climber = moving(context, like, snow);
+    climber.equipStack(EquipmentSlot.FEET, new ItemStack(Items.LEATHER_BOOTS));
+    climber.setJumping(true);
+    return climber.applyMovementInput(Vec3d.ZERO, 1.0f).y > 0.0;
+  }
+
+  private static PlayerEntity moving(
+      final TestContext context, final ServerPlayerEntity like, final BlockPos at) {
+    final PlayerEntity player = context.createMockPlayer(GameMode.SURVIVAL);
+    player.getAttributes().setFrom(like.getAttributes());
+    player.setPosition(Vec3d.ofBottomCenter(context.getAbsolutePos(at)));
+    return player;
+  }
+
   private static PlayerEntity swimmer(
       final TestContext context, final ServerPlayerEntity like, final BlockPos pool) {
-    final PlayerEntity swimmer = context.createMockPlayer(GameMode.SURVIVAL);
-    swimmer.getAttributes().setFrom(like.getAttributes());
+    final PlayerEntity swimmer = moving(context, like, pool);
     swimmer.setPosition(Vec3d.ofBottomCenter(context.getAbsolutePos(pool)).add(0.0, 0.5, 0.0));
     swimmer.baseTick();
     context.assertTrue(swimmer.isTouchingWater(), "They should be in the water");

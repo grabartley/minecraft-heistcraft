@@ -9,13 +9,16 @@ import com.grahambartley.heistcraft.crew.CrewViews;
 import com.grahambartley.heistcraft.crew.Crews;
 import com.grahambartley.heistcraft.crew.Role;
 import com.grahambartley.heistcraft.downed.BleedOut;
+import com.grahambartley.heistcraft.downed.CrawlClips;
 import com.grahambartley.heistcraft.downed.Downed;
 import com.grahambartley.heistcraft.downed.ReviveHolds;
 import com.grahambartley.heistcraft.downed.Reviving;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
 import com.grahambartley.heistcraft.gametest.crew.CrewPlans;
 import com.grahambartley.heistcraft.gametest.crew.CrewTestSupport;
+import com.grahambartley.heistcraft.gametest.gunsmith.FirearmTestSupport;
 import com.grahambartley.heistcraft.gametest.vault.VaultTestRig;
+import com.grahambartley.heistcraft.gunsmith.Firearm;
 import com.grahambartley.heistcraft.network.ReviveHoldPayload;
 import com.grahambartley.heistcraft.vault.enemy.CountingOrderEntity;
 import com.grahambartley.heistcraft.vault.enemy.VaultEnemies;
@@ -29,13 +32,19 @@ import net.minecraft.entity.EntityPose;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.entity.damage.DamageType;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.tag.TagKey;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.Hand;
+import net.minecraft.util.Identifier;
+import net.minecraft.world.GameMode;
 
 public final class DownedGameTest implements FabricGameTest {
 
@@ -185,6 +194,43 @@ public final class DownedGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = VaultTestRig.TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aDownedPlayerPointsTheGunInTheirHand(TestContext context) {
+    final DownedPair pair = DownedPair.inside(context);
+    final PlayerInventory pockets = pair.hurt().getInventory();
+    pockets.setStack(pockets.selectedSlot, FirearmTestSupport.loaded(Firearm.SERVICE_PISTOL));
+    pair.at(
+        DownedPair.CAN_BE_HURT,
+        () -> {
+          pair.kill();
+          context.assertTrue(pointsAGun(pair.hurt()), "The arm should point the pistol");
+          pockets.selectedSlot++;
+        });
+    pair.at(
+        DownedPair.CAN_BE_HURT + 2,
+        () -> {
+          context.assertTrue(!pointsAGun(pair.hurt()), "An empty hand should crawl");
+          pockets.selectedSlot--;
+        });
+    pair.at(
+        DownedPair.CAN_BE_HURT + 4,
+        () -> {
+          context.assertTrue(pointsAGun(pair.hurt()), "Drawing it again should point it again");
+          pair.hurt().changeGameMode(GameMode.CREATIVE);
+        });
+    pair.at(
+        DownedPair.CAN_BE_HURT + 6,
+        () -> {
+          context.assertTrue(!Downed.isDown(pair.hurt()), "Creative should stand them up");
+          context.assertTrue(!pointsAGun(pair.hurt()), "Standing up should let the arm go");
+          pair.finish();
+        });
+  }
+
+  private static boolean pointsAGun(final ServerPlayerEntity player) {
+    return PlayerClips.playing(player, CrawlClips.GUN_ARM).isPresent();
+  }
+
+  @GameTest(templateName = VaultTestRig.TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void lettingGoOfUseStartsTheReviveAgain(TestContext context) {
     final DownedPair pair = DownedPair.inside(context);
     final int again = DownedPair.CAN_BE_HURT + 40;
@@ -227,6 +273,44 @@ public final class DownedGameTest implements FabricGameTest {
               pair.hurt().getPrimeAdversary() == attacker, "The attacker should get the kill");
           pair.finish();
         });
+  }
+
+  @GameTest(templateName = VaultTestRig.TEMPLATE, batchId = BATCH, tickLimit = LONG_LIMIT)
+  public void aPlayerWhoHitsThemLaterDoesNotTakeTheKill(TestContext context) {
+    final DownedPair pair = DownedPair.inside(context);
+    final MobEntity attacker = context.spawnEntity(EntityType.HUSK, VaultTestRig.OUTSIDE);
+    attacker.setAiDisabled(true);
+    final int end = DownedPair.CAN_BE_HURT + BleedOut.TICKS;
+    pair.at(
+        DownedPair.CAN_BE_HURT,
+        () ->
+            pair.hurt().damage(attacker.getDamageSources().mobAttack(attacker), DownedPair.LETHAL));
+    pair.at(
+        end - 20,
+        () -> {
+          pair.hurt().setAttacking(pair.mate());
+          context.assertTrue(
+              pair.hurt().getPrimeAdversary() == pair.mate(), "The mate's blow should count first");
+        });
+    pair.at(
+        end,
+        () -> {
+          pair.assertDead("They should die when the time runs out");
+          context.assertTrue(
+              pair.hurt().getPrimeAdversary() == attacker,
+              "Whoever put them down should get the kill");
+          pair.finish();
+        });
+  }
+
+  @GameTest(templateName = EMPTY_STRUCTURE)
+  public void bleedingOutKillsAVampireForGood(TestContext context) {
+    final TagKey<DamageType> kills =
+        TagKey.of(RegistryKeys.DAMAGE_TYPE, Identifier.of("nightborn", "kills_vampires"));
+    context.assertTrue(
+        context.getWorld().getDamageSources().create(Downed.BLED_OUT).isIn(kills),
+        "Bleeding out should count as a death a vampire cannot walk away from");
+    context.complete();
   }
 
   @GameTest(templateName = VaultTestRig.TEMPLATE, batchId = BATCH, tickLimit = LIMIT)

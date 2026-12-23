@@ -20,11 +20,14 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Vec3d;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -375,17 +378,59 @@ class FirearmTest {
     assertEquals(from.get(2).getAsDouble(), barrel.get(2).getAsDouble(), 1e-6);
   }
 
+  @ParameterizedTest(name = "{0}")
+  @EnumSource(Firearm.class)
+  @DisplayName("a player holds each gun with its grip in the fist and its trigger just past it")
+  void gripIsInTheHand(final Firearm gun) throws IOException {
+    final Box fist = new Box(-3.0, 6.0, -2.0, 1.0, 10.0, 2.0);
+    final Optional<JsonObject> pistolGrip = part(gun, "grip");
+    final Box grip = onTheArm(gun, pistolGrip.isPresent() ? pistolGrip : part(gun, "wrist"));
+    final Box held = grip.intersection(fist);
+    assertEquals(grip.getLengthX(), held.getLengthX(), 1e-6);
+    assertEquals(grip.getLengthY(), held.getLengthY(), 1e-6);
+    assertTrue(grip.intersects(fist) && held.getLengthZ() >= 1.0, () -> "held only at " + held);
+    assertEquals(fist.maxY, onTheArm(gun, part(gun, "trigger")).minY, 0.05);
+  }
+
+  private static Box onTheArm(final Firearm gun, final Optional<JsonObject> part)
+      throws IOException {
+    final JsonObject held =
+        model(gun).getAsJsonObject("display").getAsJsonObject("thirdperson_righthand");
+    assertEquals(Vec3d.ZERO, vector(held, "rotation"));
+    final Vec3d from = displayed(held, vector(part.orElseThrow(), "from"));
+    final Vec3d to = displayed(held, vector(part.orElseThrow(), "to"));
+    return new Box(
+        -1.0 - from.x, 10.0 - from.z, -2.0 - from.y, -1.0 - to.x, 10.0 - to.z, -2.0 - to.y);
+  }
+
+  private static Vec3d displayed(final JsonObject display, final Vec3d point) {
+    return point
+        .subtract(8.0, 8.0, 8.0)
+        .multiply(vector(display, "scale"))
+        .add(vector(display, "translation"));
+  }
+
+  private static Vec3d vector(final JsonObject of, final String name) {
+    final JsonArray values = of.getAsJsonArray(name);
+    return new Vec3d(
+        values.get(0).getAsDouble(), values.get(1).getAsDouble(), values.get(2).getAsDouble());
+  }
+
   private static JsonObject bore(final Firearm gun) throws IOException {
+    return part(gun, "bore").orElseThrow();
+  }
+
+  private static Optional<JsonObject> part(final Firearm gun, final String name)
+      throws IOException {
+    return model(gun).getAsJsonArray("elements").asList().stream()
+        .map(JsonElement::getAsJsonObject)
+        .filter(part -> name.equals(part.get("name").getAsString()))
+        .findFirst();
+  }
+
+  private static JsonObject model(final Firearm gun) throws IOException {
     final String json =
         Files.readString(MODELS.resolve(gun.id() + ".json"), StandardCharsets.UTF_8);
-    return JsonParser.parseString(json)
-        .getAsJsonObject()
-        .getAsJsonArray("elements")
-        .asList()
-        .stream()
-        .map(JsonElement::getAsJsonObject)
-        .filter(part -> "bore".equals(part.get("name").getAsString()))
-        .findFirst()
-        .orElseThrow();
+    return JsonParser.parseString(json).getAsJsonObject();
   }
 }

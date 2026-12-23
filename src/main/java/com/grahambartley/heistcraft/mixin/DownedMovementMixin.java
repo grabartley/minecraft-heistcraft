@@ -44,6 +44,17 @@ public abstract class DownedMovementMixin {
     }
   }
 
+  @ModifyExpressionValue(
+      method = "applyMovementInput",
+      at =
+          @At(
+              value = "INVOKE",
+              target =
+                  "Lnet/minecraft/block/PowderSnowBlock;canWalkOnPowderSnow(Lnet/minecraft/entity/Entity;)Z"))
+  private boolean heistcraft$climbNoSnow(final boolean climbs) {
+    return climbs && !Downed.isDown((LivingEntity) (Object) this);
+  }
+
   @Unique
   private double heistcraft$slowed(final double push) {
     return Downed.isDown((LivingEntity) (Object) this) ? push * (1.0 + Downed.SPEED_LOST) : push;

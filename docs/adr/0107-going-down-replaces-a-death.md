@@ -13,15 +13,19 @@ Carrying a body already empties a player's hands and keeps them off mounts. The 
 
 **It is decided where vanilla asks for a totem.** `LivingEntity.damage` tries a totem only once a blow has taken the last health. Going down is the next answer to the same question, so a totem always goes first, and armour, absorption and other mods' damage rules have already had their say. Damage that passes through invulnerability, such as `/kill` and the void, still kills.
 
-**The server keeps the clock and the client reads the slowdown.** The time left and the attacker are a saved attachment, so logging out does not help. The client does not need either to predict movement. What it needs is whether a player is down, and the 30% speed is an attribute modifier vanilla already sends to everyone who can see them. That modifier is the one sign both sides read. Vanilla pushes a swimmer along, up and down by fixed amounts that ignore the attribute, so the same 30% is applied to those pushes.
+**The server keeps the clock and the client reads the slowdown.** The time left and the attacker are a saved attachment, so logging out does not help. The client does not need either to predict movement. What it needs is whether a player is down, and the 30% speed is an attribute modifier vanilla already sends to everyone who can see them. That modifier is the one sign both sides read. Vanilla pushes a swimmer along, up and down by fixed amounts that ignore the attribute, so the same 30% is applied to those pushes. It is applied to steering in the air too, and powder snow no longer lifts them.
 
-**Crawling and gun handling are hooks in the shared library.** `GoreEvents.CRAWLS` lays a body down as a legless one lies, and `GunEvents.MAY_HANDLE` stops reloads and the like. HeistCraft answers both and owns the rules.
+**Crawling and gun handling are hooks in the shared library.** `GoreEvents.CRAWLS` lays a body down as a legless one lies, and `GunEvents.MAY_HANDLE` stops reloads and the like. HeistCraft answers both and owns the rules. The library also turns a lying player's arm to where they look, and starts their shots at the barrel.
 
 **Hands are hidden, not emptied.** What the player holds stays in their inventory and reads as nothing, as it does when they carry a body. Both now go through `HiddenHands`.
+
+**The arm with the gun has its own clip.** `downed_gun` moves only the arm that holds a one-handed gun, on a channel above the crawl. The legs and the other arm keep crawling while the gun points where the player looks.
 
 **The first half second is safe.** A shotgun's pellets are separate hits in one tick, so without it one shell would put a player down and finish them.
 
 **Bleeding out has its own damage type.** It names no attacker, so nothing reacts as if a new blow had landed. Whoever put the player down is set as their attacker first, and gets the kill and the death message.
+
+**Nightborn's vampires keep their own downed state.** Nightborn refuses a vampire's death before the totem is asked, unless the blow kills vampires for good. So an ordinary blow downs a vampire Nightborn's way, and a stake or a blow of that kind downs them HeistCraft's way. The two have different rules, so they stay apart. Bleeding out is in Nightborn's `kills_vampires` damage tag, or a vampire's time would run out and nothing would happen.
 
 ## Consequences
 

@@ -6,6 +6,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.ItemEntity;
 
 public final class Hush {
@@ -47,7 +48,7 @@ public final class Hush {
   }
 
   static void spawned(final Entity entity) {
-    if (leavingQuietly && entity instanceof ItemEntity) {
+    if (leavingQuietly && (entity instanceof ItemEntity || entity instanceof ExperienceOrbEntity)) {
       still(entity);
     }
   }

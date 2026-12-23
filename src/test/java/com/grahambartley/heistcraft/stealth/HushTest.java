@@ -9,11 +9,14 @@ import static org.mockito.Mockito.when;
 import com.grahambartley.heistcraft.MinecraftBootstrapExtension;
 import java.util.UUID;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.ItemEntity;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 @ExtendWith(MinecraftBootstrapExtension.class)
 class HushTest {
@@ -90,11 +93,12 @@ class HushTest {
     assertTrue(Hush.mutes(guard));
   }
 
-  @Test
+  @ParameterizedTest(name = "{0}")
+  @ValueSource(classes = {ItemEntity.class, ExperienceOrbEntity.class})
   @DisplayName("what a quiet blow knocks loose lands unheard, and what falls later does not")
-  void knockedLoose() {
-    final Entity dropped = entity(ItemEntity.class);
-    final Entity later = entity(ItemEntity.class);
+  void knockedLoose(final Class<? extends Entity> kind) {
+    final Entity dropped = entity(kind);
+    final Entity later = entity(kind);
     Hush.quietly(guard, () -> Hush.spawned(dropped));
     Hush.spawned(later);
     assertTrue(Hush.shakesNothing(dropped));

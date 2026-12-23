@@ -105,6 +105,7 @@ public final class GuardBody {
   private void wake(final ServerWorld world) {
     release();
     found = false;
+    guard.returnToDuty();
     findStandingRoom(world);
     final BlockPos at = guard.getBlockPos();
     if (VaultSites.of(world).activeAt(at).isPresent()) {

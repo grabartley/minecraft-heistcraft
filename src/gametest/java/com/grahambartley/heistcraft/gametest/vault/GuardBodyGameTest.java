@@ -151,18 +151,27 @@ public final class GuardBodyGameTest implements FabricGameTest {
     rig.finish(player);
   }
 
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
-  public void aGunThatBreaksIsAsLoudAsItWas(final TestContext context) {
+  private static void breaksWithItsLastShot(
+      final TestContext context, final ItemStack gun, final int heat) {
     final VaultTestRig rig = rig(context);
     final ServerPlayerEntity player = player(context, LEFT);
-    final ItemStack gun = FirearmTestSupport.loaded(Firearm.SERVICE_PISTOL);
     gun.setDamage(gun.getMaxDamage() - 1);
     player.setStackInHand(Hand.MAIN_HAND, gun);
     player.setPitch(-90.0f);
     GunShooting.fire(context.getWorld(), player, Hand.MAIN_HAND, 0.0f, null);
     context.assertTrue(player.getMainHandStack().isEmpty(), "The last shot should break the gun");
-    context.assertEquals(heat(rig), 10, "heat from a pistol's last shot");
+    context.assertEquals(heat(rig), heat, "heat from a gun's last shot");
     rig.finish(player);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aGunThatBreaksIsAsLoudAsItWas(final TestContext context) {
+    breaksWithItsLastShot(context, FirearmTestSupport.loaded(Firearm.SERVICE_PISTOL), 10);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aSuppressedGunThatBreaksIsStillQuiet(final TestContext context) {
+    breaksWithItsLastShot(context, suppressedPistol(), 0);
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)

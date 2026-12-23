@@ -19,6 +19,7 @@ import net.minecraft.server.PlayerManager;
 import net.minecraft.server.network.ConnectedClientData;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.TestContext;
+import net.minecraft.text.KeybindTextContent;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableTextContent;
 import net.minecraft.util.Identifier;
@@ -113,6 +114,9 @@ public final class ConnectedTestPlayer implements AutoCloseable {
   }
 
   private static void collectKeys(final Text text, final List<String> keys) {
+    if (text.getContent() instanceof KeybindTextContent keybind) {
+      keys.add(keybind.getKey());
+    }
     if (text.getContent() instanceof TranslatableTextContent translatable) {
       keys.add(translatable.getKey());
       for (final Object arg : translatable.getArgs()) {

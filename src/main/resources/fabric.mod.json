@@ -47,7 +47,7 @@
     "java": ">=21",
     "fabric-api": ">=${fabricVersion}",
     "geckolib": ">=${geckolibVersion}",
-    "gb_guns": ">=0.25.0 <1.0.0",
+    "gb_guns": ">=0.27.0 <1.0.0",
     "gb_controls": ">=0.21.0 <1.0.0",
     "gb_awareness": ">=0.21.0 <1.0.0",
     "gb_config": ">=0.21.0 <1.0.0",

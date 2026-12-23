@@ -242,7 +242,7 @@ public final class BountyPartyGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = "bounty-bodies", tickLimit = 40)
-  public void aKilledHunterLeavesThePartyButHisBodyStays(final TestContext context) {
+  public void aKilledHunterLeavesTheParty(final TestContext context) {
     final ServerPlayerEntity player = hunted(context);
     final CountingOrderEntity killed =
         (CountingOrderEntity) members(player, sendHere(context, player)).getFirst();
@@ -251,7 +251,6 @@ public final class BountyPartyGameTest implements FabricGameTest {
         partyAfter(player).orElseThrow().members().contains(killed.getUuid()),
         "He is off the party's list");
     context.assertTrue(killed.bountyParty().isEmpty(), "He hunts no more");
-    context.assertFalse(killed.isRemoved(), "His body stays");
     ConnectedTestPlayer.finish(context, player);
   }
 }

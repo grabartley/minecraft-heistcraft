@@ -326,6 +326,12 @@ public abstract class CountingOrderEntity extends IllagerEntity {
     posting = posting.asCalledOut();
   }
 
+  final void returnToDuty() {
+    site()
+        .filter(site -> posting.calledOut() && !posting.isOver(Optional.of(site)))
+        .ifPresent(site -> posting = VaultPosting.calledOutAt(site));
+  }
+
   public final void joinBountyParty(final UUID party, final UUID target) {
     bountyParty = party;
     quarry = target;

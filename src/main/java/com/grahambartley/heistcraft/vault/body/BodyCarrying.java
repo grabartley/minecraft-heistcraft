@@ -27,6 +27,8 @@ import net.minecraft.entity.attribute.EntityAttributeInstance;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.ServerTask;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
@@ -86,14 +88,8 @@ public final class BodyCarrying {
       return ActionResult.PASS;
     }
     if (!player.isSneaking()) {
-      if (player instanceof ServerPlayerEntity) {
-        player.sendMessage(
-            hint(
-                "heistcraft.body.pick_up",
-                player.getMainHandStack().getItem() instanceof GunItem
-                    ? GunKeyNames.INTERACT
-                    : GunKeyNames.USE),
-            true);
+      if (player instanceof ServerPlayerEntity reader) {
+        teachPickUpOnceHandsAreBack(reader);
       }
       return ActionResult.PASS;
     }
@@ -101,6 +97,21 @@ public final class BodyCarrying {
       pickUp(carrier, (CountingOrderEntity) entity);
     }
     return ActionResult.SUCCESS;
+  }
+
+  private static void teachPickUpOnceHandsAreBack(final ServerPlayerEntity player) {
+    final MinecraftServer server = player.getServer();
+    server.send(
+        new ServerTask(
+            server.getTicks(),
+            () ->
+                player.sendMessage(
+                    hint(
+                        "heistcraft.body.pick_up",
+                        player.getMainHandStack().getItem() instanceof GunItem
+                            ? GunKeyNames.INTERACT
+                            : GunKeyNames.USE),
+                    true)));
   }
 
   public static void pickUp(final ServerPlayerEntity player, final CountingOrderEntity guard) {

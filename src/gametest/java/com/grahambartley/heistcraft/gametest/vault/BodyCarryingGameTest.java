@@ -4,6 +4,8 @@ import static com.grahambartley.heistcraft.gametest.TestWaits.when;
 import static com.grahambartley.heistcraft.gametest.vault.VaultEnemySupport.stationed;
 
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
+import com.grahambartley.heistcraft.gametest.gunsmith.FirearmTestSupport;
+import com.grahambartley.heistcraft.gunsmith.Firearm;
 import com.grahambartley.heistcraft.lock.LockMetal;
 import com.grahambartley.heistcraft.stun.Stuns;
 import com.grahambartley.heistcraft.vault.VaultTypes;
@@ -13,6 +15,7 @@ import com.grahambartley.heistcraft.vault.body.HidingPlace;
 import com.grahambartley.heistcraft.vault.enemy.CountingOrderEntity;
 import com.grahambartley.heistcraft.vault.enemy.VaultEnemies;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
+import com.grahambartley.shared.guns.api.GunKeyNames;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -268,6 +271,64 @@ public final class BodyCarryingGameTest implements FabricGameTest {
           context.assertFalse(guard.isRemoved(), "He should still be lying there");
           rig.finish();
         });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aSquadGuardWhoWakesAfterTheAlarmIsBackOnDuty(final TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final CountingOrderEntity guard = stationed(context, rig, VaultEnemies.TURNKEY, MIDDLE);
+    guard.setAiDisabled(true);
+    guard.callOut();
+    Stuns.knockOut(guard, SHORT_SLEEP);
+    VaultSites.of(context.getWorld())
+        .update(rig.site().key(), site -> site.withShift(site.shift().nextAlarm()));
+    when(
+        context,
+        SHORT_SLEEP,
+        guard::isLying,
+        "A knocked out guard should lie down",
+        () ->
+            when(
+                context,
+                SOON,
+                () -> !guard.isLying(),
+                "He should wake",
+                () ->
+                    context.waitAndRun(
+                        SOON,
+                        () -> {
+                          context.assertFalse(guard.isRemoved(), "He should be back on duty");
+                          rig.finish();
+                        })));
+  }
+
+  private static void isTaught(final TestContext context, final ItemStack held, final String key) {
+    final VaultTestRig rig = rig(context);
+    final ConnectedTestPlayer reader =
+        ConnectedTestPlayer.join(context).inSurvival().standingAt(context, LEFT);
+    final ServerPlayerEntity player = reader.player();
+    final CountingOrderEntity body = body(context, rig);
+    player.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
+    UseEntityCallback.EVENT
+        .invoker()
+        .interact(player, context.getWorld(), Hand.MAIN_HAND, body, null);
+    player.setStackInHand(Hand.MAIN_HAND, held);
+    when(
+        context,
+        SOON,
+        () -> reader.receivedMessageKeys().containsAll(List.of("heistcraft.body.pick_up", key)),
+        "The hint should name " + key,
+        () -> rig.finish(player));
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void thePickUpHintNamesTheInteractKeyWithAGunOut(final TestContext context) {
+    isTaught(context, FirearmTestSupport.loaded(Firearm.SERVICE_PISTOL), GunKeyNames.INTERACT);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void thePickUpHintNamesTheUseKeyOtherwise(final TestContext context) {
+    isTaught(context, new ItemStack(Items.DIAMOND_SWORD), GunKeyNames.USE);
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)

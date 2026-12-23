@@ -48,7 +48,7 @@ public final class ShotNoise {
         .filter(Round.BREACHING_SHELL::equals)
         .isPresent()) {
       VaultHeat.raiseToBandAt(world, from, HeatBand.ALARM, HeatSource.EXPLOSIVE);
-    } else if (!suppressed(shot)) {
+    } else if (!shot.stats().flag(GunStat.SUPPRESSED)) {
       loud(world, shooter, from, sourceOf(world, shot));
     }
   }
@@ -90,11 +90,5 @@ public final class ShotNoise {
     return shot.gun().isEmpty() && shot.projectile() instanceof PersistentProjectileEntity bullet
         ? bullet.getWeaponStack()
         : shot.gun();
-  }
-
-  private static boolean suppressed(final GunEvents.Shot shot) {
-    return GunInfo.held(shot.shooter(), shot.hand())
-        .filter(gun -> gun.stats().flag(GunStat.SUPPRESSED))
-        .isPresent();
   }
 }

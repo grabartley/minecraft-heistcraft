@@ -1,297 +1,169 @@
 package com.grahambartley.heistcraft.client.gui.gunsmith;
 
 import com.grahambartley.heistcraft.HeistCraft;
-import com.grahambartley.heistcraft.gunsmith.Firearm;
-import com.grahambartley.heistcraft.gunsmith.GunPart;
-import com.grahambartley.heistcraft.gunsmith.Gunsmithing;
-import com.grahambartley.heistcraft.gunsmith.Round;
 import com.grahambartley.heistcraft.gunsmith.menu.GunsmithLayout;
 import com.grahambartley.heistcraft.gunsmith.menu.GunsmithScreenHandler;
-import com.grahambartley.heistcraft.gunsmith.menu.GunsmithTab;
-import com.grahambartley.heistcraft.gunsmith.menu.ModSlot;
-import com.grahambartley.heistcraft.gunsmith.recipe.GunsmithingRecipe;
 import java.util.List;
-import java.util.Map;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
-import net.minecraft.client.gui.tooltip.Tooltip;
-import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
-import net.minecraft.recipe.RecipeEntry;
-import net.minecraft.screen.slot.Slot;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.math.MathHelper;
 
 public class GunsmithScreen extends HandledScreen<GunsmithScreenHandler> {
 
-  public static final int TEXT_COLOUR = 0x404040;
-  public static final int MISSING_SLOT_COLOUR = 0xC0555555;
-  private static final String KEY = "container.heistcraft.gunsmith_bench.";
-  private static final Identifier RECIPE = Identifier.ofVanilla("container/stonecutter/recipe");
-  private static final Identifier RECIPE_SELECTED =
+  public static final Identifier BACKGROUND =
+      Identifier.of(HeistCraft.MOD_ID, "textures/gui/gunsmith_bench.png");
+  private static final Identifier CHOICE = Identifier.ofVanilla("container/stonecutter/recipe");
+  private static final Identifier CHOICE_SELECTED =
       Identifier.ofVanilla("container/stonecutter/recipe_selected");
-  private static final Identifier RECIPE_HIGHLIGHTED =
+  private static final Identifier CHOICE_HIGHLIGHTED =
       Identifier.ofVanilla("container/stonecutter/recipe_highlighted");
-  private static final Map<Integer, String> LOAD_SLOT_NAMES =
-      Map.of(
-          GunsmithScreenHandler.LOAD_START,
-          "casing",
-          GunsmithScreenHandler.LOAD_START + 1,
-          "powder",
-          GunsmithScreenHandler.LOAD_START + 2,
-          "bullet",
-          GunsmithScreenHandler.LOAD_START + 3,
-          "modifier",
-          GunsmithScreenHandler.GUN,
-          "gun");
+  private static final Identifier SCROLLER = Identifier.ofVanilla("container/stonecutter/scroller");
+  private static final Identifier SCROLLER_DISABLED =
+      Identifier.ofVanilla("container/stonecutter/scroller_disabled");
 
-  private ButtonWidget modeButton;
-  private int pickerScroll;
-  private int ticks;
+  private int firstRow;
+  private boolean scrolling;
 
   public GunsmithScreen(
       final GunsmithScreenHandler handler, final PlayerInventory inventory, final Text title) {
     super(handler, inventory, title);
     this.backgroundWidth = GunsmithLayout.WIDTH;
     this.backgroundHeight = GunsmithLayout.HEIGHT;
+    this.titleX = GunsmithLayout.INVENTORY_X;
     this.playerInventoryTitleY = GunsmithLayout.INVENTORY_LABEL_Y;
-  }
-
-  @Override
-  protected void init() {
-    super.init();
-    modeButton =
-        addDrawableChild(
-            ButtonWidget.builder(modeText(), button -> press(GunsmithScreenHandler.MODE_BUTTON))
-                .dimensions(
-                    x + GunsmithLayout.MODE_BUTTON.x(),
-                    y + GunsmithLayout.MODE_BUTTON.y(),
-                    GunsmithLayout.MODE_WIDTH,
-                    GunsmithLayout.MODE_HEIGHT)
-                .tooltip(Tooltip.of(Text.translatable(KEY + "mode.tooltip")))
-                .build());
-    syncWidgets();
-  }
-
-  @Override
-  protected void handledScreenTick() {
-    super.handledScreenTick();
-    ticks++;
-    syncWidgets();
-  }
-
-  private void syncWidgets() {
-    if (modeButton != null) {
-      modeButton.visible = handler.tab() == GunsmithTab.LOAD;
-      modeButton.setMessage(modeText());
-    }
-    pickerScroll = GunsmithPicker.clampScroll(pickerScroll, handler.matches().size());
-  }
-
-  private Text modeText() {
-    return Text.translatable(KEY + "mode." + handler.mode().asString());
-  }
-
-  private void press(final int id) {
-    if (client != null
-        && client.interactionManager != null
-        && handler.onButtonClick(client.player, id)) {
-      client.interactionManager.clickButton(handler.syncId, id);
-    }
   }
 
   @Override
   public void render(
       final DrawContext context, final int mouseX, final int mouseY, final float delta) {
     super.render(context, mouseX, mouseY, delta);
-    drawTabs(context, mouseX, mouseY, true);
     drawMouseoverTooltip(context, mouseX, mouseY);
   }
 
   @Override
   protected void drawBackground(
       final DrawContext context, final float delta, final int mouseX, final int mouseY) {
-    drawTabs(context, mouseX, mouseY, false);
-    context.drawTexture(
-        GunsmithTextures.background(handler.tab()),
-        x,
-        y,
-        0,
-        0,
-        GunsmithLayout.WIDTH,
-        GunsmithLayout.HEIGHT);
-    switch (handler.tab()) {
-      case ASSEMBLE -> drawPicker(context, mouseX, mouseY);
-      case LOAD -> {}
-      case MODIFY -> drawModify(context, delta);
-    }
+    context.drawTexture(BACKGROUND, x, y, 0, 0, GunsmithLayout.WIDTH, GunsmithLayout.HEIGHT);
+    final List<ItemStack> choices = handler.choices();
+    firstRow = ChoiceList.clampRow(firstRow, choices.size());
+    context.drawGuiTexture(
+        ChoiceList.hiddenRows(choices.size()) > 0 ? SCROLLER : SCROLLER_DISABLED,
+        x + GunsmithLayout.SCROLLER.x(),
+        y + GunsmithLayout.SCROLLER.y() + ChoiceList.scrollerOffset(firstRow, choices.size()),
+        GunsmithLayout.SCROLLER_WIDTH,
+        GunsmithLayout.SCROLLER_HEIGHT);
+    drawChoices(context, choices, choiceAt(mouseX, mouseY));
   }
 
-  private void drawTabs(
-      final DrawContext context, final int mouseX, final int mouseY, final boolean selected) {
-    for (final GunsmithTab tab : GunsmithTab.values()) {
-      if ((tab == handler.tab()) != selected) {
-        continue;
-      }
-      final int left = x + GunsmithLayout.tabX(tab);
-      final int top = y + GunsmithLayout.TAB_TOP;
+  private void drawChoices(
+      final DrawContext context, final List<ItemStack> choices, final int hovered) {
+    final int first = firstRow * GunsmithLayout.CHOICE_COLUMNS;
+    final int end =
+        Math.min(
+            choices.size(), first + GunsmithLayout.CHOICE_ROWS * GunsmithLayout.CHOICE_COLUMNS);
+    for (int index = first; index < end; index++) {
+      final int cell = index - first;
+      final int left =
+          x
+              + GunsmithLayout.CHOICES.x()
+              + cell % GunsmithLayout.CHOICE_COLUMNS * GunsmithLayout.CHOICE_WIDTH;
+      final int top =
+          y
+              + GunsmithLayout.CHOICES.y()
+              + cell / GunsmithLayout.CHOICE_COLUMNS * GunsmithLayout.CHOICE_HEIGHT;
       context.drawGuiTexture(
-          GunsmithTextures.tab(tab.ordinal(), selected),
+          spriteFor(index, hovered),
           left,
           top,
-          GunsmithLayout.TAB_WIDTH,
-          GunsmithLayout.TAB_HEIGHT);
-      context.getMatrices().push();
-      context.getMatrices().translate(0.0f, 0.0f, 100.0f);
-      context.drawItem(tabIcon(tab), left + 5, top + 9);
-      context.getMatrices().pop();
-    }
-    if (selected) {
-      for (final GunsmithTab tab : GunsmithTab.values()) {
-        if (overTab(tab, mouseX, mouseY)) {
-          context.drawTooltip(
-              textRenderer, Text.translatable(tab.translationKey()), mouseX, mouseY);
-        }
-      }
+          GunsmithLayout.CHOICE_WIDTH,
+          GunsmithLayout.CHOICE_HEIGHT);
+      context.drawItem(choices.get(index), left, top + 1);
+      context.drawItemInSlot(textRenderer, choices.get(index), left, top + 1);
     }
   }
 
-  private static ItemStack tabIcon(final GunsmithTab tab) {
-    return switch (tab) {
-      case ASSEMBLE -> new ItemStack(Gunsmithing.part(GunPart.FRAME));
-      case LOAD -> new ItemStack(Gunsmithing.round(Round.PISTOL));
-      case MODIFY -> new ItemStack(Gunsmithing.gun(Firearm.SERVICE_PISTOL));
-    };
+  private Identifier spriteFor(final int index, final int hovered) {
+    if (index == handler.picked()) {
+      return CHOICE_SELECTED;
+    }
+    return index == hovered ? CHOICE_HIGHLIGHTED : CHOICE;
   }
 
-  private boolean overTab(final GunsmithTab tab, final double mouseX, final double mouseY) {
-    final int left = x + GunsmithLayout.tabX(tab);
-    final int top = y + GunsmithLayout.TAB_TOP;
-    return mouseX >= left
-        && mouseX < left + GunsmithLayout.TAB_WIDTH
-        && mouseY >= top
-        && mouseY < y;
-  }
-
-  private void drawPicker(final DrawContext context, final int mouseX, final int mouseY) {
-    final List<RecipeEntry<GunsmithingRecipe>> matches = handler.matches();
-    if (matches.size() < 2) {
-      return;
-    }
-    for (int row = 0; row < GunsmithLayout.PICKER_ROWS; row++) {
-      final int index = pickerScroll + row;
-      if (index >= matches.size()) {
-        return;
-      }
-      final int left = x + GunsmithLayout.PICKER.x();
-      final int top = y + GunsmithLayout.PICKER.y() + row * GunsmithLayout.PICKER_HEIGHT;
-      final boolean over = GunsmithPicker.over(mouseX - left, mouseY - top);
-      final Identifier sprite =
-          index == handler.picked() ? RECIPE_SELECTED : over ? RECIPE_HIGHLIGHTED : RECIPE;
-      context.drawGuiTexture(
-          sprite, left, top, GunsmithLayout.PICKER_WIDTH, GunsmithLayout.PICKER_HEIGHT);
-      context.drawItem(matches.get(index).value().result(), left, top + 1);
-    }
-  }
-
-  private void drawModify(final DrawContext context, final float delta) {
-    for (final Slot slot : handler.slots) {
-      if (slot instanceof ModSlot mod && !mod.available()) {
-        context.fill(x + slot.x, y + slot.y, x + slot.x + 16, y + slot.y + 16, MISSING_SLOT_COLOUR);
-      }
-    }
-    final ItemStack gun = handler.gunStack();
-    if (!gun.isEmpty()) {
-      final float turn =
-          MathHelper.wrapDegrees((ticks + delta) * 360.0f / GunsmithLayout.PREVIEW_TURN_TICKS);
-      GunPreview.draw(context, gun, x, y, turn);
-    }
+  private int choiceAt(final double mouseX, final double mouseY) {
+    return ChoiceList.at(mouseX - x, mouseY - y, firstRow, handler.choices().size());
   }
 
   @Override
   protected void drawMouseoverTooltip(
       final DrawContext context, final int mouseX, final int mouseY) {
-    if (handler.getCursorStack().isEmpty()
-        && focusedSlot != null
-        && !focusedSlot.hasStack()
-        && focusedSlot.isEnabled()) {
-      final Text label = emptySlotLabel(focusedSlot);
-      if (label != null) {
-        context.drawTooltip(textRenderer, label, mouseX, mouseY);
-        return;
-      }
-    }
-    if (handler.getCursorStack().isEmpty()
-        && handler.tab() == GunsmithTab.MODIFY
-        && GunsmithLayout.inPreview(mouseX - x, mouseY - y)) {
-      context.drawOrderedTooltip(
-          textRenderer,
-          textRenderer.wrapLines(Text.translatable(KEY + "hint"), GunsmithLayout.HINT_WIDTH),
-          mouseX,
-          mouseY);
-      return;
-    }
     super.drawMouseoverTooltip(context, mouseX, mouseY);
-  }
-
-  private Text emptySlotLabel(final Slot slot) {
-    if (slot instanceof ModSlot mod) {
-      final Text name = Text.translatable(KEY + "slot." + mod.slotName());
-      return mod.available() ? name : Text.translatable(KEY + "slot.missing", name);
+    final int choice = choiceAt(mouseX, mouseY);
+    if (choice != ChoiceList.NONE && handler.getCursorStack().isEmpty()) {
+      context.drawItemTooltip(textRenderer, handler.choices().get(choice), mouseX, mouseY);
     }
-    final String name = LOAD_SLOT_NAMES.get(slot.id);
-    return name == null ? null : Text.translatable(KEY + "slot." + name);
   }
 
   @Override
   public boolean mouseClicked(final double mouseX, final double mouseY, final int button) {
-    for (final GunsmithTab tab : GunsmithTab.values()) {
-      if (overTab(tab, mouseX, mouseY)) {
-        press(tab.ordinal());
-        return true;
-      }
+    scrolling = false;
+    final int choice = choiceAt(mouseX, mouseY);
+    if (choice != ChoiceList.NONE && choose(choice)) {
+      return true;
     }
-    if (handler.tab() == GunsmithTab.ASSEMBLE && handler.matches().size() > 1) {
-      final int row =
-          GunsmithPicker.row(
-              mouseX - (x + GunsmithLayout.PICKER.x()), mouseY - (y + GunsmithLayout.PICKER.y()));
-      if (row >= 0 && pickerScroll + row < handler.matches().size()) {
-        press(GunsmithScreenHandler.PICK_BUTTON + pickerScroll + row);
-        return true;
-      }
+    if (ChoiceList.overScroller(mouseX - x, mouseY - y)) {
+      scrolling = true;
+      firstRow = ChoiceList.rowForDrag(mouseY - y, handler.choices().size());
+      return true;
     }
     return super.mouseClicked(mouseX, mouseY, button);
+  }
+
+  private boolean choose(final int choice) {
+    if (client == null
+        || client.interactionManager == null
+        || !handler.onButtonClick(client.player, choice)) {
+      return false;
+    }
+    client
+        .getSoundManager()
+        .play(PositionedSoundInstance.master(SoundEvents.UI_STONECUTTER_SELECT_RECIPE, 1.0f));
+    client.interactionManager.clickButton(handler.syncId, choice);
+    return true;
+  }
+
+  @Override
+  public boolean mouseDragged(
+      final double mouseX,
+      final double mouseY,
+      final int button,
+      final double deltaX,
+      final double deltaY) {
+    if (scrolling) {
+      firstRow = ChoiceList.rowForDrag(mouseY - y, handler.choices().size());
+      return true;
+    }
+    return super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
+  }
+
+  @Override
+  public boolean mouseReleased(final double mouseX, final double mouseY, final int button) {
+    scrolling = false;
+    return super.mouseReleased(mouseX, mouseY, button);
   }
 
   @Override
   public boolean mouseScrolled(
       final double mouseX, final double mouseY, final double horizontal, final double vertical) {
-    if (handler.tab() == GunsmithTab.ASSEMBLE
-        && GunsmithPicker.row(
-                mouseX - (x + GunsmithLayout.PICKER.x()), mouseY - (y + GunsmithLayout.PICKER.y()))
-            >= 0) {
-      pickerScroll =
-          GunsmithPicker.clampScroll(
-              pickerScroll - (int) Math.signum(vertical), handler.matches().size());
+    if (ChoiceList.overPanel(mouseX - x, mouseY - y)) {
+      firstRow =
+          ChoiceList.clampRow(firstRow - (int) Math.signum(vertical), handler.choices().size());
       return true;
     }
     return super.mouseScrolled(mouseX, mouseY, horizontal, vertical);
-  }
-
-  @Override
-  protected boolean isClickOutsideBounds(
-      final double mouseX, final double mouseY, final int left, final int top, final int button) {
-    for (final GunsmithTab tab : GunsmithTab.values()) {
-      if (overTab(tab, mouseX, mouseY)) {
-        return false;
-      }
-    }
-    return super.isClickOutsideBounds(mouseX, mouseY, left, top, button);
-  }
-
-  static Identifier id(final String path) {
-    return Identifier.of(HeistCraft.MOD_ID, path);
   }
 }

@@ -104,6 +104,7 @@ Shared engineering standards across all the mods in this family live in [`../sta
 | [0101](0101-a-plan-is-judged-from-visits.md) | A plan is judged from each member's visit |
 | [0102](0102-silent-weapons-are-silenced-at-the-entity.md) | Silent weapons are silenced at the entity |
 | [0103](0103-gadget-guns-launch-their-own-projectiles.md) | Gadget guns launch their own projectiles |
+| [0104](0104-the-gunsmiths-bench-is-one-shapeless-grid.md) | The Gunsmith's Bench is one shapeless grid |
 
 ## Writing A New Record
 

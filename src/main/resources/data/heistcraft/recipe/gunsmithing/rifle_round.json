@@ -1,23 +1,19 @@
 {
   "type": "heistcraft:gunsmithing",
-  "tab": "load",
-  "mode": "rifle",
-  "casing": {
-    "ingredient": {
+  "ingredients": [
+    {
       "item": "minecraft:copper_ingot"
-    }
-  },
-  "powder": {
-    "ingredient": {
+    },
+    {
       "item": "minecraft:gunpowder"
-    }
-  },
-  "bullet": {
-    "ingredient": {
+    },
+    {
       "item": "minecraft:iron_nugget"
     },
-    "count": 2
-  },
+    {
+      "item": "minecraft:iron_nugget"
+    }
+  ],
   "result": {
     "id": "heistcraft:rifle_round",
     "count": 6

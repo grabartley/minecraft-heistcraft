@@ -33,12 +33,7 @@ class BenchResultSlotTest {
   private final SimpleInventory result = new SimpleInventory(1);
   private final BenchResultSlot slot =
       new BenchResultSlot(
-          result,
-          new GunsmithLayout.Point(0, 0),
-          GunsmithTab.LOAD,
-          () -> GunsmithTab.LOAD,
-          player,
-          (who, stack) -> taken.add(stack));
+          result, new GunsmithLayout.Point(0, 0), player, (who, stack) -> taken.add(stack));
 
   @Test
   @DisplayName("nothing can be put into a result slot")
@@ -63,12 +58,7 @@ class BenchResultSlotTest {
     final CraftingResultInventory whole = new CraftingResultInventory();
     final BenchResultSlot resultSlot =
         new BenchResultSlot(
-            whole,
-            new GunsmithLayout.Point(0, 0),
-            GunsmithTab.LOAD,
-            () -> GunsmithTab.LOAD,
-            player,
-            (who, stack) -> taken.add(stack));
+            whole, new GunsmithLayout.Point(0, 0), player, (who, stack) -> taken.add(stack));
     whole.setStack(0, new ItemStack(Items.ARROW, 12));
     resultSlot.onTakeItem(player, resultSlot.takeStack(6));
     verify(player).increaseStat(Stats.CRAFTED.getOrCreateStat(Items.ARROW), 12);

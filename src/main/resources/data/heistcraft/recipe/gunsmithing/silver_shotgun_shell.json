@@ -1,17 +1,15 @@
 {
   "type": "heistcraft:gunsmithing",
-  "tab": "load",
-  "bullet": {
+  "ingredients": [
+    {
+      "tag": "c:nuggets/silver"
+    }
+  ],
+  "rounds": {
     "ingredient": {
       "item": "heistcraft:shotgun_shell"
     }
   },
-  "modifier": {
-    "ingredient": {
-      "tag": "c:nuggets/silver"
-    }
-  },
-  "converts": true,
   "result": {
     "id": "heistcraft:silver_shotgun_shell",
     "count": 24

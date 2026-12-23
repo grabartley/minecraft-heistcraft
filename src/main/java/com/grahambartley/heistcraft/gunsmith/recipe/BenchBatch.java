@@ -3,9 +3,9 @@ package com.grahambartley.heistcraft.gunsmith.recipe;
 import java.util.List;
 import net.minecraft.item.ItemStack;
 
-public record LoadBatch(List<Integer> taken, ItemStack output) {
+public record BenchBatch(List<Integer> taken, ItemStack output) {
 
-  public LoadBatch {
+  public BenchBatch {
     taken = List.copyOf(taken);
     output = output.copy();
   }

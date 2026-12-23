@@ -17,26 +17,10 @@ import org.junit.jupiter.api.extension.ExtendWith;
 class GunsmithingInputTest {
 
   @Test
-  @DisplayName("an assemble input is tagged for the assemble tab")
-  void assemble() {
-    final GunsmithingInput input = GunsmithingInput.assemble(List.of(new ItemStack(Items.STICK)));
-    assertEquals(GunsmithingRecipe.Kind.ASSEMBLE, input.kind());
-    assertEquals(1, input.getSize());
-  }
-
-  @Test
-  @DisplayName("a load input keeps the chosen mode")
-  void load() {
-    final GunsmithingInput input = GunsmithingInput.load(List.of(), LoadMode.RIFLE);
-    assertEquals(GunsmithingRecipe.Kind.LOAD, input.kind());
-    assertEquals(LoadMode.RIFLE, input.mode());
-  }
-
-  @Test
   @DisplayName("slots outside the input read as empty rather than throwing")
   void outOfRange() {
     final ItemStack stick = new ItemStack(Items.STICK);
-    final GunsmithingInput input = GunsmithingInput.assemble(List.of(stick));
+    final GunsmithingInput input = new GunsmithingInput(List.of(stick));
     assertSame(stick, input.getStackInSlot(0));
     assertTrue(input.getStackInSlot(-1).isEmpty());
     assertTrue(input.getStackInSlot(1).isEmpty());
@@ -46,7 +30,7 @@ class GunsmithingInputTest {
   @DisplayName("later changes to the source list do not leak into the input")
   void copiesTheList() {
     final List<ItemStack> source = new ArrayList<>(List.of(new ItemStack(Items.STICK)));
-    final GunsmithingInput input = GunsmithingInput.assemble(source);
+    final GunsmithingInput input = new GunsmithingInput(source);
     source.clear();
     assertEquals(1, input.getSize());
   }

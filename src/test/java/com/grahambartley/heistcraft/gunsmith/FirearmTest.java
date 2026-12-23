@@ -37,6 +37,9 @@ import org.junit.jupiter.params.provider.ValueSource;
 @ExtendWith(MinecraftBootstrapExtension.class)
 class FirearmTest {
 
+  private static final Set<String> MOD_SLOTS =
+      Set.of("muzzle", "optic", "underbarrel", "magazine", "barrel", "stock", "finish");
+
   private static final Path GUNS = Path.of("src/main/resources/data/heistcraft/guns");
   private static final Path MODELS = Path.of("src/main/resources/assets/heistcraft/models/item");
 
@@ -347,10 +350,10 @@ class FirearmTest {
 
   @ParameterizedTest
   @EnumSource(Firearm.class)
-  @DisplayName("every mod slot a gun lists is one the bench can show")
+  @DisplayName("every mod slot a gun lists is one the PRD names, and every gun takes a finish")
   void modSlotsAreKnown(final Firearm gun) throws IOException {
-    assertTrue(GunModSlots.ALL.containsAll(info(gun).modSlots()));
-    assertTrue(info(gun).modSlots().contains(GunModSlots.FINISH));
+    assertTrue(MOD_SLOTS.containsAll(info(gun).modSlots()));
+    assertTrue(info(gun).modSlots().contains("finish"));
   }
 
   @ParameterizedTest(name = "{0}")

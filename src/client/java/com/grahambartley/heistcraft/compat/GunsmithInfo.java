@@ -12,7 +12,7 @@ import net.minecraft.text.Text;
 public final class GunsmithInfo {
 
   private static final String KEY_PREFIX = "heistcraft.info.";
-  public static final String BENCH_TABS_KEY = KEY_PREFIX + "gunsmith_bench.tabs";
+  public static final String BENCH_KEY = KEY_PREFIX + "gunsmith_bench";
   public static final String BENCH_RETURNS_KEY = KEY_PREFIX + "gunsmith_bench.returns";
   public static final String PART_KEY = KEY_PREFIX + "gun_part";
   public static final String RARE_PART_KEY = KEY_PREFIX + "rare_gun_part";
@@ -34,7 +34,7 @@ public final class GunsmithInfo {
         page(
             Gunsmithing.BENCH_NAME,
             Gunsmithing.benchItem(),
-            List.of(BENCH_TABS_KEY, BENCH_RETURNS_KEY)));
+            List.of(BENCH_KEY, BENCH_RETURNS_KEY)));
     for (final GunPart part : GunPart.values()) {
       pages.add(page(part.id(), Gunsmithing.part(part), keysFor(part)));
     }

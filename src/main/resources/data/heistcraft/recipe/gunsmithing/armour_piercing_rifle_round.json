@@ -1,16 +1,15 @@
 {
   "type": "heistcraft:gunsmithing",
-  "tab": "load",
-  "bullet": {
+  "ingredients": [
+    {
+      "item": "minecraft:diamond"
+    }
+  ],
+  "rounds": {
     "ingredient": {
       "item": "heistcraft:rifle_round"
     },
     "count": 12
-  },
-  "modifier": {
-    "ingredient": {
-      "item": "minecraft:diamond"
-    }
   },
   "result": {
     "id": "heistcraft:armour_piercing_rifle_round",

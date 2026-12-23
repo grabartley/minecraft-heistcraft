@@ -1,0 +1,17 @@
+{
+  "type": "heistcraft:gunsmithing",
+  "ingredients": [
+    {
+      "item": "minecraft:shears"
+    },
+    {
+      "item": "minecraft:iron_ingot"
+    },
+    {
+      "item": "minecraft:iron_ingot"
+    }
+  ],
+  "result": {
+    "id": "minecraft:shears"
+  }
+}

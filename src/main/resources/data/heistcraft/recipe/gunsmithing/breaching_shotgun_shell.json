@@ -1,16 +1,15 @@
 {
   "type": "heistcraft:gunsmithing",
-  "tab": "load",
-  "bullet": {
+  "ingredients": [
+    {
+      "item": "minecraft:fire_charge"
+    }
+  ],
+  "rounds": {
     "ingredient": {
       "item": "heistcraft:shotgun_shell"
     },
     "count": 4
-  },
-  "modifier": {
-    "ingredient": {
-      "item": "minecraft:fire_charge"
-    }
   },
   "result": {
     "id": "heistcraft:breaching_shotgun_shell",

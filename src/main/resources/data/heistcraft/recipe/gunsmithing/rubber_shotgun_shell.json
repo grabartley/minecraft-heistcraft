@@ -1,17 +1,15 @@
 {
   "type": "heistcraft:gunsmithing",
-  "tab": "load",
-  "bullet": {
+  "ingredients": [
+    {
+      "item": "minecraft:kelp"
+    }
+  ],
+  "rounds": {
     "ingredient": {
       "item": "heistcraft:shotgun_shell"
     }
   },
-  "modifier": {
-    "ingredient": {
-      "item": "minecraft:kelp"
-    }
-  },
-  "converts": true,
   "result": {
     "id": "heistcraft:rubber_shotgun_shell",
     "count": 24

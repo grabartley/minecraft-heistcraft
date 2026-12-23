@@ -1,12 +1,12 @@
 package com.grahambartley.heistcraft.gunsmith.menu;
 
 import java.util.function.BiConsumer;
-import java.util.function.Supplier;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
+import net.minecraft.screen.slot.Slot;
 
-public final class BenchResultSlot extends TabSlot {
+public final class BenchResultSlot extends Slot {
 
   private final PlayerEntity player;
   private final BiConsumer<PlayerEntity, ItemStack> taken;
@@ -15,13 +15,16 @@ public final class BenchResultSlot extends TabSlot {
   public BenchResultSlot(
       final Inventory inventory,
       final GunsmithLayout.Point at,
-      final GunsmithTab tab,
-      final Supplier<GunsmithTab> showing,
       final PlayerEntity player,
       final BiConsumer<PlayerEntity, ItemStack> taken) {
-    super(inventory, 0, at, tab, showing, stack -> false);
+    super(inventory, 0, at.x(), at.y());
     this.player = player;
     this.taken = taken;
+  }
+
+  @Override
+  public boolean canInsert(final ItemStack stack) {
+    return false;
   }
 
   @Override

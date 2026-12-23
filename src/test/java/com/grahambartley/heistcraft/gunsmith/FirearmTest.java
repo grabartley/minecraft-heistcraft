@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.grahambartley.heistcraft.MinecraftBootstrapExtension;
@@ -34,6 +36,7 @@ import org.junit.jupiter.params.provider.EnumSource;
 class FirearmTest {
 
   private static final Path GUNS = Path.of("src/main/resources/data/heistcraft/guns");
+  private static final Path MODELS = Path.of("src/main/resources/assets/heistcraft/models/item");
 
   @BeforeAll
   static void register() {
@@ -233,5 +236,38 @@ class FirearmTest {
   void modSlotsAreKnown(final Firearm gun) throws IOException {
     assertTrue(GunModSlots.ALL.containsAll(info(gun).modSlots()));
     assertTrue(info(gun).modSlots().contains(GunModSlots.FINISH));
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @EnumSource(value = Firearm.class, names = "TRANQUILLISER_PISTOL", mode = EnumSource.Mode.EXCLUDE)
+  @DisplayName("the muzzle flash sits at the end of the bore on the gun's model")
+  void barrel(final Firearm gun) throws IOException {
+    final JsonObject bore = bore(gun);
+    final JsonArray from = bore.getAsJsonArray("from");
+    final JsonArray to = bore.getAsJsonArray("to");
+    final JsonArray barrel = file(gun).getAsJsonArray("barrel");
+    assertEquals(
+        (from.get(0).getAsDouble() + to.get(0).getAsDouble()) / 2,
+        barrel.get(0).getAsDouble(),
+        1e-6);
+    assertEquals(
+        (from.get(1).getAsDouble() + to.get(1).getAsDouble()) / 2,
+        barrel.get(1).getAsDouble(),
+        1e-6);
+    assertEquals(from.get(2).getAsDouble(), barrel.get(2).getAsDouble(), 1e-6);
+  }
+
+  private static JsonObject bore(final Firearm gun) throws IOException {
+    final String json =
+        Files.readString(MODELS.resolve(gun.id() + ".json"), StandardCharsets.UTF_8);
+    return JsonParser.parseString(json)
+        .getAsJsonObject()
+        .getAsJsonArray("elements")
+        .asList()
+        .stream()
+        .map(JsonElement::getAsJsonObject)
+        .filter(part -> "bore".equals(part.get("name").getAsString()))
+        .findFirst()
+        .orElseThrow();
   }
 }

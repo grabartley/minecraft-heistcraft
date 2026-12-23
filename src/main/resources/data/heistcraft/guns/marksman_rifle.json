@@ -20,7 +20,9 @@
       "only_when_chamber_empty": true
     }
   ],
+  "barrel": [8, 11, -11.1],
   "stats": {
+    "sparks": 0,
     "head_damage": 2.0,
     "clean_shots": 60,
     "fouled_shots": 0,

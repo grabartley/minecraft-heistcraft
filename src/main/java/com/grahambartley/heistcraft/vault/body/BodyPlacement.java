@@ -28,7 +28,12 @@ public final class BodyPlacement {
             .findFirst()
             .orElse(player.getPos());
     return new Spot(
-        at, facing(world, BlockPos.ofFloored(at), player.getHorizontalFacing()).asRotation());
+        at,
+        facing(
+                world,
+                BlockPos.ofFloored(at.add(0.0, guard.getHeight() / 2.0, 0.0)),
+                player.getHorizontalFacing())
+            .asRotation());
   }
 
   private static Vec3d aimedAt(final ServerPlayerEntity player) {

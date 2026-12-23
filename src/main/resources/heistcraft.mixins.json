@@ -5,7 +5,9 @@
 	"mixins": [
 		"AdvancementExperienceMixin",
 		"BlastNoiseMixin",
+		"CarryingDropMixin",
 		"CarryingHandsMixin",
+		"CarryingRideMixin",
 		"CarryingSprintMixin",
 		"ChorusFruitWardMixin",
 		"ChunkRegionVaultGuardMixin",

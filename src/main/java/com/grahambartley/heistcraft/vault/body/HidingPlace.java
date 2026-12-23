@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.vault.body;
 
 import net.minecraft.block.BlockState;
+import net.minecraft.entity.Entity;
 import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -12,6 +13,10 @@ public final class HidingPlace {
   static final int WATER_DEPTH = 2;
 
   private HidingPlace() {}
+
+  public static BlockPos cellOf(final Entity body) {
+    return BlockPos.ofFloored(body.getBoundingBox().getCenter());
+  }
 
   public static boolean hides(final BlockView world, final BlockPos cell) {
     return hides(closedSides(world, cell), waterDepth(world, cell));

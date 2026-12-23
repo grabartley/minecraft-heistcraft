@@ -228,6 +228,15 @@ public abstract class CountingOrderEntity extends IllagerEntity {
   }
 
   @Override
+  protected void tickInVoid() {
+    if (bodyState() == BodyState.DEAD) {
+      discard();
+    } else {
+      super.tickInVoid();
+    }
+  }
+
+  @Override
   public void kill() {
     if (bodyState() == BodyState.DEAD) {
       discard();

@@ -61,6 +61,7 @@ public final class ShotNoise {
       if (!rested(LAST_PISTOL_SHOT.get(shooter.getUuid()), now)) {
         return;
       }
+      LAST_PISTOL_SHOT.values().removeIf(last -> rested(last, now));
       LAST_PISTOL_SHOT.put(shooter.getUuid(), now);
     }
     VaultHeat.add(world, from, source);

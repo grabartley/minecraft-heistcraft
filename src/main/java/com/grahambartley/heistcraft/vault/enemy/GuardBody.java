@@ -83,9 +83,6 @@ public final class GuardBody {
       return;
     }
     guard.lieStill();
-    if (carrier != null) {
-      carryOn();
-    }
     if (!found && (world.getTime() + guard.getId()) % AwarenessChannel.SCAN_INTERVAL_TICKS == 0) {
       lookForFinder(world);
     }
@@ -133,7 +130,7 @@ public final class GuardBody {
   }
 
   private void lookForFinder(final ServerWorld world) {
-    final BlockPos cell = guard.getBlockPos();
+    final BlockPos cell = HidingPlace.cellOf(guard);
     if (VaultSites.of(world).activeAt(cell).isEmpty()
         || carrier == null && HidingPlace.hides(world, cell)) {
       return;
@@ -147,8 +144,9 @@ public final class GuardBody {
             });
   }
 
-  private void carryOn() {
-    if (carrier.isRemoved()
+  public void carryOn() {
+    if (guard.isRemoved()
+        || carrier.isRemoved()
         || !carrier.isAlive()
         || carrier.isSpectator()
         || carrier.getWorld() != guard.getWorld()) {
@@ -168,13 +166,13 @@ public final class GuardBody {
 
   void write(final NbtCompound nbt) {
     if (guard.isLying()) {
-      nbt.putInt(KEY_STATE, guard.bodyState().ordinal());
+      nbt.putString(KEY_STATE, guard.bodyState().name());
       nbt.putBoolean(KEY_FOUND, found);
     }
   }
 
   void read(final NbtCompound nbt) {
     found = nbt.getBoolean(KEY_FOUND);
-    guard.setBodyState(BodyState.at(nbt.getInt(KEY_STATE)));
+    guard.setBodyState(BodyState.named(nbt.getString(KEY_STATE)));
   }
 }

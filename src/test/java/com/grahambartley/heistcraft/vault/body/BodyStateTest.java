@@ -22,8 +22,14 @@ class BodyStateTest {
 
   @ParameterizedTest
   @CsvSource({"0,UP", "1,ASLEEP", "2,KNOCKED_OUT", "3,DEAD", "-1,UP", "4,UP"})
-  void anUnknownSavedStateStandsUp(final int saved, final BodyState expected) {
-    assertEquals(expected, BodyState.at(saved));
+  void anUnknownSyncedStateStandsUp(final int synced, final BodyState expected) {
+    assertEquals(expected, BodyState.at(synced));
+  }
+
+  @ParameterizedTest
+  @CsvSource({"ASLEEP,ASLEEP", "DEAD,DEAD", "'',UP", "BURIED,UP"})
+  void aStateIsSavedByName(final String saved, final BodyState expected) {
+    assertEquals(expected, BodyState.named(saved));
   }
 
   @ParameterizedTest

@@ -8,7 +8,13 @@ import com.grahambartley.shared.animation.api.ClipChannel;
 import com.grahambartley.shared.animation.api.ClipPlay;
 import com.grahambartley.shared.animation.api.PlayerClips;
 import com.grahambartley.shared.guns.api.GunShooting;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
@@ -34,10 +40,10 @@ public final class BodyCarrying {
   private static final Identifier BURDEN = Identifier.of(HeistCraft.MOD_ID, "carrying_body");
   private static final double SPEED_LOST = -0.4;
   private static final int BLEND_TICKS = 4;
-  private static final double SEARCHED = 4.0;
   private static final EntityAttributeModifier SLOWED =
       new EntityAttributeModifier(
           BURDEN, SPEED_LOST, EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+  private static final Map<UUID, CountingOrderEntity> CARRIED = new HashMap<>();
 
   private BodyCarrying() {}
 
@@ -50,6 +56,9 @@ public final class BodyCarrying {
         (player, world, hand, pos, direction) -> withFullArms(player));
     ServerPlayNetworking.registerGlobalReceiver(
         PutBodyDownPayload.ID, (payload, context) -> putDown(context.player()));
+    ServerTickEvents.END_SERVER_TICK.register(
+        server -> List.copyOf(CARRIED.values()).forEach(guard -> guard.body().carryOn()));
+    ServerLifecycleEvents.SERVER_STOPPED.register(server -> CARRIED.clear());
   }
 
   public static boolean isCarrying(final LivingEntity entity) {
@@ -66,6 +75,7 @@ public final class BodyCarrying {
         && guard.isLying()
         && !guard.isCarried()
         && !player.isSpectator()
+        && !player.hasVehicle()
         && !isCarrying(player);
   }
 
@@ -91,6 +101,7 @@ public final class BodyCarrying {
     player.setSprinting(false);
     burden(player).addTemporaryModifier(SLOWED);
     guard.body().pickUp(player);
+    CARRIED.put(player.getUuid(), guard);
     PlayerClips.start(
         player, ClipPlay.held(CARRY, ClipChannel.POSE).blending(BLEND_TICKS, BLEND_TICKS));
     player.playSoundToPlayer(
@@ -108,18 +119,12 @@ public final class BodyCarrying {
             });
   }
 
-  public static Optional<CountingOrderEntity> carriedBy(final PlayerEntity player) {
-    return player
-        .getWorld()
-        .getEntitiesByClass(
-            CountingOrderEntity.class,
-            player.getBoundingBox().expand(SEARCHED),
-            guard -> guard.carrierId() == player.getId())
-        .stream()
-        .findFirst();
+  public static Optional<CountingOrderEntity> carriedBy(final ServerPlayerEntity player) {
+    return Optional.ofNullable(CARRIED.get(player.getUuid()));
   }
 
   public static void letGo(final ServerPlayerEntity player) {
+    CARRIED.remove(player.getUuid());
     burden(player).removeModifier(BURDEN);
     PlayerClips.playing(player, ClipChannel.POSE)
         .filter(play -> play.clip().equals(CARRY))

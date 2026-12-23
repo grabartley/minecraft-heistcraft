@@ -1276,7 +1276,7 @@
   "heistcraft.info.harpoon_gun": "Alcanza 24 bloques. Acierta a una criatura de hasta 2 bloques de ancho o a un objeto para atraerlo. Acierta a dos bloques separados por 24 o menos para tender una tirolina durante 2 minutos y usa un extremo para montarte. Pasa sobre un arpón para recogerlo.",
   "heistcraft.info.paint_marker": "Sus bolas no hacen daño. La criatura alcanzada queda resaltada a través de las paredes para tu banda, 60 segundos por defecto.",
   "heistcraft.info.flare_gun": "Su bengala ilumina el lugar donde cae durante 30 segundos y hace brillar a las criaturas a 6 bloques. Un guardia que la vea a 8 bloques o menos queda cegado 2 segundos.",
-  "heistcraft.info.gas_launcher": "Se carga con granadas de gas somnífero y las lanza hasta 32 bloques. Apunta un poco por encima del objetivo para llegar más lejos.",
+  "heistcraft.info.gas_launcher": "Se carga con granadas de gas somnífero y las lanza hasta 32 bloques. Apunta más o menos un tercio hacia arriba para llegar más lejos. Si apuntas más alto, la granada estalla en el aire.",
   "heistcraft.info.ledger_gun": "Un revólver dorado que hace 12 de daño. El Auditor suelta uno para cada jugador que lo derrota. Cada criatura hostil que mata suelta 1 esmeralda robada. No se puede fabricar ni comprar.",
   "heistcraft.info.round_gadget": "Solo sirve para su propia arma. Se fabrica en la pestaña Montar del banco de armero.",
   "heistcraft.subtitles.redstone_jammer.shot": "Inhibidor dispara",

@@ -10,6 +10,7 @@ import static com.grahambartley.heistcraft.gametest.gadget.GadgetTestSupport.sur
 import com.grahambartley.heistcraft.gadget.HarpoonEntity;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
 import com.grahambartley.heistcraft.gametest.TestWaits;
+import com.grahambartley.heistcraft.gametest.WaterTank;
 import com.grahambartley.heistcraft.gametest.gunsmith.FirearmTestSupport;
 import com.grahambartley.heistcraft.gunsmith.Firearm;
 import com.grahambartley.heistcraft.gunsmith.Gunsmithing;
@@ -124,7 +125,7 @@ public final class HarpoonGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 80)
-  public void aHarpoonThatLosesItsSpeedFallsAndIsPickedBackUp(final TestContext context) {
+  public void aHarpoonSlowedByWaterSinksAndIsPickedBackUp(final TestContext context) {
     final ServerPlayerEntity shooter = survivor(context);
     fireAt(
         context,
@@ -133,12 +134,12 @@ public final class HarpoonGameTest implements FabricGameTest {
         ACROSS_THE_PAD,
         () -> {
           final HarpoonEntity harpoon = flying(context, HarpoonEntity.class).getFirst();
-          harpoon.setVelocity(0.0, 0.0, 0.1);
+          WaterTank.sendThrough(context, harpoon);
           TestWaits.when(
               context,
               40,
               harpoon::stuck,
-              "The harpoon should fall and stick in the ground",
+              "The harpoon should sink and stick in the bottom",
               () -> {
                 context.assertFalse(harpoon.tethered(), "The rope should be gone");
                 harpoon.onPlayerCollision(shooter);
@@ -197,9 +198,10 @@ public final class HarpoonGameTest implements FabricGameTest {
               () -> !shooter.hasVehicle(),
               "The ride should end at the wall",
               () -> {
+                final double x = context.getRelative(shooter.getPos()).x;
                 context.assertTrue(
-                    context.getRelative(shooter.getPos()).x > 3.0,
-                    "The rider should be dropped before the wall");
+                    x > 3.0 && x < 5.0,
+                    "The rider should be dropped just before the wall, not at " + x);
                 ConnectedTestPlayer.finish(context, shooter);
               });
         });

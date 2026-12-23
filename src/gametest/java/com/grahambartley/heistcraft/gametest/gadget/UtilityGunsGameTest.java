@@ -14,6 +14,7 @@ import com.grahambartley.heistcraft.gadget.Gadgets;
 import com.grahambartley.heistcraft.gadget.NetEntity;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
 import com.grahambartley.heistcraft.gametest.TestWaits;
+import com.grahambartley.heistcraft.gametest.WaterTank;
 import com.grahambartley.heistcraft.gametest.gunsmith.FirearmTestSupport;
 import com.grahambartley.heistcraft.gunsmith.Firearm;
 import com.grahambartley.heistcraft.gunsmith.Gunsmithing;
@@ -149,7 +150,7 @@ public final class UtilityGunsGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 80)
-  public void aNetThatLosesItsSpeedIsLost(final TestContext context) {
+  public void aNetSlowedByWaterIsLost(final TestContext context) {
     final ServerPlayerEntity shooter = survivor(context);
     fireAt(
         context,
@@ -158,12 +159,12 @@ public final class UtilityGunsGameTest implements FabricGameTest {
         ACROSS_THE_PAD,
         () -> {
           final NetEntity net = flying(context, NetEntity.class).getFirst();
-          net.setVelocity(0.0, 0.0, 0.1);
+          WaterTank.sendThrough(context, net);
           TestWaits.when(
               context,
               40,
               net::isRemoved,
-              "The net should fall and be gone",
+              "The net should sink and be gone",
               () -> ConnectedTestPlayer.finish(context, shooter));
         });
   }

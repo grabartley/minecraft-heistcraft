@@ -1276,7 +1276,7 @@
   "heistcraft.info.harpoon_gun": "Alcança 24 blocos. Acerte uma criatura de até 2 blocos de largura ou um item para puxá-lo. Acerte dois blocos a até 24 um do outro para esticar uma tirolesa por 2 minutos e use uma das pontas para deslizar. Passe sobre um arpão para pegá-lo de volta.",
   "heistcraft.info.paint_marker": "As bolinhas não machucam. A criatura atingida fica contornada através das paredes para a sua equipe, por 60 segundos por padrão.",
   "heistcraft.info.flare_gun": "O sinalizador ilumina o local onde cai por 30 segundos e faz brilhar as criaturas a até 6 blocos. Um guarda que o vê a até 8 blocos fica cego por 2 segundos.",
-  "heistcraft.info.gas_launcher": "Usa granadas de gás sonífero e as lança a até 32 blocos. Mire um pouco acima do alvo para ir mais longe.",
+  "heistcraft.info.gas_launcher": "Usa granadas de gás sonífero e as lança a até 32 blocos. Mire cerca de um terço para cima para ir mais longe. Mais alto que isso, a granada estoura no ar.",
   "heistcraft.info.ledger_gun": "Um revólver dourado que causa 12 de dano. O Auditor solta um para cada jogador que o derrotou. Cada criatura hostil morta por ele solta 1 esmeralda roubada. Não pode ser feito nem comprado.",
   "heistcraft.info.round_gadget": "Serve apenas na própria arma. Feita na aba Montar da bancada de armeiro.",
   "heistcraft.subtitles.redstone_jammer.shot": "Bloqueador dispara",

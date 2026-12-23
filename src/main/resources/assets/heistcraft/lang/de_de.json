@@ -1276,7 +1276,7 @@
   "heistcraft.info.harpoon_gun": "Reicht 24 Blöcke weit. Triff ein bis zu 2 Blöcke breites Wesen oder einen Gegenstand, um es heranzuziehen. Triff zwei Blöcke, die höchstens 24 Blöcke auseinanderliegen, um für 2 Minuten eine Seilrutsche zu spannen, und benutze ein Ende, um zu fahren. Lauf über eine Harpune, um sie wieder aufzuheben.",
   "heistcraft.info.paint_marker": "Ihre Kugeln richten keinen Schaden an. Ein getroffenes Wesen wird für deine Crew durch Wände hindurch umrandet, standardmäßig 60 Sekunden lang.",
   "heistcraft.info.flare_gun": "Ihre Leuchtkugel erhellt den Landeplatz 30 Sekunden lang und lässt Wesen im Umkreis von 6 Blöcken leuchten. Eine Wache, die sie aus höchstens 8 Blöcken sieht, ist 2 Sekunden lang geblendet.",
-  "heistcraft.info.gas_launcher": "Wird mit Schlafgasgranaten geladen und schießt sie bis zu 32 Blöcke weit. Ziele für die größte Weite etwas über das Ziel.",
+  "heistcraft.info.gas_launcher": "Wird mit Schlafgasgranaten geladen und schießt sie bis zu 32 Blöcke weit. Ziele für die größte Weite etwa ein Drittel nach oben. Noch höher, und die Granate platzt in der Luft.",
   "heistcraft.info.ledger_gun": "Ein goldener Revolver mit 12 Schaden. Der Prüfer hinterlässt jedem Spieler, der ihn besiegt hat, einen. Jeder damit getötete feindliche Mob gibt 1 gestohlenen Smaragd. Er lässt sich weder herstellen noch kaufen.",
   "heistcraft.info.round_gadget": "Passt nur in die eigene Waffe. Wird im Reiter Zusammenbauen der Büchsenmacherbank hergestellt.",
   "heistcraft.subtitles.redstone_jammer.shot": "Störpistole feuert",

@@ -38,6 +38,7 @@ public final class PlanScreen extends Screen {
   private static final int LABEL = 11;
   private static final int GEAR_TOP = 154;
   private static final int FOOTER_LINE = 206;
+  private static final int FOOTER_ROWS = 2;
   private static final int COMMIT_WIDTH = 86;
   private static final int NAME_WIDTH = 62;
   private static final int APPROACH_GAP = 3;
@@ -274,7 +275,9 @@ public final class PlanScreen extends Screen {
     final int room = WIDTH - INSET * 2 - (sheet.leading() ? COMMIT_WIDTH + 4 : 0);
     if (refusal.isPresent()) {
       final Text why = PlanText.refused(refusal.get());
-      drawWrapped(context, why, left + INSET, top + FOOTER_LINE, room);
+      final int spare = FOOTER_ROWS - textRenderer.wrapLines(why, room).size();
+      final int lower = Math.max(0, spare) * textRenderer.fontHeight / 2;
+      drawWrapped(context, why, left + INSET, top + FOOTER_LINE + lower, room);
     } else {
       ChalkButton.drawTrimmed(
           context,

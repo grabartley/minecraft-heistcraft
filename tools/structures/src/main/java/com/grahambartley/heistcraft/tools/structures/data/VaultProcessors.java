@@ -24,7 +24,8 @@ final class VaultProcessors {
     data.processors(
         "salt_worn_timber",
         new Rule("spruce_planks", "dark_oak_planks", .12),
-        new Rule("spruce_fence", "air", .08));
+        new Rule("spruce_fence", "air", .08),
+        Rule.waterlogged("ladder", "north"));
     data.processors(
         "sooted_masonry",
         new Rule("deepslate_bricks", "cracked_deepslate_bricks", .15),

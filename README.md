@@ -65,9 +65,9 @@ low, change your clothes out of sight or pay a Fence to clear your name.
 crewmates' names through walls, and whether each of them is still with you. Two of you turning a pair of keyholes at the
 same moment opens the crew box, which pays each of your crew inside.
 - **Take your share.** Every player rolls their own loot from each deposit box, so a crew never fights over one, and
-each share gets a little smaller as the crew grows. Gold blocks, top prizes and relics are heavy, so bring a loot bag. A
-full one slows you down, and you can throw it to a crewmate. Carry the top prize out of the building and a cut of the
-haul is yours. Once the alarm rings, the guards' barracks footlockers open too.
+each share shrinks as the crew grows, down to just under half for five or more. Gold blocks, top prizes and relics are
+heavy, so bring a loot bag. A full one slows you down, and you can throw it to a crewmate. Carry the top prize out of
+the building and a cut of the haul is yours. Once the alarm rings, the guards' barracks footlockers open too.
 - **Come back later.** A robbed vault locks up and fills again after a while, and you can rob it for the full take. The
 Waystation also lays out its back rooms afresh: where the vault room sits, which rooms stand around it, how many boxes
 there are and where the guards stand.

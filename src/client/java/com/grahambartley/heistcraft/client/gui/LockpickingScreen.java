@@ -276,7 +276,7 @@ public class LockpickingScreen extends HandledScreen<LockpickingScreenHandler> {
   }
 
   private void drawPick(final DrawContext context) {
-    if (isFinished() && handler.finish() != PickFinish.UNLOCKED) {
+    if (handler.finish().brokeThePick()) {
       drawSnap(context);
       return;
     }

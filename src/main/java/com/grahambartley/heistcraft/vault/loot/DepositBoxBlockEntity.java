@@ -7,6 +7,7 @@ import com.grahambartley.heistcraft.sound.SoundPlayer;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -39,11 +40,15 @@ public final class DepositBoxBlockEntity extends BlockEntity implements PickTarg
   private static final String KEY_OWNER = "owner";
   private static final String KEY_ITEMS = "items";
   private static final String KEY_TAKEN = "taken";
+  private static final String KEY_UNLOCKED_BY = "unlocked_by";
+  private static final String KEY_TEAM_ROLLED = "team_rolled";
   private static final float LID_VOLUME = 0.6f;
   private static final float LID_PITCH = 0.75f;
 
   private final Map<UUID, BoxShare> shares = new HashMap<>();
-  private final Set<UUID> takenBy = new HashSet<>();
+  private final LinkedHashSet<UUID> takenBy = new LinkedHashSet<>();
+  private final Set<UUID> unlockedBy = new HashSet<>();
+  private boolean teamRolled;
   private final ViewerCountManager viewers =
       new ViewerCountManager() {
         @Override
@@ -107,7 +112,7 @@ public final class DepositBoxBlockEntity extends BlockEntity implements PickTarg
   }
 
   @Override
-  public void spring() {
+  public void spring(final ServerPlayerEntity picker) {
     if (world != null) {
       world.setBlockState(pos, getCachedState().with(DepositBoxBlock.LOCK, BoxLock.NONE));
     }
@@ -129,14 +134,54 @@ public final class DepositBoxBlockEntity extends BlockEntity implements PickTarg
     markDirty();
   }
 
+  public void unlock(final Set<UUID> hands) {
+    unlockedBy.addAll(hands);
+    if (world != null) {
+      world.setBlockState(pos, getCachedState().with(DepositBoxBlock.LOCK, BoxLock.NONE));
+    }
+    markDirty();
+  }
+
+  public Set<UUID> unlockedBy() {
+    return Set.copyOf(unlockedBy);
+  }
+
+  public boolean isTeamRolled() {
+    return teamRolled;
+  }
+
+  void markTeamRolled() {
+    teamRolled = true;
+    markDirty();
+  }
+
+  public void empty() {
+    shares.clear();
+    takenBy.clear();
+    unlockedBy.clear();
+    teamRolled = false;
+    markDirty();
+  }
+
   public Map<UUID, List<ItemStack>> leftovers() {
     final Map<UUID, List<ItemStack>> left = new HashMap<>();
     for (final Map.Entry<UUID, BoxShare> share : shares.entrySet()) {
-      if (takenBy.contains(share.getKey()) && !share.getValue().isEmpty()) {
-        left.put(share.getKey(), share.getValue().stacks());
+      final List<ItemStack> stacks = share.getValue().stacks();
+      if (!stacks.isEmpty()) {
+        robberOwed(share.getKey())
+            .ifPresent(
+                robber ->
+                    left.computeIfAbsent(robber, ignored -> new ArrayList<>()).addAll(stacks));
       }
     }
     return left;
+  }
+
+  private Optional<UUID> robberOwed(final UUID owner) {
+    if (owner.equals(SHARED_SHARE)) {
+      return takenBy.isEmpty() ? Optional.empty() : Optional.of(takenBy.getLast());
+    }
+    return takenBy.contains(owner) ? Optional.of(owner) : Optional.empty();
   }
 
   void opened(final PlayerEntity player) {
@@ -159,7 +204,8 @@ public final class DepositBoxBlockEntity extends BlockEntity implements PickTarg
 
   void taken(final PlayerEntity player, final int emeralds) {
     markDirty();
-    final boolean first = takenBy.add(player.getUuid());
+    final boolean first = !takenBy.remove(player.getUuid());
+    takenBy.add(player.getUuid());
     if (world instanceof ServerWorld server && player instanceof ServerPlayerEntity taker) {
       final DepositBoxKind kind = getCachedState().get(DepositBoxBlock.KIND);
       if (first) {
@@ -182,9 +228,9 @@ public final class DepositBoxBlockEntity extends BlockEntity implements PickTarg
       saved.add(entry);
     }
     nbt.put(KEY_SHARES, saved);
-    final NbtList taken = new NbtList();
-    takenBy.forEach(player -> taken.add(NbtHelper.fromUuid(player)));
-    nbt.put(KEY_TAKEN, taken);
+    nbt.put(KEY_TAKEN, playersToNbt(takenBy));
+    nbt.put(KEY_UNLOCKED_BY, playersToNbt(unlockedBy));
+    nbt.putBoolean(KEY_TEAM_ROLLED, teamRolled);
   }
 
   @Override
@@ -192,6 +238,7 @@ public final class DepositBoxBlockEntity extends BlockEntity implements PickTarg
     super.readNbt(nbt, registries);
     shares.clear();
     takenBy.clear();
+    unlockedBy.clear();
     for (final NbtElement saved : nbt.getList(KEY_SHARES, NbtElement.COMPOUND_TYPE)) {
       final NbtCompound entry = (NbtCompound) saved;
       final List<ItemStack> items = new ArrayList<>();
@@ -200,8 +247,21 @@ public final class DepositBoxBlockEntity extends BlockEntity implements PickTarg
       }
       shares.put(entry.getUuid(KEY_OWNER), BoxShare.of(items));
     }
-    for (final NbtElement taken : nbt.getList(KEY_TAKEN, NbtElement.INT_ARRAY_TYPE)) {
-      takenBy.add(NbtHelper.toUuid(taken));
+    readPlayers(nbt, KEY_TAKEN, takenBy);
+    readPlayers(nbt, KEY_UNLOCKED_BY, unlockedBy);
+    teamRolled = nbt.getBoolean(KEY_TEAM_ROLLED);
+  }
+
+  private static NbtList playersToNbt(final Set<UUID> players) {
+    final NbtList saved = new NbtList();
+    players.forEach(player -> saved.add(NbtHelper.fromUuid(player)));
+    return saved;
+  }
+
+  private static void readPlayers(
+      final NbtCompound nbt, final String key, final Set<UUID> players) {
+    for (final NbtElement player : nbt.getList(key, NbtElement.INT_ARRAY_TYPE)) {
+      players.add(NbtHelper.toUuid(player));
     }
   }
 }

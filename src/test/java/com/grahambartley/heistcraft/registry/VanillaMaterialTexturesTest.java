@@ -96,7 +96,8 @@ class VanillaMaterialTexturesTest {
           "pet_door_flap",
           "screen_door_mesh",
           "shoji_door_paper",
-          "stained_glass_door_lead");
+          "stained_glass_door_lead",
+          "twin_keyhole");
 
   private static Set<String> borderedTextures() {
     final Set<String> textures = new TreeSet<>();

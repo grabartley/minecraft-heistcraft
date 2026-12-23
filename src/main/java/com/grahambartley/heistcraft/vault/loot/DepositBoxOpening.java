@@ -18,6 +18,7 @@ import net.minecraft.util.math.BlockPos;
 public final class DepositBoxOpening {
 
   private static final String TITLE_KEY = "container.heistcraft.deposit_box.";
+  private static final String NOT_EARNED_KEY = "heistcraft.deposit_box.not_earned";
   private static final String NOTHING_FOR_YOU_KEY = "heistcraft.deposit_box.nothing_for_you";
 
   private DepositBoxOpening() {}
@@ -52,12 +53,39 @@ public final class DepositBoxOpening {
     if (!VaultWards.isExempt(player) && BoxPicking.claims(world, pos, player)) {
       return;
     }
+    if (personal && kind == DepositBoxKind.CREW && rolled.isEmpty()) {
+      openCrewBox(world, site.get(), pos, box, player);
+      return;
+    }
+    final CrewTake take =
+        personal && kind.isShared() ? CrewTake.of(site.get().run(), player) : CrewTake.FULL;
+    if (!take.earned() && rolled.isEmpty() && !VaultWards.isExempt(player)) {
+      player.sendMessage(Text.translatable(NOT_EARNED_KEY, take.secondsLeft()), true);
+      return;
+    }
     show(
         box,
         rolled.orElseGet(
-            () -> box.hold(owner, VaultLootRoll.roll(world, site.get(), pos, kind, player, owner))),
+            () ->
+                box.hold(
+                    owner,
+                    VaultLootRoll.roll(
+                        world, site.get(), pos, kind, player, owner, take.percent()))),
         kind,
         player);
+  }
+
+  private static void openCrewBox(
+      final ServerWorld world,
+      final VaultSite site,
+      final BlockPos pos,
+      final DepositBoxBlockEntity box,
+      final ServerPlayerEntity player) {
+    if (!CrewBoxRoll.hold(world, site, pos, box, player)) {
+      player.sendMessage(Text.translatable(NOTHING_FOR_YOU_KEY), true);
+      return;
+    }
+    show(box, box.share(player.getUuid()).orElseThrow(), DepositBoxKind.CREW, player);
   }
 
   private static BoxAccess.Viewer viewer(
@@ -67,8 +95,6 @@ public final class DepositBoxOpening {
         ownRoll,
         VaultWards.isExempt(player),
         run.retired(),
-        run.sharesTaken().contains(id),
-        run.boxesLootedBy(id) > 0,
         run.cleanRuns().contains(id),
         run.band().atLeast(HeatBand.ALARM));
   }

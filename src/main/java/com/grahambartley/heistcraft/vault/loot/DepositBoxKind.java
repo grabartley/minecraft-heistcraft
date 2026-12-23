@@ -8,7 +8,8 @@ public enum DepositBoxKind implements StringIdentifiable {
   TOP("top"),
   BONUS("bonus"),
   RESCUE("rescue"),
-  LOCKER("locker");
+  LOCKER("locker"),
+  CREW("crew");
 
   private final String id;
 
@@ -21,10 +22,15 @@ public enum DepositBoxKind implements StringIdentifiable {
     return id;
   }
 
+  public boolean isShared() {
+    return this == ORDINARY || this == TOP || this == BONUS;
+  }
+
   public VaultFixture fixture() {
     return switch (this) {
       case RESCUE -> VaultFixture.RESCUE_BOX;
       case LOCKER -> VaultFixture.LOCKER;
+      case CREW -> VaultFixture.CREW_BOX;
       case ORDINARY, TOP, BONUS -> VaultFixture.DEPOSIT_BOX;
     };
   }

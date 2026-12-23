@@ -12,9 +12,18 @@
             {
               "function": "minecraft:set_count",
               "count": {
-                "type": "minecraft:uniform",
-                "min": 8,
-                "max": 16
+                "type": "heistcraft:crew_share",
+                "value": {
+                  "type": "minecraft:uniform",
+                  "min": 8,
+                  "max": 16
+                }
+              }
+            },
+            {
+              "function": "minecraft:limit_count",
+              "limit": {
+                "min": 1
               }
             }
           ]
@@ -23,11 +32,17 @@
     },
     {
       "rolls": {
-        "type": "minecraft:uniform",
-        "min": 1,
-        "max": 2
+        "type": "heistcraft:crew_share",
+        "value": {
+          "type": "minecraft:uniform",
+          "min": 1,
+          "max": 2
+        }
       },
-      "bonus_rolls": 1.0,
+      "bonus_rolls": {
+        "type": "heistcraft:crew_share",
+        "value": 1.0
+      },
       "entries": [
         {
           "type": "minecraft:item",

@@ -1,8 +1,11 @@
 package com.grahambartley.heistcraft.config.option;
 
+import com.grahambartley.heistcraft.config.CrewShares;
 import com.grahambartley.heistcraft.config.HeistConfig;
 import com.grahambartley.heistcraft.config.HeistCraftConfig;
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.Stream;
 
 public final class HeistOptions {
 
@@ -16,7 +19,9 @@ public final class HeistOptions {
       OptionIds.of(SECTION, "interiorRerollEnabled");
   public static final String PLAN_BONUS = OptionIds.of(SECTION, "planBonus");
 
-  private static final List<ConfigOption<HeistCraftConfig>> OPTIONS =
+  private static final String CREW_SHARE_SEGMENT = "crewShareScale";
+
+  private static final List<ConfigOption<HeistCraftConfig>> SINGLE_OPTIONS =
       List.of(
           new IntOption<>(
               CREW_MAX_SIZE,
@@ -64,6 +69,12 @@ public final class HeistOptions {
               (config, value) ->
                   ConfigChange.accepted(config.withHeists(config.heists().withPlanBonus(value)))));
 
+  private static final List<ConfigOption<HeistCraftConfig>> OPTIONS =
+      Stream.concat(
+              SINGLE_OPTIONS.stream(),
+              CrewShares.listedSizes().stream().map(HeistOptions::crewShare))
+          .toList();
+
   private static final ConfigSection<HeistCraftConfig> HEISTS_SECTION =
       new ConfigSection<>(SECTION, OPTIONS);
 
@@ -75,5 +86,26 @@ public final class HeistOptions {
 
   public static List<ConfigOption<HeistCraftConfig>> options() {
     return OPTIONS;
+  }
+
+  public static String crewShareIdOf(final int crewSize) {
+    return OptionIds.of(SECTION, CREW_SHARE_SEGMENT, Integer.toString(crewSize));
+  }
+
+  private static ConfigOption<HeistCraftConfig> crewShare(final int crewSize) {
+    return new IntOption<>(
+        crewShareIdOf(crewSize),
+        CrewShares.LOWEST,
+        CrewShares.HIGHEST,
+        config -> config.heists().crewShares().percentFor(crewSize),
+        (config, value) ->
+            ConfigChange.unless(
+                Optional.of(CrewShares.RISING_KEY)
+                    .filter(key -> config.heists().crewShares().risesWith(crewSize, value)),
+                () ->
+                    config.withHeists(
+                        config
+                            .heists()
+                            .withCrewShares(config.heists().crewShares().with(crewSize, value)))));
   }
 }

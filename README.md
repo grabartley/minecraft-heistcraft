@@ -62,12 +62,15 @@ a crime.
 raise their prices, then refuse to trade, iron golems come after you, and in the end bounty parties hunt you down. Lie
 low, change your clothes out of sight or pay a Fence to clear your name.
 - **Bring a crew.** Form a crew with a command and invite your friends. Inside a vault you see your
-crewmates' names through walls, and whether each of them is still with you.
-- **Take your share.** Every player rolls their own loot from each deposit box, so a crew never fights over one. Carry
-the top prize out of the building and a cut of the haul is yours. Once the alarm rings, the guards' barracks footlockers
-open too.
-- **Come back later.** A robbed vault fills up again after a while. The Waystation also lays out its back rooms
-afresh: where the vault room sits, which rooms stand around it, how many boxes there are and where the guards stand.
+crewmates' names through walls, and whether each of them is still with you. Two of you turning a pair of keyholes at the
+same moment opens the crew box, which pays each of your crew inside.
+- **Take your share.** Every player rolls their own loot from each deposit box, so a crew never fights over one, and
+each share shrinks as the crew grows, down to just under half for five or more. Gold blocks, top prizes and relics are
+heavy, so bring a loot bag. A full one slows you down, and you can throw it to a crewmate. Carry the top prize out of
+the building and a cut of the haul is yours. Once the alarm rings, the guards' barracks footlockers open too.
+- **Come back later.** A robbed vault locks up and fills again after a while, and you can rob it for the full take. The
+Waystation also lays out its back rooms afresh: where the vault room sits, which rooms stand around it, how many boxes
+there are and where the guards stand.
 
 <details>
 <summary><b>Case files: all six vaults</b></summary>
@@ -267,6 +270,7 @@ straight away with no restart.
 | `markSeconds` | 60 | How long a guard marked through a spyglass stays outlined for the crew, from 10 to 600 seconds |
 | `interiorRerollEnabled` | On | Off keeps each vault's rooms, boxes and guard posts as they are when it re-arms |
 | `planBonus` | 15 | What a crew that follows its plan earns on top of each member's take, from 0 to 100% |
+| `crewShareScale` | 100, 75, 60, 50, 45 | What each player gets from a box and the getaway in a crew of 1, 2, 3, 4, and 5 or more, from 10 to 100%. A bigger crew can never get more each |
 | `gunDamage` | 100 | How hard HeistCraft's guns hit, from 10 to 500% |
 | `explosivesBreakBlocks` | On | Off stops grenades and sticky bombs breaking blocks outside a vault |
 | `explosivesBreakBlocksInWard` | Off | On lets grenades and sticky bombs break blocks inside a vault. The vault room and its door never break |
@@ -396,6 +400,7 @@ leader can invite and kick.
 /heistcraft heists markSeconds <10..600>
 /heistcraft heists interiorRerollEnabled <true|false>
 /heistcraft heists planBonus <0..100>
+/heistcraft heists crewShareScale <1|2|3|4|5> <10..100>
 /heistcraft guns gunDamage <10..500>
 /heistcraft guns explosivesBreakBlocks <true|false>
 /heistcraft guns explosivesBreakBlocksInWard <true|false>

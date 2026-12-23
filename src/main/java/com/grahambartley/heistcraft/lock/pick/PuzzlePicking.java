@@ -58,7 +58,8 @@ public final class PuzzlePicking {
             player.getPos(),
             PickPuzzles.generate(difficulty(player, tier, rating.get()), player.getRandom()),
             rating.get(),
-            Lockpicks.conditionOf(player.getMainHandStack()));
+            Lockpicks.conditionOf(player.getMainHandStack()),
+            PickTargets.picksNeeded(player.getWorld(), anchor));
     final LockpickingScreenData data =
         new LockpickingScreenData(lock.metal(), attempt.shownStrain());
     if (player.openHandledScreen(new LockpickingScreenFactory(data)).isEmpty()) {

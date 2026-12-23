@@ -27,10 +27,12 @@ class BoxLockRulesTest {
     "BONUS,deep_reserve,DIAMOND",
     "RESCUE,bank,NONE",
     "LOCKER,bank,NONE",
-    "LOCKER,mint,NONE"
+    "LOCKER,mint,NONE",
+    "CREW,waystation,TWIN",
+    "CREW,bank,TWIN"
   })
   @DisplayName(
-      "the top prize and bonus box are always locked at the hardest tier, and rescue boxes and lockers never are")
+      "the top prize and bonus box are always locked at the hardest tier, and rescue boxes and lockers never are, and a crew box always has the twin lock")
   void prizeBoxesAreAlwaysLocked(
       final DepositBoxKind kind, final String type, final BoxLock expected) {
     assertEquals(

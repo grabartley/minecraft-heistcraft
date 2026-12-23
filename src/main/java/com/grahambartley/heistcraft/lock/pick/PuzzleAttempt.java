@@ -20,7 +20,8 @@ public record PuzzleAttempt(
     int heldAngle,
     int turn,
     int strain,
-    int reloadTicks) {
+    int picksLeft,
+    PickPause pause) {
 
   public static final int TURN_PER_TICK = 6;
   public static final int SPRING_PER_TICK = 12;
@@ -40,6 +41,8 @@ public record PuzzleAttempt(
     control = control == null ? PickControl.RESTING : control;
     turn = Math.clamp((long) turn, 0, PickPuzzle.OPEN_TURN);
     strain = Math.max(strain, 0);
+    picksLeft = Math.max(picksLeft, 1);
+    pause = pause == null ? PickPause.NONE : pause;
   }
 
   public static PuzzleAttempt starting(
@@ -49,9 +52,22 @@ public record PuzzleAttempt(
       final Vec3d origin,
       final PickPuzzle puzzle,
       final PickTier rating,
-      final PickCondition condition) {
+      final PickCondition condition,
+      final int picks) {
     return new PuzzleAttempt(
-        lockId, world, anchor, origin, puzzle, rating, condition, PickControl.RESTING, 0, 0, 0, 0);
+        lockId,
+        world,
+        anchor,
+        origin,
+        puzzle,
+        rating,
+        condition,
+        PickControl.RESTING,
+        0,
+        0,
+        0,
+        picks,
+        PickPause.NONE);
   }
 
   public boolean isIn(final ServerWorld candidate) {
@@ -94,8 +110,12 @@ public record PuzzleAttempt(
     return PickWear.strainLimit(puzzle.difficulty(), condition);
   }
 
-  public boolean isReloading() {
-    return reloadTicks > 0;
+  public boolean isPaused() {
+    return pause.isRunning();
+  }
+
+  boolean isReloading() {
+    return isPaused() && pause.reason() == PickFinish.RELOADING;
   }
 
   public PuzzleAttempt reloading(
@@ -114,10 +134,32 @@ public record PuzzleAttempt(
         0,
         0,
         0,
-        RELOAD_TICKS);
+        picksLeft,
+        new PickPause(PickFinish.RELOADING, RELOAD_TICKS));
   }
 
-  public PuzzleAttempt reloadTicked() {
+  public boolean hasPicksLeft() {
+    return picksLeft > 1;
+  }
+
+  public PuzzleAttempt pickedOnce(final PickPuzzle next) {
+    return new PuzzleAttempt(
+        lockId,
+        world,
+        anchor,
+        origin,
+        next,
+        rating,
+        condition,
+        PickControl.RESTING,
+        0,
+        0,
+        strain,
+        picksLeft - 1,
+        new PickPause(PickFinish.HALF_DONE, RELOAD_TICKS));
+  }
+
+  public PuzzleAttempt pauseTicked() {
     return new PuzzleAttempt(
         lockId,
         world,
@@ -129,8 +171,9 @@ public record PuzzleAttempt(
         PickControl.RESTING,
         0,
         0,
-        0,
-        reloadTicks - 1);
+        strain,
+        picksLeft,
+        pause.ticked());
   }
 
   public PuzzleAttempt eased(final int amount) {
@@ -166,6 +209,7 @@ public record PuzzleAttempt(
         replacementAngle,
         replacementTurn,
         replacementStrain,
-        reloadTicks);
+        picksLeft,
+        pause);
   }
 }

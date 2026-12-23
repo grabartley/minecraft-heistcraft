@@ -66,7 +66,7 @@ public final class PickAttempts {
             player.getWorld().getRegistryKey(),
             anchor,
             player.getPos(),
-            durations.ticksFor(tier.get())));
+            durations.ticksFor(tier.get()) * PickTargets.picksNeeded(player.getWorld(), anchor)));
     return true;
   }
 
@@ -120,7 +120,7 @@ public final class PickAttempts {
 
     attempts.remove(player.getUuid());
     LockFeedback.give(world, attempt.anchor(), player, LockOutcome.PICKED);
-    PickTargets.sprung(world, attempt.anchor(), carrying.orElseThrow());
+    PickTargets.sprung(world, attempt.anchor(), carrying.orElseThrow(), player);
   }
 
   private void giveUp(

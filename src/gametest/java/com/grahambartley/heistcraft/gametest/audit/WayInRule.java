@@ -24,6 +24,7 @@ final class WayInRule {
   static void check(final AuditSite site) {
     final List<AuditFixture> boxes = new ArrayList<>(site.fixtures(VaultFixture.DEPOSIT_BOX));
     boxes.addAll(site.fixtures(VaultFixture.LOCKER));
+    boxes.addAll(site.fixtures(VaultFixture.CREW_BOX));
     if (site.waysIn().isEmpty() || boxes.isEmpty()) {
       return;
     }

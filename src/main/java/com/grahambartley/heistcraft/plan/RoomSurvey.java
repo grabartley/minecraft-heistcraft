@@ -66,6 +66,8 @@ public final class RoomSurvey {
     for (final BlockPos depositBox : within(site, VaultFixture.DEPOSIT_BOX, room)) {
       marks.add(RoomMark.locked(RoomMarkKind.BOX, depositBox, boxMetal(world, depositBox)));
     }
+    within(site, VaultFixture.CREW_BOX, room)
+        .forEach(pos -> marks.add(RoomMark.locked(RoomMarkKind.BOX, pos, boxMetal(world, pos))));
     for (final VaultFixture post : GUARD_POSTS) {
       within(site, post, room).forEach(pos -> marks.add(RoomMark.of(RoomMarkKind.GUARD_POST, pos)));
     }

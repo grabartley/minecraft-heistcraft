@@ -345,7 +345,7 @@ Mixing is allowed. A run can start as a con and go loud when cover is blown.
 | Requirement | Statement |
 |---|---|
 | HEIST-28 | Loot scales with the difficulty of picking the lock, across gold, copper, iron, diamond, and netherite |
-| HEIST-29 | Each player gets their own share of a vault once per re-arm, however many others robbed it, as SHARE-7 says |
+| HEIST-29 | Each player gets their own share of a vault once per run, however many others robbed it, as SHARE-7 says |
 | HEIST-30 | A structure re-arms after seven in-game days by default, for every player: guards, bells, and traps return, its doors lock again, and a new run begins. A re-arm waits for any restore still in progress, and until no player is nearby (ROLL-12) |
 | HEIST-31 | A run below stirring, judged as HEIST-17 says, opens a bonus deposit box |
 | HEIST-32 | Whisper Pick, the Vault Crown, and the Skeleton Key are found only in the Black Treasury |
@@ -629,13 +629,13 @@ Each player still rolls their own loot, but the rolls shrink as the crew grows, 
 
 | Requirement | Statement |
 |---|---|
-| SHARE-1 | A deposit box's roll count, its emerald count and the getaway payout (HEIST-76) are multiplied by the share for the player's crew size in `crewShareScale`. A fractional roll becomes the chance of one more roll |
-| SHARE-2 | Crew size is the number of crew members who have been inside the structure's ward for at least 60 seconds of the current run. A player with no crew is a crew of 1 |
-| SHARE-3 | A share counts only for a crew member who was inside the ward for at least 60 seconds of the run |
-| SHARE-4 | A crew box stands behind a twin keyhole lock (CREW-6). Opening it rolls `gameplay/vault_crew` once for each crew member inside the ward at that moment, at full share |
-| SHARE-5 | A loot bag is crafted from 3 leather, 2 string and an iron ingot, and holds up to 100 weight. Heavy loot, any item with a weight of 10 or more, can be carried only in a loot bag. Weights are data in `heistcraft:loot_weight`: a gold ingot 4, a gold block 36, a top prize 25, a relic 25 |
-| SHARE-6 | A player carrying a bag over 50 weight moves 10% slower, and over 80 weight 25% slower and cannot sprint. A bag can be thrown 8 blocks with use, for a crewmate to catch |
-| SHARE-7 | A player can rob a vault again on each run after it re-arms, for the full take. Each box opens once per player per run. This replaces HEIST-29 and HEIST-46 |
+| SHARE-1 | A deposit box's roll count and the getaway payout (HEIST-76), its emeralds included, are multiplied by the share for the player's crew size in `crewShareScale`. A fractional roll becomes the chance of one more roll. A box pays fewer emeralds because it rolls fewer times: the size of a stack it does roll is not cut a second time. The top prize itself, Seals and Deeds are not scaled, and neither are footlockers and rescue boxes |
+| SHARE-2 | Crew size is the number of crew members who have been inside the structure's ward for at least 60 seconds of the current run. Anyone the player was crewed with in the ward, or turned the twin keyholes with, keeps counting until the next re-arm, or until a vault nobody robbed has stood empty for `rearmDays`, so leaving the crew does not raise a share. A player who worked with nobody is a crew of 1 |
+| SHARE-3 | A share counts only for a crew member who was inside the ward for at least 60 seconds of the run. Until then an ordinary, top or bonus box stays shut for them and says how many seconds are left. A player with no crew never waits |
+| SHARE-4 | A crew box stands behind a twin keyhole lock (CREW-6), and every vault holds one. Opening it rolls `gameplay/vault_crew` once, at full share, for each player inside the ward at that moment who opened its lock or is in the crew of someone who did. Anyone else finds nothing in it until the next re-arm, and cannot spend it for the others. A player in creative mode gets a roll of their own that does not count as the crew's |
+| SHARE-5 | A loot bag is crafted from 3 leather, 2 string and an iron ingot, and holds up to 100 weight. Heavy loot, any item with a weight of 10 or more, can be carried only in a loot bag. Weights are data in `heistcraft:loot_weight`: a gold ingot 4, a gold block 36, a top prize 25, a relic 25. An item with no weight listed weighs 64 divided by its stack size, from 1 to 8. The rule holds inside a structure that has not been retired, for players who are not in creative mode: heavy loot goes from a box or the floor straight into a carried bag with room, and stays where it is without one. A bag cannot hold another bag or a bundle, and does not go in a bundle or a shulker box |
+| SHARE-6 | A player carrying a bag over 50 weight moves 10% slower, and over 80 weight 25% slower and cannot sprint. The weight of every bag carried adds up. A bag can be thrown up to 8 blocks with use, for a crewmate to catch, and keeps everything in it |
+| SHARE-7 | A player can rob a vault again on each run after it re-arms, for the full take. Each box rolls once per player per run, and a re-arm empties and locks every box again, or leaves them with no lock while box locks are switched off. HEIST-29 and HEIST-46 follow this rule |
 | SHARE-8 | The server owns every roll and every split. A client never reports its own share |
 
 **Enforcement:** the server owns crews, roles, every roll, and every split.

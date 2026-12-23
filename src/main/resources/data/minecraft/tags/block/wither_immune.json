@@ -13,6 +13,7 @@
     "heistcraft:vault_marker",
     "heistcraft:vault_shutter",
     "heistcraft:vault_cage",
-    "heistcraft:deposit_box"
+    "heistcraft:deposit_box",
+    "heistcraft:twin_keyhole"
   ]
 }

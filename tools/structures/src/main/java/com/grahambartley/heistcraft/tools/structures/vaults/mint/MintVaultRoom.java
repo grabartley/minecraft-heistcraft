@@ -97,6 +97,7 @@ final class MintVaultRoom {
     t.fill(21, 2, 10, 21, 4, 12, "iron_bars");
     t.fill(22, 1, 7, 23, 1, 11, "chiseled_polished_blackstone");
     VaultFixtures.box(t, 23, 2, 9, "west", "top");
+    VaultFixtures.crewBox(t, 23, 2, 13, "west");
   }
 
   private static void lights(final Template t) {

@@ -1,0 +1,15 @@
+{
+  "values": [
+    "minecraft:iron_block",
+    "minecraft:diamond_block",
+    "minecraft:netherite_ingot",
+    "minecraft:trident",
+    "minecraft:heart_of_the_sea",
+    "minecraft:enchanted_golden_apple",
+    "minecraft:netherite_upgrade_smithing_template",
+    "minecraft:tide_armor_trim_smithing_template",
+    "minecraft:ward_armor_trim_smithing_template",
+    "minecraft:vex_armor_trim_smithing_template",
+    "minecraft:rib_armor_trim_smithing_template"
+  ]
+}

@@ -11,6 +11,7 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.component.ComponentMap;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 
@@ -52,7 +53,7 @@ public class KeyholeSwitchBlockEntity extends BlockEntity implements PickTarget 
   }
 
   @Override
-  public void spring() {
+  public void spring(final ServerPlayerEntity picker) {
     if (getWorld() instanceof ServerWorld world) {
       KeyholeSignal.pulse(world, getPos());
     }

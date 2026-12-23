@@ -14,7 +14,7 @@
 
 **Cover lives in its own saved data, not in the run.** `CoverLedger` keeps a `PlayerCover` (suspicion in tenths, and whether it is burned) for each player at each site. Adding it to `VaultRun` would need a codec split for a value that only disguised players ever have. The ledger drops clear entries, and forgets a site when it is armed or retired, which is what "burned until the structure re-arms" means.
 
-**Suspicion is checked once a second by the guards that can already see crimes.** `CoverWatch` uses the same sight test as crime witnesses (`VaultWitnesses`), so a guard who would report a trespass is the guard who grows suspicious. Rates and the fall come from `SuspicionRules`, a pure class, and `suspicionGain` scales the rise. Weapons are read from the `heistcraft:draws_suspicion` item tag, so a data pack or a later gun can join it. Loot bags are read from `heistcraft:loot_bags`, which ships empty until loot bags exist ([#302](https://github.com/grabartley/minecraft-heistcraft/issues/302)).
+**Suspicion is checked once a second by the guards that can already see crimes.** `CoverWatch` uses the same sight test as crime witnesses (`VaultWitnesses`), so a guard who would report a trespass is the guard who grows suspicious. Rates and the fall come from `SuspicionRules`, a pure class, and `suspicionGain` scales the rise. Weapons are read from the `heistcraft:draws_suspicion` item tag, so a data pack or a later gun can join it. Loot bags are read from `heistcraft:loot_bags`, which holds the loot bag ([ADR 0106](0106-heavy-loot-is-a-rule-of-the-vault.md)).
 
 **A seen crime blows cover at once, through the existing crime paths.** `GuardSight` and `VaultWitnesses.caught` call `CoverBlowing`, so every crime that already has a witness also burns a disguise. Blowing cover raises heat to Alarm with its own heat source, so the heat panel names the cause. The trespass crime is simply not a crime while covered. Looting the first box stays free, as it is for everyone.
 
@@ -27,7 +27,7 @@
 ## Consequences
 
 - A player always knows where they stand: the suspicion panel under the heat panel shows the bar, then "Cover blown".
-- Forged papers halving suspicion (REP-2) waits for the Forger's prep work. Loot bag suspicion waits for loot bags, through the empty tag.
+- Forged papers halving suspicion (REP-2) waits for the Forger's prep work.
 - Being burned is per site. A blown player is still disguised at another vault.
 - Suspicion is one value per player per vault for now. Per-guard awareness (AWARE-1 to AWARE-11, #333) replaces it with each guard's own awareness, and suspicion becomes the highest of those. The cover ledger, the blown state and the panel stay.
 - WAYS-9 asks that emeralds per minute for the three ways land within 15% of each other in playtests. That is a release check, so it is tracked in #317 rather than claimed here.

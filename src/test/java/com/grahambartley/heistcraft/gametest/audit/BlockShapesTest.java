@@ -30,7 +30,8 @@ class BlockShapesTest {
     "minecraft:water",
     "minecraft:black_wall_banner",
     "heistcraft:vault_marker",
-    "heistcraft:vault_bell_pull"
+    "heistcraft:vault_bell_pull",
+    "heistcraft:twin_keyhole"
   })
   void somethingsHaveNoBody(final String block) {
     assertTrue(BlockShapes.of(block, Map.of()).isEmpty());

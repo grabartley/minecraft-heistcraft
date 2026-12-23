@@ -61,7 +61,8 @@ public final class VaultLootTablesGameTest implements FabricGameTest {
               context.getAbsolutePos(BOX),
               context.getBlockState(BOX).get(DepositBoxBlock.KIND),
               player,
-              UUID.randomUUID()));
+              UUID.randomUUID(),
+              100));
     }
     return all;
   }

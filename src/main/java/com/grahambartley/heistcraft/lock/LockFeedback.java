@@ -63,6 +63,10 @@ public final class LockFeedback {
     SoundPlayer.shared().atBlock(world, pos, stuckSound());
   }
 
+  public static void halfPicked(final ServerWorld world, final BlockPos pos) {
+    SoundPlayer.shared().atBlock(world, pos, SoundCue.block(ModSounds.lock(), VOLUME, PITCH));
+  }
+
   static SoundCue stuckSound() {
     return SoundCue.block(ModSounds.rattle(), STUCK_VOLUME, STUCK_PITCH);
   }
@@ -88,6 +92,7 @@ public final class LockFeedback {
               DISABLED,
               SEALED,
               BOX_LOCKED,
+              TWIN_LOCKED,
               SEAL_UNPICKABLE ->
           Optional.of(ModSounds.rattle());
       case PICKING -> Optional.of(ModSounds.pick());

@@ -8,6 +8,7 @@ import com.grahambartley.heistcraft.config.AlarmConfig;
 import com.grahambartley.heistcraft.config.AutomaticDoorConfig;
 import com.grahambartley.heistcraft.config.BuiltInLockConfig;
 import com.grahambartley.heistcraft.config.CamouflageConfig;
+import com.grahambartley.heistcraft.config.CrewShares;
 import com.grahambartley.heistcraft.config.DoorbellConfig;
 import com.grahambartley.heistcraft.config.GateLeverConfig;
 import com.grahambartley.heistcraft.config.GoreConfig;
@@ -28,6 +29,7 @@ import com.grahambartley.heistcraft.config.SwitchConfig;
 import com.grahambartley.heistcraft.config.WantedConfig;
 import com.grahambartley.heistcraft.lock.LockMetal;
 import io.netty.buffer.Unpooled;
+import java.util.List;
 import java.util.stream.Stream;
 import net.minecraft.network.PacketByteBuf;
 import org.junit.jupiter.api.DisplayName;
@@ -82,7 +84,9 @@ class SyncServerConfigPayloadTest {
             .withSwitches(new SwitchConfig(false, 40, false, false))
             .withAlarms(new AlarmConfig(false, 12, 60, 400, 0, false))
             .withLocksmith(new LocksmithConfig(false, false, false, 4))
-            .withHeists(new HeistConfig(7, 250, 150, false, 45, false, 25))
+            .withHeists(
+                new HeistConfig(
+                    7, 250, 150, false, 45, false, 25, new CrewShares(List.of(90, 80, 70, 60, 20))))
             .withGuns(new GunConfig(250, false, true))
             .withWanted(new WantedConfig(false, false, 9, 45))
             .withGore(new GoreConfig(false, false)));

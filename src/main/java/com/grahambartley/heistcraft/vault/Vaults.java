@@ -3,6 +3,7 @@ package com.grahambartley.heistcraft.vault;
 import com.grahambartley.heistcraft.plan.Blueprints;
 import com.grahambartley.heistcraft.vault.alarm.VaultAlarm;
 import com.grahambartley.heistcraft.vault.alarm.VaultAlarmBlocks;
+import com.grahambartley.heistcraft.vault.bag.LootBags;
 import com.grahambartley.heistcraft.vault.decor.VaultDecorBlocks;
 import com.grahambartley.heistcraft.vault.deed.VaultRetirement;
 import com.grahambartley.heistcraft.vault.disguise.CoverBlowing;
@@ -28,6 +29,7 @@ import com.grahambartley.heistcraft.vault.relic.SealedDoorTools;
 import com.grahambartley.heistcraft.vault.seal.SealedDoorExits;
 import com.grahambartley.heistcraft.vault.seal.SealedDoorKeeper;
 import com.grahambartley.heistcraft.vault.seal.VaultBlocks;
+import com.grahambartley.heistcraft.vault.twin.TwinKeyholes;
 import com.grahambartley.heistcraft.vault.world.PendingRoomRescues;
 import com.grahambartley.heistcraft.vault.world.VaultAdoption;
 import com.grahambartley.heistcraft.vault.world.VaultWorldgen;
@@ -44,10 +46,12 @@ public final class Vaults {
     VaultWorldgen.register();
     VaultEnemies.register();
     DepositBoxes.register();
+    TwinKeyholes.register();
     VaultItems.register();
     VaultLootTypes.register();
     VaultKit.register();
     HeistGear.register();
+    LootBags.register();
     Blueprints.register();
   }
 
@@ -75,6 +79,7 @@ public final class Vaults {
     ItemRescues.install(RescueBoxes::deposit);
     VaultKit.registerBehaviour();
     HeistGear.registerBehaviour();
+    LootBags.registerBehaviour();
     Blueprints.registerBehaviour();
   }
 }

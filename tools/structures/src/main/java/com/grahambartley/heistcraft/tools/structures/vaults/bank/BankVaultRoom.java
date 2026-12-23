@@ -92,6 +92,7 @@ final class BankVaultRoom {
     t.fill(13, 2, 15, 16, 4, 15, "iron_bars");
     t.fill(9, 1, 16, 13, 1, 17, "chiseled_deepslate");
     VaultFixtures.box(t, 11, 2, 17, "north", "top");
+    VaultFixtures.crewBox(t, 5, 2, 1, "south");
     for (final int[] post : new int[][] {{8, 12}, {14, 12}}) {
       t.fill(post[0], 2, post[1], post[0], 7, post[1], "polished_deepslate");
     }

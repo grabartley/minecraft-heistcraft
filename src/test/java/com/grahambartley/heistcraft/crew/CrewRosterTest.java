@@ -273,6 +273,15 @@ class CrewRosterTest {
   }
 
   @Test
+  @DisplayName("a player with no crew is a crew of one")
+  void membersWith() {
+    crewOf(ADA, BEN);
+
+    assertEquals(List.of(ADA, BEN), roster.membersWith(BEN));
+    assertEquals(List.of(CAL), roster.membersWith(CAL));
+  }
+
+  @Test
   @DisplayName("a restored crew is found again by each member")
   void restore() {
     final Crew saved = new Crew(new UUID(2, 2), List.of(BEN, ADA), Set.of(CAL), Map.of());

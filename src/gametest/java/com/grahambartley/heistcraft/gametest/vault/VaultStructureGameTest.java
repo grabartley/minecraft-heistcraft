@@ -8,6 +8,7 @@ import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.grahambartley.heistcraft.vault.enemy.ClerkEntity;
 import com.grahambartley.heistcraft.vault.enemy.VaultGarrison;
 import com.grahambartley.heistcraft.vault.failsafe.TreasuryChains;
+import com.grahambartley.heistcraft.vault.loot.BoxLock;
 import com.grahambartley.heistcraft.vault.loot.DepositBoxBlock;
 import com.grahambartley.heistcraft.vault.loot.DepositBoxKind;
 import com.grahambartley.heistcraft.vault.roll.InteriorPlan;
@@ -23,6 +24,8 @@ import com.grahambartley.heistcraft.vault.site.VaultFixture;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
 import com.grahambartley.heistcraft.vault.site.VaultSocket;
+import com.grahambartley.heistcraft.vault.twin.TwinKeyholes;
+import com.grahambartley.heistcraft.vault.twin.TwinLayout;
 import com.grahambartley.heistcraft.vault.world.VaultBasin;
 import com.grahambartley.heistcraft.vault.world.VaultStructure;
 import java.util.Comparator;
@@ -210,6 +213,23 @@ public final class VaultStructureGameTest implements FabricGameTest {
                 name + "barracks at " + post + " has " + lockers + " footlockers"));
   }
 
+  private static void crewBoxesHaveTheirKeyholes(
+      final TestContext context, final String name, final VaultSite site) {
+    final List<BlockPos> boxes = site.fixtures(VaultFixture.CREW_BOX);
+    context.assertTrue(boxes.size() == 1, name + "has " + boxes.size() + " crew boxes");
+    for (final BlockPos box : boxes) {
+      final BlockState state = context.getWorld().getBlockState(box);
+      context.assertTrue(
+          state.get(DepositBoxBlock.LOCK) == BoxLock.TWIN, name + "crew box has no twin lock");
+      for (final BlockPos keyhole : TwinLayout.keyholesOf(box, state.get(DepositBoxBlock.FACING))) {
+        context.assertTrue(
+            context.getWorld().getBlockState(keyhole).isOf(TwinKeyholes.block())
+                && site.fixtures(VaultFixture.TWIN_KEYHOLE).contains(keyhole),
+            name + "crew box keyhole missing at " + keyhole);
+      }
+    }
+  }
+
   private static int keptBoxSpots(final ServerWorld world, final VaultSite site) {
     final List<VaultSocket> sockets = site.sockets();
     final InteriorPlan plan =
@@ -264,6 +284,7 @@ public final class VaultStructureGameTest implements FabricGameTest {
               && state.get(DepositBoxBlock.KIND) == DepositBoxKind.LOCKER,
           name + "footlocker missing at " + locker);
     }
+    crewBoxesHaveTheirKeyholes(context, name, site);
     for (final BlockPos door : site.fixtures(VaultFixture.SEALED_DOOR)) {
       context.assertTrue(SealedDoors.isSealed(world.getBlockState(door)), name + "door missing");
       context.assertTrue(

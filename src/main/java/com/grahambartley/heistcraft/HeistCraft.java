@@ -71,6 +71,7 @@ import com.grahambartley.heistcraft.structure.DoorStructures;
 import com.grahambartley.heistcraft.stun.Pins;
 import com.grahambartley.heistcraft.stun.Stuns;
 import com.grahambartley.heistcraft.vault.Vaults;
+import com.grahambartley.heistcraft.vault.bag.LootBags;
 import com.grahambartley.heistcraft.vault.body.BloodTraces;
 import com.grahambartley.heistcraft.vault.body.BodyCarrying;
 import com.grahambartley.heistcraft.vault.decor.VaultDecorBlocks;
@@ -173,6 +174,7 @@ public class HeistCraft implements ModInitializer {
                     VaultItems.all(),
                     VaultKit.all(),
                     HeistGear.all(),
+                    List.<Item>of(LootBags.item()),
                     Gunsmithing.all(),
                     StealthWeapons.all(),
                     Explosives.all(),

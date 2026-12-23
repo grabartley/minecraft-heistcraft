@@ -4,9 +4,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.grahambartley.heistcraft.tools.structures.template.Fixture;
 import com.grahambartley.heistcraft.tools.structures.template.Pos;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class CustomsVaultRoomTest {
 
@@ -26,5 +28,14 @@ class CustomsVaultRoomTest {
             .findFirst()
             .orElseThrow();
     assertEquals(new Pos(x, 2, 5), bonus.pos());
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"a", "b"})
+  void holdsOneCrewBoxAndItsTwoKeyholes(final String variant) {
+    final List<String> kinds =
+        CustomsVaultRoom.build(variant).fixtures().stream().map(Fixture::kind).toList();
+    assertEquals(1, kinds.stream().filter("crew_box"::equals).count());
+    assertEquals(2, kinds.stream().filter("twin_keyhole"::equals).count());
   }
 }

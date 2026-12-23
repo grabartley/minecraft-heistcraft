@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.vault.world;
 
 import com.grahambartley.heistcraft.HeistCraft;
+import com.grahambartley.heistcraft.thrown.RecoverablePropEntity;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
 import com.grahambartley.shared.chunks.ChunkEntities;
@@ -50,15 +51,18 @@ public final class PendingRoomRescues extends PersistentState {
   }
 
   public static void onLoad(final Entity entity, final ServerWorld world) {
-    if (!(entity instanceof ItemEntity item)) {
-      return;
+    if (entity instanceof ItemEntity item) {
+      waitingSite(world, item).ifPresent(site -> InteriorRebuild.rescue(world, site, item));
+    } else if (entity instanceof RecoverablePropEntity prop) {
+      waitingSite(world, prop).ifPresent(site -> InteriorRebuild.rescue(world, site, prop));
     }
-    final ChunkPos chunk = item.getChunkPos();
-    of(world)
-        .siteFor(chunk)
+  }
+
+  private static Optional<VaultSite> waitingSite(final ServerWorld world, final Entity entity) {
+    return of(world)
+        .siteFor(entity.getChunkPos())
         .flatMap(key -> VaultSites.of(world).byKey(key))
-        .filter(site -> inRoom(site, item))
-        .ifPresent(site -> InteriorRebuild.rescue(world, site, item));
+        .filter(site -> inRoom(site, entity));
   }
 
   public static void forgetLoaded(final ServerWorld world) {
@@ -78,8 +82,8 @@ public final class PendingRoomRescues extends PersistentState {
     }
   }
 
-  private static boolean inRoom(final VaultSite site, final ItemEntity item) {
-    return site.sockets().stream().anyMatch(socket -> socket.box().contains(item.getBlockPos()));
+  private static boolean inRoom(final VaultSite site, final Entity entity) {
+    return site.sockets().stream().anyMatch(socket -> socket.box().contains(entity.getBlockPos()));
   }
 
   @Override

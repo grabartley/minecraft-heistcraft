@@ -1,7 +1,10 @@
 package com.grahambartley.heistcraft.config;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Function;
 
 public final class ConfigJson {
@@ -18,6 +21,25 @@ public final class ConfigJson {
 
   public static int readInt(final JsonObject object, final String key, final int fallback) {
     return readNumber(object, key, fallback, JsonElement::getAsInt);
+  }
+
+  public static List<Integer> readInts(
+      final JsonObject object, final String key, final List<Integer> fallback) {
+    if (object == null || !(object.get(key) instanceof JsonArray array)) {
+      return fallback;
+    }
+    final List<Integer> read = new ArrayList<>(fallback);
+    for (int index = 0; index < Math.min(array.size(), read.size()); index++) {
+      final int kept = fallback.get(index);
+      read.set(index, asNumber(array.get(index), kept, JsonElement::getAsInt));
+    }
+    return List.copyOf(read);
+  }
+
+  public static JsonArray writeInts(final List<Integer> values) {
+    final JsonArray array = new JsonArray();
+    values.forEach(array::add);
+    return array;
   }
 
   public static String readString(
@@ -43,8 +65,12 @@ public final class ConfigJson {
       final String key,
       final T fallback,
       final Function<JsonElement, T> reader) {
-    final JsonElement element = primitive(object, key);
-    if (element == null || !element.getAsJsonPrimitive().isNumber()) {
+    return asNumber(primitive(object, key), fallback, reader);
+  }
+
+  private static <T> T asNumber(
+      final JsonElement element, final T fallback, final Function<JsonElement, T> reader) {
+    if (element == null || !element.isJsonPrimitive() || !element.getAsJsonPrimitive().isNumber()) {
       return fallback;
     }
     try {

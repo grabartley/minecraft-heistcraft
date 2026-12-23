@@ -21,7 +21,9 @@ public final class TemplateSaver {
           "bell", "minecraft:bell",
           "bell_pull", "vault_bell_pull",
           "lamp", "vault_lamp",
-          "shutter", "vault_shutter");
+          "shutter", "vault_shutter",
+          "crew_box", "deposit_box",
+          "twin_keyhole", "twin_keyhole");
 
   private TemplateSaver() {}
 

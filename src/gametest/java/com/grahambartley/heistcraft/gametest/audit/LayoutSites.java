@@ -25,6 +25,7 @@ public final class LayoutSites {
           "heistcraft:vault_bell_pull", VaultFixture.BELL_PULL,
           "heistcraft:vault_lamp", VaultFixture.LAMP,
           "heistcraft:vault_shutter", VaultFixture.SHUTTER,
+          "heistcraft:twin_keyhole", VaultFixture.TWIN_KEYHOLE,
           "minecraft:sculk_catalyst", VaultFixture.CATALYST);
 
   private final CellSource source;

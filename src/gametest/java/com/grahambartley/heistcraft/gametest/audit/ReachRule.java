@@ -23,6 +23,8 @@ final class ReachRule {
       EnumSet.of(
           VaultFixture.DEPOSIT_BOX,
           VaultFixture.LOCKER,
+          VaultFixture.CREW_BOX,
+          VaultFixture.TWIN_KEYHOLE,
           VaultFixture.RESCUE_BOX,
           VaultFixture.BELL_PULL,
           VaultFixture.SEALED_DOOR);

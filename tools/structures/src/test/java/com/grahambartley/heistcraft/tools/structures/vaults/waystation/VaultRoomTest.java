@@ -9,6 +9,7 @@ import com.grahambartley.heistcraft.tools.structures.template.Template;
 import java.util.List;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class VaultRoomTest {
 
@@ -62,5 +63,14 @@ class VaultRoomTest {
   void furnishesTheVault(
       final String variant, final int x, final int y, final int z, final String state) {
     assertEquals(state, VaultRoom.build(PATH, variant).get(x, y, z));
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"a", "b"})
+  void holdsOneCrewBoxAndItsTwoKeyholes(final String variant) {
+    final List<String> kinds =
+        VaultRoom.build(PATH, variant).fixtures().stream().map(Fixture::kind).toList();
+    assertEquals(1, kinds.stream().filter("crew_box"::equals).count());
+    assertEquals(2, kinds.stream().filter("twin_keyhole"::equals).count());
   }
 }

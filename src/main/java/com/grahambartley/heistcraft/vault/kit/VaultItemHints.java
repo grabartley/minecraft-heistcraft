@@ -23,6 +23,7 @@ public final class VaultItemHints {
           "crowbar",
           "breaching_charge",
           "caltrops",
+          "loot_bag",
           "cosh",
           "throwing_knife",
           "fibre_wire",

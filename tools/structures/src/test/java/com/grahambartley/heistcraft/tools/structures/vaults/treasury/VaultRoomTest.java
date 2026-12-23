@@ -24,6 +24,8 @@ class VaultRoomTest {
     "box_ordinary, 4",
     "box_bonus, 1",
     "box_top, 1",
+    "crew_box, 1",
+    "twin_keyhole, 2",
     "boss_post, 1",
     "chain, 4",
     "lamp, 3"

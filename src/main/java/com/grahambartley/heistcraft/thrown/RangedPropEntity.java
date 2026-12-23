@@ -57,8 +57,12 @@ public abstract class RangedPropEntity extends StickingPropEntity {
 
   protected final void spend() {
     getDataTracker().set(SPENT, true);
-    setVelocity(getVelocity().normalize().multiply(SPENT_SPEED));
+    setVelocity(spentVelocity(getVelocity()));
     velocityDirty = true;
+  }
+
+  protected Vec3d spentVelocity(final Vec3d flying) {
+    return flying.normalize().multiply(SPENT_SPEED);
   }
 
   public static double rangeLeft(final double range, final double flown) {

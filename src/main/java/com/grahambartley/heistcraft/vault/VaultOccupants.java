@@ -1,8 +1,11 @@
 package com.grahambartley.heistcraft.vault;
 
 import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.crew.CrewRoster;
+import com.grahambartley.heistcraft.crew.Crews;
 import com.grahambartley.heistcraft.vault.seal.VaultWards;
 import com.grahambartley.heistcraft.vault.site.DimensionKey;
+import com.grahambartley.heistcraft.vault.site.VaultRun;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
 import java.util.HashMap;
@@ -50,10 +53,14 @@ public final class VaultOccupants {
   static boolean track(final ServerWorld world, final VaultSite site) {
     final Set<UUID> inside = new HashSet<>();
     final DimensionKey occupied = DimensionKey.of(world, site);
+    final Set<UUID> warded = new HashSet<>();
     final Set<UUID> before = OCCUPANTS.getOrDefault(occupied, Set.of());
     for (final ServerPlayerEntity player : world.getPlayers()) {
       if (site.contains(player.getBlockPos()) && !VaultWards.isExempt(player)) {
         inside.add(player.getUuid());
+        if (site.warded(player.getBlockPos())) {
+          warded.add(player.getUuid());
+        }
         if (!before.contains(player.getUuid())) {
           VaultSites.of(world).updateRun(site.key(), run -> run.withoutHold(player.getUuid()));
           VaultEvents.ENTERED.invoker().onPlayerAtSite(world, site, player);
@@ -67,7 +74,20 @@ public final class VaultOccupants {
       }
     }
     OCCUPANTS.put(occupied, inside);
+    if (!warded.isEmpty()) {
+      VaultSites.of(world).updateRun(site.key(), run -> worked(world, run, warded));
+    }
     return !inside.isEmpty();
+  }
+
+  private static VaultRun worked(
+      final ServerWorld world, final VaultRun run, final Set<UUID> warded) {
+    final CrewRoster roster = Crews.of(world.getServer()).roster();
+    VaultRun worked = run.withWardSecond(warded);
+    for (final UUID player : warded) {
+      worked = worked.withTeam(roster.membersWith(player));
+    }
+    return worked;
   }
 
   private static void holdPlace(final ServerPlayerEntity player) {

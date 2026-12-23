@@ -23,7 +23,8 @@ class PuzzleStepTest {
             Vec3d.ZERO,
             new PickPuzzle(90, new PuzzleDifficulty(5, 20, 10)),
             PickTier.COPPER,
-            new PickCondition(24, 24));
+            new PickCondition(24, 24),
+            1);
 
     assertThrows(IllegalArgumentException.class, () -> new PuzzleStep(null, PickFinish.NONE));
     assertThrows(IllegalArgumentException.class, () -> new PuzzleStep(attempt, null));

@@ -247,7 +247,25 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
               Lockpicks.wearOf(player.getStackInHand(Hand.MAIN_HAND)),
               "The next pick should be fresh");
           context.assertTrue(
-              MinigameTestSupport.attemptOf(player).isReloading(), "The next pick should load");
+              MinigameTestSupport.attemptOf(player).isPaused(), "The next pick should load");
+          ConnectedTestPlayer.finish(context, player);
+        });
+  }
+
+  @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void givingUpHalfwayThroughATwinLockWearsThePick(TestContext context) {
+    final ServerPlayerEntity player =
+        MinigameTestSupport.knownLockPicker(context, LockMetal.IRON, KNOWN_LOCK, START_TICK);
+    context.runAtTick(
+        WORK_TICK,
+        () -> {
+          PuzzleAttempts.shared()
+              .replace(
+                  player.getUuid(), MinigameTestSupport.attemptOf(player).pickedOnce(KNOWN_LOCK));
+          player.closeHandledScreen();
+          context.assertTrue(
+              Lockpicks.wearOf(player.getStackInHand(Hand.MAIN_HAND)) > 0,
+              "Closing during the pause between picks should cost the same as after it");
           ConnectedTestPlayer.finish(context, player);
         });
   }
@@ -463,7 +481,8 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
                         player.getPos(),
                         KNOWN_LOCK,
                         LockItems.lockpick().rating(),
-                        Lockpicks.conditionOf(new ItemStack(LockItems.lockpick())))));
+                        Lockpicks.conditionOf(new ItemStack(LockItems.lockpick())),
+                        1)));
     context.runAtTick(
         SETTLED_TICK,
         () -> {

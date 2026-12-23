@@ -43,6 +43,7 @@ class LockFeedbackTest {
     "DISABLED,block.door.rattle",
     "SEALED,block.door.rattle",
     "BOX_LOCKED,block.door.rattle",
+    "TWIN_LOCKED,block.door.rattle",
     "SEAL_UNPICKABLE,block.door.rattle"
   })
   @DisplayName("every outcome the door reacts to picks the sound that describes it")
@@ -79,6 +80,7 @@ class LockFeedbackTest {
         "DISABLED",
         "SEALED",
         "BOX_LOCKED",
+        "TWIN_LOCKED",
         "SEAL_UNPICKABLE"
       },
       mode = EnumSource.Mode.EXCLUDE)

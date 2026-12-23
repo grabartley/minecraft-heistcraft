@@ -26,6 +26,10 @@ public final class BoxPicking {
     if (!(world.getBlockEntity(pos) instanceof DepositBoxBlockEntity box)) {
       return false;
     }
+    if (locksApply() && box.getCachedState().get(DepositBoxBlock.LOCK) == BoxLock.TWIN) {
+      LockFeedback.give(world, pos, player, LockOutcome.TWIN_LOCKED);
+      return true;
+    }
     final Optional<DoorLock> lock = box.asLock();
     if (lock.isEmpty() || !box.isPickable()) {
       return false;

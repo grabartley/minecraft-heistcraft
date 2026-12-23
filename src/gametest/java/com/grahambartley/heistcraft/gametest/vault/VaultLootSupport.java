@@ -4,15 +4,20 @@ import com.grahambartley.heistcraft.config.HeistCraftConfig;
 import com.grahambartley.heistcraft.config.ServerConfigHolder;
 import com.grahambartley.heistcraft.config.ServerConfigService;
 import com.grahambartley.heistcraft.config.VaultConfig;
+import com.grahambartley.heistcraft.vault.bag.LootBags;
 import com.grahambartley.heistcraft.vault.loot.BoxScreenSize;
 import com.grahambartley.heistcraft.vault.loot.DepositBoxBlock;
 import com.grahambartley.heistcraft.vault.loot.DepositBoxBlockEntity;
 import com.grahambartley.heistcraft.vault.loot.DepositBoxKind;
 import com.grahambartley.heistcraft.vault.loot.DepositBoxScreenHandler;
 import com.grahambartley.heistcraft.vault.loot.DepositBoxes;
+import com.grahambartley.shared.menus.api.ItemStore;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.UnaryOperator;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.BundleContentsComponent;
+import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.screen.slot.SlotActionType;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -25,7 +30,15 @@ import net.minecraft.util.math.Vec3d;
 
 final class VaultLootSupport {
 
+  private static final int BAGS = 2;
+
   private VaultLootSupport() {}
+
+  static ItemStack bagOf(final ItemStack... loot) {
+    final ItemStack bag = new ItemStack(LootBags.item());
+    bag.set(DataComponentTypes.BUNDLE_CONTENTS, new BundleContentsComponent(List.of(loot)));
+    return bag;
+  }
 
   static DepositBoxBlockEntity place(
       final TestContext context, final BlockPos relative, final DepositBoxKind kind) {
@@ -66,23 +79,34 @@ final class VaultLootSupport {
   }
 
   static void takeEverything(final ServerPlayerEntity player) {
+    carryBags(player);
     final DepositBoxScreenHandler handler = (DepositBoxScreenHandler) player.currentScreenHandler;
     final int slots = handler.getRows() * BoxScreenSize.SLOTS_PER_ROW;
-    boolean took = true;
-    while (took) {
-      took = false;
+    int before;
+    do {
+      before = carried(player);
       for (int slot = 0; slot < slots; slot++) {
-        if (!handler.getSlot(slot).getStack().isEmpty()) {
-          handler.onSlotClick(slot, 0, SlotActionType.QUICK_MOVE, player);
-          took = true;
-        }
+        click(player, slot);
+      }
+    } while (carried(player) > before);
+  }
+
+  static void click(final ServerPlayerEntity player, final int slot) {
+    player.currentScreenHandler.onSlotClick(slot, 0, SlotActionType.QUICK_MOVE, player);
+  }
+
+  private static void carryBags(final ServerPlayerEntity player) {
+    if (LootBags.carriedBy(player).findAny().isEmpty()) {
+      final PlayerInventory inventory = player.getInventory();
+      for (int slot = inventory.main.size() - BAGS; slot < inventory.main.size(); slot++) {
+        inventory.setStack(slot, new ItemStack(LootBags.item()));
       }
     }
   }
 
   static void takeOne(final ServerPlayerEntity player) {
-    final DepositBoxScreenHandler handler = (DepositBoxScreenHandler) player.currentScreenHandler;
-    handler.onSlotClick(0, 0, SlotActionType.QUICK_MOVE, player);
+    carryBags(player);
+    click(player, 0);
   }
 
   static int total(final List<ItemStack> stacks) {
@@ -92,7 +116,8 @@ final class VaultLootSupport {
   static int carried(final ServerPlayerEntity player) {
     int count = 0;
     for (int slot = 0; slot < player.getInventory().size(); slot++) {
-      count += player.getInventory().getStack(slot).getCount();
+      final ItemStack stack = player.getInventory().getStack(slot);
+      count += LootBags.isBag(stack) ? total(ItemStore.contents(stack)) : stack.getCount();
     }
     return count;
   }

@@ -2,8 +2,10 @@ package com.grahambartley.heistcraft.config;
 
 import static com.grahambartley.heistcraft.config.ConfigJson.readBoolean;
 import static com.grahambartley.heistcraft.config.ConfigJson.readInt;
+import static com.grahambartley.heistcraft.config.ConfigJson.readInts;
 import static com.grahambartley.heistcraft.config.ConfigJson.readObject;
 import static com.grahambartley.heistcraft.config.ConfigJson.readString;
+import static com.grahambartley.heistcraft.config.ConfigJson.writeInts;
 
 import com.google.gson.JsonObject;
 import com.grahambartley.heistcraft.lock.LockMetal;
@@ -48,6 +50,7 @@ public final class ConfigJsonSections {
   static final String KEY_MARK_SECONDS = "markSeconds";
   static final String KEY_INTERIOR_REROLL_ENABLED = "interiorRerollEnabled";
   static final String KEY_PLAN_BONUS = "planBonus";
+  static final String KEY_CREW_SHARE_SCALE = "crewShareScale";
   static final String KEY_SWITCHES = "switches";
   static final String KEY_ALARMS = "alarms";
   static final String KEY_LOCKSMITH = "locksmith";
@@ -502,6 +505,7 @@ public final class ConfigJsonSections {
     section.addProperty(KEY_MARK_SECONDS, config.markSeconds());
     section.addProperty(KEY_INTERIOR_REROLL_ENABLED, config.interiorRerollEnabled());
     section.addProperty(KEY_PLAN_BONUS, config.planBonus());
+    section.add(KEY_CREW_SHARE_SCALE, writeInts(config.crewShares().percents()));
     return section;
   }
 
@@ -514,7 +518,8 @@ public final class ConfigJsonSections {
         readInt(object, KEY_MARK_SECONDS, HeistConfig.DEFAULT_MARK_SECONDS),
         readBoolean(
             object, KEY_INTERIOR_REROLL_ENABLED, HeistConfig.DEFAULT_INTERIOR_REROLL_ENABLED),
-        readInt(object, KEY_PLAN_BONUS, HeistConfig.DEFAULT_PLAN_BONUS));
+        readInt(object, KEY_PLAN_BONUS, HeistConfig.DEFAULT_PLAN_BONUS),
+        new CrewShares(readInts(object, KEY_CREW_SHARE_SCALE, CrewShares.DEFAULT.percents())));
   }
 
   private static FenceConfig readFence(final JsonObject object) {

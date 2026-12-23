@@ -28,6 +28,10 @@ public final class CrewRoster {
     return Optional.ofNullable(crewOfMember.get(player)).map(crews::get);
   }
 
+  public List<UUID> membersWith(final UUID player) {
+    return crewOf(player).map(Crew::members).orElse(List.of(player));
+  }
+
   public Optional<Crew> byId(final UUID id) {
     return Optional.ofNullable(crews.get(id));
   }

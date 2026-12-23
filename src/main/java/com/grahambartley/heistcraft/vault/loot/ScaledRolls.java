@@ -22,10 +22,12 @@ public record ScaledRolls(LootNumberProvider rolls) implements LootNumberProvide
 
   @Override
   public float nextFloat(final LootContext context) {
-    return LootRollScale.scaled(
-        rolls.nextFloat(context),
-        ServerConfigHolder.current().vaults().vaultLootScale(),
-        context.getRandom().nextFloat());
+    return VaultLootContexts.shared(
+        context,
+        LootRollScale.scaled(
+            rolls.nextFloat(context),
+            ServerConfigHolder.current().vaults().vaultLootScale(),
+            context.getRandom().nextFloat()));
   }
 
   @Override

@@ -1,5 +1,8 @@
 package com.grahambartley.heistcraft.vault.loot;
 
+import com.grahambartley.heistcraft.vault.bag.HeavyLoot;
+import java.util.EnumSet;
+import java.util.Set;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
@@ -10,6 +13,13 @@ import net.minecraft.screen.slot.Slot;
 import net.minecraft.screen.slot.SlotActionType;
 
 public final class DepositBoxScreenHandler extends GenericContainerScreenHandler {
+
+  private static final Set<SlotActionType> BAGGING =
+      EnumSet.of(
+          SlotActionType.PICKUP,
+          SlotActionType.QUICK_MOVE,
+          SlotActionType.SWAP,
+          SlotActionType.THROW);
 
   private final DepositBoxBlockEntity box;
   private final BoxShare share;
@@ -26,7 +36,7 @@ public final class DepositBoxScreenHandler extends GenericContainerScreenHandler
     this.boxSlots = share.rows() * BoxScreenSize.SLOTS_PER_ROW;
     for (int index = 0; index < boxSlots; index++) {
       final Slot plain = slots.get(index);
-      final Slot takeOnly = new TakeOnlySlot(share.shown(), index, plain.x, plain.y);
+      final Slot takeOnly = new TakeOnlySlot(box.getPos(), share.shown(), index, plain.x, plain.y);
       takeOnly.id = index;
       slots.set(index, takeOnly);
     }
@@ -63,10 +73,23 @@ public final class DepositBoxScreenHandler extends GenericContainerScreenHandler
       final int slot, final int button, final SlotActionType action, final PlayerEntity player) {
     final int before = share.total();
     final int emeralds = share.emeralds();
-    super.onSlotClick(slot, button, action, player);
+    if (slot >= 0
+        && slot < boxSlots
+        && HeavyLoot.needsBagAt(box.getPos(), player, slots.get(slot).getStack())) {
+      bagHeavyLoot(slots.get(slot).getStack(), action, player);
+    } else {
+      super.onSlotClick(slot, button, action, player);
+    }
     if (share.total() < before) {
       share.refill();
       box.taken(player, emeralds - share.emeralds());
+    }
+  }
+
+  private void bagHeavyLoot(
+      final ItemStack stack, final SlotActionType action, final PlayerEntity player) {
+    if (BAGGING.contains(action) && HeavyLoot.stow(player, getCursorStack(), stack) == 0) {
+      HeavyLoot.explain(player, getCursorStack());
     }
   }
 

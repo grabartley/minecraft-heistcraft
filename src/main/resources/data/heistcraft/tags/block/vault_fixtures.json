@@ -12,6 +12,7 @@
     {
       "id": "heistcraft:deposit_box",
       "required": false
-    }
+    },
+    "heistcraft:twin_keyhole"
   ]
 }

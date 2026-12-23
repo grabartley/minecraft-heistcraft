@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -56,5 +57,20 @@ class ConfigJsonTest {
     assertNull(ConfigJson.readObject(parsed("{\"a\":3}"), "a"));
     assertNull(ConfigJson.readObject(null, "a"));
     assertEquals(1, ConfigJson.readInt(null, "a", 1));
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"{}", "{\"a\":3}", "{\"a\":[]}", "{\"a\":[\"x\",null,{}]}"})
+  @DisplayName("a list with nothing readable in it falls back")
+  void aBadListFallsBack(final String json) {
+    assertEquals(List.of(1, 2, 3), ConfigJson.readInts(parsed(json), "a", List.of(1, 2, 3)));
+  }
+
+  @Test
+  @DisplayName("a short list keeps the fallback for the rest, and a long one is cut")
+  void listsKeepTheirLength() {
+    assertEquals(
+        List.of(9, 2, 3), ConfigJson.readInts(parsed("{\"a\":[9]}"), "a", List.of(1, 2, 3)));
+    assertEquals(List.of(9, 8), ConfigJson.readInts(parsed("{\"a\":[9,8,7]}"), "a", List.of(1, 2)));
   }
 }

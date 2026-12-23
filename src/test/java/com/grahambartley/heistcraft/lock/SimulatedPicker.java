@@ -49,7 +49,8 @@ final class SimulatedPicker {
             Vec3d.ZERO,
             PickPuzzles.generate(difficulty, random),
             rating,
-            new PickCondition(durability, durability));
+            new PickCondition(durability, durability),
+            1);
   }
 
   record Result(boolean opened, int wear) {}

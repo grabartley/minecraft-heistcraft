@@ -134,7 +134,7 @@ public final class BoxPickingGameTest implements FabricGameTest {
     final DepositBoxBlockEntity box = lockedBox(context);
     final ServerPlayerEntity player = survivor(context);
 
-    box.spring();
+    box.spring(player);
     VaultLootSupport.use(context, player, BOX);
 
     context.assertTrue(lockOn(context) == BoxLock.NONE, "A picked lock comes off the box");
@@ -164,7 +164,6 @@ public final class BoxPickingGameTest implements FabricGameTest {
           context.assertTrue(
               VaultLootSupport.isViewing(player), "With box locks off a box lock is ignored");
           player.closeHandledScreen();
-          VaultLootSupport.place(context, BOX, DepositBoxKind.TOP);
           DepositBoxes.block()
               .found(
                   context.getWorld(),
@@ -172,7 +171,7 @@ public final class BoxPickingGameTest implements FabricGameTest {
                   context.getAbsolutePos(BOX),
                   context.getBlockState(BOX));
           context.assertTrue(
-              lockOn(context) == BoxLock.NONE, "With box locks off no lock is rolled");
+              lockOn(context) == BoxLock.NONE, "With box locks off a box is left with no lock");
         });
     rig.finish(player);
   }

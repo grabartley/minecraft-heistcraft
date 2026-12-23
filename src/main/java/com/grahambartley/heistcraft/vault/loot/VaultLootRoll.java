@@ -30,6 +30,10 @@ public final class VaultLootRoll {
       RegistryKey.of(
           RegistryKeys.LOOT_TABLE, Identifier.of(HeistCraft.MOD_ID, "gameplay/vault_locker"));
 
+  public static final RegistryKey<LootTable> CREW_TABLE =
+      RegistryKey.of(
+          RegistryKeys.LOOT_TABLE, Identifier.of(HeistCraft.MOD_ID, "gameplay/vault_crew"));
+
   private VaultLootRoll() {}
 
   public static RegistryKey<LootTable> tableFor(final LockMetal metal) {
@@ -49,25 +53,25 @@ public final class VaultLootRoll {
       final BlockPos box,
       final DepositBoxKind kind,
       final ServerPlayerEntity player,
-      final UUID owner) {
+      final UUID owner,
+      final int percent) {
     final LootTable table =
         world
             .getServer()
             .getReloadableRegistries()
             .getLootTable(
-                kind == DepositBoxKind.LOCKER
-                    ? LOCKER_TABLE
-                    : tableFor(BoxLevels.metalAt(world, site, box)));
-    final LootContextParameterSet parameters =
-        new LootContextParameterSet.Builder(world)
-            .add(LootContextParameters.ORIGIN, Vec3d.ofCenter(box))
-            .add(LootContextParameters.THIS_ENTITY, player)
-            .luck(player.getLuck())
-            .build(LootContextTypes.CHEST);
+                switch (kind) {
+                  case LOCKER -> LOCKER_TABLE;
+                  case CREW -> CREW_TABLE;
+                  case ORDINARY, TOP, BONUS, RESCUE ->
+                      tableFor(BoxLevels.metalAt(world, site, box));
+                });
     final List<ItemStack> rolled =
         new ArrayList<>(
             table.generateLoot(
-                parameters, ShareSeed.of(site.key(), site.runs(), box.asLong(), owner)));
+                VaultLootContexts.shared(
+                    world, Vec3d.ofCenter(box), player, player.getLuck(), percent),
+                ShareSeed.of(site.key(), site.runs(), box.asLong(), owner)));
     if (kind == DepositBoxKind.TOP) {
       rolled.addAll(prize(world, site, box, player));
     }

@@ -7,6 +7,7 @@ import com.grahambartley.heistcraft.vault.loot.RescueBoxes;
 import com.grahambartley.heistcraft.vault.seal.SealedDoors;
 import com.grahambartley.heistcraft.vault.seal.ShellBlock;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
+import com.grahambartley.heistcraft.vault.twin.TwinKeyholeBlock;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -65,7 +66,8 @@ final class RetirementSweep {
   private static boolean retires(final BlockState state) {
     return SealedDoors.isVaultProof(state)
         || (state.getBlock() instanceof DepositBoxBlock
-            && state.get(DepositBoxBlock.KIND) != DepositBoxKind.RESCUE);
+            && state.get(DepositBoxBlock.KIND) != DepositBoxKind.RESCUE)
+        || state.getBlock() instanceof TwinKeyholeBlock;
   }
 
   private static void change(
@@ -80,15 +82,14 @@ final class RetirementSweep {
       DoorRetirement.retire(world, pos, site, owner);
     } else if (state.getBlock() instanceof DepositBoxBlock) {
       removeBox(world, pos, site);
+    } else if (state.getBlock() instanceof TwinKeyholeBlock) {
+      world.setBlockState(pos, Blocks.AIR.getDefaultState());
     }
   }
 
   private static void removeBox(final ServerWorld world, final BlockPos pos, final VaultSite site) {
     if (world.getBlockEntity(pos) instanceof DepositBoxBlockEntity box) {
-      box.leftovers()
-          .forEach(
-              (owner, stacks) ->
-                  stacks.forEach(stack -> RescueBoxes.deposit(world, site, owner, stack.copy())));
+      RescueBoxes.depositLeftovers(world, site, box);
     }
     world.setBlockState(pos, Blocks.AIR.getDefaultState());
   }

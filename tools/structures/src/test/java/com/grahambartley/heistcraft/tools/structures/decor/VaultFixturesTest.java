@@ -2,6 +2,7 @@ package com.grahambartley.heistcraft.tools.structures.decor;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.grahambartley.heistcraft.tools.structures.template.Exemption;
 import com.grahambartley.heistcraft.tools.structures.template.Fixture;
@@ -28,6 +29,36 @@ class VaultFixturesTest {
     assertEquals(
         "heistcraft:sealed_door_seed[facing=east,height=3,metal=iron,width=2]", t.get(1, 0, 0));
     assertEquals("minecraft:bell[attachment=ceiling,facing=north]", t.get(4, 0, 0));
+  }
+
+  @Test
+  void aCrewBoxHasAKeyholeThreeBlocksToEachSide() {
+    final Template room = roomWithBackWall();
+    VaultFixtures.crewBox(room, 4, 1, 1, "south");
+    assertEquals("heistcraft:deposit_box[facing=south,kind=crew,lock=twin]", room.get(4, 1, 1));
+    assertEquals("heistcraft:twin_keyhole[facing=south]", room.get(1, 2, 1));
+    assertEquals("heistcraft:twin_keyhole[facing=south]", room.get(7, 2, 1));
+    assertEquals(
+        List.of("crew_box", "twin_keyhole", "twin_keyhole"),
+        room.fixtures().stream().map(Fixture::kind).toList());
+  }
+
+  @Test
+  void aCrewBoxNeedsClearSpaceAndAWallBehindItsKeyholes() {
+    final Template blocked = roomWithBackWall();
+    blocked.set(7, 2, 1, "minecraft:stone");
+    assertThrows(
+        IllegalStateException.class, () -> VaultFixtures.crewBox(blocked, 4, 1, 1, "south"));
+    final Template open = roomWithBackWall();
+    open.set(1, 2, 0, "minecraft:air");
+    assertThrows(IllegalStateException.class, () -> VaultFixtures.crewBox(open, 4, 1, 1, "south"));
+  }
+
+  private static Template roomWithBackWall() {
+    final Template room = new Template("vault/test/room", 9, 4, 4);
+    room.fill(0, 0, 0, 8, 3, 3, "minecraft:air");
+    room.fill(0, 0, 0, 8, 3, 0, "minecraft:stone");
+    return room;
   }
 
   @Test

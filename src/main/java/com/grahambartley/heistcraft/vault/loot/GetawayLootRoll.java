@@ -4,9 +4,6 @@ import com.grahambartley.heistcraft.HeistCraft;
 import java.util.List;
 import net.minecraft.item.ItemStack;
 import net.minecraft.loot.LootTable;
-import net.minecraft.loot.context.LootContextParameterSet;
-import net.minecraft.loot.context.LootContextParameters;
-import net.minecraft.loot.context.LootContextTypes;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -22,15 +19,19 @@ public final class GetawayLootRoll {
   private GetawayLootRoll() {}
 
   public static List<ItemStack> roll(
-      final ServerWorld world, final ServerPlayerEntity player, final boolean cleanRun) {
+      final ServerWorld world,
+      final ServerPlayerEntity player,
+      final boolean cleanRun,
+      final int percent) {
     final LootTable table = world.getServer().getReloadableRegistries().getLootTable(TABLE);
-    final LootContextParameterSet parameters =
-        new LootContextParameterSet.Builder(world)
-            .add(LootContextParameters.ORIGIN, player.getPos())
-            .add(LootContextParameters.THIS_ENTITY, player)
-            .luck(GetawayRules.luck(player.getLuck(), cleanRun))
-            .build(LootContextTypes.GIFT);
-    final List<ItemStack> rolled = table.generateLoot(parameters);
+    final List<ItemStack> rolled =
+        table.generateLoot(
+            VaultLootContexts.shared(
+                world,
+                player.getPos(),
+                player,
+                GetawayRules.luck(player.getLuck(), cleanRun),
+                percent));
     rolled.forEach(StolenStamp::stampLoot);
     return rolled;
   }

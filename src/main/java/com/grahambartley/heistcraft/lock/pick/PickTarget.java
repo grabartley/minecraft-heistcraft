@@ -2,6 +2,7 @@ package com.grahambartley.heistcraft.lock.pick;
 
 import com.grahambartley.heistcraft.lock.DoorLock;
 import java.util.Optional;
+import net.minecraft.server.network.ServerPlayerEntity;
 
 public interface PickTarget {
 
@@ -9,5 +10,9 @@ public interface PickTarget {
 
   boolean isPickable();
 
-  void spring();
+  void spring(ServerPlayerEntity picker);
+
+  default int picksNeeded() {
+    return 1;
+  }
 }

@@ -25,9 +25,15 @@ public class ThrownPropRenderer<T extends ThrownPropEntity> extends EntityRender
   private static final Vector3f UP = new Vector3f(0.0f, 1.0f, 0.0f);
 
   private final ItemRenderer items;
+  private final float size;
 
   public ThrownPropRenderer(final EntityRendererFactory.Context context) {
+    this(context, SIZE);
+  }
+
+  public ThrownPropRenderer(final EntityRendererFactory.Context context, final float size) {
     super(context);
+    this.size = size;
     items = context.getItemRenderer();
   }
 
@@ -49,7 +55,7 @@ public class ThrownPropRenderer<T extends ThrownPropEntity> extends EntityRender
     if (shape.empty()) {
       return;
     }
-    final float scale = SIZE / shape.longest();
+    final float scale = size / shape.longest();
     final Optional<Vec3d> stuck = prop.stuckFacing();
     final Vector3f out = stuck.map(Vec3d::toVector3f).orElse(UP);
     final Quaternionf turn =

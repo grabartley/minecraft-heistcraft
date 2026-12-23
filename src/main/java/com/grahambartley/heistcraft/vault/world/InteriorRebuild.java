@@ -4,6 +4,7 @@ import com.grahambartley.heistcraft.config.ServerConfigHolder;
 import com.grahambartley.heistcraft.lock.DoorLocks;
 import com.grahambartley.heistcraft.structure.DoorStructureDismantler;
 import com.grahambartley.heistcraft.structure.DoorStructures;
+import com.grahambartley.heistcraft.thrown.RecoverablePropEntity;
 import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.grahambartley.heistcraft.vault.loot.DepositBoxBlockEntity;
 import com.grahambartley.heistcraft.vault.loot.DroppedItemOwners;
@@ -187,6 +188,22 @@ public final class InteriorRebuild {
         world.getEntitiesByClass(ItemEntity.class, Box.from(clip), ItemEntity::isAlive)) {
       rescue(world, site, item);
     }
+    for (final RecoverablePropEntity prop :
+        world.getEntitiesByClass(
+            RecoverablePropEntity.class, Box.from(clip), RecoverablePropEntity::isAlive)) {
+      rescue(world, site, prop);
+    }
+  }
+
+  public static void rescue(
+      final ServerWorld world, final VaultSite site, final RecoverablePropEntity prop) {
+    final Optional<UUID> owner = DroppedItemOwners.of(world, prop);
+    prop.takeBack()
+        .ifPresent(
+            stack ->
+                owner.ifPresentOrElse(
+                    id -> RescueBoxes.deposit(world, site, id, stack),
+                    () -> RescueBoxes.leaveAtEntrance(world, site, stack)));
   }
 
   public static void rescue(final ServerWorld world, final VaultSite site, final ItemEntity item) {
@@ -218,10 +235,7 @@ public final class InteriorRebuild {
                 DoorLocks.store(world).detach(door.origin());
               });
       if (world.getBlockEntity(pos) instanceof DepositBoxBlockEntity box) {
-        box.leftovers()
-            .forEach(
-                (owner, stacks) ->
-                    stacks.forEach(stack -> RescueBoxes.deposit(world, site, owner, stack.copy())));
+        RescueBoxes.depositLeftovers(world, site, box);
         world.removeBlockEntity(pos);
       } else if (world.getBlockEntity(pos) instanceof Inventory inventory
           && !(inventory instanceof LootableContainerBlockEntity lootable

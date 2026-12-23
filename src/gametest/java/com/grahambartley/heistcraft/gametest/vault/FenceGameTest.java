@@ -11,6 +11,7 @@ import com.grahambartley.heistcraft.gametest.lock.LockTestSupport;
 import com.grahambartley.heistcraft.lock.LockItems;
 import com.grahambartley.heistcraft.lock.pick.PickCondition;
 import com.grahambartley.heistcraft.lock.pick.PickControl;
+import com.grahambartley.heistcraft.lock.pick.PickPause;
 import com.grahambartley.heistcraft.lock.pick.PickPuzzle;
 import com.grahambartley.heistcraft.lock.pick.PuzzleAttempt;
 import com.grahambartley.heistcraft.lock.pick.PuzzleDifficulty;
@@ -179,7 +180,8 @@ public final class FenceGameTest implements FabricGameTest {
         0,
         0,
         strain,
-        0);
+        1,
+        PickPause.NONE);
   }
 
   private static ServerPlayerEntity survivor(final TestContext context) {

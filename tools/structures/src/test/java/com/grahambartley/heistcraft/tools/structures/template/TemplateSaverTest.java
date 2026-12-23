@@ -66,6 +66,16 @@ class TemplateSaverTest {
   }
 
   @Test
+  void refusesACrewBoxThatWasBuiltOver() {
+    final Template t = new Template("p", 1, 1, 1);
+    t.set(0, 0, 0, "heistcraft:deposit_box[facing=north,kind=crew,lock=twin]");
+    t.addFixture(Fixture.at("crew_box", new Pos(0, 0, 0)));
+    TemplateSaver.checkFixtures(t);
+    t.set(0, 0, 0, "stone");
+    assertThrows(IllegalStateException.class, () -> TemplateSaver.checkFixtures(t));
+  }
+
+  @Test
   void refusesAJigsawThatWasBuiltOver() {
     final Template t = new Template("p", 1, 1, 1);
     t.jigsaw(0, 0, 0, "up", "a", "b");

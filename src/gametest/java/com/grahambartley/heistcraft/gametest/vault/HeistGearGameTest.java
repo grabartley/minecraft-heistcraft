@@ -65,6 +65,7 @@ public final class HeistGearGameTest implements FabricGameTest {
   private static final String BATCH = "heist-gear";
   private static final BlockPos LEFT = new BlockPos(1, 1, 2);
   private static final BlockPos RIGHT = new BlockPos(7, 1, 2);
+  private static final int TICKS_TO_LAND = 40;
   private static final BlockPos MIDDLE = new BlockPos(4, 1, 2);
   private static final BlockPos BOUNDARY_WALL = new BlockPos(2, 1, 1);
   private static final BlockPos SHRUNK_SITE_CORNER = new BlockPos(0, 0, 1);
@@ -198,7 +199,7 @@ public final class HeistGearGameTest implements FabricGameTest {
         });
   }
 
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 60)
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 20)
   public void aNoisemakerThatHitsACreatureDropsToTheGroundAndRings(final TestContext context) {
     final ZombieEntity zombie = context.spawnEntity(EntityType.ZOMBIE, MIDDLE);
     zombie.setAiDisabled(true);
@@ -206,41 +207,39 @@ public final class HeistGearGameTest implements FabricGameTest {
         context.spawnEntity(HeistGear.noisemakerEntity(), new Vec3d(1.5, 2.5, 2.5));
     noisemaker.setVelocity(0.8, 0.0, 0.0);
     final double thrownFrom = noisemaker.getX();
-    context.runAtTick(
-        1,
-        () -> {
-          context.assertTrue(
-              noisemaker.getX() > thrownFrom && !noisemaker.isRinging(),
-              "The noisemaker should still be flying at tick 1, at x " + noisemaker.getX());
-          context.assertTrue(
-              noisemaker.stuckFacing().isEmpty(), "A noisemaker should not stand while in flight");
-        });
+    noisemaker.tick();
+    context.assertTrue(
+        noisemaker.getX() > thrownFrom && !noisemaker.isRinging(),
+        "The noisemaker should fly before it strikes, at x " + noisemaker.getX());
+    context.assertTrue(
+        noisemaker.stuckFacing().isEmpty(), "A noisemaker should not stand while in flight");
+    for (int tick = 0; tick < TICKS_TO_LAND && !hasLanded(noisemaker); tick++) {
+      noisemaker.tick();
+    }
+    context.assertTrue(
+        hasLanded(noisemaker), "A noisemaker that hits a creature should land and ring");
     BlockPos floor = context.getAbsolutePos(MIDDLE);
     while (context.getWorld().getBlockState(floor).isAir()) {
       floor = floor.down();
     }
-    final double ground = floor.getY() + 1.0;
-    TestWaits.when(
-        context,
-        50,
-        () -> noisemaker.isRinging() && noisemaker.isOnGround(),
-        "A noisemaker that hits a creature should land and ring",
-        () -> {
-          context.assertTrue(
-              Math.abs(noisemaker.getY() - ground) < 0.01,
-              "The noisemaker should rest on the floor, at y " + noisemaker.getY());
-          context.assertTrue(
-              Math.abs(noisemaker.getX() - zombie.getX()) < zombie.getWidth(),
-              "The noisemaker should stop where it struck the creature");
-          context.assertTrue(
-              noisemaker.getVelocity().horizontalLength() == 0.0,
-              "A ringing noisemaker should not slide");
-          context.assertTrue(
-              noisemaker.stuckFacing().filter(up -> up.y == 1.0).isPresent(),
-              "A landed noisemaker should stand upright, facing " + noisemaker.stuckFacing());
-          context.killAllEntities();
-          context.complete();
-        });
+    context.assertTrue(
+        Math.abs(noisemaker.getY() - (floor.getY() + 1.0)) < 0.01,
+        "The noisemaker should rest on the floor, at y " + noisemaker.getY());
+    context.assertTrue(
+        Math.abs(noisemaker.getX() - zombie.getX()) < zombie.getWidth(),
+        "The noisemaker should stop where it struck the creature");
+    context.assertTrue(
+        noisemaker.getVelocity().horizontalLength() == 0.0,
+        "A ringing noisemaker should not slide");
+    context.assertTrue(
+        noisemaker.stuckFacing().filter(up -> up.y == 1.0).isPresent(),
+        "A landed noisemaker should stand upright, facing " + noisemaker.stuckFacing());
+    context.killAllEntities();
+    context.complete();
+  }
+
+  private static boolean hasLanded(final NoisemakerEntity noisemaker) {
+    return noisemaker.isRinging() && noisemaker.isOnGround();
   }
 
   @GameTest(templateName = TEMPLATE, batchId = "heist-gear-burst-blame", tickLimit = 140)

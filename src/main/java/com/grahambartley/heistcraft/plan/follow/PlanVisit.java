@@ -10,8 +10,10 @@ import java.util.Set;
 
 public record PlanVisit(
     boolean inside,
+    boolean away,
     boolean outdoors,
     Optional<VaultWay> entry,
+    Optional<VaultWay> wentInBy,
     Set<VaultWay> ways,
     boolean strayed,
     int carried,
@@ -25,8 +27,10 @@ public record PlanVisit(
               instance
                   .group(
                       Codec.BOOL.fieldOf("inside").forGetter(PlanVisit::inside),
+                      Codec.BOOL.fieldOf("away").forGetter(PlanVisit::away),
                       Codec.BOOL.fieldOf("outdoors").forGetter(PlanVisit::outdoors),
                       VaultWay.CODEC.optionalFieldOf("entry").forGetter(PlanVisit::entry),
+                      VaultWay.CODEC.optionalFieldOf("went_in_by").forGetter(PlanVisit::wentInBy),
                       VaultWay.CODEC
                           .listOf()
                           .<Set<VaultWay>>xmap(Set::copyOf, List::copyOf)
@@ -44,23 +48,47 @@ public record PlanVisit(
   }
 
   public static PlanVisit begun(final boolean fromOutside) {
-    return new PlanVisit(true, fromOutside, Optional.empty(), Set.of(), false, 0, 0, false, false);
+    return begun(true, false, fromOutside, Optional.empty(), Optional.empty());
+  }
+
+  private static PlanVisit begun(
+      final boolean inside,
+      final boolean away,
+      final boolean outdoors,
+      final Optional<VaultWay> entry,
+      final Optional<VaultWay> wentInBy) {
+    return new PlanVisit(
+        inside, away, outdoors, entry, wentInBy, Set.of(), false, 0, 0, false, false);
   }
 
   public int emeralds() {
     return carried + banked;
   }
 
-  public boolean cameOnlyBy(final VaultWay way) {
-    return !strayed && (ways.isEmpty() ? entry.equals(Optional.of(way)) : ways.equals(Set.of(way)));
+  public boolean present() {
+    return inside && !away;
   }
 
-  public PlanVisit walkedOn(final Optional<VaultWay> beside, final boolean openSky) {
-    final boolean crossing = outdoors || openSky;
+  public boolean beenIn() {
+    return wentInBy.isPresent() || !ways.isEmpty() || strayed;
+  }
+
+  public boolean cameOnlyBy(final VaultWay way) {
+    return !strayed
+        && (ways.isEmpty()
+            ? wentInBy.or(() -> entry).equals(Optional.of(way))
+            : ways.equals(Set.of(way)));
+  }
+
+  public PlanVisit walkedOn(final Optional<VaultWay> beside, final boolean outOfDoors) {
+    final boolean crossing = outdoors || outOfDoors;
+    final Optional<VaultWay> by = crossing ? beside.or(() -> entry) : entry;
     return new PlanVisit(
         inside,
-        openSky || crossing && beside.isEmpty(),
-        crossing ? beside.or(() -> entry) : entry,
+        away,
+        outOfDoors || crossing && beside.isEmpty(),
+        by,
+        crossing || beside.isPresent() ? wentInBy : by.or(() -> wentInBy),
         ways,
         strayed,
         carried,
@@ -74,8 +102,10 @@ public record PlanVisit(
     entry.ifPresent(used::add);
     return new PlanVisit(
         inside,
+        away,
         outdoors,
         entry,
+        wentInBy,
         used,
         strayed || entry.isEmpty(),
         carried,
@@ -94,8 +124,10 @@ public record PlanVisit(
   public PlanVisit seeing(final boolean alarm, final boolean blown) {
     return new PlanVisit(
         inside,
+        away,
         outdoors,
         entry,
+        wentInBy,
         ways,
         strayed,
         carried,
@@ -105,24 +137,53 @@ public record PlanVisit(
   }
 
   public PlanVisit cameBack() {
-    return placed(true, outdoors);
+    return placed(true, false, outdoors);
+  }
+
+  public PlanVisit loggedOut() {
+    return placed(inside, true, outdoors);
   }
 
   public PlanVisit left() {
-    return placed(false, true).withTake(0, emeralds());
+    return placed(false, false, true).withTake(0, emeralds());
+  }
+
+  public PlanVisit startedOver() {
+    return begun(inside, away, outdoors, entry, wentInBy);
   }
 
   public PlanVisit lostTake() {
     return withTake(0, banked);
   }
 
-  private PlanVisit placed(final boolean nowInside, final boolean nowOutdoors) {
+  private PlanVisit placed(
+      final boolean nowInside, final boolean nowAway, final boolean nowOutdoors) {
     return new PlanVisit(
-        nowInside, nowOutdoors, entry, ways, strayed, carried, banked, alarmed, coverBlown);
+        nowInside,
+        nowAway,
+        nowOutdoors,
+        entry,
+        wentInBy,
+        ways,
+        strayed,
+        carried,
+        banked,
+        alarmed,
+        coverBlown);
   }
 
   private PlanVisit withTake(final int nowCarried, final int nowBanked) {
     return new PlanVisit(
-        inside, outdoors, entry, ways, strayed, nowCarried, nowBanked, alarmed, coverBlown);
+        inside,
+        away,
+        outdoors,
+        entry,
+        wentInBy,
+        ways,
+        strayed,
+        nowCarried,
+        nowBanked,
+        alarmed,
+        coverBlown);
   }
 }

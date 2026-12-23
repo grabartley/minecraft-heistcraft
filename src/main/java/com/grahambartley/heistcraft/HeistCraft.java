@@ -57,7 +57,7 @@ import com.grahambartley.heistcraft.network.ModNetworking;
 import com.grahambartley.heistcraft.network.ServerConfigSync;
 import com.grahambartley.heistcraft.plan.Blueprints;
 import com.grahambartley.heistcraft.plan.board.PlanBoards;
-import com.grahambartley.heistcraft.plan.board.PlanDesk;
+import com.grahambartley.heistcraft.plan.board.PlanCommit;
 import com.grahambartley.heistcraft.plan.follow.PlanRunTicker;
 import com.grahambartley.heistcraft.registry.DoorItemGroup;
 import com.grahambartley.heistcraft.registry.ModDoors;
@@ -176,7 +176,7 @@ public class HeistCraft implements ModInitializer {
     PickingSync.register();
     Vaults.register();
     PlanRunTicker.register();
-    PlanDesk.register();
+    PlanCommit.register();
     HeistWatchers.register();
     BodyCarrying.register();
     BloodTraces.register();

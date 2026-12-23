@@ -5,6 +5,7 @@ public enum PlanRefusal {
   UNBOUND("unbound"),
   NOTHING_CASED("nothing_cased"),
   OUT_OF_DATE("out_of_date"),
+  VAULT_RETIRED("vault_retired"),
   OTHER_CREW("other_crew"),
   NOT_LEADER("not_leader"),
   CREW_INSIDE("crew_inside"),

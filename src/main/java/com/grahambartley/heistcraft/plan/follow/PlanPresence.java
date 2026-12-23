@@ -14,8 +14,6 @@ import net.minecraft.world.Heightmap;
 
 public final class PlanPresence {
 
-  private static final int SKY_REACH = 2;
-
   private PlanPresence() {}
 
   public static boolean inside(final ServerWorld world, final VaultSite site, final UUID member) {
@@ -29,13 +27,21 @@ public final class PlanPresence {
     return player.isAlive() && !VaultWards.isExempt(player) && site.contains(player.getBlockPos());
   }
 
-  static boolean underOpenSky(final ServerWorld world, final BlockPos pos) {
-    return BlockPos.stream(pos.add(-SKY_REACH, 0, -SKY_REACH), pos.add(SKY_REACH, 0, SKY_REACH))
-        .allMatch(
-            column ->
-                world.getTopY(
-                        Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, column.getX(), column.getZ())
-                    <= pos.getY() + SKY_REACH);
+  static boolean outOfDoors(final ServerWorld world, final VaultSite site, final BlockPos pos) {
+    return !site.rooms().isEmpty()
+            && site.rooms().stream().noneMatch(room -> room.box().contains(pos))
+        || OpenSky.above(
+            pos, (x, z) -> world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z));
+  }
+
+  static PlanVisit whereNow(
+      final ServerWorld world, final VaultSite site, final UUID member, final PlanVisit visit) {
+    if (!visit.inside() || inside(world, site, member)) {
+      return visit;
+    }
+    return world.getServer().getPlayerManager().getPlayer(member) == null
+        ? visit.loggedOut()
+        : visit.left();
   }
 
   static Optional<VaultWay> wayBeside(

@@ -20,7 +20,6 @@ import net.minecraft.util.math.BlockPos;
 
 public final class BlueprintScreen extends Screen {
 
-  private static final int GRID_STEP = 8;
   private static final int FRAME_GAP = 4;
   private static final int MOST_SIZE = 256;
   private static final float INSET_SHARE = 0.09f;
@@ -214,18 +213,8 @@ public final class BlueprintScreen extends Screen {
     final int top = mapTop + inset - FRAME_GAP;
     final int right = mapLeft + mapSize - inset + FRAME_GAP;
     final int bottom = mapTop + mapSize - inset + FRAME_GAP;
-    final int titleLine = titleLine();
-    final int footerLine = footerLine();
-    for (int x = left + GRID_STEP; x < right; x += GRID_STEP) {
-      context.fill(x, titleLine + 1, x + 1, footerLine, BlueprintInk.GRID);
-    }
-    for (int y = titleLine + GRID_STEP; y < footerLine; y += GRID_STEP) {
-      context.fill(left + 1, y, right - 1, y + 1, BlueprintInk.GRID);
-    }
-    context.drawBorder(left, top, right - left, bottom - top, BlueprintInk.LINE);
+    BlueprintInk.drawFrame(context, left, top, right, bottom, titleLine(), footerLine());
     context.drawBorder(left - 2, top - 2, right - left + 4, bottom - top + 4, BlueprintInk.LINE);
-    context.fill(left, titleLine, right, titleLine + 1, BlueprintInk.LINE);
-    context.fill(left, footerLine, right, footerLine + 1, BlueprintInk.LINE);
   }
 
   private void drawPlan(final DrawContext context) {

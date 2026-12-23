@@ -34,7 +34,7 @@ Strongroom, the Tidewatch Customs House on the coast, the Old Mint inside a moun
 underground and the Black Treasury in the Nether.
 - **Case the job.** Carry a Blueprint into a vault and it draws each room you look over: its doors and their locks,
 its boxes, guard posts, bells and tripwires. Watch a guard through a spyglass to mark him for your whole crew and put
-his route on the map. Pin the finished Blueprint on a Plan Board to choose your approach, your way in and out, and who
+his route on the map. Pin the Blueprint on a Plan Board to choose your approach, your way in and out, and who
 does what. Stick to the plan and everyone in the crew earns a bonus.
 - **Get in.** The vault room cannot be mined or blown open. Pick the lock on its door, or mount a thermal drill on it
 and hold the room until it cuts through. The Black Treasury opens only to a Sovereign Key, forged from Seals found in

@@ -17,9 +17,11 @@ import com.grahambartley.heistcraft.plan.BlueprintBinding;
 import com.grahambartley.heistcraft.plan.BlueprintRecord;
 import com.grahambartley.heistcraft.plan.Blueprints;
 import com.grahambartley.heistcraft.plan.CasedRoom;
+import com.grahambartley.heistcraft.plan.board.OpenPlan;
 import com.grahambartley.heistcraft.plan.board.PlanBoardBlock;
 import com.grahambartley.heistcraft.plan.board.PlanBoardBlockEntity;
 import com.grahambartley.heistcraft.plan.board.PlanBoards;
+import com.grahambartley.heistcraft.plan.board.PlanCommit;
 import com.grahambartley.heistcraft.plan.board.PlanDesk;
 import com.grahambartley.heistcraft.plan.board.PlanRefusal;
 import com.grahambartley.heistcraft.plan.board.PlanSheet;
@@ -37,6 +39,7 @@ import com.grahambartley.heistcraft.vault.loot.DepositBoxKind;
 import com.grahambartley.heistcraft.vault.loot.VaultItems;
 import com.grahambartley.heistcraft.vault.site.DimensionKey;
 import com.grahambartley.heistcraft.vault.site.VaultFixture;
+import com.grahambartley.heistcraft.vault.site.VaultRun;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
 import com.grahambartley.heistcraft.vault.site.VaultWay;
 import java.util.Arrays;
@@ -58,6 +61,7 @@ import net.minecraft.test.TestContext;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.GameRules;
 
 public final class PlanBoardGameTest implements FabricGameTest {
 
@@ -69,6 +73,7 @@ public final class PlanBoardGameTest implements FabricGameTest {
   private static final BlockPos BOARD = new BlockPos(4, 6, 1);
   private static final BlockPos ABOVE_THE_SITE = new BlockPos(4, 8, 1);
   private static final BlockPos BY_THE_DOOR = new BlockPos(4, 1, 1);
+  private static final BlockPos BESIDE_THE_BUILDING = new BlockPos(8, 1, 2);
   private static final BlockPos VENT = new BlockPos(1, 1, 2);
   private static final BlockPos HATCH_ON_THE_ROOF = new BlockPos(2, 6, 2);
   private static final BlockPos VENT_ON_THE_ROOF = new BlockPos(6, 6, 2);
@@ -239,13 +244,13 @@ public final class PlanBoardGameTest implements FabricGameTest {
     context.assertTrue(
         context.getBlockState(BOARD).get(PlanBoardBlock.PLANNED), "The board should show a plan");
     final PlanBoardBlockEntity board = context.getBlockEntity(BOARD);
-    final PlanSheet sheet = PlanDesk.sheetFor(leader, board);
+    final BlockPos pos = context.getAbsolutePos(BOARD);
+    final PlanSheet sheet = OpenPlan.on(leader, board).right().orElseThrow().sheetFor(leader, pos);
     context.assertTrue(sheet.editable(), "The leader should be able to change the plan");
     context.assertTrue(
         sheet.ways().equals(List.of(VaultWay.MAIN, VaultWay.ROOF_HATCH)),
         "The cased room's hatch should be offered, got " + sheet.ways());
 
-    final BlockPos pos = context.getAbsolutePos(BOARD);
     for (final Approach approach : List.of(Approach.GHOST, Approach.LOUD)) {
       final PlanChoices choices =
           new PlanChoices(
@@ -255,9 +260,14 @@ public final class PlanBoardGameTest implements FabricGameTest {
               Map.of(leader.getUuid(), Role.MASTERMIND),
               List.of(Registries.ITEM.getId(Items.SPYGLASS)));
       context.assertTrue(
-          PlanDesk.commit(leader, pos, choices).isEmpty(), "The leader's plan should be taken");
+          PlanCommit.commit(leader, pos, choices).isEmpty(), "The leader's plan should be taken");
       context.assertTrue(
-          PlanDesk.sheetFor(leader, board).committed().equals(Optional.of(choices)),
+          OpenPlan.on(leader, board)
+              .right()
+              .orElseThrow()
+              .sheetFor(leader, pos)
+              .committed()
+              .equals(Optional.of(choices)),
           "The board should show the latest plan");
     }
     final int plans =
@@ -475,6 +485,98 @@ public final class PlanBoardGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aMemberWaitingBesideTheBuildingIsNamedAndTheBonusWaits(final TestContext context) {
+    final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.BANK, LockMetal.IRON);
+    final ConnectedTestPlayer leader = planner(context, "plan-first");
+    final ConnectedTestPlayer mate = planner(context, "plan-waiting");
+    CrewTestSupport.crewOf(leader.player(), mate.player());
+    commitTo(rig, leader.player(), Approach.LOUD);
+    mate.standingAt(context, BESIDE_THE_BUILDING);
+    leader.standingAt(context, BY_THE_DOOR);
+    whenSeenAtTheDoor(
+        context,
+        rig,
+        leader.player(),
+        () -> {
+          take(rig, leader.player(), 100);
+          leader.standingAt(context, ABOVE_THE_SITE);
+          whenTold(
+              context,
+              leader,
+              "heistcraft.plan.missing",
+              () -> {
+                context.assertTrue(
+                    visit(rig, mate.player()).filter(PlanVisit::beenIn).isEmpty(),
+                    "Waiting beside the building is not going in");
+                mate.standingAt(context, BY_THE_DOOR);
+                whenSeenAtTheDoor(
+                    context,
+                    rig,
+                    mate.player(),
+                    () -> {
+                      take(rig, mate.player(), 20);
+                      mate.standingAt(context, ABOVE_THE_SITE);
+                      whenTold(
+                          context,
+                          leader,
+                          "heistcraft.plan.bonus",
+                          () -> end(context, rig, leader.player(), mate.player()));
+                    });
+              });
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aDeathLosesTheTakeAndARearmDropsThePlan(final TestContext context) {
+    final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.BANK, LockMetal.IRON);
+    final ConnectedTestPlayer joined = planner(context, "plan-keeps");
+    final ConnectedTestPlayer other = planner(context, "plan-dies");
+    final ServerPlayerEntity keeps = joined.player();
+    final ServerPlayerEntity dies = other.player();
+    CrewTestSupport.crewOf(keeps, dies);
+    commitTo(rig, keeps, Approach.LOUD);
+    joined.standingAt(context, BY_THE_DOOR);
+    other.standingAt(context, BY_THE_DOOR);
+    whenSeenAtTheDoor(
+        context,
+        rig,
+        keeps,
+        () ->
+            whenSeenAtTheDoor(
+                context,
+                rig,
+                dies,
+                () -> {
+                  take(rig, keeps, 100);
+                  take(rig, dies, 100);
+                  final GameRules.BooleanRule keepInventory =
+                      context.getWorld().getGameRules().get(GameRules.KEEP_INVENTORY);
+                  keepInventory.set(true, context.getWorld().getServer());
+                  keeps.kill();
+                  keepInventory.set(false, context.getWorld().getServer());
+                  dies.kill();
+                  context.assertTrue(
+                      visit(rig, keeps).orElseThrow().emeralds() == 100,
+                      "A death that keeps the inventory should keep the take");
+                  context.assertTrue(
+                      visit(rig, dies).orElseThrow().emeralds() == 0,
+                      "A death should lose the take");
+
+                  VaultEvents.ARMED.invoker().onSiteChanged(context.getWorld(), rig.site());
+                  context.assertTrue(
+                      visit(rig, keeps).isEmpty()
+                          && Crews.of(keeps.getServer())
+                              .roster()
+                              .crewOf(keeps.getUuid())
+                              .orElseThrow()
+                              .plans()
+                              .isEmpty(),
+                      "A vault that arms again should drop its plan and visits");
+                  end(context, rig, keeps, dies);
+                }));
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void theGetawayCountsAndABonusWaitsForAMemberWhoLoggedOut(final TestContext context) {
     final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.BANK, LockMetal.IRON);
     final ConnectedTestPlayer leader = planner(context, "plan-getaway");
@@ -535,20 +637,25 @@ public final class PlanBoardGameTest implements FabricGameTest {
     final PlanChoices con = planFor(Approach.CON, leader, member);
 
     context.assertTrue(
-        PlanDesk.commit(member, pos, con).equals(Optional.of(PlanRefusal.NOT_LEADER)),
+        PlanCommit.commit(member, pos, con).equals(Optional.of(PlanRefusal.NOT_LEADER)),
         "A member should not be able to commit");
     CoverLedger.of(context.getWorld()).burn(rig.site().key(), member.getUuid());
     context.assertTrue(
-        PlanDesk.commit(leader, pos, con).equals(Optional.of(PlanRefusal.COVER_BLOWN)),
+        PlanCommit.commit(leader, pos, con).equals(Optional.of(PlanRefusal.COVER_BLOWN)),
         "A Con cannot be planned where a member is already known");
     context.assertTrue(
-        PlanDesk.commit(leader, pos, planFor(Approach.LOUD, leader, member)).isEmpty(),
+        PlanCommit.commit(leader, pos, planFor(Approach.LOUD, leader, member)).isEmpty(),
         "Another approach should still be taken");
     other.standingAt(context, BY_THE_DOOR);
     context.assertTrue(
-        PlanDesk.commit(leader, pos, planFor(Approach.LOUD, leader, member))
+        PlanCommit.commit(leader, pos, planFor(Approach.LOUD, leader, member))
             .equals(Optional.of(PlanRefusal.CREW_INSIDE)),
         "The plan should be fixed while a member is inside");
+    VaultSites.of(context.getWorld()).updateRun(rig.site().key(), VaultRun::asRetired);
+    context.assertTrue(
+        PlanCommit.commit(leader, pos, planFor(Approach.LOUD, leader, member))
+            .equals(Optional.of(PlanRefusal.VAULT_RETIRED)),
+        "A retired vault has nothing left to plan");
     context.setBlockState(BOARD, Blocks.AIR);
     end(context, rig, leader, member);
   }
@@ -568,7 +675,7 @@ public final class PlanBoardGameTest implements FabricGameTest {
     Crews.of(pinner.getServer()).change(roster -> roster.leave(pinner.getUuid()));
 
     context.assertTrue(
-        PlanDesk.commit(member, context.getAbsolutePos(BOARD), planFor(Approach.LOUD, member))
+        PlanCommit.commit(member, context.getAbsolutePos(BOARD), planFor(Approach.LOUD, member))
             .isEmpty(),
         "The board should stay with the crew it was pinned for");
     PlanDesk.takeBack(pinner, board);

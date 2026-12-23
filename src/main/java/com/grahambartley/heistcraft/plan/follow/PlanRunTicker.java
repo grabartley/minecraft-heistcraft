@@ -166,11 +166,11 @@ public final class PlanRunTicker {
       final VaultSite site) {
     book.visitsTo(key)
         .forEach(
-            (visitor, visit) -> {
-              if (visit.inside() && !PlanPresence.inside(world, site, visitor.player())) {
-                book.update(key, visitor, PlanVisit::left);
-              }
-            });
+            (visitor, visit) ->
+                book.update(
+                    key,
+                    visitor,
+                    seen -> PlanPresence.whereNow(world, site, visitor.player(), seen)));
   }
 
   private static void observe(
@@ -190,14 +190,14 @@ public final class PlanRunTicker {
     final boolean alarm = site.run().band().atLeast(HeatBand.ALARM);
     final boolean blown = CoverLedger.of(world).burned(site.key(), player.getUuid());
     final Optional<VaultWay> beside = PlanPresence.wayBeside(world, site, player);
-    final boolean openSky = PlanPresence.underOpenSky(world, player.getBlockPos());
+    final boolean outOfDoors = PlanPresence.outOfDoors(world, site, player.getBlockPos());
     final boolean atTheVault = site.warded(player.getBlockPos());
     book.enter(key, visitor);
     book.update(
         key,
         visitor,
         visit -> {
-          final PlanVisit walked = visit.seeing(alarm, blown).walkedOn(beside, openSky);
+          final PlanVisit walked = visit.seeing(alarm, blown).walkedOn(beside, outOfDoors);
           return atTheVault ? walked.reachedTheVault() : walked;
         });
   }

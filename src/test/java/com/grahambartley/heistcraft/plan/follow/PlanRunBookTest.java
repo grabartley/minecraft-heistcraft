@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.heistcraft.crew.Crew;
 import com.grahambartley.heistcraft.vault.site.DimensionKey;
+import com.grahambartley.heistcraft.vault.site.VaultWay;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -41,6 +42,15 @@ class PlanRunBookTest {
     book.enter(BANK, in(CREW, member));
   }
 
+  private void goesIn(final UUID member) {
+    enters(member);
+    book.update(
+        BANK,
+        in(CREW, member),
+        visit ->
+            visit.walkedOn(Optional.of(VaultWay.MAIN), false).walkedOn(Optional.empty(), false));
+  }
+
   private void leaves(final UUID member, final int emeralds) {
     enters(member);
     book.update(BANK, in(CREW, member), visit -> visit.taking(emeralds).left());
@@ -64,10 +74,66 @@ class PlanRunBookTest {
   @DisplayName("a run waits for a member still inside")
   void waitsForInside() {
     leaves(ADA, 5);
-    enters(BEN);
+    goesIn(BEN);
 
     assertEquals(Optional.empty(), book.settle(BANK, CREW));
+    assertEquals(Set.of(), book.newlyMissing(BANK, CREW));
     assertEquals(2, book.visitsTo(BANK).size());
+  }
+
+  @Test
+  @DisplayName("a member waiting beside the building has not been in")
+  void waitingBeside() {
+    leaves(ADA, 5);
+    enters(BEN);
+
+    assertEquals(Set.of(BEN), book.newlyMissing(BANK, CREW));
+    assertEquals(Optional.empty(), book.settle(BANK, CREW));
+
+    goesIn(BEN);
+    book.update(BANK, in(CREW, BEN), PlanVisit::left);
+    assertEquals(Set.of(ADA, BEN), book.settle(BANK, CREW).orElseThrow().keySet());
+  }
+
+  @Test
+  @DisplayName("a member who only passed by and left the crew is not judged")
+  void passerBy() {
+    leaves(ADA, 5);
+    enters(BEN);
+
+    assertEquals(
+        Set.of(ADA), book.settle(BANK, CREW.without(BEN).orElseThrow()).orElseThrow().keySet());
+  }
+
+  @Test
+  @DisplayName("a member logged out inside is not waited for and keeps their way in")
+  void loggedOutInside() {
+    goesIn(BEN);
+    book.update(BANK, in(CREW, BEN), PlanVisit::loggedOut);
+    book.settle(BANK, CREW);
+    assertEquals(Optional.of(VaultWay.MAIN), book.visit(BANK, in(CREW, BEN)).orElseThrow().entry());
+
+    leaves(ADA, 5);
+    assertEquals(Set.of(ADA, BEN), book.settle(BANK, CREW).orElseThrow().keySet());
+    assertEquals(Set.of(in(CREW, BEN)), book.visitsTo(BANK).keySet());
+
+    book.enter(BANK, in(CREW, BEN));
+    final PlanVisit back = book.visit(BANK, in(CREW, BEN)).orElseThrow();
+    assertTrue(back.present());
+    assertTrue(back.taking(2).cameOnlyBy(VaultWay.MAIN));
+  }
+
+  @Test
+  @DisplayName("an alarm is not held against a member who is logged out")
+  void alarmWhileLoggedOut() {
+    goesIn(ADA);
+    goesIn(BEN);
+    book.update(BANK, in(CREW, BEN), PlanVisit::loggedOut);
+
+    book.updateInside(BANK, visit -> visit.seeing(true, false));
+
+    assertTrue(book.visit(BANK, in(CREW, ADA)).orElseThrow().alarmed());
+    assertFalse(book.visit(BANK, in(CREW, BEN)).orElseThrow().alarmed());
   }
 
   @Test
@@ -132,7 +198,7 @@ class PlanRunBookTest {
   @DisplayName("a member who leaves the crew is judged on what they did so far, but not waited for")
   void departedMember() {
     leaves(ADA, 5);
-    enters(BEN);
+    goesIn(BEN);
     book.updateInside(BANK, visit -> visit.seeing(true, false));
     final Crew without = CREW.without(BEN).orElseThrow();
 

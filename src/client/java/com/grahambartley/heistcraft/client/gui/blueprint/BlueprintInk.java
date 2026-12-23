@@ -13,9 +13,29 @@ public final class BlueprintInk {
   public static final int ROOM_FILL = 0x269ECFFF;
   public static final int OTHER_LEVEL = 0x669ECFFF;
   public static final int PANEL = 0xF01E5092;
+  private static final int GRID_STEP = 8;
   private static final int TOOLTIP_PAD = 4;
 
   private BlueprintInk() {}
+
+  public static void drawFrame(
+      final DrawContext context,
+      final int left,
+      final int top,
+      final int right,
+      final int bottom,
+      final int titleLine,
+      final int footerLine) {
+    for (int x = left + GRID_STEP; x < right; x += GRID_STEP) {
+      context.fill(x, titleLine + 1, x + 1, footerLine, GRID);
+    }
+    for (int y = titleLine + GRID_STEP; y < footerLine; y += GRID_STEP) {
+      context.fill(left + 1, y, right - 1, y + 1, GRID);
+    }
+    context.drawBorder(left, top, right - left, bottom - top, LINE);
+    context.fill(left, titleLine, right, titleLine + 1, LINE);
+    context.fill(left, footerLine, right, footerLine + 1, LINE);
+  }
 
   public static void drawTooltip(
       final DrawContext context,

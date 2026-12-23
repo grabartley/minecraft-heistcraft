@@ -24,7 +24,9 @@ class PlanVisitTest {
   @DisplayName("a visit begins inside with nothing seen and nothing taken")
   void begun() {
     assertEquals(
-        new PlanVisit(true, true, NOWHERE, Set.of(), false, 0, 0, false, false), WALKED_IN);
+        new PlanVisit(true, false, true, NOWHERE, NOWHERE, Set.of(), false, 0, 0, false, false),
+        WALKED_IN);
+    assertFalse(WALKED_IN.beenIn());
   }
 
   @Test
@@ -102,6 +104,60 @@ class PlanVisitTest {
 
     assertTrue(out.cameOnlyBy(VaultWay.MAIN));
     assertEquals(5, out.banked());
+  }
+
+  @Test
+  @DisplayName("a player has been in once they walk on indoors past a way in")
+  void beenIn() {
+    final PlanVisit atTheDoor = passing(WALKED_IN, VaultWay.MAIN);
+    assertFalse(atTheDoor.beenIn());
+    assertFalse(atTheDoor.walkedOn(NOWHERE, true).beenIn());
+    assertFalse(atTheDoor.walkedOn(NOWHERE, true).walkedOn(NOWHERE, false).beenIn());
+    assertFalse(WALKED_IN.walkedOn(NOWHERE, false).beenIn());
+
+    assertTrue(atTheDoor.walkedOn(NOWHERE, false).beenIn());
+    assertTrue(WALKED_IN.taking(1).beenIn());
+  }
+
+  @Test
+  @DisplayName("a lookout who never reached the vault keeps the way they went in by")
+  void lookout() {
+    final PlanVisit out = passing(WALKED_IN, VaultWay.MAIN).walkedOn(NOWHERE, false).left();
+    final PlanVisit lookedElsewhere = passing(out.cameBack(), VaultWay.VENT);
+
+    assertTrue(lookedElsewhere.cameOnlyBy(VaultWay.MAIN));
+    assertTrue(lookedElsewhere.walkedOn(NOWHERE, false).cameOnlyBy(VaultWay.VENT));
+  }
+
+  @Test
+  @DisplayName("logging out inside is not walking out, so the way in stays as it was")
+  void loggedOut() {
+    final PlanVisit offline =
+        passing(WALKED_IN, VaultWay.ROOF_HATCH).reachedTheVault().taking(5).loggedOut();
+    assertFalse(offline.present());
+    assertTrue(offline.inside());
+    assertEquals(5, offline.carried());
+
+    final PlanVisit back = passing(offline.cameBack(), VaultWay.MAIN).reachedTheVault();
+    assertTrue(back.present());
+    assertTrue(back.cameOnlyBy(VaultWay.ROOF_HATCH));
+  }
+
+  @Test
+  @DisplayName("starting over keeps where the player is and drops what they did")
+  void startedOver() {
+    final PlanVisit again =
+        passing(WALKED_IN, VaultWay.VENT)
+            .reachedTheVault()
+            .taking(5)
+            .seeing(true, true)
+            .startedOver();
+
+    assertTrue(again.inside());
+    assertEquals(Optional.of(VaultWay.VENT), again.entry());
+    assertEquals(0, again.emeralds());
+    assertFalse(again.alarmed() || again.coverBlown());
+    assertTrue(again.taking(1).cameOnlyBy(VaultWay.VENT));
   }
 
   @Test

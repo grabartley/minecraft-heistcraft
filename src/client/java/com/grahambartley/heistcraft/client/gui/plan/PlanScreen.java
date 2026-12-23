@@ -43,7 +43,7 @@ public final class PlanScreen extends Screen {
   private static final int APPROACH_GAP = 3;
   private static final int WAY_IN_TOP = 91;
   private static final int WAY_OUT_TOP = 122;
-  private static final int GRID_STEP = 8;
+  private static final int FRAME_GAP = 5;
 
   private final PlanSheet sheet;
   private final PlanDraft draft;
@@ -347,21 +347,14 @@ public final class PlanScreen extends Screen {
   }
 
   private void drawDrafting(final DrawContext context) {
-    final int x1 = left + INSET - 5;
-    final int x2 = left + WIDTH - INSET + 5;
-    final int y1 = top + INSET - 5;
-    final int y2 = top + HEIGHT - INSET + 5;
-    final int titleLine = top + TITLE_LINE;
-    final int footerLine = top + FOOTER_LINE - 2;
-    for (int x = x1 + GRID_STEP; x < x2; x += GRID_STEP) {
-      context.fill(x, titleLine + 1, x + 1, footerLine, BlueprintInk.GRID);
-    }
-    for (int y = titleLine + GRID_STEP; y < footerLine; y += GRID_STEP) {
-      context.fill(x1 + 1, y, x2 - 1, y + 1, BlueprintInk.GRID);
-    }
-    context.drawBorder(x1, y1, x2 - x1, y2 - y1, BlueprintInk.LINE);
-    context.fill(x1, titleLine, x2, titleLine + 1, BlueprintInk.LINE);
-    context.fill(x1, footerLine, x2, footerLine + 1, BlueprintInk.LINE);
+    BlueprintInk.drawFrame(
+        context,
+        left + INSET - FRAME_GAP,
+        top + INSET - FRAME_GAP,
+        left + WIDTH - INSET + FRAME_GAP,
+        top + HEIGHT - INSET + FRAME_GAP,
+        top + TITLE_LINE,
+        top + FOOTER_LINE - 2);
   }
 
   @Override

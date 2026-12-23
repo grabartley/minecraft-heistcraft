@@ -76,7 +76,7 @@ public final class PlanRunBook {
     visitsTo(site)
         .forEach(
             (visitor, visit) -> {
-              if (visit.inside()) {
+              if (visit.present()) {
                 write(site, visitor, change.apply(visit));
               }
             });
@@ -98,14 +98,14 @@ public final class PlanRunBook {
     return anyoneInside(crew, ours)
         ? Set.of()
         : crew.members().stream()
-            .filter(member -> !ours.containsKey(member))
+            .filter(member -> !ours.containsKey(member) || !ours.get(member).beenIn())
             .collect(Collectors.toUnmodifiableSet());
   }
 
   private static boolean anyoneInside(final Crew crew, final Map<UUID, PlanVisit> ours) {
     return crew.members().stream()
         .map(ours::get)
-        .anyMatch(visit -> visit != null && visit.inside());
+        .anyMatch(visit -> visit != null && visit.present() && visit.beenIn());
   }
 
   public Optional<Map<UUID, PlanVisit>> settle(final DimensionKey site, final Crew crew) {
@@ -113,15 +113,29 @@ public final class PlanRunBook {
     if (ours.isEmpty() || anyoneInside(crew, ours)) {
       return Optional.empty();
     }
-    if (ours.values().stream().allMatch(visit -> visit.emeralds() == 0)) {
+    final boolean tookSomething = holdsTake(site, crew.id());
+    if (tookSomething && !notBeenIn(site, crew).isEmpty()) {
+      return Optional.empty();
+    }
+    startOver(site, crew);
+    return tookSomething
+        ? Optional.of(
+            ours.entrySet().stream()
+                .filter(entry -> entry.getValue().beenIn())
+                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue)))
+        : Optional.empty();
+  }
+
+  private void startOver(final DimensionKey site, final Crew crew) {
+    final Map<UUID, PlanVisit> stillThere =
+        visitsOf(site, crew.id()).entrySet().stream()
+            .filter(entry -> crew.has(entry.getKey()) && entry.getValue().inside())
+            .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+    if (stillThere.size() < visitsOf(site, crew.id()).size()) {
       forget(site, crew.id());
-      return Optional.empty();
     }
-    if (!ours.keySet().containsAll(crew.members())) {
-      return Optional.empty();
-    }
-    forget(site, crew.id());
-    return Optional.of(ours);
+    stillThere.forEach(
+        (member, visit) -> write(site, new PlanVisitor(crew.id(), member), visit.startedOver()));
   }
 
   public int reward(final DimensionKey site, final UUID player, final int take, final int percent) {

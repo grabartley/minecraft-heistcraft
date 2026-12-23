@@ -33,17 +33,9 @@ class HeistTallyTest {
   }
 
   @Test
-  @DisplayName("a fall keeps the levels")
-  void fallen() {
-    final HeistTally fallen = HeistTally.NEW.looted(LockMetal.IRON).fallen();
-    assertTrue(fallen.fell());
-    assertEquals(1, fallen.levels().size());
-  }
-
-  @Test
   @DisplayName("a tally survives a save")
   void roundTrip() {
-    final HeistTally tally = HeistTally.NEW.looted(LockMetal.GOLD).fallen();
+    final HeistTally tally = HeistTally.NEW.looted(LockMetal.GOLD);
     final JsonElement saved = HeistTally.CODEC.encodeStart(JsonOps.INSTANCE, tally).getOrThrow();
     assertEquals(tally, HeistTally.CODEC.parse(JsonOps.INSTANCE, saved).getOrThrow());
   }

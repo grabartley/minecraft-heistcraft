@@ -15,6 +15,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -27,6 +28,12 @@ public final class VaultOccupants {
 
   static void register() {
     ServerLifecycleEvents.SERVER_STOPPED.register(server -> OCCUPANTS.clear());
+    ServerLivingEntityEvents.AFTER_DEATH.register(
+        (entity, source) -> {
+          if (entity instanceof ServerPlayerEntity player) {
+            endVisit(player);
+          }
+        });
   }
 
   public static List<ServerPlayerEntity> of(final ServerWorld world, final VaultSite site) {
@@ -46,13 +53,24 @@ public final class VaultOccupants {
         .findFirst();
   }
 
+  private static void endVisit(final ServerPlayerEntity player) {
+    final ServerWorld world = player.getServerWorld();
+    siteOf(player)
+        .flatMap(occupied -> VaultSites.of(world).byKey(occupied.key()))
+        .ifPresent(
+            site -> {
+              forget(world, site, player.getUuid());
+              VaultEvents.LEFT.invoker().onPlayerAtSite(world, site, player);
+            });
+  }
+
   static boolean track(final ServerWorld world, final VaultSite site) {
     final Set<UUID> inside = new HashSet<>();
     final DimensionKey occupied = DimensionKey.of(world, site);
     final Set<UUID> warded = new HashSet<>();
     final Set<UUID> before = OCCUPANTS.getOrDefault(occupied, Set.of());
     for (final ServerPlayerEntity player : world.getPlayers()) {
-      if (site.contains(player.getBlockPos()) && !VaultWards.isExempt(player)) {
+      if (player.isAlive() && site.contains(player.getBlockPos()) && !VaultWards.isExempt(player)) {
         inside.add(player.getUuid());
         if (site.warded(player.getBlockPos())) {
           warded.add(player.getUuid());

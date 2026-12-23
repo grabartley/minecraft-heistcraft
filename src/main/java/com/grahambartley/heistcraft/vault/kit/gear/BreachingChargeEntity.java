@@ -82,7 +82,6 @@ public class BreachingChargeEntity extends Entity {
 
   private void burst(final ServerWorld world) {
     discard();
-    VaultHeat.raiseToBandAt(world, wall, HeatBand.ALARM, HeatSource.BREACHING_CHARGE);
     final Entity placedBy = placer == null ? null : world.getEntity(placer);
     world.createExplosion(
         this,
@@ -94,6 +93,7 @@ public class BreachingChargeEntity extends Entity {
         POWER,
         false,
         World.ExplosionSourceType.NONE);
+    VaultHeat.raiseToBandAt(world, wall, HeatBand.ALARM, HeatSource.BREACHING_CHARGE);
     openWall(world, wall, state -> state.isIn(GearTags.WEAK_WALLS));
   }
 

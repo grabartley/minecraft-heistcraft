@@ -10,9 +10,6 @@ import com.grahambartley.heistcraft.vault.loot.BoxLevels;
 import com.grahambartley.heistcraft.vault.site.VaultRun;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
-import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
@@ -41,7 +38,6 @@ public final class VaultAdvancements {
             HeistMilestones.ofGetaway(site.run().quietRun(player.getUuid()))
                 .ifPresent(milestone -> ModCriteria.MILESTONE.trigger(player, milestone)));
     VaultEvents.ARMED.register((world, site) -> HeistLedger.of(world).closeAll(site.key()));
-    ServerLivingEntityEvents.AFTER_DEATH.register(VaultAdvancements::onDeath);
   }
 
   private static void onBoxTaken(
@@ -74,20 +70,8 @@ public final class VaultAdvancements {
     final HeistLedger ledger = HeistLedger.of(world);
     final VaultRun run = VaultSites.of(world).byKey(site.key()).orElse(site).run();
     final boolean failsafeBegun = run.failsafeRunning() && world.getTime() >= run.failsafeAtTick();
-    final boolean fell = ledger.tally(site.key(), player.getUuid()).fell() || !player.isAlive();
-    HeistMilestones.ofEscape(VaultTypes.of(world, site.type()), failsafeBegun, fell)
+    HeistMilestones.ofEscape(VaultTypes.of(world, site.type()), failsafeBegun, !player.isAlive())
         .ifPresent(milestone -> ModCriteria.MILESTONE.trigger(player, milestone));
     ledger.close(site.key(), player.getUuid());
-  }
-
-  private static void onDeath(final LivingEntity entity, final DamageSource source) {
-    if (entity instanceof ServerPlayerEntity player) {
-      final ServerWorld world = player.getServerWorld();
-      VaultSites.of(world)
-          .at(player.getBlockPos())
-          .ifPresent(
-              site ->
-                  HeistLedger.of(world).update(site.key(), player.getUuid(), HeistTally::fallen));
-    }
   }
 }

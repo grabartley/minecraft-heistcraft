@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.gametest.vault;
 
+import com.grahambartley.heistcraft.gametest.AdvancementTestSupport;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
 import com.grahambartley.heistcraft.gametest.crew.CrewTestSupport;
 import com.grahambartley.heistcraft.gametest.lock.LockTestSupport;
@@ -15,6 +16,7 @@ import com.grahambartley.heistcraft.vault.heat.HeatBand;
 import com.grahambartley.heistcraft.vault.kit.ThermalDrillBlockEntity;
 import com.grahambartley.heistcraft.vault.kit.ThermalDrilling;
 import com.grahambartley.heistcraft.vault.kit.VaultKit;
+import com.grahambartley.heistcraft.vault.kit.gear.BreachingChargeEntity;
 import com.grahambartley.heistcraft.vault.loot.BoxLock;
 import com.grahambartley.heistcraft.vault.loot.DepositBoxBlock;
 import com.grahambartley.heistcraft.vault.loot.DepositBoxKind;
@@ -31,6 +33,7 @@ import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.WallMountedBlock;
 import net.minecraft.block.enums.BlockFace;
+import net.minecraft.entity.Entity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -408,6 +411,77 @@ public final class HeistClockGameTest implements FabricGameTest {
                       rig.finish(player);
                     });
               });
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void dyingWithThePrizeKeepsItRunningUntilALaterVisitIsLeftAlive(
+      final TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerPlayerEntity player = survivor(context, BY_THE_BOX).player();
+    VaultLootSupport.place(context, BOX, DepositBoxKind.TOP);
+    VaultLootSupport.use(context, player, BOX);
+    VaultLootSupport.takeOne(player);
+    player.closeHandledScreen();
+    context.waitAndRun(
+        A_SECOND_PASSES,
+        () -> {
+          player.kill();
+          final ServerPlayerEntity back =
+              context
+                  .getWorld()
+                  .getServer()
+                  .getPlayerManager()
+                  .respawnPlayer(player, false, Entity.RemovalReason.KILLED);
+          back.changeGameMode(GameMode.SURVIVAL);
+          ConnectedTestPlayer.stand(context, back, OUTSIDE_THE_SITE);
+          context.waitAndRun(
+              A_SECOND_PASSES,
+              () -> {
+                context.assertTrue(clockOf(rig, back).running(), "Dying should not stop the clock");
+                context.assertFalse(
+                    AdvancementTestSupport.earned(context, back, "smooth_criminal"),
+                    "Coming back to life outside is not a getaway");
+                ConnectedTestPlayer.stand(context, back, BY_THE_BOX);
+                context.waitAndRun(
+                    A_SECOND_PASSES,
+                    () -> {
+                      ConnectedTestPlayer.stand(context, back, OUTSIDE_THE_SITE);
+                      context.waitAndRun(
+                          A_SECOND_PASSES,
+                          () -> {
+                            context.assertTrue(
+                                clockOf(rig, back).stopped(), "Leaving alive should stop it");
+                            context.assertTrue(
+                                AdvancementTestSupport.earned(context, back, "smooth_criminal"),
+                                "The later getaway ends the quiet run");
+                            rig.finish(back);
+                          });
+                    });
+              });
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aChargeWhoseBlastStartsItCountsItsOwnAlarm(final TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerWorld world = context.getWorld();
+    final ServerPlayerEntity player = survivor(context, BY_THE_BOX).player();
+    final TurnkeyEntity guard =
+        VaultEnemySupport.stationed(context, rig, VaultEnemies.TURNKEY, GUARD_POST);
+    guard.setAiDisabled(true);
+    final BreachingChargeEntity charge =
+        BreachingChargeEntity.placedOn(
+            world, context.getAbsolutePos(GUARD_POST.down()), Direction.UP, player);
+    world.spawnEntity(charge);
+    context.waitAndRun(
+        BreachingChargeEntity.FUSE_TICKS + 1,
+        () -> {
+          context.assertTrue(charge.isRemoved(), "The charge should have gone off");
+          assertRunning(context, rig, player, "Blowing up a guard");
+          context.assertTrue(clockOf(rig, player).alarmed(), "The charge's own alarm should count");
+          guard.discard();
+          rig.finish(player);
         });
   }
 

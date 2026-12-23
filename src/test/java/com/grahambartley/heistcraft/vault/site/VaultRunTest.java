@@ -64,6 +64,19 @@ class VaultRunTest {
   }
 
   @Test
+  @DisplayName(
+      "a getaway is awaited from the prize until the clock stops, even if the payout is lost")
+  void awaitedGetaways() {
+    final VaultRun started = VaultRun.quiet().withClocksStarted(CREW, CREW, 0L, 0L);
+    assertFalse(started.awaitsGetaway(PLAYER));
+    final VaultRun unpaid = started.withGetawayOwed(PLAYER).withoutGetaway(PLAYER);
+    assertTrue(unpaid.awaitsGetaway(PLAYER));
+    assertFalse(unpaid.awaitsGetaway(FRIEND));
+    assertFalse(unpaid.withClockStopped(PLAYER, 50L).awaitsGetaway(PLAYER));
+    assertTrue(VaultRun.quiet().withGetawayOwed(PLAYER).awaitsGetaway(PLAYER));
+  }
+
+  @Test
   @DisplayName("boxes are counted per player")
   void boxes() {
     final VaultRun run = VaultRun.quiet().withBoxLooted(PLAYER).withBoxLooted(PLAYER);

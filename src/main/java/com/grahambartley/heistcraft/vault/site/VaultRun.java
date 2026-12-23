@@ -297,6 +297,11 @@ public record VaultRun(
     return getawaysOwed.contains(player);
   }
 
+  public boolean awaitsGetaway(final UUID player) {
+    return owesGetaway(player)
+        || clockOf(player).filter(clock -> clock.prizeTaken() && !clock.stopped()).isPresent();
+  }
+
   public VaultRun withoutGetaway(final UUID player) {
     return edited(edit -> edit.getawaysOwed = removed(getawaysOwed, player));
   }

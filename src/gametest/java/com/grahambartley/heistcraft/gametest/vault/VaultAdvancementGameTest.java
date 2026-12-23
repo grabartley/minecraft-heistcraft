@@ -67,12 +67,6 @@ public final class VaultAdvancementGameTest implements FabricGameTest {
     VaultEvents.LEFT.invoker().onPlayerAtSite(context.getWorld(), rig.site(), player);
   }
 
-  private static void moveTo(
-      final TestContext context, final ServerPlayerEntity player, final BlockPos relative) {
-    final BlockPos to = context.getAbsolutePos(relative);
-    player.refreshPositionAndAngles(to.getX() + 0.5, to.getY(), to.getZ() + 0.5, 0.0f, 0.0f);
-  }
-
   private static void assertEarned(
       final TestContext context, final ServerPlayerEntity player, final String path) {
     context.assertTrue(AdvancementTestSupport.earned(context, player, path), path + " is earned");
@@ -162,11 +156,11 @@ public final class VaultAdvancementGameTest implements FabricGameTest {
         () -> {
           loot(context, player, GOLD_BOX, DepositBoxKind.ORDINARY);
           loot(context, player, IRON_BOX, DepositBoxKind.ORDINARY);
-          moveTo(context, player, OUTSIDE_THE_SITE);
+          ConnectedTestPlayer.stand(context, player, OUTSIDE_THE_SITE);
           context.waitAndRun(
               A_SECOND_PASSES,
               () -> {
-                moveTo(context, player, INSIDE);
+                ConnectedTestPlayer.stand(context, player, INSIDE);
                 loot(context, player, DIAMOND_BOX, DepositBoxKind.ORDINARY);
                 assertNotEarned(context, player, "bank_job");
                 rig.finish(player);
@@ -207,7 +201,7 @@ public final class VaultAdvancementGameTest implements FabricGameTest {
         () -> {
           VaultSites.of(world)
               .updateRun(rig.site().key(), run -> run.withFailsafe(world.getTime(), 0, 0L));
-          moveTo(context, player, OUTSIDE_THE_SITE);
+          ConnectedTestPlayer.stand(context, player, OUTSIDE_THE_SITE);
           context.waitAndRun(
               A_SECOND_PASSES,
               () -> {
@@ -239,7 +233,7 @@ public final class VaultAdvancementGameTest implements FabricGameTest {
               .updateRun(
                   rig.site().key(),
                   run -> run.withFailsafe(world.getTime() + FAILSAFE_LATER, 0, 0L));
-          moveTo(context, player, OUTSIDE_THE_SITE);
+          ConnectedTestPlayer.stand(context, player, OUTSIDE_THE_SITE);
           context.waitAndRun(
               A_SECOND_PASSES,
               () -> {
@@ -261,7 +255,7 @@ public final class VaultAdvancementGameTest implements FabricGameTest {
           VaultSites.of(world)
               .updateRun(rig.site().key(), run -> run.withFailsafe(world.getTime(), 0, 0L));
           player.kill();
-          moveTo(context, player, OUTSIDE_THE_SITE);
+          ConnectedTestPlayer.stand(context, player, OUTSIDE_THE_SITE);
           context.waitAndRun(
               A_SECOND_PASSES,
               () -> {

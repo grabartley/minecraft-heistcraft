@@ -147,11 +147,16 @@ public final class ConnectedTestPlayer implements AutoCloseable {
   }
 
   public ConnectedTestPlayer standingAt(final TestContext context, final BlockPos relativePos) {
+    stand(context, player, relativePos);
+    return this;
+  }
+
+  public static void stand(
+      final TestContext context, final ServerPlayerEntity player, final BlockPos relativePos) {
     final Vec3d feet = Vec3d.ofBottomCenter(context.getAbsolutePos(relativePos));
     player.refreshPositionAndAngles(feet.x, feet.y, feet.z, 0.0f, 0.0f);
     player.setVelocity(Vec3d.ZERO);
     player.setOnGround(true);
-    return this;
   }
 
   public ConnectedTestPlayer inSurvival() {

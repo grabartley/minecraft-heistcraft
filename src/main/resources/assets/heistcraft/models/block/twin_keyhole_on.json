@@ -1,0 +1,7 @@
+{
+  "parent": "heistcraft:block/keyhole_switch_on",
+  "textures": {
+    "plate": "heistcraft:block/twin_keyhole",
+    "metal": "minecraft:block/netherite_block"
+  }
+}

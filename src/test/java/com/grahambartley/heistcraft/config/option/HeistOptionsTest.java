@@ -1,17 +1,22 @@
 package com.grahambartley.heistcraft.config.option;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.grahambartley.heistcraft.config.CrewShares;
 import com.grahambartley.heistcraft.config.HeistConfig;
 import com.grahambartley.heistcraft.config.HeistCraftConfig;
+import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 class HeistOptionsTest {
 
   private static final HeistCraftConfig CHANGED =
-      HeistCraftConfig.DEFAULT.withHeists(new HeistConfig(6, 250, 300, false, 120, false, 30));
+      HeistCraftConfig.DEFAULT.withHeists(
+          new HeistConfig(
+              6, 250, 300, false, 120, false, 30, new CrewShares(List.of(90, 80, 70, 60, 20))));
 
   private static ConfigOption<HeistCraftConfig> option(final String id) {
     return HeistOptions.section().option(id).orElseThrow();
@@ -55,6 +60,33 @@ class HeistOptionsTest {
     assertTrue(HeistOptions.options().contains(option(HeistOptions.MARK_SECONDS)));
     assertTrue(HeistOptions.options().contains(option(HeistOptions.INTERIOR_REROLL_ENABLED)));
     assertTrue(HeistOptions.options().contains(option(HeistOptions.PLAN_BONUS)));
-    assertEquals(7, HeistOptions.options().size());
+    assertEquals(12, HeistOptions.options().size());
+  }
+
+  @Test
+  @DisplayName("each crew size has its own share, 100, 75, 60, 50 and 45 percent by default")
+  void crewShares() {
+    assertEquals(List.of("100", "75", "60", "50", "45"), shares(HeistCraftConfig.DEFAULT));
+    assertEquals(List.of("90", "80", "70", "60", "20"), shares(CHANGED));
+    assertEquals("heists.crewShareScale.2", HeistOptions.crewShareIdOf(2));
+  }
+
+  @Test
+  @DisplayName("a share that would pay a bigger crew more than a smaller one is refused")
+  void aRisingShareIsRefused() {
+    final ConfigOption<HeistCraftConfig> pair = option(HeistOptions.crewShareIdOf(2));
+    assertInstanceOf(ConfigChange.Rejected.class, pair.propose(HeistCraftConfig.DEFAULT, "59"));
+    assertInstanceOf(ConfigChange.Rejected.class, pair.propose(HeistCraftConfig.DEFAULT, "101"));
+    assertEquals(
+        ConfigChange.accepted(
+            HeistCraftConfig.DEFAULT.withHeists(
+                HeistConfig.DEFAULT.withCrewShares(CrewShares.DEFAULT.with(2, 60)))),
+        pair.propose(HeistCraftConfig.DEFAULT, "60"));
+  }
+
+  private static List<String> shares(final HeistCraftConfig config) {
+    return CrewShares.listedSizes().stream()
+        .map(size -> option(HeistOptions.crewShareIdOf(size)).displayValue(config))
+        .toList();
   }
 }

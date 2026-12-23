@@ -27,7 +27,7 @@ class PuzzleAttemptTest {
       new PickPuzzle(SWEET_SPOT, new PuzzleDifficulty(5, 20, TICKS_TO_SLIP));
 
   private static PuzzleAttempt starting() {
-    return PuzzleAttempt.starting(LOCK, World.OVERWORLD, DOOR, STOOD, PUZZLE, RATING, FRESH);
+    return PuzzleAttempt.starting(LOCK, World.OVERWORLD, DOOR, STOOD, PUZZLE, RATING, FRESH, 1);
   }
 
   private static PuzzleAttempt worked(final PuzzleAttempt from, final int ticks) {
@@ -210,7 +210,7 @@ class PuzzleAttemptTest {
     assertEquals(harder, reloading.puzzle().difficulty());
     assertEquals(PickTier.DIAMOND, reloading.rating());
     assertEquals(next, reloading.condition());
-    assertTrue(reloading.isReloading());
+    assertTrue(reloading.isPaused());
   }
 
   @Test
@@ -218,11 +218,30 @@ class PuzzleAttemptTest {
   void reloadingRunsOut() {
     PuzzleAttempt attempt = worked(stuckAt(MISS), 1).reloading(PUZZLE.difficulty(), RATING, FRESH);
     for (int tick = 0; tick < PuzzleAttempt.RELOAD_TICKS; tick++) {
-      assertTrue(attempt.isReloading());
-      attempt = attempt.reloadTicked();
+      assertTrue(attempt.isPaused());
+      attempt = attempt.pauseTicked();
     }
 
-    assertFalse(attempt.isReloading());
+    assertFalse(attempt.isPaused());
+  }
+
+  @Test
+  @DisplayName("a lock that needs two picks asks for a fresh puzzle and keeps the strain")
+  void aLockCanNeedTwoPicks() {
+    final PickPuzzle fresh = new PickPuzzle(30, PUZZLE.difficulty());
+    final PuzzleAttempt twice =
+        PuzzleAttempt.starting(LOCK, World.OVERWORLD, DOOR, STOOD, PUZZLE, RATING, FRESH, 2);
+
+    final PuzzleAttempt next =
+        worked(twice.steer(new PickControl(MISS, true)), 4).pickedOnce(fresh);
+
+    assertTrue(twice.hasPicksLeft());
+    assertFalse(next.hasPicksLeft());
+    assertEquals(fresh, next.puzzle());
+    assertEquals(0, next.turn());
+    assertTrue(next.strain() > 0);
+    assertEquals(PickFinish.HALF_DONE, next.pause().reason());
+    assertEquals(next.strain(), next.pauseTicked().strain());
   }
 
   @Test
@@ -230,7 +249,7 @@ class PuzzleAttemptTest {
   void aWornPickSnapsSooner() {
     final PuzzleAttempt worn =
         PuzzleAttempt.starting(
-            LOCK, World.OVERWORLD, DOOR, STOOD, PUZZLE, RATING, new PickCondition(6, 24));
+            LOCK, World.OVERWORLD, DOOR, STOOD, PUZZLE, RATING, new PickCondition(6, 24), 1);
 
     assertTrue(worn.strainLimit() < starting().strainLimit());
   }
@@ -240,7 +259,7 @@ class PuzzleAttemptTest {
   void aWornPickShowsItsWearFromTheStart() {
     final PuzzleAttempt worn =
         PuzzleAttempt.starting(
-            LOCK, World.OVERWORLD, DOOR, STOOD, PUZZLE, RATING, new PickCondition(12, 24));
+            LOCK, World.OVERWORLD, DOOR, STOOD, PUZZLE, RATING, new PickCondition(12, 24), 1);
 
     assertEquals(0.5f, worn.shownStrain());
     assertEquals(0.0f, starting().shownStrain());
@@ -259,7 +278,7 @@ class PuzzleAttemptTest {
   void clampsItsNumbers() {
     final PuzzleAttempt attempt =
         new PuzzleAttempt(
-            LOCK, World.OVERWORLD, DOOR, STOOD, PUZZLE, RATING, FRESH, null, 0, 400, -3, 0);
+            LOCK, World.OVERWORLD, DOOR, STOOD, PUZZLE, RATING, FRESH, null, 0, 400, -3, 0, null);
 
     assertEquals(PickPuzzle.OPEN_TURN, attempt.turn());
     assertEquals(0, attempt.strain());
@@ -279,12 +298,12 @@ class PuzzleAttemptTest {
   void refusesAPartialAttempt() {
     assertThrows(
         IllegalArgumentException.class,
-        () -> PuzzleAttempt.starting(null, World.OVERWORLD, DOOR, STOOD, PUZZLE, RATING, FRESH));
+        () -> PuzzleAttempt.starting(null, World.OVERWORLD, DOOR, STOOD, PUZZLE, RATING, FRESH, 1));
     assertThrows(
         IllegalArgumentException.class,
-        () -> PuzzleAttempt.starting(LOCK, World.OVERWORLD, DOOR, STOOD, null, RATING, FRESH));
+        () -> PuzzleAttempt.starting(LOCK, World.OVERWORLD, DOOR, STOOD, null, RATING, FRESH, 1));
     assertThrows(
         IllegalArgumentException.class,
-        () -> PuzzleAttempt.starting(LOCK, World.OVERWORLD, DOOR, STOOD, PUZZLE, null, FRESH));
+        () -> PuzzleAttempt.starting(LOCK, World.OVERWORLD, DOOR, STOOD, PUZZLE, null, FRESH, 1));
   }
 }

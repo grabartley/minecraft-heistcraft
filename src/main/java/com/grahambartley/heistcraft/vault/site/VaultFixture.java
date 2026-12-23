@@ -28,6 +28,8 @@ public enum VaultFixture implements StringIdentifiable {
   CATALYST("catalyst"),
   DROWNED_POST("drowned_post"),
   LOCKER("locker"),
+  CREW_BOX("crew_box"),
+  TWIN_KEYHOLE("twin_keyhole"),
   MAIN_WAY("main_way"),
   ROOF_HATCH_WAY("roof_hatch_way"),
   COAL_CELLAR_WAY("coal_cellar_way"),

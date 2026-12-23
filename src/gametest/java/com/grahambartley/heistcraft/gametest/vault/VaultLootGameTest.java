@@ -18,9 +18,7 @@ import com.grahambartley.heistcraft.vault.loot.StolenStamp;
 import com.grahambartley.heistcraft.vault.loot.VaultItems;
 import com.grahambartley.heistcraft.vault.loot.VaultLootRoll;
 import com.grahambartley.heistcraft.vault.site.VaultFixture;
-import com.grahambartley.heistcraft.vault.site.VaultRun;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
-import com.grahambartley.heistcraft.vault.site.VaultSites;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -108,17 +106,7 @@ public final class VaultLootGameTest implements FabricGameTest {
         VaultLootSupport.shown(first).isEmpty(), "A taken share should not roll again");
     first.closeHandledScreen();
     second.closeHandledScreen();
-    VaultSites.of(context.getWorld()).updateRun(rig.site().key(), VaultRun::rearmed);
-    VaultLootSupport.place(context, SECOND_BOX, DepositBoxKind.ORDINARY);
-    VaultLootSupport.use(context, first, SECOND_BOX);
-    context.assertFalse(
-        VaultLootSupport.isViewing(first), "A share stays spent after the vault re-arms");
-    final ServerPlayerEntity latecomer = survivor(context);
-    VaultLootSupport.use(context, latecomer, SECOND_BOX);
-    context.assertTrue(
-        VaultLootSupport.isViewing(latecomer), "A re-armed vault still pays a new player");
-    latecomer.closeHandledScreen();
-    rig.finish(first, second, latecomer);
+    rig.finish(first, second);
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)

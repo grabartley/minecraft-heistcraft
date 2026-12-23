@@ -28,6 +28,7 @@ final class BlockShapes {
           "heistcraft:side_door_seed",
           "heistcraft:vault_bell_pull",
           "heistcraft:vault_bell_rope",
+          "heistcraft:twin_keyhole",
           "minecraft:light_weighted_pressure_plate",
           "minecraft:heavy_weighted_pressure_plate",
           "minecraft:cobweb",

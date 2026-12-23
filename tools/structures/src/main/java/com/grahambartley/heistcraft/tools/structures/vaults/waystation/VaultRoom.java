@@ -40,6 +40,7 @@ final class VaultRoom {
     } else {
       deepBoxes(t);
     }
+    VaultFixtures.crewBox(t, 5, 2, 1, "south");
     for (final int[] lantern : new int[][] {{2, 3}, {2, 8}}) {
       t.set(lantern[0], 5, lantern[1], of("lantern", "hanging", "true"));
     }

@@ -24,6 +24,7 @@ final class VaultRunEdit {
   Map<UUID, Long> heldUntil;
   Set<BlockPos> cutBells;
   Set<UUID> cleanRuns;
+  Map<UUID, Integer> wardSeconds;
 
   VaultRunEdit(final VaultRun run) {
     this.heat = run.heat();
@@ -42,6 +43,7 @@ final class VaultRunEdit {
     this.heldUntil = run.heldUntil();
     this.cutBells = run.cutBells();
     this.cleanRuns = run.cleanRuns();
+    this.wardSeconds = run.wardSeconds();
   }
 
   VaultRun toRun() {
@@ -61,6 +63,7 @@ final class VaultRunEdit {
         boxesLooted,
         heldUntil,
         cutBells,
-        cleanRuns);
+        cleanRuns,
+        wardSeconds);
   }
 }

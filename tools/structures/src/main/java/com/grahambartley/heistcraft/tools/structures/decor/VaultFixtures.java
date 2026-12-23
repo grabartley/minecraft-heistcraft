@@ -1,8 +1,11 @@
 package com.grahambartley.heistcraft.tools.structures.decor;
 
+import static com.grahambartley.heistcraft.tools.structures.template.BlockState.AIR;
 import static com.grahambartley.heistcraft.tools.structures.template.BlockState.NAMESPACE;
 
 import com.grahambartley.heistcraft.tools.structures.template.BlockState;
+import com.grahambartley.heistcraft.tools.structures.template.Connections;
+import com.grahambartley.heistcraft.tools.structures.template.Facing;
 import com.grahambartley.heistcraft.tools.structures.template.Fixture;
 import com.grahambartley.heistcraft.tools.structures.template.Pos;
 import com.grahambartley.heistcraft.tools.structures.template.Template;
@@ -12,6 +15,8 @@ public final class VaultFixtures {
   public static final String HIGH_LAMP_REASON =
       "an alarm lamp hangs from the ceiling out of hand reach so its beams clear heads, and no"
           + " player action touches it";
+
+  private static final int KEYHOLE_FROM_CREW_BOX = 3;
 
   private VaultFixtures() {}
 
@@ -78,6 +83,37 @@ public final class VaultFixtures {
       final String kind) {
     t.set(x, y, z, BlockState.of(NAMESPACE + "deposit_box", "facing", facing, "kind", kind));
     t.addFixture(Fixture.at("box_" + kind, new Pos(x, y, z)));
+  }
+
+  public static void crewBox(
+      final Template t, final int x, final int y, final int z, final String facing) {
+    claim(t, x, y, z);
+    t.set(
+        x,
+        y,
+        z,
+        BlockState.of(NAMESPACE + "deposit_box", "facing", facing, "kind", "crew", "lock", "twin"));
+    t.addFixture(Fixture.at("crew_box", new Pos(x, y, z)));
+    final Pos front = Facing.STEP.get(facing);
+    for (final int side : new int[] {-KEYHOLE_FROM_CREW_BOX, KEYHOLE_FROM_CREW_BOX}) {
+      final int keyX = x + front.z() * side;
+      final int keyZ = z + front.x() * side;
+      claim(t, keyX, y + 1, keyZ);
+      if (!Connections.solidFull(t.get(keyX - front.x(), y + 1, keyZ - front.z()))) {
+        throw new IllegalStateException(
+            t.path() + ": no wall behind the keyhole at " + new Pos(keyX, y + 1, keyZ));
+      }
+      t.set(keyX, y + 1, keyZ, BlockState.of(NAMESPACE + "twin_keyhole", "facing", facing));
+      t.addFixture(Fixture.at("twin_keyhole", new Pos(keyX, y + 1, keyZ)));
+    }
+  }
+
+  private static void claim(final Template t, final int x, final int y, final int z) {
+    final String cell = t.get(x, y, z);
+    if (!AIR.equals(cell)) {
+      throw new IllegalStateException(
+          t.path() + ": " + new Pos(x, y, z) + " already holds " + cell);
+    }
   }
 
   public static void bell(final Template t, final int x, final int y, final int z) {

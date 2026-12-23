@@ -1,0 +1,214 @@
+package com.grahambartley.heistcraft.gametest.vault;
+
+import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
+import com.grahambartley.heistcraft.gametest.TestWaits;
+import com.grahambartley.heistcraft.lock.LockMetal;
+import com.grahambartley.heistcraft.vault.VaultTypes;
+import com.grahambartley.heistcraft.vault.bag.BagBurden;
+import com.grahambartley.heistcraft.vault.bag.HeavyLoot;
+import com.grahambartley.heistcraft.vault.bag.LootBagEntity;
+import com.grahambartley.heistcraft.vault.bag.LootBags;
+import com.grahambartley.heistcraft.vault.loot.DepositBoxKind;
+import com.grahambartley.heistcraft.vault.loot.StolenStamp;
+import com.grahambartley.shared.menus.api.ItemStore;
+import java.util.List;
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.BundleContentsComponent;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.test.GameTest;
+import net.minecraft.test.TestContext;
+import net.minecraft.util.Hand;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
+
+public final class LootBagGameTest implements FabricGameTest {
+
+  private static final String TEMPLATE = VaultTestRig.TEMPLATE;
+  private static final String BATCH = "vault-loot-bag";
+  private static final int LIMIT = 120;
+  private static final int LANDS_WITHIN = 60;
+  private static final int BAG_SLOT = 8;
+  private static final BlockPos BOX = new BlockPos(6, 1, 7);
+  private static final BlockPos STAND = new BlockPos(5, 1, 7);
+  private static final double CLOSE = 1.0e-6;
+
+  private static VaultTestRig rig(final TestContext context) {
+    return VaultTestRig.build(context, VaultTypes.WAYSTATION, LockMetal.GOLD);
+  }
+
+  private static ConnectedTestPlayer survivor(final TestContext context, final BlockPos at) {
+    return ConnectedTestPlayer.join(context).inSurvival().standingAt(context, at);
+  }
+
+  private static ItemStack bagOf(final ItemStack... loot) {
+    final ItemStack bag = new ItemStack(LootBags.item());
+    bag.set(DataComponentTypes.BUNDLE_CONTENTS, new BundleContentsComponent(List.of(loot)));
+    return bag;
+  }
+
+  private static int held(final ItemStack bag, final Item item) {
+    return ItemStore.contents(bag).stream()
+        .filter(stack -> stack.isOf(item))
+        .mapToInt(ItemStack::getCount)
+        .sum();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void heavyLootLeavesABoxOnlyInABagWithRoom(final TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ConnectedTestPlayer joined = survivor(context, STAND);
+    final ServerPlayerEntity player = joined.player();
+    final var box = VaultLootSupport.place(context, BOX, DepositBoxKind.ORDINARY);
+    box.hold(
+        player.getUuid(), List.of(new ItemStack(Items.GOLD_BLOCK, 3), new ItemStack(Items.BREAD)));
+    VaultLootSupport.use(context, player, BOX);
+    VaultLootSupport.click(player, 0);
+    context.assertTrue(
+        VaultLootSupport.carried(player) == 0, "Gold blocks should not leave without a bag");
+    context.assertTrue(
+        joined.receivedMessageKeys().contains(HeavyLoot.NEEDS_BAG_KEY), "The player is told why");
+    VaultLootSupport.click(player, 1);
+    context.assertTrue(player.getInventory().count(Items.BREAD) == 1, "Light loot needs no bag");
+    final ItemStack bag = new ItemStack(LootBags.item());
+    player.getInventory().setStack(BAG_SLOT, bag);
+    VaultLootSupport.click(player, 0);
+    context.assertTrue(held(bag, Items.GOLD_BLOCK) == 2, "Two gold blocks weigh 72 of 100");
+    context.assertTrue(
+        box.share(player.getUuid()).orElseThrow().total() == 1, "The third stays in the box");
+    context.assertTrue(
+        player.getInventory().count(Items.GOLD_BLOCK) == 0, "No gold block is carried loose");
+    VaultLootSupport.click(player, 0);
+    context.assertTrue(
+        joined.receivedMessageKeys().contains(HeavyLoot.BAG_FULL_KEY), "The bag is too full");
+    player.closeHandledScreen();
+    rig.finish(player);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void droppedHeavyLootInAVaultIsPickedUpIntoABag(final TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerPlayerEntity player = survivor(context, STAND).player();
+    final ItemEntity drop = context.spawnItem(Items.GOLD_BLOCK, VaultTestRig.INSIDE);
+    drop.setPickupDelay(0);
+    drop.onPlayerCollision(player);
+    context.assertTrue(
+        drop.isAlive() && VaultLootSupport.carried(player) == 0,
+        "Without a bag the gold block stays on the floor");
+    final ItemStack bag = new ItemStack(LootBags.item());
+    player.getInventory().setStack(BAG_SLOT, bag);
+    drop.onPlayerCollision(player);
+    context.assertTrue(held(bag, Items.GOLD_BLOCK) == 1, "With a bag it goes straight in");
+    context.assertFalse(drop.isAlive(), "The drop is gone once picked up");
+    rig.finish(player);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aLoadedBagSlowsItsCarrierAndAFullOneStopsSprinting(final TestContext context) {
+    final ServerPlayerEntity player = survivor(context, STAND).player();
+    final double walking = player.getAttributeValue(EntityAttributes.GENERIC_MOVEMENT_SPEED);
+    carry(player, bagOf(new ItemStack(Items.GOLD_INGOT, 12)));
+    assertSpeed(context, player, walking);
+    carry(player, bagOf(new ItemStack(Items.GOLD_INGOT, 13)));
+    assertSpeed(context, player, walking * 0.90);
+    context.assertFalse(BagBurden.stopsSprinting(player), "Over 50 still sprints");
+    player.setSprinting(true);
+    carry(player, bagOf(new ItemStack(Items.GOLD_INGOT, 21)));
+    context.assertFalse(player.isSprinting(), "Over 80 stops a sprint");
+    assertSpeed(context, player, walking * 0.75);
+    player.setSprinting(true);
+    context.assertFalse(player.isSprinting(), "Over 80 starts no sprint");
+    carry(player, ItemStack.EMPTY);
+    assertSpeed(context, player, walking);
+    ConnectedTestPlayer.finish(context, player);
+  }
+
+  private static void carry(final ServerPlayerEntity player, final ItemStack bag) {
+    player.getInventory().setStack(BAG_SLOT, bag);
+    BagBurden.weigh(player);
+  }
+
+  private static void assertSpeed(
+      final TestContext context, final ServerPlayerEntity player, final double wanted) {
+    final double speed = player.getAttributeValue(EntityAttributes.GENERIC_MOVEMENT_SPEED);
+    context.assertTrue(
+        Math.abs(speed - wanted) < CLOSE, "Speed should be " + wanted + ", not " + speed);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aThrownBagLandsWithinEightBlocksWithEverythingInIt(final TestContext context) {
+    final ServerPlayerEntity thrower = survivor(context, new BlockPos(1, 1, 2)).player();
+    final ItemStack bag = bagOf(new ItemStack(Items.GOLD_BLOCK, 2), new ItemStack(Items.BREAD, 5));
+    final LootBagEntity thrown = thrownBy(context, thrower, bag);
+    final Vec3d from = thrown.getPos();
+    TestWaits.when(
+        context,
+        LANDS_WITHIN,
+        thrown::stuck,
+        "The bag should come to rest",
+        () -> {
+          context.assertTrue(
+              thrown.getPos().subtract(from).horizontalLength() <= LootBagEntity.RANGE,
+              "A bag flies 8 blocks at most");
+          TestWaits.when(
+              context,
+              LANDS_WITHIN,
+              () -> {
+                thrown.onPlayerCollision(thrower);
+                return !thrown.isAlive();
+              },
+              "The bag should be picked back up",
+              () -> {
+                final ItemStack back = LootBags.carriedBy(thrower).findFirst().orElseThrow();
+                context.assertTrue(
+                    held(back, Items.GOLD_BLOCK) == 2 && held(back, Items.BREAD) == 5,
+                    "Nothing should be lost in the throw");
+                ConnectedTestPlayer.finish(context, thrower);
+              });
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aCrewmateCatchesAThrownBagInTheAir(final TestContext context) {
+    final ServerPlayerEntity thrower = survivor(context, new BlockPos(4, 1, 1)).player();
+    final ServerPlayerEntity catcher = survivor(context, new BlockPos(4, 1, 3)).player();
+    final LootBagEntity thrown =
+        thrownBy(context, thrower, bagOf(new ItemStack(Items.GOLD_BLOCK, 2)));
+    thrown.onPlayerCollision(thrower);
+    context.assertTrue(thrown.isAlive(), "The bag leaves the thrower's hands");
+    thrown.onPlayerCollision(catcher);
+    context.assertFalse(thrown.isAlive(), "A crewmate takes the bag out of the air");
+    context.assertTrue(
+        held(LootBags.carriedBy(catcher).findFirst().orElseThrow(), Items.GOLD_BLOCK) == 2,
+        "The bag arrives with its loot");
+    ConnectedTestPlayer.leaveWithoutFinishing(context, thrower);
+    ConnectedTestPlayer.finish(context, catcher);
+  }
+
+  private static LootBagEntity thrownBy(
+      final TestContext context, final ServerPlayerEntity thrower, final ItemStack bag) {
+    thrower.setStackInHand(Hand.MAIN_HAND, bag);
+    bag.use(context.getWorld(), thrower, Hand.MAIN_HAND);
+    context.assertTrue(thrower.getMainHandStack().isEmpty(), "The bag should leave the hand");
+    return context
+        .getWorld()
+        .getEntitiesByClass(LootBagEntity.class, context.getTestBox().expand(1.0), Entity::isAlive)
+        .getFirst();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void stolenEmeraldsInABagStillCountAsStolen(final TestContext context) {
+    final ServerPlayerEntity player = survivor(context, STAND).player();
+    final ItemStack emeralds = new ItemStack(Items.EMERALD, 7);
+    StolenStamp.stamp(emeralds);
+    player.getInventory().setStack(BAG_SLOT, bagOf(emeralds));
+    context.assertTrue(StolenStamp.carriedBy(player) == 7, "A bag does not hide stolen emeralds");
+    ConnectedTestPlayer.finish(context, player);
+  }
+}

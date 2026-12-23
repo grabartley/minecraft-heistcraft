@@ -601,6 +601,135 @@
         "model": "heistcraft:block/deposit_box_lock_diamond",
         "y": 270
       }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "kind": "crew",
+        "open": "false"
+      },
+      "apply": {
+        "model": "heistcraft:block/deposit_box_crew"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "kind": "crew",
+        "open": "true"
+      },
+      "apply": {
+        "model": "heistcraft:block/deposit_box_crew_open"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "lock": "twin",
+        "open": "false"
+      },
+      "apply": {
+        "model": "heistcraft:block/deposit_box_lock_twin"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "kind": "crew",
+        "open": "false"
+      },
+      "apply": {
+        "model": "heistcraft:block/deposit_box_crew",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "kind": "crew",
+        "open": "true"
+      },
+      "apply": {
+        "model": "heistcraft:block/deposit_box_crew_open",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "lock": "twin",
+        "open": "false"
+      },
+      "apply": {
+        "model": "heistcraft:block/deposit_box_lock_twin",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "kind": "crew",
+        "open": "false"
+      },
+      "apply": {
+        "model": "heistcraft:block/deposit_box_crew",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "kind": "crew",
+        "open": "true"
+      },
+      "apply": {
+        "model": "heistcraft:block/deposit_box_crew_open",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "lock": "twin",
+        "open": "false"
+      },
+      "apply": {
+        "model": "heistcraft:block/deposit_box_lock_twin",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "kind": "crew",
+        "open": "false"
+      },
+      "apply": {
+        "model": "heistcraft:block/deposit_box_crew",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "kind": "crew",
+        "open": "true"
+      },
+      "apply": {
+        "model": "heistcraft:block/deposit_box_crew_open",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "lock": "twin",
+        "open": "false"
+      },
+      "apply": {
+        "model": "heistcraft:block/deposit_box_lock_twin",
+        "y": 270
+      }
     }
   ]
 }

@@ -34,6 +34,7 @@ final class VaultRoom {
     boxes(t);
     Furnishing.lockers(t, 2, 10, D - 2, W - 3, 13, D - 2, "north");
     BossHall.walls(t, W, H);
+    VaultFixtures.crewBox(t, 2, 9, 16, "east");
     BossHall.auditBenches(t);
     for (final int[] c : new int[][] {{4, 4}, {28, 4}, {4, 28}, {28, 28}}) {
       ChainRig.heavyChain(t, c[0], c[1], 9, H - 3);

@@ -105,6 +105,8 @@ Shared engineering standards across all the mods in this family live in [`../sta
 | [0102](0102-silent-weapons-are-silenced-at-the-entity.md) | Silent weapons are silenced at the entity |
 | [0103](0103-gadget-guns-launch-their-own-projectiles.md) | Gadget guns launch their own projectiles |
 | [0104](0104-the-gunsmiths-bench-is-one-shapeless-grid.md) | The Gunsmith's Bench is one shapeless grid |
+| [0105](0105-shares-and-re-arms-belong-to-the-run.md) | Crew shares and re-arms belong to the run |
+| [0106](0106-heavy-loot-is-a-rule-of-the-vault.md) | Heavy loot is a rule of the vault, not of the item |
 
 ## Writing A New Record
 

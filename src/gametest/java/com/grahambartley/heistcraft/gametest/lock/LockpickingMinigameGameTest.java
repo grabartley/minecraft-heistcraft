@@ -247,7 +247,7 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
               Lockpicks.wearOf(player.getStackInHand(Hand.MAIN_HAND)),
               "The next pick should be fresh");
           context.assertTrue(
-              MinigameTestSupport.attemptOf(player).isReloading(), "The next pick should load");
+              MinigameTestSupport.attemptOf(player).isPaused(), "The next pick should load");
           ConnectedTestPlayer.finish(context, player);
         });
   }
@@ -463,7 +463,8 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
                         player.getPos(),
                         KNOWN_LOCK,
                         LockItems.lockpick().rating(),
-                        Lockpicks.conditionOf(new ItemStack(LockItems.lockpick())))));
+                        Lockpicks.conditionOf(new ItemStack(LockItems.lockpick())),
+                        1)));
     context.runAtTick(
         SETTLED_TICK,
         () -> {

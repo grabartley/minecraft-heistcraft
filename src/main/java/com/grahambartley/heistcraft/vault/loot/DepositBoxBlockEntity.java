@@ -129,6 +129,16 @@ public final class DepositBoxBlockEntity extends BlockEntity implements PickTarg
     markDirty();
   }
 
+  public boolean isRolled() {
+    return !shares.isEmpty();
+  }
+
+  public void empty() {
+    shares.clear();
+    takenBy.clear();
+    markDirty();
+  }
+
   public Map<UUID, List<ItemStack>> leftovers() {
     final Map<UUID, List<ItemStack>> left = new HashMap<>();
     for (final Map.Entry<UUID, BoxShare> share : shares.entrySet()) {

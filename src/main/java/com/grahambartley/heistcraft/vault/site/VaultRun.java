@@ -2,7 +2,9 @@ package com.grahambartley.heistcraft.vault.site;
 
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -29,13 +31,14 @@ public record VaultRun(
     Map<UUID, Integer> boxesLooted,
     Map<UUID, Long> heldUntil,
     Set<BlockPos> cutBells,
-    Set<UUID> cleanRuns) {
+    Set<UUID> cleanRuns,
+    Map<UUID, Integer> wardSeconds) {
 
   public static final long NO_FAILSAFE = -1L;
   public static final long NEVER_ROBBED = -1L;
 
-  public static final Codec<VaultRun> CODEC =
-      RecordCodecBuilder.create(
+  private static final MapCodec<VaultRun> SETTLED_CODEC =
+      RecordCodecBuilder.mapCodec(
           instance ->
               instance
                   .group(
@@ -107,7 +110,19 @@ public record VaultRun(
                               boxes,
                               held,
                               Set.copyOf(bells),
-                              Set.copyOf(clean))));
+                              Set.copyOf(clean),
+                              Map.of())));
+
+  public static final Codec<VaultRun> CODEC =
+      RecordCodecBuilder.create(
+          instance ->
+              instance
+                  .group(
+                      SETTLED_CODEC.forGetter(run -> run),
+                      Codec.unboundedMap(Uuids.CODEC, Codec.INT)
+                          .optionalFieldOf("ward_seconds", Map.of())
+                          .forGetter(VaultRun::wardSeconds))
+                  .apply(instance, VaultRun::withWardSeconds));
 
   public static VaultRun quiet() {
     return new VaultRun(
@@ -126,7 +141,8 @@ public record VaultRun(
         Map.of(),
         Map.of(),
         Set.of(),
-        Set.of());
+        Set.of(),
+        Map.of());
   }
 
   public boolean failsafeRunning() {
@@ -210,11 +226,30 @@ public record VaultRun(
     return edited(edit -> edit.cleanRuns = added(cleanRuns, player));
   }
 
+  public VaultRun withWardSecond(final Collection<UUID> warded) {
+    return edited(
+        edit -> {
+          for (final UUID player : warded) {
+            edit.wardSeconds = counted(edit.wardSeconds, player);
+          }
+        });
+  }
+
+  private VaultRun withWardSeconds(final Map<UUID, Integer> seconds) {
+    return edited(edit -> edit.wardSeconds = seconds);
+  }
+
+  public int wardSecondsOf(final UUID player) {
+    return wardSeconds.getOrDefault(player, 0);
+  }
+
   public VaultRun rearmed() {
     return edited(
         edit -> {
           edit.lastRobbedDay = NEVER_ROBBED;
           edit.garrisoned = false;
+          edit.sharesTaken = Set.of();
+          edit.wardSeconds = Map.of();
           edit.boxesLooted = Map.of();
           edit.cutBells = Set.of();
           edit.cleanRuns = Set.of();

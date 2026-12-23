@@ -50,10 +50,14 @@ public final class VaultOccupants {
   static boolean track(final ServerWorld world, final VaultSite site) {
     final Set<UUID> inside = new HashSet<>();
     final DimensionKey occupied = DimensionKey.of(world, site);
+    final Set<UUID> warded = new HashSet<>();
     final Set<UUID> before = OCCUPANTS.getOrDefault(occupied, Set.of());
     for (final ServerPlayerEntity player : world.getPlayers()) {
       if (site.contains(player.getBlockPos()) && !VaultWards.isExempt(player)) {
         inside.add(player.getUuid());
+        if (site.warded(player.getBlockPos())) {
+          warded.add(player.getUuid());
+        }
         if (!before.contains(player.getUuid())) {
           VaultSites.of(world).updateRun(site.key(), run -> run.withoutHold(player.getUuid()));
           VaultEvents.ENTERED.invoker().onPlayerAtSite(world, site, player);
@@ -67,6 +71,9 @@ public final class VaultOccupants {
       }
     }
     OCCUPANTS.put(occupied, inside);
+    if (!warded.isEmpty()) {
+      VaultSites.of(world).updateRun(site.key(), run -> run.withWardSecond(warded));
+    }
     return !inside.isEmpty();
   }
 

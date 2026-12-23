@@ -10,6 +10,7 @@ import com.grahambartley.heistcraft.sound.SoundPlayer;
 import com.grahambartley.heistcraft.stealth.StealthTargets;
 import com.grahambartley.heistcraft.stun.Pins;
 import com.grahambartley.heistcraft.thrown.RecoverablePropEntity;
+import com.grahambartley.heistcraft.thrown.Reelable;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
@@ -132,7 +133,7 @@ public class HarpoonEntity extends RecoverablePropEntity implements Snare {
 
   @Override
   protected boolean canHit(final Entity entity) {
-    return !spent() && entity instanceof ItemEntity && entity.isAlive() || super.canHit(entity);
+    return !spent() && isLoot(entity) && entity.isAlive() || super.canHit(entity);
   }
 
   @Override
@@ -187,14 +188,21 @@ public class HarpoonEntity extends RecoverablePropEntity implements Snare {
     startReel(target, shooter);
   }
 
+  private static boolean isLoot(final Entity entity) {
+    return entity instanceof ItemEntity || entity instanceof Reelable;
+  }
+
   private void startReel(final Entity load, final Entity shooter) {
+    if (load instanceof Reelable stuck) {
+      stuck.pullFree();
+    }
     getDataTracker().set(REELING, true);
     reel = new HarpoonReel(load, shooter);
     sound(GadgetSoundEvents.HARPOON_HOOK);
   }
 
   private boolean catches(final ServerWorld world, final Entity struck) {
-    if (struck instanceof ItemEntity) {
+    if (isLoot(struck)) {
       return true;
     }
     if (!StealthTargets.creature(struck) || !HarpoonReel.pulls(struck.getWidth())) {

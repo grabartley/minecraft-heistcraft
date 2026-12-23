@@ -6,6 +6,7 @@ import com.grahambartley.heistcraft.config.AlarmConfig;
 import com.grahambartley.heistcraft.config.AutomaticDoorConfig;
 import com.grahambartley.heistcraft.config.BuiltInLockConfig;
 import com.grahambartley.heistcraft.config.CamouflageConfig;
+import com.grahambartley.heistcraft.config.CrewShares;
 import com.grahambartley.heistcraft.config.DoorbellConfig;
 import com.grahambartley.heistcraft.config.FenceConfig;
 import com.grahambartley.heistcraft.config.GateLeverConfig;
@@ -200,6 +201,7 @@ public record SyncServerConfigPayload(HeistCraftConfig config) implements Custom
             buf.writeVarInt(heists.markSeconds());
             buf.writeBoolean(heists.interiorRerollEnabled());
             buf.writeVarInt(heists.planBonus());
+            heists.crewShares().percents().forEach(buf::writeVarInt);
           },
           buf ->
               new HeistConfig(
@@ -209,7 +211,9 @@ public record SyncServerConfigPayload(HeistCraftConfig config) implements Custom
                   buf.readBoolean(),
                   buf.readVarInt(),
                   buf.readBoolean(),
-                  buf.readVarInt()));
+                  buf.readVarInt(),
+                  new CrewShares(
+                      CrewShares.listedSizes().stream().map(size -> buf.readVarInt()).toList())));
 
   private static final PacketCodec<PacketByteBuf, GunConfig> GUNS =
       PacketCodec.tuple(

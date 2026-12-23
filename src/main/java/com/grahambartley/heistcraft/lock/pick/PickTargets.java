@@ -7,6 +7,7 @@ import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
 
 public final class PickTargets {
 
@@ -16,6 +17,10 @@ public final class PickTargets {
     return world.getBlockEntity(anchor) instanceof PickTarget target
         ? target.asLock()
         : DoorLocks.store(world).get(anchor);
+  }
+
+  static int picksNeeded(final World world, final BlockPos anchor) {
+    return world.getBlockEntity(anchor) instanceof PickTarget target ? target.picksNeeded() : 1;
   }
 
   static Optional<DoorLock> stillPickable(

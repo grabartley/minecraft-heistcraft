@@ -43,7 +43,9 @@ public final class GetawayReward {
       return;
     }
     sites.updateRun(site.key(), current -> current.withoutGetaway(id));
-    final List<ItemStack> haul = GetawayLootRoll.roll(world, player, run.cleanRuns().contains(id));
+    final List<ItemStack> haul =
+        GetawayLootRoll.roll(
+            world, player, run.cleanRuns().contains(id), CrewTake.of(run, player).percent());
     final int emeralds = StolenStamp.emeraldsIn(haul);
     haul.forEach(stack -> player.getInventory().offerOrDrop(stack));
     if (emeralds > 0) {

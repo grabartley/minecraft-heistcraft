@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.grahambartley.heistcraft.lock.LockMetal;
+import java.util.List;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -70,7 +71,15 @@ class ConfigJsonSectionsTest {
         Arguments.of(
             ConfigJsonSections.HEISTS,
             HeistCraftConfig.DEFAULT.withHeists(
-                new HeistConfig(7, 250, 150, false, 45, false, 25))),
+                new HeistConfig(
+                    7,
+                    250,
+                    150,
+                    false,
+                    45,
+                    false,
+                    25,
+                    new CrewShares(List.of(90, 80, 70, 60, 20))))),
         Arguments.of(
             ConfigJsonSections.GUNS,
             HeistCraftConfig.DEFAULT.withGuns(new GunConfig(250, false, true))),

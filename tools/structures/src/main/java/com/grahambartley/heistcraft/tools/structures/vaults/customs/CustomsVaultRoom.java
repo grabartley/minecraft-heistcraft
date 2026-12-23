@@ -53,6 +53,7 @@ final class CustomsVaultRoom {
     t.fill(20, 2, 9, 20, 4, 11, "iron_bars");
     t.fill(21, 1, 6, 23, 1, 10, "waxed_oxidized_cut_copper");
     VaultFixtures.box(t, 23, 2, 8, "west", "top");
+    VaultFixtures.crewBox(t, 23, 2, 12, "west");
     for (final int[] lantern : new int[][] {{3, 3}, {3, 13}, {12, 8}, {22, 3}, {22, 13}}) {
       t.set(lantern[0], H - 2, lantern[1], of("soul_lantern", "hanging", "true"));
     }

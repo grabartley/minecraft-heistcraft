@@ -20,6 +20,7 @@ final class WayOutRule {
     final List<int[]> getsOut = new ArrayList<>();
     final List<AuditFixture> boxes = new ArrayList<>(site.fixtures(VaultFixture.DEPOSIT_BOX));
     boxes.addAll(site.fixtures(VaultFixture.LOCKER));
+    boxes.addAll(site.fixtures(VaultFixture.CREW_BOX));
     for (final AuditFixture box : boxes) {
       final List<int[]> stands = standsBeside(alarm, walker, box);
       if (stands.stream().anyMatch(stand -> knownWayOut(walker, getsOut, stand))) {

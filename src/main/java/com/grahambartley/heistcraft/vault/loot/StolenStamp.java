@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.vault.loot;
 
+import com.grahambartley.shared.menus.api.ItemStore;
 import java.util.Collection;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
@@ -37,10 +38,15 @@ public final class StolenStamp {
     int stolen = 0;
     for (int slot = 0; slot < inventory.size(); slot++) {
       final ItemStack stack = inventory.getStack(slot);
-      if (isStolen(stack)) {
-        stolen += stack.getCount();
+      stolen += stolenIn(stack);
+      for (final ItemStack held : ItemStore.contents(stack)) {
+        stolen += stolenIn(held);
       }
     }
     return stolen;
+  }
+
+  private static int stolenIn(final ItemStack stack) {
+    return isStolen(stack) ? stack.getCount() : 0;
   }
 }

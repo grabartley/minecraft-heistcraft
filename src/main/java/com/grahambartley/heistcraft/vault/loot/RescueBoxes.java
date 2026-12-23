@@ -21,6 +21,13 @@ public final class RescueBoxes {
             box -> box.deposit(owner, stack), () -> leaveAtEntrance(world, site, owner, stack));
   }
 
+  public static void depositLeftovers(
+      final ServerWorld world, final VaultSite site, final DepositBoxBlockEntity box) {
+    box.leftovers()
+        .forEach(
+            (owner, stacks) -> stacks.forEach(stack -> deposit(world, site, owner, stack.copy())));
+  }
+
   private static Optional<DepositBoxBlockEntity> nearestToEntrance(
       final ServerWorld world, final VaultSite site) {
     return site.fixtures(VaultFixture.RESCUE_BOX).stream()

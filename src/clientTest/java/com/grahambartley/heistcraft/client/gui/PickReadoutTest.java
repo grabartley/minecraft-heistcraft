@@ -17,7 +17,8 @@ class PickReadoutTest {
     "NONE,true,heistcraft.screen.lockpicking.stuck",
     "UNLOCKED,false,heistcraft.screen.lockpicking.unlocked",
     "SNAPPED,true,heistcraft.screen.lockpicking.snapped",
-    "RELOADING,false,heistcraft.screen.lockpicking.reloading"
+    "RELOADING,false,heistcraft.screen.lockpicking.reloading",
+    "HALF_DONE,false,heistcraft.screen.lockpicking.half_done"
   })
   @DisplayName("the label says what the player should do or how it ended")
   void labelsTheMoment(final PickFinish finish, final boolean stuck, final String key) {
@@ -29,6 +30,8 @@ class PickReadoutTest {
   void badgesTheFinish() {
     assertEquals(
         LockpickingSheet.OPENED, PickReadout.finishBadge(PickFinish.UNLOCKED).orElseThrow());
+    assertEquals(
+        LockpickingSheet.OPENED, PickReadout.finishBadge(PickFinish.HALF_DONE).orElseThrow());
     assertEquals(
         LockpickingSheet.FAILED, PickReadout.finishBadge(PickFinish.SNAPPED).orElseThrow());
     assertTrue(PickReadout.finishBadge(PickFinish.NONE).isEmpty());

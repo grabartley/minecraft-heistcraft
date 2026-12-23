@@ -32,7 +32,8 @@ class VaultItemHintsTest {
         "cosh",
         "throwing_knife",
         "fibre_wire",
-        "tranquilliser_pistol"
+        "tranquilliser_pistol",
+        "loot_bag"
       })
   @DisplayName("every heist item carries a hint with English text")
   void everyHeistItemHasAHint(final String path) {

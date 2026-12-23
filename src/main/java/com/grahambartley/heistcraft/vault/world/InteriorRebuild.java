@@ -218,10 +218,7 @@ public final class InteriorRebuild {
                 DoorLocks.store(world).detach(door.origin());
               });
       if (world.getBlockEntity(pos) instanceof DepositBoxBlockEntity box) {
-        box.leftovers()
-            .forEach(
-                (owner, stacks) ->
-                    stacks.forEach(stack -> RescueBoxes.deposit(world, site, owner, stack.copy())));
+        RescueBoxes.depositLeftovers(world, site, box);
         world.removeBlockEntity(pos);
       } else if (world.getBlockEntity(pos) instanceof Inventory inventory
           && !(inventory instanceof LootableContainerBlockEntity lootable

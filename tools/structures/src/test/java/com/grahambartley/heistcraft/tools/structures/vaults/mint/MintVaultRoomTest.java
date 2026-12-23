@@ -7,6 +7,8 @@ import com.grahambartley.heistcraft.tools.structures.template.Fixture;
 import com.grahambartley.heistcraft.tools.structures.template.Template;
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class MintVaultRoomTest {
 
@@ -29,5 +31,14 @@ class MintVaultRoomTest {
   @Test
   void fillsEmptyWallSpaceWithLockers() {
     assertTrue(MintVaultRoom.build("a").get(2, 4, 1).startsWith("minecraft:iron_trapdoor["));
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"a", "b"})
+  void holdsOneCrewBoxAndItsTwoKeyholes(final String variant) {
+    final List<String> kinds =
+        MintVaultRoom.build(variant).fixtures().stream().map(Fixture::kind).toList();
+    assertEquals(1, kinds.stream().filter("crew_box"::equals).count());
+    assertEquals(2, kinds.stream().filter("twin_keyhole"::equals).count());
   }
 }

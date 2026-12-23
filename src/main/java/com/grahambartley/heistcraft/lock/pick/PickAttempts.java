@@ -66,7 +66,7 @@ public final class PickAttempts {
             player.getWorld().getRegistryKey(),
             anchor,
             player.getPos(),
-            durations.ticksFor(tier.get())));
+            durations.ticksFor(tier.get()) * PickTargets.picksNeeded(player.getWorld(), anchor)));
     return true;
   }
 

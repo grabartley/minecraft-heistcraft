@@ -11,6 +11,7 @@ public final class PickReadout {
   public static final String UNLOCKED_KEY = "heistcraft.screen.lockpicking.unlocked";
   public static final String SNAPPED_KEY = "heistcraft.screen.lockpicking.snapped";
   public static final String RELOADING_KEY = "heistcraft.screen.lockpicking.reloading";
+  public static final String HALF_DONE_KEY = "heistcraft.screen.lockpicking.half_done";
   public static final String PICKS_KEY = "heistcraft.screen.lockpicking.picks";
   public static final String LAST_PICK_KEY = "heistcraft.screen.lockpicking.last_pick";
   public static final int PICKS_COLOUR = 0x404040;
@@ -23,6 +24,7 @@ public final class PickReadout {
       case UNLOCKED -> UNLOCKED_KEY;
       case SNAPPED -> SNAPPED_KEY;
       case RELOADING -> RELOADING_KEY;
+      case HALF_DONE -> HALF_DONE_KEY;
       case NONE -> stuck ? STUCK_KEY : AIM_KEY;
     };
   }
@@ -37,7 +39,7 @@ public final class PickReadout {
 
   public static Optional<LockpickingSheet> finishBadge(final PickFinish finish) {
     return switch (finish) {
-      case UNLOCKED -> Optional.of(LockpickingSheet.OPENED);
+      case UNLOCKED, HALF_DONE -> Optional.of(LockpickingSheet.OPENED);
       case SNAPPED, RELOADING -> Optional.of(LockpickingSheet.FAILED);
       case NONE -> Optional.empty();
     };

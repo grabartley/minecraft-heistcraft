@@ -113,7 +113,8 @@ public final class MinigameTestSupport {
                 attempt.origin(),
                 lock,
                 attempt.rating(),
-                attempt.condition()));
+                attempt.condition(),
+                attempt.picksLeft()));
   }
 
   public static void steer(final ServerPlayerEntity player, final PickControl control) {

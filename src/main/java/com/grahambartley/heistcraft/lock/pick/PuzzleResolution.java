@@ -20,10 +20,10 @@ public final class PuzzleResolution {
       final ServerPlayerEntity player,
       final PuzzleAttempt attempt,
       final DoorLock lock) {
-    if (attempt.isReloading()) {
-      final PuzzleAttempt ticked = attempt.reloadTicked();
+    if (attempt.isPaused()) {
+      final PuzzleAttempt ticked = attempt.pauseTicked();
       PuzzleAttempts.shared().replace(player.getUuid(), ticked);
-      return new PuzzleStep(ticked, ticked.isReloading() ? PickFinish.RELOADING : PickFinish.NONE);
+      return new PuzzleStep(ticked, ticked.pause().reason());
     }
     final PuzzleAttempt worked = attempt.worked();
     if (worked.heldAngle() != attempt.heldAngle()) {
@@ -47,7 +47,7 @@ public final class PuzzleResolution {
       final ServerPlayerEntity player,
       final PuzzleAttempt attempt,
       final PickEnding ending) {
-    final boolean letGo = ending == PickEnding.ABANDONED && !attempt.isReloading();
+    final boolean letGo = ending == PickEnding.ABANDONED && !attempt.isPaused();
     final boolean broke =
         letGo && Lockpicks.chip(player, PickWear.LETTING_GO + attempt.leftoverWear());
     LockFeedback.give(
@@ -72,6 +72,14 @@ public final class PuzzleResolution {
       final ServerPlayerEntity player,
       final PuzzleAttempt attempt,
       final DoorLock lock) {
+    if (attempt.hasPicksLeft()) {
+      final PuzzleAttempt next =
+          attempt.pickedOnce(
+              PickPuzzles.generate(attempt.puzzle().difficulty(), player.getRandom()));
+      LockFeedback.halfPicked(world, attempt.anchor());
+      PuzzleAttempts.shared().replace(player.getUuid(), next);
+      return new PuzzleStep(next, next.pause().reason());
+    }
     PuzzleAttempts.shared().close(player.getUuid());
     LockFeedback.give(world, attempt.anchor(), player, LockOutcome.PICKED);
     PickTargets.sprung(world, attempt.anchor(), lock);

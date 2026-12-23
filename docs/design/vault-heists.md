@@ -311,7 +311,7 @@ A run, for Bank Job, lasts from entering a structure until leaving it or until i
 
 ### Rewards
 
-Each player gets their own share once per run, so friends never fight over a box. A structure that re-arms starts a new run, and every player can rob it again (PRD SHARE-7).
+Each player gets their own share once per run, so friends never fight over a box. The bigger the crew, the smaller each share: `crewShareScale` sets it, and a crew of four takes twice what one player takes. A structure that re-arms starts a new run, and every player can rob it again (PRD SHARE-7).
 
 **Gold.** Iron, gold, emeralds, lock sets.
 
@@ -407,9 +407,21 @@ A deposit box has no inventory of its own. It keeps one list of items for each p
 
 **Which table a box rolls.** Each box rolls `heistcraft:chests/vault_<metal>`. In a structure with one metal, that is the metal. In the Bank, a box takes the metal of the sealed door on its own level: the door with the smallest height difference, and then the nearest across the floor. If no door has been adopted yet, it falls back to the structure's softest metal, so it never overpays. The top box also rolls the vault's prize table, `heistcraft:gameplay/vault_prize/<vault>`, once a run. A box's roll mixes in the site, the run, the box and the player, so each player and each run gets a fresh roll.
 
-**What the tables can see.** A box passes its position, the opening player, and their luck, as a chest does. Pools that only top prize or bonus boxes pay check the box's `kind` with a normal `location_check`. `vaultLootScale` lives in this mod's `heistcraft:vault_rolls` number provider, so it changes the rolls of this mod's pools and leaves pools other mods add alone. It never goes below one roll. Seals and Deeds are table entries too, behind the `heistcraft:seal_due` and `heistcraft:deed_roll` conditions, so a data pack can move them.
+**What the tables can see.** A box passes its position, the opening player, and their luck, as a chest does, and also the player's crew share as `heistcraft:crew_share`. Pools that only top prize or bonus boxes pay check the box's `kind` with a normal `location_check`. `vaultLootScale` lives in this mod's `heistcraft:vault_rolls` number provider, so it changes the rolls of this mod's pools and leaves pools other mods add alone. It never goes below one roll. The crew share acts on the same provider, after that scale, and a fractional roll becomes the chance of one more, so a small share can skip a pool. The `heistcraft:crew_share` number provider scales any number the same way, and the getaway table uses it. Seals and Deeds are table entries too, behind the `heistcraft:seal_due` and `heistcraft:deed_roll` conditions, so a data pack can move them.
 
 **Footlockers.** Each barracks holds two Barracks Footlockers, a deposit box kind of its own. One stays shut until the site reaches Alarm, then rolls `heistcraft:gameplay/vault_locker` for each player like any other box: modest coin, arrows, food and the odd uniform. Taking from one counts as a box taken. Shutters close some barracks at Alarm, so those keep their footlockers in the hall outside the door, where the way out stays open. Footlockers are their own fixture, so they never count toward a vault's deposit boxes.
+
+**Crew boxes.** Every vault holds one crew box, a kind and a fixture of its own. It stands between two keyholes, 6 blocks apart and one block higher. Two different players must turn them within 20 ticks of each other, or a turned keyhole springs back. One player can pick either keyhole instead, as a diamond lock that takes two picks in a row. The first opening rolls `heistcraft:gameplay/vault_crew` at full share for the opener and each crewmate in the ward. With locks or lockpicking off, the box is simply open. A crew box in a data pack's room needs its two keyholes at those spots, and the structure audit checks that each can be reached.
+
+**When a vault re-arms.** Every deposit box, footlocker and crew box is emptied and rolls its lock again, and the keyholes turn back. What a player left behind in a box they had started on goes to their rescue box. See [ADR 0105](../adr/0105-shares-and-re-arms-belong-to-the-run.md).
+
+## Loot bags
+
+A loot bag holds up to 100 weight. Weights are a data pack registry, `heistcraft:loot_weight`, where each file lists `items`, an id or a tag, and a `weight` from 1 to 100. The heaviest listing wins. An item with no listing weighs 64 divided by its stack size, from 1 to 8. The tags `heistcraft:relics` and `heistcraft:top_prizes` hold the prizes that weigh 25.
+
+Anything that weighs 10 or more is heavy. In a vault that is still active, clicking it in a box or walking over it puts it straight into a carried bag with room, and it stays where it is without one. Emptying a bag there keeps heavy loot in. Outside a vault nothing is restricted, so a gold farm is not affected. While you carry a loot bag, heavy items show their weight.
+
+A bag over 50 weight slows you by 10%. Over 80 it slows you by 25% and stops you sprinting. Bags add up. Use throws the bag up to 8 blocks: a crewmate catches it by touching it, it falls off walls, and it lies on the ground for 5 minutes. A harpoon gun reels it in. Stolen emeralds in a bag still count as stolen. See [ADR 0106](../adr/0106-heavy-loot-is-a-rule-of-the-vault.md).
 
 **Too much loot.** A screen holds 54 stacks. If a table returns more, the rest wait, and move into the screen as slots free up. Nothing is capped or dropped.
 

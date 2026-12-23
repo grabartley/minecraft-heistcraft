@@ -21,6 +21,7 @@ import com.grahambartley.heistcraft.client.lock.ClientDoorLocks;
 import com.grahambartley.heistcraft.client.lock.ClientLockUse;
 import com.grahambartley.heistcraft.client.lock.ClientPicking;
 import com.grahambartley.heistcraft.client.lock.DoorLockRenderer;
+import com.grahambartley.heistcraft.client.lock.LootWeightTooltip;
 import com.grahambartley.heistcraft.client.lock.StolenTooltip;
 import com.grahambartley.heistcraft.client.lock.VaultHintTooltip;
 import com.grahambartley.heistcraft.client.plan.MarkedGuards;
@@ -96,6 +97,7 @@ public class HeistCraftClient implements ClientModInitializer {
     VaultRenderLayers.register();
     StolenTooltip.register();
     VaultHintTooltip.register();
+    LootWeightTooltip.register();
     DyedDoorTints.register(ModDoors.doors());
     CamouflageModels.register(ModDoors.doors());
     CamouflageTints.register(ModDoors.doors(), camouflage);

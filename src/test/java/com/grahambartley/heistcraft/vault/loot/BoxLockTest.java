@@ -30,6 +30,7 @@ class BoxLockTest {
   @DisplayName("only a real lock has a metal to pick")
   void onlyARealLockHasAMetal() {
     assertEquals(Optional.empty(), BoxLock.NONE.metal());
+    assertEquals(Optional.empty(), BoxLock.TWIN.metal());
     assertEquals(Optional.of(LockMetal.IRON), BoxLock.IRON.metal());
   }
 

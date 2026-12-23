@@ -10,7 +10,8 @@ public enum BoxLock implements StringIdentifiable {
   GOLD(LockMetal.GOLD),
   COPPER(LockMetal.COPPER),
   IRON(LockMetal.IRON),
-  DIAMOND(LockMetal.DIAMOND);
+  DIAMOND(LockMetal.DIAMOND),
+  TWIN(null);
 
   private final LockMetal metal;
 

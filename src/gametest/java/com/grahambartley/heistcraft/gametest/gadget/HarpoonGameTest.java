@@ -16,6 +16,8 @@ import com.grahambartley.heistcraft.gunsmith.Firearm;
 import com.grahambartley.heistcraft.gunsmith.Gunsmithing;
 import com.grahambartley.heistcraft.gunsmith.Round;
 import com.grahambartley.heistcraft.stun.Stuns;
+import com.grahambartley.heistcraft.vault.bag.LootBagEntity;
+import com.grahambartley.heistcraft.vault.bag.LootBags;
 import java.util.List;
 import java.util.function.Consumer;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
@@ -23,6 +25,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -95,6 +98,36 @@ public final class HarpoonGameTest implements FabricGameTest {
           Stuns.knockOut(cow, Stuns.SUBDUED_TICKS);
           cow.setAiDisabled(false);
         });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 80)
+  public void aHarpoonReelsALootBagToTheShooter(final TestContext context) {
+    final ServerPlayerEntity shooter = survivor(context);
+    final LootBagEntity bag = context.spawnEntity(LootBags.entity(), ACROSS_THE_PAD);
+    bag.setItem(new ItemStack(LootBags.item()));
+    TestWaits.when(
+        context,
+        10,
+        bag::stuck,
+        "The bag should be lying on the floor",
+        () ->
+            fireAt(
+                context,
+                shooter,
+                Firearm.HARPOON_GUN,
+                bag,
+                () ->
+                    TestWaits.when(
+                        context,
+                        FLIGHT + 20,
+                        () -> bag.distanceTo(shooter) <= 2.0,
+                        "The bag should be pulled in",
+                        () -> {
+                          bag.onPlayerCollision(shooter);
+                          context.assertTrue(
+                              LootBags.carriedBy(shooter).count() == 1, "One bag is in hand");
+                          ConnectedTestPlayer.finish(context, shooter);
+                        })));
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 80)

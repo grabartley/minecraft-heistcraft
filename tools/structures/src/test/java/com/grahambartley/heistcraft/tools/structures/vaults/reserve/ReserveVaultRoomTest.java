@@ -8,6 +8,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class ReserveVaultRoomTest {
 
@@ -37,5 +38,14 @@ class ReserveVaultRoomTest {
   @CsvSource({"a, minecraft:polished_deepslate", "b, minecraft:deepslate_bricks"})
   void pillarsChangeWithTheVariant(final String variant, final String pillar) {
     assertEquals(pillar, ReserveVaultRoom.build(variant).get(6, 5, 6));
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"a", "b"})
+  void holdsOneCrewBoxAndItsTwoKeyholes(final String variant) {
+    final List<String> kinds =
+        ReserveVaultRoom.build(variant).fixtures().stream().map(Fixture::kind).toList();
+    assertEquals(1, kinds.stream().filter("crew_box"::equals).count());
+    assertEquals(2, kinds.stream().filter("twin_keyhole"::equals).count());
   }
 }

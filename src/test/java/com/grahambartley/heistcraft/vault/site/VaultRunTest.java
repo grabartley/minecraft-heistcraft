@@ -73,19 +73,21 @@ class VaultRunTest {
   }
 
   @Test
-  @DisplayName("re-arming keeps shares and heat, and clears what a run used up")
+  @DisplayName("re-arming keeps heat and clears everything the last run counted, shares included")
   void rearmed() {
     final VaultRun rearmed =
         VaultRun.quiet()
             .withHeat(30, HeatBand.STIRRING)
             .withShare(PLAYER)
+            .withWardSecond(Set.of(PLAYER))
             .withBoxLooted(PLAYER)
             .withCutBell(BELL)
             .withCleanRun(PLAYER)
             .withGarrisoned(true)
             .withLastRobbedDay(4L)
             .rearmed();
-    assertEquals(Set.of(PLAYER), rearmed.sharesTaken());
+    assertTrue(rearmed.sharesTaken().isEmpty());
+    assertEquals(0, rearmed.wardSecondsOf(PLAYER));
     assertEquals(30, rearmed.heat());
     assertEquals(0, rearmed.boxesLootedBy(PLAYER));
     assertTrue(rearmed.cutBells().isEmpty());
@@ -107,6 +109,7 @@ class VaultRunTest {
             .withHeldUntil(PLAYER, 77L)
             .withCutBell(BELL)
             .withCleanRun(PLAYER)
+            .withWardSecond(Set.of(PLAYER))
             .asRetired();
     final JsonElement saved = VaultRun.CODEC.encodeStart(JsonOps.INSTANCE, run).getOrThrow();
     assertEquals(run, VaultRun.CODEC.parse(JsonOps.INSTANCE, saved).getOrThrow());
@@ -119,5 +122,25 @@ class VaultRunTest {
     assertEquals(120L, delayed.failsafeAtTick());
     assertEquals(3, delayed.failsafeStage());
     assertEquals(7L, delayed.failsafeProgress());
+  }
+
+  @Test
+  @DisplayName("ward time is counted a second at a time for each player inside")
+  void wardSeconds() {
+    final UUID other = UUID.randomUUID();
+    final VaultRun run =
+        VaultRun.quiet().withWardSecond(Set.of(PLAYER, other)).withWardSecond(Set.of(PLAYER));
+    assertEquals(2, run.wardSecondsOf(PLAYER));
+    assertEquals(1, run.wardSecondsOf(other));
+    assertEquals(0, run.wardSecondsOf(UUID.randomUUID()));
+  }
+
+  @Test
+  @DisplayName("a run saved before ward time was counted still loads")
+  void loadsWithoutWardTime() {
+    final JsonElement saved =
+        VaultRun.CODEC.encodeStart(JsonOps.INSTANCE, VaultRun.quiet()).getOrThrow();
+    saved.getAsJsonObject().remove("ward_seconds");
+    assertEquals(VaultRun.quiet(), VaultRun.CODEC.parse(JsonOps.INSTANCE, saved).getOrThrow());
   }
 }

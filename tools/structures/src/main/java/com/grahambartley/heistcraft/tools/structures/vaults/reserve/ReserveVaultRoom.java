@@ -86,6 +86,7 @@ final class ReserveVaultRoom {
     t.fill(20, 3, 8, 20, 5, 10, "iron_bars");
     t.fill(20, 3, 12, 20, 5, 14, "iron_bars");
     VaultFixtures.box(t, 20, 3, 11, "west", "top");
+    VaultFixtures.crewBox(t, 9, 3, 15, "north");
   }
 
   private static void lights(final Template t) {

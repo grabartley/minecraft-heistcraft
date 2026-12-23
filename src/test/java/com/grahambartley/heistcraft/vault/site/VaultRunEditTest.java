@@ -17,6 +17,7 @@ class VaultRunEditTest {
   private static final UUID BOX = new UUID(0L, 3L);
   private static final UUID HELD = new UUID(0L, 4L);
   private static final UUID CLEAN = new UUID(0L, 5L);
+  private static final UUID WARDED = new UUID(0L, 6L);
   private static final BlockPos BELL = new BlockPos(1, 2, 3);
 
   private static VaultRun distinctRun() {
@@ -36,7 +37,8 @@ class VaultRunEditTest {
         Map.of(BOX, 8),
         Map.of(HELD, 9L),
         Set.of(BELL),
-        Set.of(CLEAN));
+        Set.of(CLEAN),
+        Map.of(WARDED, 10));
   }
 
   @Test
@@ -60,6 +62,7 @@ class VaultRunEditTest {
     assertEquals(Map.of(HELD, 9L), run.heldUntil());
     assertEquals(Set.of(BELL), run.cutBells());
     assertEquals(Set.of(CLEAN), run.cleanRuns());
+    assertEquals(Map.of(WARDED, 10), run.wardSeconds());
   }
 
   @Test

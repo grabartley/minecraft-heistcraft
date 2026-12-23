@@ -20,11 +20,17 @@ public final class SpeedModifiers {
   }
 
   public static void mark(final LivingEntity entity, final Identifier modifier) {
+    scale(entity, modifier, 0.0);
+  }
+
+  public static void scale(
+      final LivingEntity entity, final Identifier modifier, final double change) {
     final EntityAttributeInstance speed =
         entity.getAttributeInstance(EntityAttributes.GENERIC_MOVEMENT_SPEED);
     speed.removeModifier(modifier);
     speed.addTemporaryModifier(
-        new EntityAttributeModifier(modifier, 0.0, EntityAttributeModifier.Operation.ADD_VALUE));
+        new EntityAttributeModifier(
+            modifier, change, EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
   }
 
   public static void clear(final LivingEntity entity, final Identifier modifier) {

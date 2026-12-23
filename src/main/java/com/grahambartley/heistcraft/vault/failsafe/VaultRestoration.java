@@ -14,6 +14,7 @@ import com.grahambartley.heistcraft.vault.site.VaultSocket;
 import com.grahambartley.heistcraft.vault.world.InteriorRebuild;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.ChunkPos;
@@ -108,7 +109,10 @@ public final class VaultRestoration {
     }
     final List<ChunkPos> chunks = job.rebuildChunks();
     final List<ChunkPos> unloaded =
-        chunks.stream().filter(chunk -> !SiteChunks.editable(world, chunk)).toList();
+        Stream.concat(chunks.stream(), FixtureReset.chunks(site))
+            .distinct()
+            .filter(chunk -> !SiteChunks.editable(world, chunk))
+            .toList();
     if (!unloaded.isEmpty()) {
       unloaded.forEach(chunk -> SiteChunks.request(world, chunk));
       return true;
@@ -120,6 +124,7 @@ public final class VaultRestoration {
             : rerolled(world, armed);
     rolled.ifPresent(
         layout -> chunks.forEach(chunk -> InteriorRebuild.rebuildIn(world, layout, chunk)));
+    FixtureReset.reset(world, VaultSites.of(world).latest(armed));
     finish(world, restores, job.armed());
     VaultEvents.ARMED.invoker().onSiteChanged(world, VaultSites.of(world).latest(armed));
     return true;

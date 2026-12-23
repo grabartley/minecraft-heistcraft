@@ -10,9 +10,12 @@ public final class LootRollScale {
     if (rolls <= 0.0f) {
       return 0;
     }
-    final float scaled = rolls * scalePercent / PERCENT;
-    final int whole = (int) scaled;
-    final int extra = chance < scaled - whole ? 1 : 0;
-    return Math.max(1, whole + extra);
+    return Math.max(1, shared(rolls, scalePercent, chance));
+  }
+
+  public static int shared(final float amount, final int percent, final float chance) {
+    final float shared = amount * percent / PERCENT;
+    final int whole = (int) shared;
+    return chance < shared - whole ? whole + 1 : whole;
   }
 }

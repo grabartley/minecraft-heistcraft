@@ -21,4 +21,19 @@ class LootRollScaleTest {
       final float rolls, final int percent, final float chance, final int expected) {
     assertEquals(expected, LootRollScale.scaled(rolls, percent, chance));
   }
+
+  @ParameterizedTest
+  @CsvSource({
+    "4,100,0.0,4",
+    "4,75,0.0,3",
+    "3,50,0.4,2",
+    "3,50,0.6,1",
+    "1,45,0.4,1",
+    "1,45,0.5,0",
+    "0,75,0.0,0"
+  })
+  void aFractionOfAShareIsTheChanceOfOneMore(
+      final float amount, final int percent, final float chance, final int expected) {
+    assertEquals(expected, LootRollScale.shared(amount, percent, chance));
+  }
 }

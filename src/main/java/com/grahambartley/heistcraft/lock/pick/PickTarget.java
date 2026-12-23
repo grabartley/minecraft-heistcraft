@@ -10,4 +10,8 @@ public interface PickTarget {
   boolean isPickable();
 
   void spring();
+
+  default int picksNeeded() {
+    return 1;
+  }
 }

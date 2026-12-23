@@ -3,7 +3,6 @@ package com.grahambartley.heistcraft.vault.loot;
 public enum BoxAccess {
   OPEN(null),
   EMPTY_SHELL("heistcraft.deposit_box.no_vault"),
-  SHARE_SPENT("heistcraft.deposit_box.share_spent"),
   NEEDS_CLEAN_RUN("heistcraft.deposit_box.needs_clean_run"),
   LOCKER_SHUT("heistcraft.deposit_box.locker_shut");
 
@@ -30,18 +29,9 @@ public enum BoxAccess {
     if (viewer.retired()) {
       return EMPTY_SHELL;
     }
-    if (viewer.shareTaken() && !viewer.inThisRun()) {
-      return SHARE_SPENT;
-    }
     return kind == DepositBoxKind.BONUS && !viewer.cleanRun() ? NEEDS_CLEAN_RUN : OPEN;
   }
 
   public record Viewer(
-      boolean ownRoll,
-      boolean exempt,
-      boolean retired,
-      boolean shareTaken,
-      boolean inThisRun,
-      boolean cleanRun,
-      boolean alarmed) {}
+      boolean ownRoll, boolean exempt, boolean retired, boolean cleanRun, boolean alarmed) {}
 }

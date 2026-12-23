@@ -19,6 +19,7 @@ public enum LockOutcome {
   PICK_BROKEN("heistcraft.lock.feedback.pick_broken"),
   PICK_GIVEN_UP("heistcraft.lock.feedback.pick_given_up"),
   SEALED("heistcraft.lock.feedback.sealed"),
+  TWIN_LOCKED("heistcraft.lock.feedback.twin_locked"),
   BOX_LOCKED("heistcraft.lock.feedback.box_locked"),
   SEAL_UNPICKABLE("heistcraft.lock.feedback.seal_unpickable");
 

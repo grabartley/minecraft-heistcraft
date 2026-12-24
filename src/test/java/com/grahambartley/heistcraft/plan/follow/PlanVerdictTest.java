@@ -16,7 +16,7 @@ import org.junit.jupiter.params.provider.EnumSource;
 
 class PlanVerdictTest {
 
-  private static final PlanVisit BY_VENT = inBy(VaultWay.VENT).taking(10);
+  private static final PlanVisit BY_VENT = inBy(VaultWay.VENT).tookLoot();
 
   private static PlanVisit inBy(final VaultWay way) {
     return PlanVisit.begun(true).walkedOn(Optional.of(way), false);
@@ -42,7 +42,8 @@ class PlanVerdictTest {
       final boolean alarm,
       final boolean blown,
       final PlanVerdict expected) {
-    assertEquals(expected, PlanVerdict.of(plan(approach), List.of(BY_VENT, BY_VENT), alarm, blown));
+    assertEquals(
+        expected, PlanVerdict.of(plan(approach), List.of(BY_VENT, BY_VENT), alarm, blown, false));
   }
 
   @ParameterizedTest
@@ -53,7 +54,7 @@ class PlanVerdictTest {
 
     assertEquals(
         PlanVerdict.WRONG_WAY,
-        PlanVerdict.of(plan(approach), List.of(BY_VENT, byDoor), false, false));
+        PlanVerdict.of(plan(approach), List.of(BY_VENT, byDoor), false, false, false));
   }
 
   @Test
@@ -61,6 +62,17 @@ class PlanVerdictTest {
   void unseen() {
     assertEquals(
         PlanVerdict.WRONG_WAY,
-        PlanVerdict.of(plan(Approach.LOUD), List.of(PlanVisit.begun(true)), false, false));
+        PlanVerdict.of(plan(Approach.LOUD), List.of(PlanVisit.begun(true)), false, false, false));
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+    "GHOST, false, MISSING_MEMBER",
+    "LOUD, true, MISSING_MEMBER",
+    "GHOST, true, ALARM_RAISED"
+  })
+  @DisplayName("a member who has not been in stops the bonus, after any broken rule")
+  void missing(final Approach approach, final boolean alarm, final PlanVerdict expected) {
+    assertEquals(expected, PlanVerdict.of(plan(approach), List.of(BY_VENT), alarm, false, true));
   }
 }

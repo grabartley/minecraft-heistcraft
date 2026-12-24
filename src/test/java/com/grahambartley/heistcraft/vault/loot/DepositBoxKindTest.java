@@ -21,4 +21,18 @@ class DepositBoxKindTest {
   void sharing(final DepositBoxKind kind, final boolean shared) {
     assertEquals(shared, kind.isShared());
   }
+
+  @ParameterizedTest
+  @CsvSource({
+    "ORDINARY,true",
+    "TOP,true",
+    "BONUS,false",
+    "LOCKER,false",
+    "CREW,false",
+    "RESCUE,false"
+  })
+  @DisplayName("only ordinary boxes and the prize chest count toward all the loot")
+  void allTheLoot(final DepositBoxKind kind, final boolean counts) {
+    assertEquals(counts, kind.countsTowardAllTheLoot());
+  }
 }

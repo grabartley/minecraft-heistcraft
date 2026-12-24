@@ -13,6 +13,7 @@ import com.grahambartley.heistcraft.gametest.TestWaits;
 import com.grahambartley.heistcraft.gametest.crew.CrewPlans;
 import com.grahambartley.heistcraft.gametest.crew.CrewTestSupport;
 import com.grahambartley.heistcraft.lock.LockMetal;
+import com.grahambartley.heistcraft.network.HeistResultPayload;
 import com.grahambartley.heistcraft.plan.BlueprintBinding;
 import com.grahambartley.heistcraft.plan.BlueprintRecord;
 import com.grahambartley.heistcraft.plan.Blueprints;
@@ -38,6 +39,8 @@ import com.grahambartley.heistcraft.vault.heat.HeatBand;
 import com.grahambartley.heistcraft.vault.loot.DepositBoxBlockEntity;
 import com.grahambartley.heistcraft.vault.loot.DepositBoxKind;
 import com.grahambartley.heistcraft.vault.loot.VaultItems;
+import com.grahambartley.heistcraft.vault.result.BonusKind;
+import com.grahambartley.heistcraft.vault.result.HeistResult;
 import com.grahambartley.heistcraft.vault.site.DimensionKey;
 import com.grahambartley.heistcraft.vault.site.VaultFixture;
 import com.grahambartley.heistcraft.vault.site.VaultRun;
@@ -62,7 +65,6 @@ import net.minecraft.test.TestContext;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.GameRules;
 
 public final class PlanBoardGameTest implements FabricGameTest {
 
@@ -166,8 +168,10 @@ public final class PlanBoardGameTest implements FabricGameTest {
     TestWaits.when(
         context,
         WAIT_TICKS,
-        () -> visit(rig, player).flatMap(PlanVisit::entry).equals(Optional.of(way)),
-        "Standing at the " + way.asString() + " marker should count as coming in by it",
+        () ->
+            VaultOccupants.siteOf(player).isPresent()
+                && visit(rig, player).flatMap(PlanVisit::entry).equals(Optional.of(way)),
+        "Standing at the " + way.asString() + " marker should be a visit that came in by it",
         then);
   }
 
@@ -200,6 +204,15 @@ public final class PlanBoardGameTest implements FabricGameTest {
     VaultEvents.EMERALDS_TAKEN
         .invoker()
         .onEmeraldsTaken(player.getServerWorld(), rig.site(), player, emeralds);
+  }
+
+  private static void takeWithThePrize(
+      final VaultTestRig rig, final ServerPlayerEntity player, final int emeralds) {
+    take(rig, player, emeralds);
+    VaultSites.of(player.getServerWorld())
+        .updateRun(
+            rig.site().key(),
+            run -> run.withGetawayOwed(player.getUuid()).withoutGetaway(player.getUuid()));
   }
 
   private static void end(
@@ -280,7 +293,7 @@ public final class PlanBoardGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
-  public void aFollowedPlanPaysEveryMemberFifteenPercentOfTheirTake(final TestContext context) {
+  public void aFollowedPlanPaysEachMemberFifteenPercentAsTheyGetAway(final TestContext context) {
     final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.BANK, LockMetal.IRON);
     final ConnectedTestPlayer leader = planner(context, "plan-followed");
     final ConnectedTestPlayer mate = planner(context, "plan-mate");
@@ -298,18 +311,29 @@ public final class PlanBoardGameTest implements FabricGameTest {
                 rig,
                 mate.player(),
                 () -> {
-                  take(rig, leader.player(), 100);
-                  take(rig, mate.player(), 20);
+                  takeWithThePrize(rig, leader.player(), 100);
+                  takeWithThePrize(rig, mate.player(), 20);
                   leader.standingAt(context, ABOVE_THE_SITE);
-                  mate.standingAt(context, ABOVE_THE_SITE);
-                  TestWaits.when(
+                  whenTold(
                       context,
-                      WAIT_TICKS,
-                      () ->
-                          VaultItems.stolenCount(leader.player()) == 15
-                              && VaultItems.stolenCount(mate.player()) == 3,
-                      "A followed plan should pay 15 on 100 emeralds and 3 on 20",
-                      () -> end(context, rig, leader.player(), mate.player()));
+                      leader,
+                      "heistcraft.plan.bonus",
+                      () -> {
+                        context.assertEquals(
+                            VaultItems.stolenCount(leader.player()), 15, "bonus on 100 emeralds");
+                        context.assertEquals(
+                            VaultItems.stolenCount(mate.player()), 0, "bonus while still inside");
+                        mate.standingAt(context, ABOVE_THE_SITE);
+                        whenTold(
+                            context,
+                            mate,
+                            "heistcraft.plan.bonus",
+                            () -> {
+                              context.assertEquals(
+                                  VaultItems.stolenCount(mate.player()), 3, "bonus on 20 emeralds");
+                              end(context, rig, leader.player(), mate.player());
+                            });
+                      });
                 }));
   }
 
@@ -326,7 +350,7 @@ public final class PlanBoardGameTest implements FabricGameTest {
         rig,
         player,
         () -> {
-          take(rig, player, 100);
+          takeWithThePrize(rig, player, 100);
           rig.heatTo(100);
           context.assertTrue(
               rig.site().run().band().atLeast(HeatBand.ALARM), "Full heat should be an alarm");
@@ -356,7 +380,7 @@ public final class PlanBoardGameTest implements FabricGameTest {
         rig,
         player,
         () -> {
-          take(rig, player, 100);
+          takeWithThePrize(rig, player, 100);
           CoverBlowing.blow(context.getWorld(), rig.site(), player);
           joined.standingAt(context, ABOVE_THE_SITE);
           whenTold(
@@ -400,7 +424,7 @@ public final class PlanBoardGameTest implements FabricGameTest {
                     player,
                     VaultWay.VENT,
                     () -> {
-                      take(rig, player, 100);
+                      takeWithThePrize(rig, player, 100);
                       joined.standingAt(context, ABOVE_THE_SITE);
                       whenTold(
                           context,
@@ -436,7 +460,7 @@ public final class PlanBoardGameTest implements FabricGameTest {
               player,
               VaultWay.VENT,
               () -> {
-                take(rig, player, 100);
+                takeWithThePrize(rig, player, 100);
                 joined.standingAt(context, ABOVE_THE_SITE);
                 whenTold(
                     context,
@@ -466,8 +490,8 @@ public final class PlanBoardGameTest implements FabricGameTest {
         rig,
         leader.player(),
         () -> {
-          take(rig, leader.player(), 100);
-          take(rig, late.player(), 100);
+          takeWithThePrize(rig, leader.player(), 100);
+          takeWithThePrize(rig, late.player(), 100);
           leader.standingAt(context, ABOVE_THE_SITE);
           late.standingAt(context, ABOVE_THE_SITE);
           whenTold(
@@ -479,7 +503,7 @@ public final class PlanBoardGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
-  public void aMemberWaitingBesideTheBuildingIsNamedAndTheBonusWaits(final TestContext context) {
+  public void aMemberWaitingBesideTheBuildingIsNamedAndStopsTheBonus(final TestContext context) {
     final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.BANK, LockMetal.IRON);
     final ConnectedTestPlayer leader = planner(context, "plan-first");
     final ConnectedTestPlayer mate = planner(context, "plan-waiting");
@@ -492,126 +516,81 @@ public final class PlanBoardGameTest implements FabricGameTest {
         rig,
         leader.player(),
         () -> {
-          take(rig, leader.player(), 100);
+          takeWithThePrize(rig, leader.player(), 100);
           leader.standingAt(context, ABOVE_THE_SITE);
           whenTold(
               context,
               leader,
-              "heistcraft.plan.missing",
+              "heistcraft.plan.broken.missing",
               () -> {
-                context.assertTrue(
-                    visit(rig, mate.player()).filter(PlanVisit::beenIn).isEmpty(),
-                    "Waiting beside the building is not going in");
-                mate.standingAt(context, BY_THE_DOOR);
-                whenSeenAtTheDoor(
-                    context,
-                    rig,
-                    mate.player(),
-                    () -> {
-                      take(rig, mate.player(), 20);
-                      mate.standingAt(context, ABOVE_THE_SITE);
-                      whenTold(
-                          context,
-                          leader,
-                          "heistcraft.plan.bonus",
-                          () -> end(context, rig, leader.player(), mate.player()));
-                    });
+                context.assertEquals(
+                    VaultItems.stolenCount(leader.player()), 0, "bonus with a member missing");
+                end(context, rig, leader.player(), mate.player());
               });
         });
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
-  public void aDeathLosesTheTakeAndARearmDropsThePlan(final TestContext context) {
+  public void aRearmDropsThePlanAndItsVisits(final TestContext context) {
     final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.BANK, LockMetal.IRON);
-    final ConnectedTestPlayer joined = planner(context, "plan-keeps");
-    final ConnectedTestPlayer other = planner(context, "plan-dies");
-    final ServerPlayerEntity keeps = joined.player();
-    final ServerPlayerEntity dies = other.player();
-    CrewTestSupport.crewOf(keeps, dies);
-    commitTo(rig, keeps, Approach.LOUD);
+    final ConnectedTestPlayer joined = planner(context, "plan-rearmed");
+    final ServerPlayerEntity player = joined.player();
+    CrewTestSupport.crewOf(player);
+    commitTo(rig, player, Approach.LOUD);
     joined.standingAt(context, BY_THE_DOOR);
-    other.standingAt(context, BY_THE_DOOR);
     whenSeenAtTheDoor(
         context,
         rig,
-        keeps,
-        () ->
-            whenSeenAtTheDoor(
-                context,
-                rig,
-                dies,
-                () -> {
-                  take(rig, keeps, 100);
-                  take(rig, dies, 100);
-                  final GameRules.BooleanRule keepInventory =
-                      context.getWorld().getGameRules().get(GameRules.KEEP_INVENTORY);
-                  keepInventory.set(true, context.getWorld().getServer());
-                  keeps.kill();
-                  keepInventory.set(false, context.getWorld().getServer());
-                  dies.kill();
-                  context.assertTrue(
-                      visit(rig, keeps).orElseThrow().emeralds() == 100,
-                      "A death that keeps the inventory should keep the take");
-                  context.assertTrue(
-                      visit(rig, dies).orElseThrow().emeralds() == 0,
-                      "A death should lose the take");
-
-                  VaultEvents.ARMED.invoker().onSiteChanged(context.getWorld(), rig.site());
-                  context.assertTrue(
-                      visit(rig, keeps).isEmpty()
-                          && Crews.of(keeps.getServer())
-                              .roster()
-                              .crewOf(keeps.getUuid())
-                              .orElseThrow()
-                              .plans()
-                              .isEmpty(),
-                      "A vault that arms again should drop its plan and visits");
-                  end(context, rig, keeps, dies);
-                }));
+        player,
+        () -> {
+          VaultEvents.ARMED.invoker().onSiteChanged(context.getWorld(), rig.site());
+          context.assertTrue(
+              visit(rig, player).isEmpty()
+                  && Crews.of(player.getServer())
+                      .roster()
+                      .crewOf(player.getUuid())
+                      .orElseThrow()
+                      .plans()
+                      .isEmpty(),
+              "A vault that arms again should drop its plan and visits");
+          end(context, rig, player);
+        });
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
-  public void theGetawayCountsAndABonusWaitsForAMemberWhoLoggedOut(final TestContext context) {
+  public void theGetawayPayCountsTowardsTheBonus(final TestContext context) {
     final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.BANK, LockMetal.IRON);
-    final ConnectedTestPlayer leader = planner(context, "plan-getaway");
-    final ConnectedTestPlayer mate = planner(context, "plan-offline");
-    final ServerPlayerEntity player = leader.player();
-    CrewTestSupport.crewOf(player, mate.player());
+    final ConnectedTestPlayer joined =
+        planner(context, "plan-getaway").listeningTo(HeistResultPayload.ID);
+    final ServerPlayerEntity player = joined.player();
+    CrewTestSupport.crewOf(player);
     commitTo(rig, player, Approach.LOUD);
-    leader.standingAt(context, BY_THE_DOOR);
-    mate.standingAt(context, BY_THE_DOOR);
-    VaultSites.of(context.getWorld())
-        .updateRun(rig.site().key(), run -> run.withGetawayOwed(player.getUuid()));
-    TestWaits.when(
+    joined.standingAt(context, BY_THE_DOOR);
+    whenSeenAtTheDoor(
         context,
-        WAIT_TICKS,
-        () ->
-            VaultOccupants.siteOf(player).isPresent()
-                && visit(rig, mate.player()).flatMap(PlanVisit::entry).isPresent(),
-        "Both members should be inside",
+        rig,
+        player,
         () -> {
-          take(rig, mate.player(), 100);
-          mate.standingAt(context, ABOVE_THE_SITE);
-          TestWaits.when(
+          take(rig, player, 100);
+          VaultSites.of(context.getWorld())
+              .updateRun(rig.site().key(), run -> run.withGetawayOwed(player.getUuid()));
+          joined.standingAt(context, ABOVE_THE_SITE);
+          whenTold(
               context,
-              WAIT_TICKS,
-              () -> visit(rig, mate.player()).filter(PlanVisit::inside).isEmpty(),
-              "The mate should be out",
+              joined,
+              "heistcraft.plan.bonus",
               () -> {
-                ConnectedTestPlayer.leaveWithoutFinishing(context, mate.player());
-                leader.standingAt(context, ABOVE_THE_SITE);
-                whenTold(
-                    context,
-                    leader,
-                    "heistcraft.plan.bonus",
-                    () -> {
-                      final int[] owed = new int[1];
-                      PlanRuns.of(player.getServer())
-                          .change(book -> owed[0] = book.collect(mate.player().getUuid()));
-                      context.assertTrue(
-                          owed[0] == 15, "The mate should be owed 15, got " + owed[0]);
-                      end(context, rig, player, mate.player());
-                    });
+                final HeistResult result = joined.receivedHeistResults().getFirst();
+                final int bonus = result.bonus(BonusKind.PLAN).orElseThrow().emeralds();
+                context.assertTrue(result.emeralds() > 100, "The getaway pay should count");
+                context.assertTrue(
+                    Math.abs(bonus * 100 - result.emeralds() * 15) <= 50,
+                    bonus + " is not 15% of " + result.emeralds());
+                context.assertEquals(
+                    VaultItems.stolenCount(player),
+                    result.emeralds() - 100 + bonus,
+                    "emeralds handed over at the getaway");
+                end(context, rig, player);
               });
         });
   }
@@ -703,7 +682,7 @@ public final class PlanBoardGameTest implements FabricGameTest {
           VaultLootSupport.use(context, player, BOX);
           VaultLootSupport.takeEverything(player);
           player.closeHandledScreen();
-          final int counted = visit(rig, player).orElseThrow().emeralds();
+          final int counted = rig.site().run().deedsOf(player.getUuid()).emeralds();
           context.assertTrue(counted == HELD, "Took " + HELD + " emeralds but counted " + counted);
           end(context, rig, player);
         });
@@ -725,7 +704,7 @@ public final class PlanBoardGameTest implements FabricGameTest {
         player,
         () -> {
           service.update(original.withHeists(original.heists().withPlanBonus(40)));
-          take(rig, player, 100);
+          takeWithThePrize(rig, player, 100);
           joined.standingAt(context, ABOVE_THE_SITE);
           TestWaits.when(
               context,

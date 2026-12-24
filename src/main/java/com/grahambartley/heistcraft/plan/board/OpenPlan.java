@@ -9,7 +9,6 @@ import com.grahambartley.heistcraft.plan.BlueprintBinding;
 import com.grahambartley.heistcraft.plan.BlueprintItem;
 import com.grahambartley.heistcraft.plan.BlueprintRecord;
 import com.grahambartley.heistcraft.plan.follow.PlanPresence;
-import com.grahambartley.heistcraft.plan.follow.PlanRuns;
 import com.grahambartley.heistcraft.vault.disguise.CoverLedger;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultWay;
@@ -69,15 +68,13 @@ public record OpenPlan(
         binding.type(),
         crew.leader().equals(player.getUuid()),
         crewInside(),
-        PlanRuns.of(server).book().holdsTake(binding.site(), crew.id()),
+        bonusAtStake(),
         ServerConfigHolder.current().heists().planBonus(),
         waysOffered(),
         crew.members().stream()
             .map(member -> new PlanSheet.Member(member, CrewViews.nameOf(server, member)))
             .toList(),
-        crew.planFor(binding.site())
-            .filter(plan -> plan.run() == site.runs())
-            .map(CrewPlan::choices));
+        plan().map(CrewPlan::choices));
   }
 
   List<VaultWay> waysOffered() {
@@ -86,6 +83,18 @@ public record OpenPlan(
 
   boolean crewInside() {
     return crew.members().stream().anyMatch(member -> PlanPresence.inside(world(), site, member));
+  }
+
+  private boolean bonusAtStake() {
+    return plan().isPresent()
+        && crew.members().stream()
+            .map(site.run()::clockOf)
+            .flatMap(Optional::stream)
+            .anyMatch(clock -> !clock.stopped());
+  }
+
+  private Optional<CrewPlan> plan() {
+    return crew.planFor(binding.site()).filter(plan -> plan.run() == site.runs());
   }
 
   boolean coverBlown() {

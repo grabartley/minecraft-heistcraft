@@ -71,8 +71,7 @@ public final class DepositBoxScreenHandler extends GenericContainerScreenHandler
   @Override
   public void onSlotClick(
       final int slot, final int button, final SlotActionType action, final PlayerEntity player) {
-    final int before = share.total();
-    final int emeralds = share.emeralds();
+    final BoxCount before = share.count();
     if (slot >= 0
         && slot < boxSlots
         && HeavyLoot.needsBagAt(box.getPos(), player, slots.get(slot).getStack())) {
@@ -80,9 +79,10 @@ public final class DepositBoxScreenHandler extends GenericContainerScreenHandler
     } else {
       super.onSlotClick(slot, button, action, player);
     }
-    if (share.total() < before) {
+    final BoxCount after = share.count();
+    if (after.items() < before.items()) {
       share.refill();
-      box.taken(player, emeralds - share.emeralds());
+      box.taken(player, before, after);
     }
   }
 

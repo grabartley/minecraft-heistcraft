@@ -35,7 +35,7 @@ underground and the Black Treasury in the Nether.
 - **Case the job.** Carry a Blueprint into a vault and it draws each room you look over: its doors and their locks,
 its boxes, guard posts, bells and tripwires. Watch a guard through a spyglass to mark him for your whole crew and put
 his route on the map. Pin the Blueprint on a Plan Board to choose your approach, your way in and out, and who
-does what. Stick to the plan and everyone in the crew earns a bonus.
+does what. Stick to the plan and each of you earns a bonus as you get away.
 - **Get in.** The vault room cannot be mined or blown open. Pick the lock on its door, or mount a thermal drill on it
 and hold the room until it cuts through. The Black Treasury opens only to a Sovereign Key, forged from Seals found in
 the Deep Reserve.
@@ -69,7 +69,8 @@ which pays each of your crew inside.
 - **Take your share.** Every player rolls their own loot from each deposit box, so a crew never fights over one, and
 each share shrinks as the crew grows, down to just under half for five or more. Gold blocks, top prizes and relics are
 heavy, so bring a loot bag. A full one slows you down, and you can throw it to a crewmate. Take the top prize and get
-out alive to be paid once more, and the harder the vault, the more it pays. If you die first, go back in and walk out.
+out alive to be paid once more, and the harder the vault, the more it pays. Empty every box with nobody in the crew hurt
+and it pays more still. If you die first, go back in and walk out.
 - **Stay quiet for more.** Take the top prize while the vault is calm, and never set off the alarm, and a bonus box
 opens for you. Raise the alarm, and the guards' barracks footlockers open instead, with the same bonus in the first one
 you open.

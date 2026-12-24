@@ -10,9 +10,11 @@ import com.grahambartley.heistcraft.vault.site.VaultSites;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 
 public final class BoxTakings {
@@ -36,11 +38,45 @@ public final class BoxTakings {
     final UUID id = player.getUuid();
     final BoxTakeRules rules =
         BoxTakeRules.of(kind, before.run().band(), before.run().boxesLootedBy(id));
-    sites.updateRun(before.key(), run -> recorded(run, id, rules));
+    sites.updateRun(before.key(), run -> searched(recorded(run, id, rules), id, box, kind));
     crimesOf(rules).forEach(crime -> HeistWatchers.committed(player, before, crime));
     VaultEvents.BOX_TAKEN
         .invoker()
         .onBoxTaken(world, sites.byKey(before.key()).orElseThrow(), player, box, rules.topPrize());
+  }
+
+  static void foundEmpty(
+      final ServerWorld world,
+      final BlockPos box,
+      final DepositBoxKind kind,
+      final ServerPlayerEntity player) {
+    if (!VaultWards.isExempt(player)) {
+      final VaultSites sites = VaultSites.of(world);
+      sites
+          .activeAt(box)
+          .ifPresent(
+              site ->
+                  sites.updateRun(site.key(), run -> searched(run, player.getUuid(), box, kind)));
+    }
+  }
+
+  static void uniquesTaken(
+      final ServerWorld world,
+      final BlockPos box,
+      final DepositBoxKind kind,
+      final ServerPlayerEntity player,
+      final Set<Identifier> uniques) {
+    if (uniques.isEmpty() || kind == DepositBoxKind.RESCUE || VaultWards.isExempt(player)) {
+      return;
+    }
+    final VaultSites sites = VaultSites.of(world);
+    sites
+        .activeAt(box)
+        .ifPresent(
+            site ->
+                sites.updateRun(
+                    site.key(),
+                    run -> run.withDeeds(player.getUuid(), deeds -> deeds.withUniques(uniques))));
   }
 
   static void emeraldsTaken(
@@ -73,6 +109,11 @@ public final class BoxTakings {
       crimes.add(Crime.TOP_PRIZE);
     }
     return List.copyOf(crimes);
+  }
+
+  static VaultRun searched(
+      final VaultRun run, final UUID id, final BlockPos box, final DepositBoxKind kind) {
+    return kind.countsTowardAllTheLoot() ? run.withDeeds(id, deeds -> deeds.withBox(box)) : run;
   }
 
   private static VaultRun recorded(final VaultRun run, final UUID id, final BoxTakeRules rules) {

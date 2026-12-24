@@ -15,9 +15,7 @@ public record PlanVisit(
     Optional<VaultWay> entry,
     Optional<VaultWay> wentInBy,
     Set<VaultWay> ways,
-    boolean strayed,
-    int carried,
-    int banked) {
+    boolean strayed) {
 
   public static final Codec<PlanVisit> CODEC =
       RecordCodecBuilder.create(
@@ -34,9 +32,7 @@ public record PlanVisit(
                           .<Set<VaultWay>>xmap(Set::copyOf, List::copyOf)
                           .fieldOf("ways")
                           .forGetter(PlanVisit::ways),
-                      Codec.BOOL.fieldOf("strayed").forGetter(PlanVisit::strayed),
-                      Codec.INT.fieldOf("carried").forGetter(PlanVisit::carried),
-                      Codec.INT.fieldOf("banked").forGetter(PlanVisit::banked))
+                      Codec.BOOL.fieldOf("strayed").forGetter(PlanVisit::strayed))
                   .apply(instance, PlanVisit::new));
 
   public PlanVisit {
@@ -53,11 +49,7 @@ public record PlanVisit(
       final boolean outdoors,
       final Optional<VaultWay> entry,
       final Optional<VaultWay> wentInBy) {
-    return new PlanVisit(inside, away, outdoors, entry, wentInBy, Set.of(), false, 0, 0);
-  }
-
-  public int emeralds() {
-    return carried + banked;
+    return new PlanVisit(inside, away, outdoors, entry, wentInBy, Set.of(), false);
   }
 
   public boolean present() {
@@ -85,23 +77,17 @@ public record PlanVisit(
         by,
         crossing || beside.isPresent() ? wentInBy : by.or(() -> wentInBy),
         ways,
-        strayed,
-        carried,
-        banked);
+        strayed);
   }
 
   public PlanVisit reachedTheVault() {
     final Set<VaultWay> used = new HashSet<>(ways);
     entry.ifPresent(used::add);
-    return new PlanVisit(
-        inside, away, outdoors, entry, wentInBy, used, strayed || entry.isEmpty(), carried, banked);
+    return new PlanVisit(inside, away, outdoors, entry, wentInBy, used, strayed || entry.isEmpty());
   }
 
-  public PlanVisit taking(final int more) {
-    final PlanVisit settled = inside || ways.isEmpty() ? reachedTheVault() : this;
-    return inside
-        ? settled.withTake(carried + more, banked)
-        : settled.withTake(carried, banked + more);
+  public PlanVisit tookLoot() {
+    return inside || ways.isEmpty() ? reachedTheVault() : this;
   }
 
   public PlanVisit cameBack() {
@@ -113,29 +99,15 @@ public record PlanVisit(
   }
 
   public PlanVisit left() {
-    return placed(false, false, true).withTake(0, emeralds());
+    return placed(false, false, true);
   }
 
   public PlanVisit onlyCasedSoFar() {
     return outdoors ? begun(inside, away, true, entry, Optional.empty()) : this;
   }
 
-  public PlanVisit settled() {
-    return withTake(0, 0);
-  }
-
-  public PlanVisit lostTake() {
-    return withTake(0, banked);
-  }
-
   private PlanVisit placed(
       final boolean nowInside, final boolean nowAway, final boolean nowOutdoors) {
-    return new PlanVisit(
-        nowInside, nowAway, nowOutdoors, entry, wentInBy, ways, strayed, carried, banked);
-  }
-
-  private PlanVisit withTake(final int nowCarried, final int nowBanked) {
-    return new PlanVisit(
-        inside, away, outdoors, entry, wentInBy, ways, strayed, nowCarried, nowBanked);
+    return new PlanVisit(nowInside, nowAway, nowOutdoors, entry, wentInBy, ways, strayed);
   }
 }

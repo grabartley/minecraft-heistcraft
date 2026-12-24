@@ -7,6 +7,7 @@ import com.grahambartley.heistcraft.vault.failsafe.FailsafeClock;
 import com.grahambartley.heistcraft.vault.failsafe.VaultRestoration;
 import com.grahambartley.heistcraft.vault.heat.HeatCooling;
 import com.grahambartley.heistcraft.vault.heat.HeatRules;
+import com.grahambartley.heistcraft.vault.result.HeistRecorder;
 import com.grahambartley.heistcraft.vault.seal.SealedDoorKeeper;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
@@ -35,6 +36,7 @@ final class VaultTicker {
     HeistClocks.second(world, site);
     HeldPlaces.second(world, site);
     final boolean present = VaultOccupants.track(world, site);
+    HeistRecorder.second(world, sites.latest(site));
     final VaultSite tracked = sites.latest(site);
     final boolean anyoneInside =
         HeatRules.countsAsInside(

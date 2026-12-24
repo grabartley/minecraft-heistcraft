@@ -2,6 +2,8 @@ package com.grahambartley.heistcraft.vault;
 
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
 import com.grahambartley.heistcraft.vault.heat.HeatSource;
+import com.grahambartley.heistcraft.vault.result.BonusKind;
+import com.grahambartley.heistcraft.vault.result.HeistResult;
 import com.grahambartley.heistcraft.vault.site.VaultFixture;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import java.util.Optional;
@@ -83,13 +85,23 @@ public final class VaultEvents {
                 }
               });
 
-  public static final Event<PlayerAtSite> GOT_AWAY =
+  public static final Event<Bonuses> BONUSES =
       EventFactory.createArrayBacked(
-          PlayerAtSite.class,
+          Bonuses.class,
           listeners ->
-              (world, site, player) -> {
-                for (final PlayerAtSite listener : listeners) {
-                  listener.onPlayerAtSite(world, site, player);
+              (world, site, player, result, bonuses) -> {
+                for (final Bonuses listener : listeners) {
+                  listener.addBonuses(world, site, player, result, bonuses);
+                }
+              });
+
+  public static final Event<GotAway> GOT_AWAY =
+      EventFactory.createArrayBacked(
+          GotAway.class,
+          listeners ->
+              (world, site, player, result) -> {
+                for (final GotAway listener : listeners) {
+                  listener.onGotAway(world, site, player, result);
                 }
               });
 
@@ -193,6 +205,30 @@ public final class VaultEvents {
 
     void onEmeraldsTaken(
         ServerWorld world, VaultSite site, ServerPlayerEntity player, int emeralds);
+  }
+
+  @FunctionalInterface
+  public interface Bonuses {
+
+    void addBonuses(
+        ServerWorld world,
+        VaultSite site,
+        ServerPlayerEntity player,
+        HeistResult result,
+        BonusSink bonuses);
+  }
+
+  @FunctionalInterface
+  public interface BonusSink {
+
+    void add(BonusKind kind, int percent);
+  }
+
+  @FunctionalInterface
+  public interface GotAway {
+
+    void onGotAway(
+        ServerWorld world, VaultSite site, ServerPlayerEntity player, HeistResult result);
   }
 
   @FunctionalInterface

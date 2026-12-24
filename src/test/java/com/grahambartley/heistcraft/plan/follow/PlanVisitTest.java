@@ -21,10 +21,9 @@ class PlanVisitTest {
   }
 
   @Test
-  @DisplayName("a visit begins inside with nothing seen and nothing taken")
+  @DisplayName("a visit begins inside with nothing seen")
   void begun() {
-    assertEquals(
-        new PlanVisit(true, false, true, NOWHERE, NOWHERE, Set.of(), false, 0, 0), WALKED_IN);
+    assertEquals(new PlanVisit(true, false, true, NOWHERE, NOWHERE, Set.of(), false), WALKED_IN);
     assertFalse(WALKED_IN.beenIn());
   }
 
@@ -73,12 +72,11 @@ class PlanVisitTest {
   @DisplayName("loot taken on a later trip counts the way that trip came in by")
   void laterTripByAnotherWay() {
     final PlanVisit back =
-        passing(WALKED_IN, VaultWay.MAIN).reachedTheVault().taking(5).left().cameBack();
-    final PlanVisit looted = passing(back, VaultWay.ROOF_HATCH).taking(3);
+        passing(WALKED_IN, VaultWay.MAIN).reachedTheVault().tookLoot().left().cameBack();
+    final PlanVisit looted = passing(back, VaultWay.ROOF_HATCH).tookLoot();
 
     assertFalse(looted.cameOnlyBy(VaultWay.MAIN));
-    assertEquals(8, looted.emeralds());
-    assertTrue(passing(back, VaultWay.MAIN).taking(3).cameOnlyBy(VaultWay.MAIN));
+    assertTrue(passing(back, VaultWay.MAIN).tookLoot().cameOnlyBy(VaultWay.MAIN));
   }
 
   @Test
@@ -99,10 +97,9 @@ class PlanVisitTest {
             .reachedTheVault()
             .walkedOn(Optional.of(VaultWay.ROOF_HATCH), true)
             .left()
-            .taking(5);
+            .tookLoot();
 
     assertTrue(out.cameOnlyBy(VaultWay.MAIN));
-    assertEquals(5, out.banked());
   }
 
   @Test
@@ -115,7 +112,7 @@ class PlanVisitTest {
     assertFalse(WALKED_IN.walkedOn(NOWHERE, false).beenIn());
 
     assertTrue(atTheDoor.walkedOn(NOWHERE, false).beenIn());
-    assertTrue(WALKED_IN.taking(1).beenIn());
+    assertTrue(WALKED_IN.tookLoot().beenIn());
   }
 
   @Test
@@ -132,10 +129,9 @@ class PlanVisitTest {
   @DisplayName("logging out inside is not walking out, so the way in stays as it was")
   void loggedOut() {
     final PlanVisit offline =
-        passing(WALKED_IN, VaultWay.ROOF_HATCH).reachedTheVault().taking(5).loggedOut();
+        passing(WALKED_IN, VaultWay.ROOF_HATCH).reachedTheVault().tookLoot().loggedOut();
     assertFalse(offline.present());
     assertTrue(offline.inside());
-    assertEquals(5, offline.carried());
 
     final PlanVisit back = passing(offline.cameBack(), VaultWay.MAIN).reachedTheVault();
     assertTrue(back.present());
@@ -152,33 +148,14 @@ class PlanVisitTest {
     assertTrue(inTheYard.inside());
     assertFalse(inTheYard.beenIn());
     assertTrue(
-        passing(inTheYard, VaultWay.VENT).reachedTheVault().taking(5).cameOnlyBy(VaultWay.VENT));
-  }
-
-  @Test
-  @DisplayName("a settled visit keeps its ways and drops only the take")
-  void settled() {
-    final PlanVisit out = passing(WALKED_IN, VaultWay.VENT).taking(5).left();
-
-    assertEquals(0, out.settled().emeralds());
-    assertTrue(out.settled().cameOnlyBy(VaultWay.VENT));
-    assertTrue(out.settled().beenIn());
-  }
-
-  @Test
-  @DisplayName("a death loses only what had not been carried out yet")
-  void death() {
-    final PlanVisit secondTrip = WALKED_IN.taking(5).left().cameBack().taking(7);
-
-    assertEquals(12, secondTrip.emeralds());
-    assertEquals(5, secondTrip.lostTake().emeralds());
+        passing(inTheYard, VaultWay.VENT).reachedTheVault().tookLoot().cameOnlyBy(VaultWay.VENT));
   }
 
   @Test
   @DisplayName("a visit survives a save")
   void codec() {
     final PlanVisit visit =
-        passing(WALKED_IN, VaultWay.SEA_DOOR).taking(9).left().cameBack().taking(2);
+        passing(WALKED_IN, VaultWay.SEA_DOOR).tookLoot().left().cameBack().tookLoot();
 
     assertEquals(
         visit,

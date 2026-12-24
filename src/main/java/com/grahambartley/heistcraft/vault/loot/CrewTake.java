@@ -20,8 +20,7 @@ public record CrewTake(int percent, int secondsLeft) {
       final UUID player,
       final Collection<UUID> members,
       final CrewShares shares) {
-    final Set<UUID> team = new HashSet<>(run.teamOf(player));
-    team.addAll(members);
+    final Set<UUID> team = teamOf(run, player, members);
     final int secondsLeft =
         team.size() > 1 ? Math.max(0, VaultRun.EARNING_SECONDS - run.wardSecondsOf(player)) : 0;
     return new CrewTake(shares.percentFor(run.crewSize(team)), secondsLeft);
@@ -29,6 +28,17 @@ public record CrewTake(int percent, int secondsLeft) {
 
   public static CrewTake of(final VaultRun run, final ServerPlayerEntity player) {
     return of(run, player.getUuid(), membersWith(player), shares());
+  }
+
+  static Set<UUID> teamOf(final VaultRun run, final ServerPlayerEntity player) {
+    return teamOf(run, player.getUuid(), membersWith(player));
+  }
+
+  private static Set<UUID> teamOf(
+      final VaultRun run, final UUID player, final Collection<UUID> members) {
+    final Set<UUID> team = new HashSet<>(run.teamOf(player));
+    team.addAll(members);
+    return team;
   }
 
   private static Collection<UUID> membersWith(final ServerPlayerEntity player) {

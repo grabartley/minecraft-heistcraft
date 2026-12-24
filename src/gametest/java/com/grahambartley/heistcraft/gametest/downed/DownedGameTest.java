@@ -24,6 +24,7 @@ import com.grahambartley.heistcraft.network.ReviveHoldPayload;
 import com.grahambartley.heistcraft.vault.enemy.CountingOrderEntity;
 import com.grahambartley.heistcraft.vault.enemy.VaultEnemies;
 import com.grahambartley.heistcraft.vault.site.DimensionKey;
+import com.grahambartley.heistcraft.vault.site.HeistDeeds;
 import com.grahambartley.shared.animation.api.ClipChannel;
 import com.grahambartley.shared.animation.api.PlayerClips;
 import com.mojang.serialization.Codec;
@@ -75,6 +76,7 @@ public final class DownedGameTest implements FabricGameTest {
           context.assertEquals(hurt.getHealth(), 10.0f, "health while downed");
           context.assertEquals(
               Downed.bleeding(hurt).map(BleedOut::left).orElse(0), 600, "ticks to live");
+          context.assertEquals(pair.deeds(), HeistDeeds.NONE.withDown(), "what the vault recorded");
           context.assertTrue(
               Math.abs(
                       hurt.getAttributeValue(EntityAttributes.GENERIC_MOVEMENT_SPEED)
@@ -100,6 +102,8 @@ public final class DownedGameTest implements FabricGameTest {
         () -> {
           pair.kill();
           pair.assertDead("A player alone in a ward is never downed");
+          context.assertEquals(
+              pair.deeds(), HeistDeeds.NONE.withDeath(), "what the vault recorded");
           pair.finish();
         });
   }
@@ -131,6 +135,22 @@ public final class DownedGameTest implements FabricGameTest {
           context.assertTrue(
               pair.hurt().isAlive() && !Downed.isDown(pair.hurt()), "The totem should save them");
           context.assertTrue(pair.hurt().getOffHandStack().isEmpty(), "The totem should be spent");
+          context.assertTrue(
+              pair.deeds().unhurt(), "Beside a crewmate a totem should not count as going down");
+          pair.finish();
+        });
+  }
+
+  @GameTest(templateName = VaultTestRig.TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aTotemUsedAloneInAWardCountsAsGoingDown(TestContext context) {
+    final DownedPair pair = DownedPair.with(context, VaultTestRig.OUTSIDE);
+    pair.hurt().setStackInHand(Hand.OFF_HAND, new ItemStack(Items.TOTEM_OF_UNDYING));
+    pair.at(
+        DownedPair.CAN_BE_HURT,
+        () -> {
+          pair.kill();
+          context.assertTrue(pair.hurt().isAlive(), "The totem should save them");
+          context.assertEquals(pair.deeds(), HeistDeeds.NONE.withDown(), "what the vault recorded");
           pair.finish();
         });
   }

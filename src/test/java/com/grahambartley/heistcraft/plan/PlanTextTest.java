@@ -37,8 +37,9 @@ class PlanTextTest {
                     Arrays.stream(Role.values()).map(Optional::of))
                 .map(PlanText::role),
             Arrays.stream(PlanRefusal.values()).map(PlanText::refused),
-            Arrays.stream(PlanVerdict.values()).map(PlanText::verdict),
-            Stream.of(PlanText.bonus(3), PlanText.missing(List.of("Ada"))))
+            Arrays.stream(PlanVerdict.values())
+                .map(verdict -> PlanText.verdict(verdict, List.of("Ada"))),
+            Stream.of(PlanText.bonus(3)))
         .flatMap(lines -> lines);
   }
 

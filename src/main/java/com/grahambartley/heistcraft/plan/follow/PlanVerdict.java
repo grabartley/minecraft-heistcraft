@@ -8,7 +8,8 @@ public enum PlanVerdict {
   FOLLOWED("followed"),
   WRONG_WAY("broken.way"),
   ALARM_RAISED("broken.alarm"),
-  COVER_BLOWN("broken.cover");
+  COVER_BLOWN("broken.cover"),
+  MISSING_MEMBER("broken.missing");
 
   private final String key;
 
@@ -20,7 +21,8 @@ public enum PlanVerdict {
       final PlanChoices plan,
       final Collection<PlanVisit> visits,
       final boolean alarmed,
-      final boolean coverBlown) {
+      final boolean coverBlown,
+      final boolean anyoneMissing) {
     if (!visits.stream().allMatch(visit -> visit.cameOnlyBy(plan.wayIn()))) {
       return WRONG_WAY;
     }
@@ -30,7 +32,7 @@ public enum PlanVerdict {
     if (plan.approach() == Approach.CON && coverBlown) {
       return COVER_BLOWN;
     }
-    return FOLLOWED;
+    return anyoneMissing ? MISSING_MEMBER : FOLLOWED;
   }
 
   public String key() {

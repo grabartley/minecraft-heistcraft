@@ -27,6 +27,8 @@ import com.grahambartley.heistcraft.vault.loot.RescueBoxes;
 import com.grahambartley.heistcraft.vault.loot.VaultItems;
 import com.grahambartley.heistcraft.vault.loot.VaultLootTypes;
 import com.grahambartley.heistcraft.vault.relic.SealedDoorTools;
+import com.grahambartley.heistcraft.vault.result.HeistRecorder;
+import com.grahambartley.heistcraft.vault.result.HeistResultSync;
 import com.grahambartley.heistcraft.vault.seal.SealedDoorExits;
 import com.grahambartley.heistcraft.vault.seal.SealedDoorKeeper;
 import com.grahambartley.heistcraft.vault.seal.VaultBlocks;
@@ -77,6 +79,8 @@ public final class Vaults {
     SealedDoorTools.register();
     VaultRetirement.register();
     GetawayReward.register();
+    HeistRecorder.register();
+    HeistResultSync.register();
     StolenGoods.install(VaultItems::stolenCount);
     ItemRescues.install(RescueBoxes::deposit);
     VaultKit.registerBehaviour();

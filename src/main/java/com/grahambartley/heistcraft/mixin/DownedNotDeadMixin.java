@@ -22,7 +22,11 @@ public abstract class DownedNotDeadMixin {
                   "Lnet/minecraft/entity/LivingEntity;tryUseTotem(Lnet/minecraft/entity/damage/DamageSource;)Z"))
   private boolean heistcraft$goDownInstead(
       final LivingEntity victim, final DamageSource source, final Operation<Boolean> totem) {
-    return totem.call(victim, source) || Downed.takes(victim, source);
+    if (totem.call(victim, source)) {
+      Downed.savedByTotem(victim);
+      return true;
+    }
+    return Downed.takes(victim, source);
   }
 
   @Inject(method = "heal", at = @At("HEAD"), cancellable = true)

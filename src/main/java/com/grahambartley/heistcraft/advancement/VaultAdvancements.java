@@ -34,7 +34,7 @@ public final class VaultAdvancements {
     VaultEvents.BOX_TAKEN.register(VaultAdvancements::onBoxTaken);
     VaultEvents.LEFT.register(VaultAdvancements::onLeft);
     VaultEvents.GOT_AWAY.register(
-        (world, site, player) ->
+        (world, site, player, result) ->
             HeistMilestones.ofGetaway(site.run().quietRun(player.getUuid()))
                 .ifPresent(milestone -> ModCriteria.MILESTONE.trigger(player, milestone)));
     VaultEvents.ARMED.register((world, site) -> HeistLedger.of(world).closeAll(site.key()));

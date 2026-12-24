@@ -1,12 +1,16 @@
 package com.grahambartley.heistcraft.thrown;
 
+import com.grahambartley.heistcraft.mixin.ProjectileOwnerAccessor;
 import java.util.Optional;
+import java.util.UUID;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.projectile.thrown.ThrownItemEntity;
 import net.minecraft.network.packet.s2c.play.EntitySpawnS2CPacket;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import org.jetbrains.annotations.Nullable;
 
 public abstract class ThrownPropEntity extends ThrownItemEntity {
 
@@ -21,6 +25,17 @@ public abstract class ThrownPropEntity extends ThrownItemEntity {
       final LivingEntity thrower,
       final World world) {
     super(type, thrower, world);
+  }
+
+  public static Optional<UUID> throwerOf(
+      @Nullable final Entity thrown, @Nullable final Entity owner) {
+    return Optional.ofNullable(owner)
+        .map(Entity::getUuid)
+        .or(() -> thrown instanceof ThrownPropEntity prop ? prop.thrower() : Optional.empty());
+  }
+
+  public final Optional<UUID> thrower() {
+    return Optional.ofNullable(((ProjectileOwnerAccessor) this).heistCraft$ownerUuid());
   }
 
   public final ThrownSpin spin() {

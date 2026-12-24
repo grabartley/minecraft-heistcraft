@@ -26,6 +26,7 @@ import com.grahambartley.heistcraft.config.ServerConfigHolder;
 import com.grahambartley.heistcraft.config.ServerConfigService;
 import com.grahambartley.heistcraft.config.VaultConfig;
 import com.grahambartley.heistcraft.stun.Stuns;
+import com.grahambartley.heistcraft.vault.disguise.CoverBlowing;
 import com.grahambartley.heistcraft.vault.enemy.BailiffEntity;
 import com.grahambartley.heistcraft.vault.enemy.BailiffPursuitGoal;
 import com.grahambartley.heistcraft.vault.enemy.CountingOrderEntity;
@@ -251,6 +252,25 @@ public final class VaultAwarenessGameTest implements FabricGameTest {
     player.equipStack(EquipmentSlot.HEAD, new ItemStack(HeistGear.heistMask()));
     context.assertEquals(
         stranger, noticedInOneLook(context, guard, player), "How fast a masked face fills");
+    rig.finish(player);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aDisguiseHidesAKnownFaceOutsideTheVaultUntilItIsBlown(TestContext context) {
+    final VaultTestRig rig = rig(context).withinBounds(RIGHT, VaultTestRig.WARD_MAX);
+    final ServerPlayerEntity player = player(context);
+    final CountingOrderEntity guard = guard(context, rig, VaultEnemies.TURNKEY, FACING_THE_MIDDLE);
+    HeistWatchers.committed(player, rig.site(), Crime.TRESPASS);
+    final double stranger = noticedInOneLook(context, guard, player);
+    context.assertTrue(stranger > 0.0, "The guard notices a stranger's crime");
+    sees(guard, player, Crime.FIGHTING);
+    context.assertEquals(WantedRecord.KNOWN, WantedLevels.of(player), "The Order knows the face");
+    player.equipStack(EquipmentSlot.CHEST, new ItemStack(HeistGear.uniform()));
+    context.assertEquals(
+        stranger, noticedInOneLook(context, guard, player), "How fast a disguised face fills");
+    CoverBlowing.blow(context.getWorld(), rig.site(), player);
+    context.assertEquals(
+        2.0 * stranger, noticedInOneLook(context, guard, player), "How fast a blown one fills");
     rig.finish(player);
   }
 

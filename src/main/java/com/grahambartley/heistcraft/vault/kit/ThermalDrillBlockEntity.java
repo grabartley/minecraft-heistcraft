@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.vault.kit;
 
 import java.util.Optional;
+import java.util.UUID;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.nbt.NbtCompound;
@@ -13,10 +14,12 @@ import net.minecraft.world.World;
 public final class ThermalDrillBlockEntity extends BlockEntity {
 
   private static final String KEY_DOOR = "door";
+  private static final String KEY_MOUNTED_BY = "mounted_by";
   private static final String KEY_SECONDS = "seconds";
   private static final int TICKS_PER_SECOND = 20;
 
   private BlockPos door;
+  private UUID mountedBy;
   private int seconds;
 
   public ThermalDrillBlockEntity(final BlockPos pos, final BlockState state) {
@@ -33,13 +36,18 @@ public final class ThermalDrillBlockEntity extends BlockEntity {
     }
   }
 
-  public void aimAt(final BlockPos anchor) {
+  public void mountedBy(final UUID player, final BlockPos anchor) {
+    mountedBy = player;
     door = anchor.toImmutable();
     markDirty();
   }
 
   public Optional<BlockPos> door() {
     return Optional.ofNullable(door);
+  }
+
+  public Optional<UUID> mountedBy() {
+    return Optional.ofNullable(mountedBy);
   }
 
   public int seconds() {
@@ -58,6 +66,9 @@ public final class ThermalDrillBlockEntity extends BlockEntity {
     if (door != null) {
       nbt.put(KEY_DOOR, NbtHelper.fromBlockPos(door));
     }
+    if (mountedBy != null) {
+      nbt.putUuid(KEY_MOUNTED_BY, mountedBy);
+    }
   }
 
   @Override
@@ -65,5 +76,6 @@ public final class ThermalDrillBlockEntity extends BlockEntity {
     super.readNbt(nbt, registries);
     seconds = nbt.getInt(KEY_SECONDS);
     door = NbtHelper.toBlockPos(nbt, KEY_DOOR).orElse(null);
+    mountedBy = nbt.containsUuid(KEY_MOUNTED_BY) ? nbt.getUuid(KEY_MOUNTED_BY) : null;
   }
 }

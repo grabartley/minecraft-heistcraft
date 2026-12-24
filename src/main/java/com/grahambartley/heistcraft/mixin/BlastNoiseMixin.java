@@ -38,7 +38,7 @@ public class BlastNoiseMixin {
       final ServerWorld world = (ServerWorld) (Object) this;
       final DamageSource source =
           damageSource == null ? Explosion.createDamageSource(world, entity) : damageSource;
-      BlastNoise.burst(world, new Vec3d(x, y, z), entity, source.getAttacker());
+      BlastNoise.burst(world, new Vec3d(x, y, z), source.getSource(), source.getAttacker());
     }
   }
 }

@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.vault.heat;
 
 import com.grahambartley.heistcraft.hearing.HeardNoises;
+import com.grahambartley.heistcraft.thrown.ThrownPropEntity;
 import com.grahambartley.heistcraft.vault.kit.gear.BreachingChargeEntity;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
 import net.minecraft.entity.Entity;
@@ -30,6 +31,6 @@ public final class BlastNoise {
   private static HeatCause causeOf(@Nullable final Entity source, @Nullable final Entity causedBy) {
     return source instanceof BreachingChargeEntity charge
         ? HeatSource.BREACHING_CHARGE.by(charge.placer())
-        : HeatSource.EXPLOSIVE.by(causedBy);
+        : HeatSource.EXPLOSIVE.by(ThrownPropEntity.throwerOf(source, causedBy));
   }
 }

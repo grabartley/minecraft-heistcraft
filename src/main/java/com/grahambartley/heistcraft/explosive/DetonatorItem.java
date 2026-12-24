@@ -100,7 +100,7 @@ public class DetonatorItem extends Item {
       user.sendMessage(Text.translatable(NONE_IN_RANGE_KEY, (int) DetonatorLink.RANGE), true);
       return;
     }
-    bombs.forEach(bomb -> bomb.fire(world, user));
+    bombs.forEach(bomb -> bomb.fire(world));
     detonator.set(Explosives.detonatorLink(), link.fired(bombs.size()));
     user.sendMessage(Text.translatable(FIRED_KEY, bombs.size()), true);
   }

@@ -1,9 +1,7 @@
 package com.grahambartley.heistcraft.thrown;
 
 import com.grahambartley.heistcraft.mixin.ItemEntityAccessor;
-import com.grahambartley.heistcraft.mixin.ProjectileOwnerAccessor;
 import java.util.Optional;
-import java.util.UUID;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -55,10 +53,6 @@ public abstract class RecoverablePropEntity extends RangedPropEntity {
         .map(this::dropStack)
         .ifPresent(
             drop -> ((ItemEntityAccessor) drop).heistCraft$setThrowerUuid(thrower().orElse(null)));
-  }
-
-  public final Optional<UUID> thrower() {
-    return Optional.ofNullable(((ProjectileOwnerAccessor) this).heistCraft$ownerUuid());
   }
 
   public final Optional<ItemStack> takeBack() {

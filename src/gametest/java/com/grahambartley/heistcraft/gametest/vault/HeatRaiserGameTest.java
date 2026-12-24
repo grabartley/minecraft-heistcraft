@@ -6,6 +6,8 @@ import static com.grahambartley.heistcraft.gametest.vault.VaultEnemySupport.stat
 import com.grahambartley.heistcraft.explosive.ExplosiveCloud;
 import com.grahambartley.heistcraft.explosive.ExplosiveClouds;
 import com.grahambartley.heistcraft.explosive.Explosives;
+import com.grahambartley.heistcraft.explosive.Grenade;
+import com.grahambartley.heistcraft.explosive.GrenadeEntity;
 import com.grahambartley.heistcraft.explosive.StickyBombEntity;
 import com.grahambartley.heistcraft.gadget.Gadgets;
 import com.grahambartley.heistcraft.gadget.JammerDartEntity;
@@ -75,10 +77,9 @@ public final class HeatRaiserGameTest implements FabricGameTest {
     final ServerPlayerEntity thief = exempt(context, "thief");
     final ServerWorld world = context.getWorld();
     VaultHeat.add(world, rig.site(), HeatSource.TRIPWIRE.by(thief));
-    VaultBells.rung(
-        world,
-        context.getAbsolutePos(BELL),
-        stationed(context, rig, VaultEnemies.BELLRINGER, RIGHT));
+    final CountingOrderEntity ringer = stationed(context, rig, VaultEnemies.BELLRINGER, RIGHT);
+    ringer.setAiDisabled(true);
+    VaultBells.rung(world, context.getAbsolutePos(BELL), ringer);
     context.assertEquals(HeatBand.ALARM, rig.site().run().band(), "The bell raises alarm");
     assertRaisedBy(context, rig, thief.getUuid());
     rig.finish(thief);
@@ -120,17 +121,29 @@ public final class HeatRaiserGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = "heat-raiser-bomb", tickLimit = LIMIT)
-  public void aBombWhoseThrowerHasLeftIsPutDownToWhoeverFiresIt(final TestContext context) {
+  public void aBombIsPutDownToAThrowerWhoHasLeft(final TestContext context) {
     final VaultTestRig rig = rig(context);
     final ServerPlayerEntity thrower = exempt(context, "thrower");
-    final ServerPlayerEntity firer = exempt(context, "firer");
     final StickyBombEntity bomb =
         StickyBombEntity.thrown(
             context.getWorld(), thrower, new ItemStack(Explosives.stickyBomb()));
     ConnectedTestPlayer.leaveWithoutFinishing(context, thrower);
-    bomb.fire(context.getWorld(), firer);
-    assertRaisedBy(context, rig, firer.getUuid());
-    rig.finish(firer);
+    bomb.fire(context.getWorld());
+    assertRaisedBy(context, rig, thrower.getUuid());
+    rig.finish();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = "heat-raiser-flashbang", tickLimit = LIMIT)
+  public void aFlashbangIsPutDownToAThrowerWhoHasLeft(final TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerPlayerEntity thrower = exempt(context, "thrower");
+    final GrenadeEntity grenade =
+        GrenadeEntity.thrown(
+            context.getWorld(), thrower, new ItemStack(Explosives.grenade(Grenade.FLASHBANG)), 1);
+    ConnectedTestPlayer.leaveWithoutFinishing(context, thrower);
+    grenade.tick();
+    assertRaisedBy(context, rig, thrower.getUuid());
+    rig.finish();
   }
 
   @GameTest(templateName = TEMPLATE, batchId = "heat-raiser-dart", tickLimit = LIMIT)

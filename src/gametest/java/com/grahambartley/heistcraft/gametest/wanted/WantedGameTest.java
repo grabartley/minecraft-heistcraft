@@ -10,6 +10,7 @@ import com.grahambartley.heistcraft.config.ServerConfigService;
 import com.grahambartley.heistcraft.fence.FenceNotice;
 import com.grahambartley.heistcraft.fence.Fences;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
+import com.grahambartley.heistcraft.gametest.mixin.MobGoalsAccessor;
 import com.grahambartley.heistcraft.gametest.vault.VaultTestRig;
 import com.grahambartley.heistcraft.lock.LockMetal;
 import com.grahambartley.heistcraft.sound.DoorSoundEvents;
@@ -35,7 +36,10 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.ai.goal.Goal;
+import net.minecraft.entity.ai.goal.PrioritizedGoal;
 import net.minecraft.entity.ai.goal.RevengeGoal;
+import net.minecraft.entity.ai.goal.TrackIronGolemTargetGoal;
 import net.minecraft.entity.passive.IronGolemEntity;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.item.Item;
@@ -65,6 +69,7 @@ public final class WantedGameTest implements FabricGameTest {
   private static final int ASKED = 10;
   private static final float PRICE_PER_REPUTATION = 0.2f;
   private static final int ASKED_AFTER_ONE_BLOW = 15;
+  private static final int BLOWS_TO_ANGER_A_GOLEM = 4;
   private static final String CLOCK_BATCH = "wanted-clock";
   private static final float FACING_THE_PLAYER = 90.0f;
   private static final int SETTLE_TICKS = 8;
@@ -107,6 +112,22 @@ public final class WantedGameTest implements FabricGameTest {
     final int asked = farmer.getOffers().getFirst().getDisplayedFirstBuyItem().getCount();
     player.closeHandledScreen();
     return asked;
+  }
+
+  private static boolean goesFor(
+      final IronGolemEntity golem, final Class<? extends Goal> kind, final LivingEntity target) {
+    final Goal goal =
+        ((MobGoalsAccessor) golem)
+            .getTargetSelector().getGoals().stream()
+                .map(PrioritizedGoal::getGoal)
+                .filter(kind::isInstance)
+                .findFirst()
+                .orElseThrow();
+    if (!goal.canStart()) {
+      return false;
+    }
+    goal.start();
+    return golem.getTarget() == target;
   }
 
   private static long klaxons(final ConnectedTestPlayer client) {
@@ -161,13 +182,20 @@ public final class WantedGameTest implements FabricGameTest {
     golem.age = 1;
     HeistWatchers.alert(guard, player);
     strike(farmer, player);
-    strike(golem, player);
     context.assertEquals(
         ASKED_AFTER_ONE_BLOW, askedOf(player, farmer), "The villager he struck asks for more");
-    final RevengeGoal revenge = new RevengeGoal(golem);
-    context.assertTrue(revenge.canStart(), "The golem he struck wants revenge");
-    revenge.start();
-    context.assertTrue(golem.getTarget() == player, "The golem goes for the player");
+    context.assertFalse(
+        goesFor(golem, TrackIronGolemTargetGoal.class, player), "One blow is not a grudge");
+    for (int blow = 1; blow < BLOWS_TO_ANGER_A_GOLEM; blow++) {
+      farmer.timeUntilRegen = 0;
+      strike(farmer, player);
+    }
+    context.assertTrue(
+        goesFor(golem, TrackIronGolemTargetGoal.class, player), "The golem defends the villager");
+    golem.setTarget(null);
+    context.assertFalse(goesFor(golem, RevengeGoal.class, player), "Nobody has struck the golem");
+    strike(golem, player);
+    context.assertTrue(goesFor(golem, RevengeGoal.class, player), "The golem he struck hits back");
     context.waitAndRun(
         SETTLE_TICKS,
         () -> {

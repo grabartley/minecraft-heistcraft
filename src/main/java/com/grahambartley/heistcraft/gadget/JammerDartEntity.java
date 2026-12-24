@@ -6,8 +6,6 @@ import com.grahambartley.heistcraft.jam.RedstoneJams;
 import com.grahambartley.heistcraft.sound.GadgetSoundEvents;
 import com.grahambartley.heistcraft.sound.SoundCue;
 import com.grahambartley.heistcraft.sound.SoundPlayer;
-import java.util.Optional;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.Item;
@@ -49,8 +47,7 @@ public class JammerDartEntity extends LandingPropEntity {
 
   @Override
   protected void landed(final ServerWorld world) {
-    RedstoneJams.start(
-        world, spotBlock(), WORKS_FOR_TICKS, Optional.ofNullable(getOwner()).map(Entity::getUuid));
+    RedstoneJams.start(world, spotBlock(), WORKS_FOR_TICKS, thrower());
     SoundPlayer.shared()
         .at(
             world,

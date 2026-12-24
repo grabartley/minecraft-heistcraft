@@ -84,7 +84,7 @@ public final class ThermalDrillItem extends Item implements SealedDoorTool {
             .with(ThermalDrillBlock.FACING, side.getOpposite())
             .with(ThermalDrillBlock.RUNNING, true));
     if (world.getBlockEntity(spot) instanceof ThermalDrillBlockEntity drill) {
-      drill.aimAt(anchor);
+      drill.mountedBy(player.getUuid(), anchor);
     }
     held.decrementUnlessCreative(1, player);
     HeistClocks.start(world, anchor, player);

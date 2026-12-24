@@ -211,6 +211,14 @@ public final class AwarenessScan {
           ServerConfigHolder.current().heists());
     }
 
+    private static boolean fooledByUniform(
+        final CountingOrderEntity guard, final ServerPlayerEntity player) {
+      return guard
+          .site()
+          .filter(posted -> Disguises.covered(player.getServerWorld(), posted, player))
+          .isPresent();
+    }
+
     Facts factsFor(final LivingEntity watcher, final ServerPlayerEntity player) {
       final boolean member = watcher instanceof CountingOrderEntity;
       final Tells tells =
@@ -229,7 +237,9 @@ public final class AwarenessScan {
           intact,
           member,
           watcher instanceof BailiffEntity bailiff && bailiff.challenges(player),
-          member && recognised,
+          watcher instanceof CountingOrderEntity guard
+              && recognised
+              && !fooledByUniform(guard, player),
           tells);
     }
   }

@@ -37,6 +37,13 @@ class BlockShapesTest {
     assertTrue(BlockShapes.of(block, Map.of()).isEmpty());
   }
 
+  @ParameterizedTest
+  @CsvSource({"ordinary,11.25", "crew,11.25", "top,12.6"})
+  @DisplayName("a prize chest stands taller than the other deposit boxes")
+  void depositBoxes(final String kind, final double top) {
+    assertEquals(top, BlockShapes.of("heistcraft:deposit_box", Map.of("kind", kind)).top());
+  }
+
   @Test
   @DisplayName("a bottom slab is half a block and a top slab sits above it")
   void slabs() {

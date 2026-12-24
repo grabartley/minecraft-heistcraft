@@ -214,9 +214,8 @@ public final class VillageTheftGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = BATCH + "masked", tickLimit = LIMIT)
   public void aMaskedThiefIsChasedAndNotRemembered(final TestContext context) {
     final TestVillage village = TestVillage.around(context);
-    final ConnectedTestPlayer client = thief(context);
+    final ConnectedTestPlayer client = maskedThief(context);
     final ServerPlayerEntity player = client.player();
-    player.equipStack(EquipmentSlot.HEAD, new ItemStack(HeistGear.heistMask()));
     final VillagerEntity villager = villager(context);
     final IronGolemEntity golem = golem(context);
     context.setBlockState(BELL, Blocks.BELL);
@@ -240,6 +239,63 @@ public final class VillageTheftGameTest implements FabricGameTest {
                 finish(context, village, client);
               });
         });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH + "rejoined", tickLimit = LIMIT)
+  public void leavingTheGameDoesNotEndTheChase(final TestContext context) {
+    final TestVillage village = TestVillage.around(context);
+    final ConnectedTestPlayer client = maskedThief(context);
+    final VillagerEntity villager = villager(context);
+    final IronGolemEntity golem = golem(context);
+    villageChest(context, CHEST, Blocks.CHEST);
+    steal(context, client.player(), CHEST);
+    seenBy(context, villager, client.player());
+    ConnectedTestPlayer.leaveWithoutFinishing(context, client.player());
+    golem.setTarget(null);
+    context.waitAndRun(
+        A_REMINDER,
+        () -> {
+          context.assertTrue(golem.getTarget() == null, "Nobody to chase");
+          final ConnectedTestPlayer back =
+              ConnectedTestPlayer.join(context, client.player().getGameProfile())
+                  .inSurvival()
+                  .standingAt(context, THIEF);
+          context.waitAndRun(
+              A_REMINDER,
+              () -> {
+                context.assertTrue(golem.getTarget() == back.player(), "It takes up the chase");
+                finish(context, village, back);
+              });
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH + "golem-comes", tickLimit = LIMIT)
+  public void oneGolemADayComesToAVillageWithNoneOfItsOwn(final TestContext context) {
+    final TestVillage village = TestVillage.around(context);
+    final ConnectedTestPlayer client = maskedThief(context);
+    final VillagerEntity villager = villager(context);
+    final IronGolemEntity built = golem(context);
+    built.setPlayerCreated(true);
+    for (final BlockPos chest : List.of(CHEST, NEXT_TO_CHEST)) {
+      villageChest(context, chest, Blocks.CHEST);
+      steal(context, client.player(), chest);
+      seenBy(context, villager, client.player());
+      final List<IronGolemEntity> came =
+          context
+              .getWorld()
+              .getEntitiesByClass(
+                  IronGolemEntity.class,
+                  context.getTestBox().expand(Village.REACH),
+                  golem -> golem != built && golem.isAlive());
+      came.forEach(golem -> golem.setAiDisabled(true));
+      context.assertEquals(1, came.size(), "Golems that came");
+      if (chest.equals(NEXT_TO_CHEST)) {
+        came.forEach(IronGolemEntity::discard);
+      } else {
+        came.forEach(golem -> golem.setPlayerCreated(true));
+      }
+    }
+    finish(context, village, client);
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH + "owned", tickLimit = LIMIT)
@@ -316,6 +372,14 @@ public final class VillageTheftGameTest implements FabricGameTest {
     villageChest(context, CHEST, Blocks.CHEST);
     player.interactionManager.tryBreakBlock(context.getAbsolutePos(CHEST));
     context.assertTrue(isStealing(player), "Breaking it unopened");
+
+    CrimeLog.shared().forgetPlayer(player.getUuid());
+    villageChest(context, CHEST, Blocks.CHEST);
+    open(context, player, CHEST);
+    player.closeHandledScreen();
+    context.assertFalse(isStealing(player), "Only looked at so far");
+    player.interactionManager.tryBreakBlock(context.getAbsolutePos(CHEST));
+    context.assertTrue(isStealing(player), "Breaking it with its loot rolled");
     finish(context, village, client);
   }
 
@@ -364,6 +428,12 @@ public final class VillageTheftGameTest implements FabricGameTest {
         .listeningTo(RangedSoundPayload.ID)
         .inSurvival()
         .standingAt(context, THIEF);
+  }
+
+  private static ConnectedTestPlayer maskedThief(final TestContext context) {
+    final ConnectedTestPlayer client = thief(context);
+    client.player().equipStack(EquipmentSlot.HEAD, new ItemStack(HeistGear.heistMask()));
+    return client;
   }
 
   private static VillagerEntity villager(final TestContext context) {

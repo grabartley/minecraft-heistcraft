@@ -30,7 +30,7 @@ public final class VillageChests {
     }
   }
 
-  static Optional<Village> ownerOf(final LootableContainerBlockEntity chest) {
+  static Optional<Village> settleOwner(final LootableContainerBlockEntity chest) {
     if (!isChest(chest) || !(chest.getWorld() instanceof ServerWorld world)) {
       return Optional.empty();
     }

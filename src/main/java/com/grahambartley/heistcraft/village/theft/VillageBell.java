@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.village.theft;
 
 import com.grahambartley.heistcraft.awareness.Onlookers;
+import com.grahambartley.heistcraft.stun.Stuns;
 import java.util.Comparator;
 import java.util.Optional;
 import net.minecraft.block.BellBlock;
@@ -12,9 +13,11 @@ import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Box;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Position;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.poi.PointOfInterest;
 import net.minecraft.world.poi.PointOfInterestStorage;
 import net.minecraft.world.poi.PointOfInterestTypes;
 
@@ -22,7 +25,7 @@ final class VillageBell {
 
   private static final double ANSWERS_WITHIN = 48.0;
 
-  private static final int SPAWN_TRIES = 10;
+  private static final int SPAWN_TRIES = 100;
   private static final int SPAWN_ACROSS = 8;
   private static final int SPAWN_UP = 6;
 
@@ -55,21 +58,24 @@ final class VillageBell {
 
   private static Optional<BlockPos> find(
       final ServerWorld world, final Village village, final BlockPos chest) {
-    final int across =
-        MathHelper.ceil(
-            Math.hypot(village.bounds().getBlockCountX(), village.bounds().getBlockCountZ())
-                + Village.REACH);
-    return world
-        .getPointOfInterestStorage()
-        .getNearestPosition(
-            type -> type.matchesKey(PointOfInterestTypes.MEETING),
+    final PointOfInterestStorage places = world.getPointOfInterestStorage();
+    final Box reach = village.reach();
+    return ChunkPos.stream(
+            new ChunkPos(BlockPos.ofFloored(reach.getMinPos())),
+            new ChunkPos(BlockPos.ofFloored(reach.getMaxPos())))
+        .filter(chunk -> world.isChunkLoaded(chunk.x, chunk.z))
+        .flatMap(
+            chunk ->
+                places.getInChunk(
+                    type -> type.matchesKey(PointOfInterestTypes.MEETING),
+                    chunk,
+                    PointOfInterestStorage.OccupationStatus.ANY))
+        .map(PointOfInterest::getPos)
+        .filter(
             pos ->
                 village.owns(Vec3d.ofCenter(pos))
-                    && world.isChunkLoaded(pos)
-                    && world.getBlockState(pos).getBlock() instanceof BellBlock,
-            chest,
-            across,
-            PointOfInterestStorage.OccupationStatus.ANY);
+                    && world.getBlockState(pos).getBlock() instanceof BellBlock)
+        .min(Comparator.comparingDouble(chest::getSquaredDistance));
   }
 
   private static void ring(final ServerWorld world, final Village village, final BlockPos bell) {
@@ -77,7 +83,10 @@ final class VillageBell {
         .getEntitiesByClass(
             VillagerEntity.class,
             village.reach(),
-            villager -> Onlookers.VILLAGE.include(villager) && village.owns(villager.getPos()))
+            villager ->
+                Onlookers.VILLAGE.include(villager)
+                    && !Stuns.isOut(villager)
+                    && village.owns(villager.getPos()))
         .stream()
         .min(Comparator.comparingDouble(villager -> villager.squaredDistanceTo(bell.toCenterPos())))
         .ifPresent(

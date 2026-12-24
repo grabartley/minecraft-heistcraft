@@ -9,7 +9,7 @@ record OwnedChest(LootableContainerBlockEntity chest, World world, Village villa
 
   static Optional<OwnedChest> of(final Object holder) {
     return holder instanceof LootableContainerBlockEntity chest
-        ? VillageChests.ownerOf(chest)
+        ? VillageChests.settleOwner(chest)
             .map(village -> new OwnedChest(chest, chest.getWorld(), village))
         : Optional.empty();
   }
@@ -19,6 +19,8 @@ record OwnedChest(LootableContainerBlockEntity chest, World world, Village villa
   }
 
   void stolenBy(final ServerPlayerEntity player) {
-    VillageThefts.stolen(player, chest.getPos(), village);
+    if (player.getWorld() == world) {
+      VillageThefts.stolen(player, chest.getPos(), village);
+    }
   }
 }

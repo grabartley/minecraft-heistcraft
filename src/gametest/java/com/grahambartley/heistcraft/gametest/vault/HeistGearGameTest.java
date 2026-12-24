@@ -76,6 +76,7 @@ public final class HeistGearGameTest implements FabricGameTest {
           "heist_mask",
           "crowbar",
           "glass_cutter",
+          "grappling_hook",
           "breaching_charge",
           "caltrops",
           "wax_tablet",
@@ -489,6 +490,26 @@ public final class HeistGearGameTest implements FabricGameTest {
             Items.AIR,
             Items.AIR);
     context.assertTrue(made.isOf(HeistGear.crowbar()), "Expected a crowbar, got " + made);
+    context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 20)
+  public void aCrossbowATripwireHookAndFourStringMakeAGrapplingHook(final TestContext context) {
+    final ItemStack made =
+        craft(
+            context,
+            Items.CROSSBOW,
+            Items.TRIPWIRE_HOOK,
+            Items.STRING,
+            Items.STRING,
+            Items.STRING,
+            Items.STRING,
+            Items.AIR,
+            Items.AIR,
+            Items.AIR);
+    context.assertTrue(
+        made.isOf(HeistGear.grapplingHook()), "Expected a grappling hook, got " + made);
+    context.assertEquals(made.getCount(), 1, "hooks made");
     context.complete();
   }
 

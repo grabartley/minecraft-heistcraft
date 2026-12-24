@@ -30,6 +30,7 @@ class VaultItemHintsTest {
         "gilding_kit",
         "crowbar",
         "glass_cutter",
+        "grappling_hook",
         "breaching_charge",
         "caltrops",
         "cosh",

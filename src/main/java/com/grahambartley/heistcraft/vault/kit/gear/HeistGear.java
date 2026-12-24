@@ -4,6 +4,9 @@ import com.grahambartley.heistcraft.HeistCraft;
 import com.grahambartley.heistcraft.vault.kit.glass.GlassCutRules;
 import com.grahambartley.heistcraft.vault.kit.glass.GlassCutterItem;
 import com.grahambartley.heistcraft.vault.kit.glass.GlassCutting;
+import com.grahambartley.heistcraft.vault.kit.hook.GrapplingHookItem;
+import com.grahambartley.heistcraft.vault.kit.hook.GrapplingHookRules;
+import com.grahambartley.heistcraft.vault.kit.hook.GrapplingHooks;
 import java.util.List;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
@@ -41,6 +44,7 @@ public final class HeistGear {
   private static Item waxTablet;
   private static Item wireKit;
   private static Item glassCutter;
+  private static Item grapplingHook;
   private static EntityType<NoisemakerEntity> noisemakerEntity;
   private static EntityType<ThrownCaltropsEntity> thrownCaltropsEntity;
   private static EntityType<CaltropsEntity> caltropsEntity;
@@ -103,6 +107,11 @@ public final class HeistGear {
     glassCutter =
         item(
             "glass_cutter", new GlassCutterItem(new Item.Settings().maxDamage(GlassCutRules.USES)));
+    grapplingHook =
+        item(
+            "grappling_hook",
+            new GrapplingHookItem(
+                new Item.Settings().maxDamage(GrapplingHookRules.USES), GrapplingHookRules.RANGE));
     heistMaskRecipe =
         Registry.register(
             Registries.RECIPE_SERIALIZER,
@@ -113,6 +122,7 @@ public final class HeistGear {
   public static void registerBehaviour() {
     CrowbarItem.register();
     GlassCutting.register();
+    GrapplingHooks.register();
   }
 
   public static List<Item> all() {
@@ -125,7 +135,8 @@ public final class HeistGear {
         caltrops(),
         waxTablet(),
         wireKit(),
-        glassCutter());
+        glassCutter(),
+        grapplingHook());
   }
 
   private static <T extends Entity> EntityType<T> thrown(
@@ -185,6 +196,10 @@ public final class HeistGear {
 
   public static Item glassCutter() {
     return require(glassCutter);
+  }
+
+  public static Item grapplingHook() {
+    return require(grapplingHook);
   }
 
   public static EntityType<NoisemakerEntity> noisemakerEntity() {

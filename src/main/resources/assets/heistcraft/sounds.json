@@ -1162,6 +1162,50 @@
       "heistcraft:skill_point"
     ]
   },
+  "item.grappling_hook.shot": {
+    "subtitle": "heistcraft.subtitles.grappling_hook.shot",
+    "sounds": [
+      {
+        "name": "minecraft:item.crossbow.shoot",
+        "type": "event",
+        "volume": 0.9,
+        "pitch": 0.8
+      }
+    ]
+  },
+  "item.grappling_hook.reel": {
+    "subtitle": "heistcraft.subtitles.grappling_hook.reel",
+    "sounds": [
+      {
+        "name": "minecraft:entity.fishing_bobber.retrieve",
+        "type": "event",
+        "volume": 0.9,
+        "pitch": 0.7
+      }
+    ]
+  },
+  "item.grappling_hook.catch": {
+    "subtitle": "heistcraft.subtitles.grappling_hook.catch",
+    "sounds": [
+      {
+        "name": "minecraft:block.chain.place",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 0.8
+      }
+    ]
+  },
+  "item.grappling_hook.clank": {
+    "subtitle": "heistcraft.subtitles.grappling_hook.clank",
+    "sounds": [
+      {
+        "name": "minecraft:block.chain.hit",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 0.6
+      }
+    ]
+  },
   "item.glass_cutter.score": {
     "subtitle": "heistcraft.subtitles.glass_cutter.score",
     "sounds": [

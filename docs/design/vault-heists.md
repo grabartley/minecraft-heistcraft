@@ -282,12 +282,13 @@ A master locksmith sells the honest starter kit: a stethoscope and Waystation ma
 - **Heist mask.** Dyeable, crafted from leather. Worn, it hides your name tag from everyone but your crew.
 - **Crowbar.** A heavy weapon that pries open anything in `crowbar_pries/*`: it opens a sewer grate that can open, such as a trapdoor, and breaks a supply crate or any other grate as a player would.
 - **Glass cutter.** Held against a glass block or pane for 2 seconds, it takes the glass out whole and gives it to the player. Letting go or looking away starts the cut again. It works on any block in `c:glass_blocks` or `c:glass_panes`, and never on reinforced shell, doors or hatches. No guard and no sculk hears it, and it adds no heat. Being inside through the hole it leaves is still trespassing. It lasts 32 cuts. It is crafted for now, and the Fence does not sell it yet. See [ADR 0116](../adr/0116-the-server-times-a-glass-cut.md).
+- **Grappling hook.** Used while looking at a block edge up to 24 blocks away, it pulls the player on top of it in under a second. The edge needs two clear blocks above it, and any block will do, a vault's walls and roof included. A ring round the crosshair shows an edge in reach. With no edge in reach it only clanks, and spends no use and no cooldown. Sneaking lets go, and the fall after a pull never hurts. A loot bag slows the pull by the same share as it slows walking, and a player who is carrying a body, netted or choked cannot fire it. If that happens during a pull, the pull stops. It has a 2 second cooldown and 64 uses, and a pull that something blocks gives both back. It is crafted for now, and the Fence does not sell it yet. See [ADR 0117](../adr/0117-the-grappling-hook-rides-on-the-shared-grapple.md).
 - **Breaching charge.** Placed on a wall in `weak_walls`, it blows an opening and raises heat straight to Alarm. It refuses any other wall.
 - **Caltrops.** Thrown, they lie on the ground and slow any mob or player who walks over them.
 - **Counting order uniform.** The Con disguise, worn in the chest slot. It is not sold: a Turnkey or a Clerk sometimes drops one.
 - **Wax tablet.** Held in the other hand while you pick a pocket, it keeps you from taking anything, and the guard can still be robbed later. Taking an impression of his key comes with prep jobs.
 - **Wire kit.** An item only for now. The system that uses it comes with the Engineer.
-- **Grappling hook, chest rig, saddlebags.** Not built yet. Volley already has a grapple, Nightborn a bundle-style store and Horses Unbridled plans horse saddlebags, so these wait until that code is shared.
+- **Chest rig, saddlebags.** Not built yet. Nightborn has a bundle-style store and Horses Unbridled plans horse saddlebags, so these wait until that code is shared.
 
 The tags under `heistcraft:` that these read ship empty until the side entries they belong to are built. A data pack can fill them sooner.
 

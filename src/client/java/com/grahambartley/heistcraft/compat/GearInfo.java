@@ -31,6 +31,7 @@ public final class GearInfo {
         page("wax_tablet", HeistGear.waxTablet()),
         page("wire_kit", HeistGear.wireKit()),
         page("glass_cutter", HeistGear.glassCutter()),
+        page("grappling_hook", HeistGear.grapplingHook()),
         page("blueprint", Blueprints.blueprint()),
         page("plan_board", PlanBoards.item()));
   }

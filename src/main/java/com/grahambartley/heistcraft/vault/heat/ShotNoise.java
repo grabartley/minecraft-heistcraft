@@ -5,7 +5,7 @@ import com.grahambartley.heistcraft.gunsmith.Gunsmithing;
 import com.grahambartley.heistcraft.gunsmith.Round;
 import com.grahambartley.heistcraft.gunsmith.RoundKind;
 import com.grahambartley.heistcraft.hearing.HeardNoise;
-import com.grahambartley.heistcraft.vault.enemy.VaultNoise;
+import com.grahambartley.heistcraft.vault.VaultEvents;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
 import com.grahambartley.shared.guns.api.GunEvents;
@@ -56,7 +56,7 @@ public final class ShotNoise {
     final HeatBand atLeast = raisesTo(breaching);
     final HeatSource source =
         atLeast == HeatBand.ALARM ? HeatSource.EXPLOSIVE : sourceOf(world, shot);
-    VaultNoise.hear(world, site, noise);
+    VaultEvents.NOISE.invoker().onNoise(world, site, noise);
     VaultHeat.raiseToBand(world, site, atLeast, source);
     if (!site.contains(noise.pos()) || !countsNow(shot.shooter().getUuid(), source, noise.tick())) {
       return;

@@ -15,4 +15,10 @@ class VillagerCoverTest {
     assertEquals(7, VillagerCover.RUNS_UP);
     assertEquals(0.7f, VillagerCover.RUN_SPEED);
   }
+
+  @Test
+  @DisplayName("a villager hides for as long as after a raid bell, 15 seconds")
+  void hidesAsLongAsAfterABell() {
+    assertEquals(15 * 20, VillagerCover.HIDES_TICKS);
+  }
 }

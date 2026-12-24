@@ -16,7 +16,8 @@ import net.minecraft.util.math.Box;
 public final class HeardNoises {
 
   public static final double LURED_WITHIN = 16.0;
-  private static final long FORGOTTEN_AFTER_TICKS = 600L;
+  static final long GUARD_REMEMBERS_TICKS = 600L;
+  static final long OTHERS_REMEMBER_TICKS = 2400L;
   private static final Map<UUID, HeardNoise> HEARD = new ConcurrentHashMap<>();
 
   private HeardNoises() {}
@@ -42,7 +43,7 @@ public final class HeardNoises {
   }
 
   public static void tell(final Collection<? extends MobEntity> mobs, final HeardNoise heard) {
-    HEARD.values().removeIf(old -> forgotten(old.tick(), heard.tick()));
+    HEARD.values().removeIf(old -> forgotten(old.tick(), heard.tick(), OTHERS_REMEMBER_TICKS));
     mobs.forEach(mob -> HEARD.merge(mob.getUuid(), heard, HeardNoise::orShotAtOnce));
   }
 
@@ -55,7 +56,7 @@ public final class HeardNoises {
     if (heard == null) {
       return Optional.empty();
     }
-    if (forgotten(heard.tick(), mob.getWorld().getTime())) {
+    if (forgotten(heard.tick(), mob.getWorld().getTime(), remembersFor(mob))) {
       HEARD.remove(mob.getUuid(), heard);
       return Optional.empty();
     }
@@ -66,7 +67,11 @@ public final class HeardNoises {
     return of(mob).filter(heard -> heard.isGunshotWithin(mob.getWorld().getTime(), ticks));
   }
 
-  static boolean forgotten(final long heardAt, final long now) {
-    return now - heardAt > FORGOTTEN_AFTER_TICKS;
+  private static long remembersFor(final MobEntity mob) {
+    return mob instanceof CountingOrderEntity ? GUARD_REMEMBERS_TICKS : OTHERS_REMEMBER_TICKS;
+  }
+
+  static boolean forgotten(final long heardAt, final long now, final long remembered) {
+    return now - heardAt > remembered;
   }
 }

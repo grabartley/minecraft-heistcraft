@@ -59,8 +59,15 @@ final class GunfireScene {
   }
 
   static Stream<Goal> goalsOf(final MobEntity mob) {
-    return ((MobGoalsAccessor) mob)
-        .getGoalSelector().getGoals().stream().map(PrioritizedGoal::getGoal);
+    return prioritised(mob).map(PrioritizedGoal::getGoal);
+  }
+
+  static PrioritizedGoal prioritised(final MobEntity mob, final Goal goal) {
+    return prioritised(mob).filter(held -> held.getGoal() == goal).findFirst().orElseThrow();
+  }
+
+  private static Stream<PrioritizedGoal> prioritised(final MobEntity mob) {
+    return ((MobGoalsAccessor) mob).getGoalSelector().getGoals().stream();
   }
 
   static <G extends Goal> G ownGoal(final MobEntity mob, final Class<G> kind) {

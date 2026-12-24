@@ -1,7 +1,6 @@
 package com.grahambartley.heistcraft.hearing;
 
 import java.util.List;
-import java.util.Optional;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.passive.BatEntity;
@@ -31,34 +30,15 @@ public final class ShotReactions {
         && HeardNoises.gunshotWithin(mob, BOLT_TICKS).isPresent();
   }
 
-  public static Optional<Float> yawToTheShot(final MobEntity mob) {
-    final Optional<Vec3d> shot =
-        HeardNoises.of(mob)
-            .filter(HeardNoise::gunshot)
-            .map(heard -> Vec3d.ofBottomCenter(heard.pos()));
-    if (shot.filter(at -> hasReached(mob, at)).isPresent()) {
-      HeardNoises.forget(mob);
-      return Optional.empty();
-    }
-    return shot.map(at -> yawAlong(at.x - mob.getX(), at.z - mob.getZ()));
-  }
-
   static boolean hasReached(final MobEntity mob, final Vec3d shot) {
     return mob.squaredDistanceTo(shot) <= ARRIVED_SQUARED;
-  }
-
-  static float yawAlong(final double east, final double south) {
-    return (float) Math.toDegrees(Math.atan2(-east, south));
   }
 
   private static boolean remembers(
       final ServerWorld world, final MobEntity mob, final HeardNoise heard) {
     return switch (ShotReaction.of(mob.getClass())) {
       case ANSWER, TURN -> true;
-      case HIDE -> {
-        VillagerCover.take(world, (VillagerEntity) mob, heard.pos());
-        yield false;
-      }
+      case HIDE -> VillagerCover.take(world, (VillagerEntity) mob, heard.pos());
       case BOLT -> bolts(mob, heard);
       case COME_TO_LOOK -> comesToLook(mob);
       case NONE -> false;

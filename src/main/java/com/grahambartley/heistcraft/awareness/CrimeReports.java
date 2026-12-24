@@ -2,6 +2,7 @@ package com.grahambartley.heistcraft.awareness;
 
 import com.grahambartley.heistcraft.awareness.CrimeLog.Act;
 import com.grahambartley.heistcraft.awareness.CrimeLog.Witnessed;
+import com.grahambartley.heistcraft.hearing.HeardNoise;
 import com.grahambartley.heistcraft.vault.VaultEvents;
 import com.grahambartley.heistcraft.vault.enemy.CountingOrderEntity;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
@@ -46,7 +47,9 @@ public final class CrimeReports {
     } else {
       VaultHeat.add(world, site, source);
     }
-    VaultEvents.NOISE.invoker().onNoise(world, site, player.getBlockPos());
+    VaultEvents.NOISE
+        .invoker()
+        .onNoise(world, site, HeardNoise.noise(player.getBlockPos(), world.getTime()));
     if (watcher instanceof CountingOrderEntity member) {
       member.witnessedCrime();
     }

@@ -9,6 +9,7 @@ import static com.grahambartley.heistcraft.gametest.vault.GunfireScene.guardFaci
 import static com.grahambartley.heistcraft.gametest.vault.GunfireScene.heardShot;
 import static com.grahambartley.heistcraft.gametest.vault.GunfireScene.mob;
 import static com.grahambartley.heistcraft.gametest.vault.GunfireScene.ownGoal;
+import static com.grahambartley.heistcraft.gametest.vault.GunfireScene.prioritised;
 import static com.grahambartley.heistcraft.gametest.vault.GunfireScene.robber;
 
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
@@ -16,6 +17,7 @@ import com.grahambartley.heistcraft.gunsmith.Firearm;
 import com.grahambartley.heistcraft.hearing.ComeToLookGoal;
 import com.grahambartley.heistcraft.hearing.FaceShotGoal;
 import com.grahambartley.heistcraft.hearing.HeardNoises;
+import com.grahambartley.heistcraft.hearing.HopToShot;
 import com.grahambartley.heistcraft.hearing.ShotReaction;
 import com.grahambartley.heistcraft.hearing.ShotReactions;
 import com.grahambartley.heistcraft.lock.LockMetal;
@@ -25,22 +27,27 @@ import com.grahambartley.heistcraft.vault.enemy.BailiffEntity;
 import com.grahambartley.heistcraft.vault.enemy.BellringerEntity;
 import com.grahambartley.heistcraft.vault.enemy.ClerkEntity;
 import com.grahambartley.heistcraft.vault.enemy.RingBellGoal;
+import com.grahambartley.heistcraft.vault.enemy.RunToShotGoal;
 import com.grahambartley.heistcraft.vault.enemy.TakeCoverGoal;
 import com.grahambartley.heistcraft.vault.enemy.VaultEnemies;
 import com.grahambartley.heistcraft.vault.enemy.WalkToNoiseGoal;
 import com.grahambartley.heistcraft.vault.site.VaultFixture;
+import com.grahambartley.shared.awareness.api.AwarenessSearchGoal;
 import java.util.List;
 import java.util.Set;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnGroup;
+import net.minecraft.entity.ai.brain.Activity;
 import net.minecraft.entity.ai.brain.Brain;
 import net.minecraft.entity.ai.brain.MemoryModuleState;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.ai.brain.task.FleeTask;
+import net.minecraft.entity.ai.brain.task.PanicTask;
 import net.minecraft.entity.ai.goal.EscapeDangerGoal;
 import net.minecraft.entity.ai.goal.Goal;
+import net.minecraft.entity.ai.goal.PrioritizedGoal;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.PathAwareEntity;
 import net.minecraft.entity.mob.PiglinEntity;
@@ -67,6 +74,8 @@ public final class GunfireReactionGameTest implements FabricGameTest {
   private static final int LONGEST_RUN_TICKS = 100;
   private static final int LONGEST_TURN_TICKS = 80;
   private static final int ALARM = 60;
+  private static final int SLIME_CHECK_TICKS = 100;
+  private static final int SLIME_LIMIT = 200;
   private static final float TOWARD_THE_SHOOTER = 90.0f;
   private static final float AWAY_FROM_THE_SHOOTER = -80.0f;
   private static final float SLIGHT_TURN = 10.0f;
@@ -92,11 +101,11 @@ public final class GunfireReactionGameTest implements FabricGameTest {
     final ServerPlayerEntity player = robber(context);
     final MobEntity guard = guardFacingAway(context, rig, LISTENER);
     guard.setOnGround(true);
-    final Goal walk = ownGoal(guard, WalkToNoiseGoal.class);
-    context.assertFalse(walk.canStart(), "A quiet ward gives him nowhere to go");
+    final Goal run = ownGoal(guard, RunToShotGoal.class);
+    context.assertFalse(run.canStart(), "A quiet ward gives him nowhere to go");
     fire(player, Firearm.SERVICE_PISTOL, ACROSS_THE_PAD);
-    context.assertTrue(walk.canStart(), "He should go to the shot");
-    walk.start();
+    context.assertTrue(run.canStart(), "He should go to the shot");
+    run.start();
     context.assertEquals(
         guard.getNavigation().getTargetPos(), player.getBlockPos(), "where he goes");
     rig.finish(player);
@@ -114,14 +123,18 @@ public final class GunfireReactionGameTest implements FabricGameTest {
     final MobEntity guard = guardFacingAway(context, rig, LISTENER);
     guard.setOnGround(true);
     rig.heatTo(ALARM);
-    final Goal walk = ownGoal(guard, WalkToNoiseGoal.class);
-    context.assertTrue(walk.canStart(), "At alarm he hunts");
-    walk.start();
+    final Goal hunt = ownGoal(guard, WalkToNoiseGoal.class);
+    context.assertTrue(hunt.canStart(), "At alarm he hunts");
+    hunt.start();
     context.assertEquals(
         guard.getNavigation().getTargetPos(), nearer.getBlockPos(), "whom he hunts");
     fire(shooter, Firearm.SERVICE_PISTOL, ACROSS_THE_PAD);
-    context.assertTrue(walk.shouldContinue(), "He should go to the shot");
-    walk.tick();
+    final Goal run = ownGoal(guard, RunToShotGoal.class);
+    context.assertTrue(run.canStart(), "He should go to the shot");
+    context.assertTrue(
+        prioritised(guard, hunt).canBeReplacedBy(prioritised(guard, run)),
+        "The shot should come before the hunt");
+    run.start();
     context.assertEquals(
         guard.getNavigation().getTargetPos(), shooter.getBlockPos(), "where he runs");
     rig.finish(shooter, nearer);
@@ -139,20 +152,22 @@ public final class GunfireReactionGameTest implements FabricGameTest {
     final MobEntity guard = guardFacingAway(context, rig, LISTENER);
     guard.setOnGround(true);
     rig.heatTo(ALARM);
-    final Goal walk = ownGoal(guard, WalkToNoiseGoal.class);
-    fire(shooter, Firearm.SERVICE_PISTOL, ACROSS_THE_PAD);
-    context.assertTrue(walk.canStart(), "He should go to the shot");
-    walk.start();
-    walkEndsShort(guard, walk);
-    context.assertEquals(
-        guard.getNavigation().getTargetPos(), shooter.getBlockPos(), "where he tries again");
-    walkEndsShort(guard, walk);
-    assertHunts(context, guard, walk, nearer);
-    fire(shooter, Firearm.SERVICE_PISTOL, ACROSS_THE_PAD);
-    context.assertTrue(walk.shouldContinue(), "Another shot should turn him round");
-    walk.tick();
-    walkEndsShort(guard, walk);
-    assertHunts(context, guard, walk, nearer);
+    final Goal run = ownGoal(guard, RunToShotGoal.class);
+    final Goal hunt = ownGoal(guard, WalkToNoiseGoal.class);
+    for (int shot = 0; shot < 2; shot++) {
+      fire(shooter, Firearm.SERVICE_PISTOL, ACROSS_THE_PAD);
+      context.assertTrue(run.canStart(), "He should go to the shot");
+      run.start();
+      walkEndsShort(guard, run);
+      context.assertEquals(
+          guard.getNavigation().getTargetPos(), shooter.getBlockPos(), "where he tries again");
+      walkEndsShort(guard, run);
+      context.assertFalse(run.shouldContinue(), "He should give up");
+      context.assertTrue(hunt.canStart(), "He should go back to hunting");
+      hunt.start();
+      context.assertEquals(
+          guard.getNavigation().getTargetPos(), nearer.getBlockPos(), "whom he hunts");
+    }
     rig.finish(shooter, nearer);
   }
 
@@ -161,15 +176,37 @@ public final class GunfireReactionGameTest implements FabricGameTest {
     walk.tick();
   }
 
-  private static void assertHunts(
-      final TestContext context,
-      final MobEntity guard,
-      final Goal walk,
-      final ServerPlayerEntity player) {
-    context.assertTrue(walk.shouldContinue(), "He should still hunt");
-    walk.tick();
-    context.assertEquals(
-        guard.getNavigation().getTargetPos(), player.getBlockPos(), "whom he hunts");
+  @GameTest(templateName = TEMPLATE, batchId = "gunfire-turnkey-gives-up", tickLimit = LIMIT)
+  public void aStirredTurnkeyDoesNotWalkBackToAShotHeGaveUpOn(final TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerPlayerEntity player = robber(context);
+    final MobEntity guard = guardFacingAway(context, rig, LISTENER);
+    guard.setOnGround(true);
+    final Goal run = ownGoal(guard, RunToShotGoal.class);
+    final Goal walk = ownGoal(guard, WalkToNoiseGoal.class);
+    fire(player, Firearm.SERVICE_PISTOL, ACROSS_THE_PAD);
+    context.assertTrue(run.canStart(), "He should go to the shot");
+    context.assertTrue(walk.canStart(), "A stirred guard has the vault's last noise to check");
+    run.start();
+    walkEndsShort(guard, run);
+    walkEndsShort(guard, run);
+    context.assertFalse(run.shouldContinue(), "He should give up");
+    context.assertFalse(walk.canStart(), "He should not walk to it either");
+    rig.finish(player);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = "gunfire-turnkey-search", tickLimit = LIMIT)
+  public void aShotPullsATurnkeyOffASearchButAPlainNoiseDoesNot(final TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final MobEntity guard = guardFacingAway(context, rig, LISTENER);
+    final PrioritizedGoal search = prioritised(guard, ownGoal(guard, AwarenessSearchGoal.class));
+    context.assertTrue(
+        search.canBeReplacedBy(prioritised(guard, ownGoal(guard, RunToShotGoal.class))),
+        "A shot should pull him off his search");
+    context.assertFalse(
+        search.canBeReplacedBy(prioritised(guard, ownGoal(guard, WalkToNoiseGoal.class))),
+        "A plain noise should wait until he has searched");
+    rig.finish();
   }
 
   @GameTest(templateName = TEMPLATE, batchId = "gunfire-bellringer", tickLimit = LIMIT)
@@ -303,6 +340,43 @@ public final class GunfireReactionGameTest implements FabricGameTest {
     finish(context, player);
   }
 
+  @GameTest(templateName = TEMPLATE, batchId = "gunfire-villager-panic", tickLimit = LIMIT)
+  public void aVillagerWhoIsHurtFleesInsteadOfHiding(final TestContext context) {
+    final ServerPlayerEntity player = robber(context);
+    final VillagerEntity villager = mob(context, EntityType.VILLAGER, LISTENER);
+    fire(player, Firearm.SERVICE_PISTOL, ACROSS_THE_PAD);
+    context.assertTrue(isHiding(villager), "A shot he hears should send him for cover");
+    panicFromAWound(context, villager);
+    assertFlees(context, villager, "A wound should make him flee, not hide");
+    fire(player, Firearm.SERVICE_PISTOL, ACROSS_THE_PAD);
+    assertFlees(context, villager, "Another shot should not stop him fleeing");
+    finish(context, player);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = "gunfire-villager-bell", tickLimit = LIMIT)
+  public void aWoundLeavesTheMemoryOfARealBellAlone(final TestContext context) {
+    final VillagerEntity villager = mob(context, EntityType.VILLAGER, LISTENER);
+    villager.getBrain().remember(MemoryModuleType.HEARD_BELL_TIME, context.getWorld().getTime());
+    panicFromAWound(context, villager);
+    context.assertTrue(
+        villager.getBrain().hasMemoryModule(MemoryModuleType.HEARD_BELL_TIME),
+        "Only a gunshot's bell should be forgotten");
+    context.complete();
+  }
+
+  private static void panicFromAWound(final TestContext context, final VillagerEntity villager) {
+    villager
+        .getBrain()
+        .remember(MemoryModuleType.HURT_BY, context.getWorld().getDamageSources().generic());
+    new PanicTask().tryStarting(context.getWorld(), villager, context.getWorld().getTime());
+  }
+
+  private static void assertFlees(
+      final TestContext context, final VillagerEntity villager, final String why) {
+    context.assertTrue(villager.getBrain().hasActivity(Activity.PANIC), why);
+    context.assertFalse(villager.getBrain().hasMemoryModule(MemoryModuleType.HEARD_BELL_TIME), why);
+  }
+
   private static BlockPos hidingPlaceOf(final VillagerEntity villager) {
     return villager
         .getBrain()
@@ -358,7 +432,7 @@ public final class GunfireReactionGameTest implements FabricGameTest {
         Registries.ENTITY_TYPE.stream()
             .filter(type -> !UNCOUNTED.contains(type.getSpawnGroup()))
             .filter(type -> !movedByHand.contains(type))
-            .map(type -> (MobEntity) context.spawnEntity(type, LISTENER))
+            .map(type -> anyMob(context, type))
             .filter(mob -> ShotReaction.of(mob.getClass()) == ShotReaction.BOLT)
             .filter(mob -> !panicsByGoal(mob) && !panicsByBrain(context, mob))
             .map(mob -> EntityType.getId(mob.getType()).toString())
@@ -379,6 +453,11 @@ public final class GunfireReactionGameTest implements FabricGameTest {
     context.assertFalse(bat.isRoosting(), "The bat should take off");
     context.assertTrue(squid.hasSwimmingVector(), "The squid should swim off");
     finish(context, player);
+  }
+
+  @SuppressWarnings("unchecked")
+  private static MobEntity anyMob(final TestContext context, final EntityType<?> type) {
+    return mob(context, (EntityType<? extends MobEntity>) type, LISTENER);
   }
 
   private static boolean panicsByGoal(final MobEntity mob) {
@@ -444,10 +523,27 @@ public final class GunfireReactionGameTest implements FabricGameTest {
     rig.finish(player);
   }
 
+  @GameTest(templateName = TEMPLATE, batchId = "gunfire-zombie-air", tickLimit = LIMIT)
+  public void aZombieInMidAirWaitsToLandBeforeItSetsOff(final TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerPlayerEntity player = robber(context);
+    final ZombieEntity zombie = mob(context, EntityType.ZOMBIE, LISTENER);
+    zombie.setOnGround(false);
+    final Goal look = ownGoal(zombie, ComeToLookGoal.class);
+    setOffForAShot(context, player, look);
+    context.assertTrue(look.shouldContinue(), "It should not forget the shot as it falls");
+    zombie.setOnGround(true);
+    look.tick();
+    context.assertEquals(
+        zombie.getNavigation().getTargetPos(), player.getBlockPos(), "where it goes");
+    rig.finish(player);
+  }
+
   @GameTest(templateName = TEMPLATE, batchId = "gunfire-piglin-walk", tickLimit = LIMIT)
   public void aPiglinKeepsWalkingToTheShotUntilItArrivesOrIsStuck(final TestContext context) {
     final ServerPlayerEntity player = robber(context);
     final PiglinEntity piglin = mob(context, EntityType.PIGLIN, LISTENER);
+    piglin.setOnGround(true);
     final Goal look = ownGoal(piglin, ComeToLookGoal.class);
     setOffForAShot(context, player, look);
     context.assertTrue(isBoundFor(piglin, player.getBlockPos()), "It should set off");
@@ -496,7 +592,7 @@ public final class GunfireReactionGameTest implements FabricGameTest {
     final List<String> stuck =
         Registries.ENTITY_TYPE.stream()
             .filter(type -> type.getSpawnGroup() == SpawnGroup.MONSTER)
-            .map(type -> (MobEntity) context.spawnEntity(type, LISTENER))
+            .map(type -> anyMob(context, type))
             .filter(mob -> ShotReaction.of(mob.getClass()) == ShotReaction.COME_TO_LOOK)
             .filter(mob -> !(mob instanceof SlimeEntity))
             .filter(mob -> goalsOf(mob).noneMatch(ComeToLookGoal.class::isInstance))
@@ -542,6 +638,25 @@ public final class GunfireReactionGameTest implements FabricGameTest {
           "It should head for the shot, not " + slime.getYaw());
     }
     finish(context, player);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = "gunfire-slime-stuck", tickLimit = SLIME_LIMIT)
+  public void aSlimeThatGetsNoNearerGivesUp(final TestContext context) {
+    final ServerPlayerEntity player = robber(context);
+    final SlimeEntity slime = mob(context, EntityType.SLIME, LISTENER);
+    slime.setNoGravity(true);
+    final HopToShot hop = new HopToShot();
+    fire(player, Firearm.SERVICE_PISTOL, ACROSS_THE_PAD);
+    context.assertTrue(hop.yaw(slime).isPresent(), "It should head for the shot");
+    context.waitAndRun(
+        SLIME_CHECK_TICKS - 1,
+        () -> context.assertTrue(hop.yaw(slime).isPresent(), "It has five seconds to get nearer"));
+    context.waitAndRun(
+        SLIME_CHECK_TICKS,
+        () -> {
+          context.assertTrue(hop.yaw(slime).isEmpty(), "Then it should give up");
+          finish(context, player);
+        });
   }
 
   private static final class Fright extends EscapeDangerGoal {

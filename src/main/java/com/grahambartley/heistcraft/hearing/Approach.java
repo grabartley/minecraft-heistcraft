@@ -10,10 +10,14 @@ public final class Approach {
   private double leftBefore;
 
   public boolean isStuck(final BlockPos to, final double left) {
-    final boolean stuck = to.equals(headingFor) && left > leftBefore - LEAST_PROGRESS;
+    final boolean stuck = isHeadingFor(to) && left > leftBefore - LEAST_PROGRESS;
     headingFor = to;
     leftBefore = left;
     return stuck;
+  }
+
+  boolean isHeadingFor(final BlockPos to) {
+    return to.equals(headingFor);
   }
 
   public void reset() {

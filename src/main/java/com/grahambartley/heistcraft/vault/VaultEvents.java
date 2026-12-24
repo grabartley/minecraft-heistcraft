@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.vault;
 
+import com.grahambartley.heistcraft.hearing.HeardNoise;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
 import com.grahambartley.heistcraft.vault.heat.HeatSource;
 import com.grahambartley.heistcraft.vault.result.HeistBonus;
@@ -160,9 +161,9 @@ public final class VaultEvents {
       EventFactory.createArrayBacked(
           SiteNoise.class,
           listeners ->
-              (world, site, pos) -> {
+              (world, site, heard) -> {
                 for (final SiteNoise listener : listeners) {
-                  listener.onNoise(world, site, pos);
+                  listener.onNoise(world, site, heard);
                 }
               });
 
@@ -235,7 +236,7 @@ public final class VaultEvents {
   @FunctionalInterface
   public interface SiteNoise {
 
-    void onNoise(ServerWorld world, VaultSite site, BlockPos pos);
+    void onNoise(ServerWorld world, VaultSite site, HeardNoise heard);
   }
 
   @FunctionalInterface

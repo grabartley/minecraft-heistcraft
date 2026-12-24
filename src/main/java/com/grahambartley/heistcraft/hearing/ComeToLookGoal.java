@@ -7,6 +7,7 @@ import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.ai.brain.WalkTarget;
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.ai.goal.GoalSelector;
+import net.minecraft.entity.ai.pathing.MobNavigation;
 import net.minecraft.entity.mob.PathAwareEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
@@ -57,7 +58,7 @@ public final class ComeToLookGoal extends Goal {
     final Vec3d at = Vec3d.ofBottomCenter(heard.pos());
     if (ShotReactions.hasReached(mob, at)) {
       HeardNoises.forget(mob);
-    } else if (!isUnderWay()) {
+    } else if (!isUnderWay() && !isMidAir()) {
       walkOn(at);
     }
   }
@@ -87,6 +88,13 @@ public final class ComeToLookGoal extends Goal {
         .getOptionalRegisteredMemory(MemoryModuleType.WALK_TARGET)
         .filter(target -> target.getLookTarget().getBlockPos().equals(pos))
         .isPresent();
+  }
+
+  private boolean isMidAir() {
+    return mob.getNavigation() instanceof MobNavigation
+        && !mob.isOnGround()
+        && !mob.isInFluid()
+        && !mob.hasVehicle();
   }
 
   private void standStill() {

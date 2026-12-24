@@ -2,6 +2,7 @@ package com.grahambartley.heistcraft.vault.heat;
 
 import com.grahambartley.heistcraft.config.ServerConfigHolder;
 import com.grahambartley.heistcraft.config.VaultConfig;
+import com.grahambartley.heistcraft.hearing.HeardNoise;
 import com.grahambartley.heistcraft.vault.VaultEvents;
 import com.grahambartley.heistcraft.vault.site.VaultRun;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
@@ -65,7 +66,9 @@ public final class VaultHeat {
     siteAt(world, pos)
         .ifPresent(
             site -> {
-              VaultEvents.NOISE.invoker().onNoise(world, site, pos);
+              VaultEvents.NOISE
+                  .invoker()
+                  .onNoise(world, site, HeardNoise.noise(pos, world.getTime()));
               raise.accept(site);
             });
   }

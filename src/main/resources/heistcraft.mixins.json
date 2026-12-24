@@ -30,6 +30,7 @@
 		"GunfireBoltMixin",
 		"GunfireHopMixin",
 		"GunfireMonsterMixin",
+		"GunfireVillagerMixin",
 		"HeavyPickupMixin",
 		"HeldPlayerMixin",
 		"HiddenHandsDropMixin",

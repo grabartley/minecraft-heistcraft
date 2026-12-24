@@ -13,8 +13,9 @@ import net.minecraft.util.math.GlobalPos;
 import net.minecraft.world.poi.PointOfInterestStorage;
 import net.minecraft.world.poi.PointOfInterestTypes;
 
-final class VillagerCover {
+public final class VillagerCover {
 
+  static final int HIDES_TICKS = 300;
   static final int BED_WITHIN = 32;
   static final int RUNS_ACROSS = 16;
   static final int RUNS_UP = 7;
@@ -22,14 +23,14 @@ final class VillagerCover {
 
   private VillagerCover() {}
 
-  static void take(final ServerWorld world, final VillagerEntity villager, final BlockPos shot) {
-    if (world.getRaidAt(villager.getBlockPos()) != null) {
-      return;
-    }
+  static boolean take(final ServerWorld world, final VillagerEntity villager, final BlockPos shot) {
     final Brain<VillagerEntity> brain = villager.getBrain();
+    if (world.getRaidAt(villager.getBlockPos()) != null || brain.hasActivity(Activity.PANIC)) {
+      return false;
+    }
     brain.remember(MemoryModuleType.HEARD_BELL_TIME, world.getTime());
     if (brain.hasActivity(Activity.HIDE) && brain.hasMemoryModule(MemoryModuleType.HIDING_PLACE)) {
-      return;
+      return true;
     }
     brain.forget(MemoryModuleType.WALK_TARGET);
     brain.forget(MemoryModuleType.LOOK_TARGET);
@@ -42,6 +43,15 @@ final class VillagerCover {
     brain.remember(MemoryModuleType.HIDING_PLACE, GlobalPos.create(world.getRegistryKey(), cover));
     if (!cover.equals(villager.getBlockPos())) {
       brain.remember(MemoryModuleType.WALK_TARGET, new WalkTarget(cover, RUN_SPEED, 1));
+    }
+    return true;
+  }
+
+  public static void leaveToPanic(final VillagerEntity villager) {
+    if (HeardNoises.gunshotWithin(villager, HIDES_TICKS).isPresent()) {
+      HeardNoises.forget(villager);
+      villager.getBrain().forget(MemoryModuleType.HEARD_BELL_TIME);
+      villager.getBrain().forget(MemoryModuleType.HIDING_PLACE);
     }
   }
 

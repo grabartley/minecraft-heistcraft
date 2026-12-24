@@ -14,7 +14,7 @@ import com.grahambartley.shared.guns.api.GunStat;
 import java.util.List;
 import java.util.stream.DoubleStream;
 import java.util.stream.Stream;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -31,7 +31,7 @@ public final class Gunfire {
 
   public static void register() {
     GunEvents.FIRED.register(Gunfire::fired);
-    ServerLifecycleEvents.SERVER_STOPPED.register(server -> SEARCHES.clear());
+    ServerTickEvents.END_SERVER_TICK.register(server -> SEARCHES.clear());
   }
 
   private static void fired(final GunEvents.Shot shot) {

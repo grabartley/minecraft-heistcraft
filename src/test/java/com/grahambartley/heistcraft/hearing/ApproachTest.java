@@ -41,4 +41,13 @@ class ApproachTest {
     approach.reset();
     assertFalse(approach.isStuck(SHOT, 20.0));
   }
+
+  @Test
+  @DisplayName("it is heading for the last place it was asked about")
+  void knowsWhereItIsHeading() {
+    assertFalse(approach.isHeadingFor(SHOT));
+    approach.isStuck(SHOT, 20.0);
+    assertTrue(approach.isHeadingFor(SHOT));
+    assertFalse(approach.isHeadingFor(OTHER_SHOT));
+  }
 }

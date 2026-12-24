@@ -12,6 +12,7 @@ import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
 import com.grahambartley.heistcraft.gametest.mixin.MobGoalsAccessor;
 import com.grahambartley.heistcraft.gametest.vault.VaultTestRig;
 import com.grahambartley.heistcraft.network.RangedSoundPayload;
+import com.grahambartley.heistcraft.stun.Stuns;
 import com.grahambartley.heistcraft.vault.kit.gear.HeistGear;
 import com.grahambartley.heistcraft.village.theft.Village;
 import com.grahambartley.heistcraft.village.theft.VillageClock;
@@ -223,8 +224,7 @@ public final class VillageTheftGameTest implements FabricGameTest {
     steal(context, player, CHEST);
     seenBy(context, villager, player);
     context.assertEquals(0, grudge(context, village, player), "Nobody knows the face");
-    context.assertTrue(
-        context.<BellBlockEntity>getBlockEntity(BELL).ringing, "The villager rings the bell");
+    context.assertTrue(isRinging(context), "The villager rings the bell");
     context.waitAndRun(
         A_REMINDER,
         () -> {
@@ -239,6 +239,28 @@ public final class VillageTheftGameTest implements FabricGameTest {
                 finish(context, village, client);
               });
         });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH + "bell-ringer", tickLimit = LIMIT)
+  public void onlyAVillagerWhoIsAwakeRingsTheBell(final TestContext context) {
+    final TestVillage village = TestVillage.around(context);
+    final ConnectedTestPlayer client = maskedThief(context);
+    final IronGolemEntity golem = golem(context);
+    golem.setHeadYaw(FACING_THE_THIEF);
+    context.assertTrue(
+        Stuns.knockOut(villager(context), Stuns.SUBDUED_TICKS), "The villager is out cold");
+    context.setBlockState(BELL, Blocks.BELL);
+    villageChest(context, CHEST, Blocks.CHEST);
+    steal(context, client.player(), CHEST);
+    seenBy(context, golem, client.player());
+    context.assertFalse(isRinging(context), "Nobody is awake to ring it");
+
+    villager(context);
+    villageChest(context, NEXT_TO_CHEST, Blocks.CHEST);
+    steal(context, client.player(), NEXT_TO_CHEST);
+    seenBy(context, golem, client.player());
+    context.assertTrue(isRinging(context), "Someone is now");
+    finish(context, village, client);
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH + "rejoined", tickLimit = LIMIT)
@@ -457,6 +479,10 @@ public final class VillageTheftGameTest implements FabricGameTest {
             .filter(TrackIronGolemTargetGoal.class::isInstance)
             .findFirst()
             .orElseThrow();
+  }
+
+  private static boolean isRinging(final TestContext context) {
+    return context.<BellBlockEntity>getBlockEntity(BELL).ringing;
   }
 
   private static LootableContainerBlockEntity chestAt(

@@ -27,6 +27,8 @@
 
 **A masked chase is not saved.** It lasts a minute, and a restart ends it. Leaving the game does not: the minute runs on, and the golems take up the chase again if the player is back before it ends.
 
+**A golem that is sent for tries 100 spots, not vanilla's 10.** The spots are random and need open ground, so among houses all 10 can miss. The village would then ring its bell and nothing would come. The search happens at most once per alarm.
+
 ## Consequences
 
 - A grudge survives the death of every villager who saw the theft, and new villagers hold it too.

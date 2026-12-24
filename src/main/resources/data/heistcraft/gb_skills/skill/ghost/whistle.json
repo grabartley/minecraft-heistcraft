@@ -1,0 +1,22 @@
+{
+  "branch": "heistcraft:ghost",
+  "icon": "heistcraft:textures/gui/skill/ghost/whistle.png",
+  "column": 1,
+  "row": 3,
+  "requires": [
+    "heistcraft:ghost/light_feet"
+  ],
+  "ranks": [
+    {
+      "cost": 2
+    }
+  ],
+  "power": {
+    "cooldown_ticks": 300,
+    "effects": [
+      {
+        "type": "heistcraft:not_ready"
+      }
+    ]
+  }
+}

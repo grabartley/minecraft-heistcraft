@@ -1,0 +1,22 @@
+{
+  "branch": "heistcraft:loud",
+  "icon": "heistcraft:textures/gui/skill/loud/adrenaline.png",
+  "column": 1,
+  "row": 3,
+  "requires": [
+    "heistcraft:loud/grit"
+  ],
+  "ranks": [
+    {
+      "cost": 2
+    }
+  ],
+  "power": {
+    "cooldown_ticks": 900,
+    "effects": [
+      {
+        "type": "heistcraft:not_ready"
+      }
+    ]
+  }
+}

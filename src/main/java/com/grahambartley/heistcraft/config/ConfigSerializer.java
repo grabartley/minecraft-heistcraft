@@ -31,7 +31,8 @@ public final class ConfigSerializer {
           ConfigJsonSections.HEISTS,
           ConfigJsonSections.GUNS,
           ConfigJsonSections.WANTED,
-          ConfigJsonSections.GORE);
+          ConfigJsonSections.GORE,
+          ConfigJsonSections.SKILLS);
 
   private ConfigSerializer() {}
 

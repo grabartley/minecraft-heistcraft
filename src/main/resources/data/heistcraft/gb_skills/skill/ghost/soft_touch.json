@@ -1,0 +1,20 @@
+{
+  "branch": "heistcraft:ghost",
+  "icon": "heistcraft:textures/gui/skill/ghost/soft_touch.png",
+  "column": 1,
+  "row": 0,
+  "requires": [
+    "heistcraft:ghost/light_feet"
+  ],
+  "ranks": [
+    {
+      "cost": 1
+    },
+    {
+      "cost": 1
+    },
+    {
+      "cost": 2
+    }
+  ]
+}

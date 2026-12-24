@@ -1,0 +1,29 @@
+{
+  "parent": "heistcraft:casing_the_joint",
+  "display": {
+    "icon": {
+      "id": "heistcraft:stethoscope"
+    },
+    "title": {
+      "translate": "advancements.heistcraft.tricks_of_the_trade.title"
+    },
+    "description": {
+      "translate": "advancements.heistcraft.tricks_of_the_trade.description"
+    },
+    "frame": "task",
+    "hidden": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "heistcraft:milestone",
+      "conditions": {
+        "milestone": "skill_learned"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

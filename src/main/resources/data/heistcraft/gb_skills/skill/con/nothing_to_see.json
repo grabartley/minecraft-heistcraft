@@ -1,0 +1,14 @@
+{
+  "branch": "heistcraft:con",
+  "icon": "heistcraft:textures/gui/skill/con/nothing_to_see.png",
+  "column": 5,
+  "row": 0,
+  "requires": [
+    "heistcraft:con/surprise_inspection"
+  ],
+  "ranks": [
+    {
+      "cost": 3
+    }
+  ]
+}

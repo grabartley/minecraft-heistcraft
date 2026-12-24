@@ -12,9 +12,12 @@ import com.grahambartley.heistcraft.config.option.HatchOptions;
 import com.grahambartley.heistcraft.config.option.HeistOptions;
 import com.grahambartley.heistcraft.config.option.LocksmithOptions;
 import com.grahambartley.heistcraft.config.option.LootOptions;
+import com.grahambartley.heistcraft.config.option.SkillOptions;
 import com.grahambartley.heistcraft.config.option.SwitchOptions;
 import com.grahambartley.heistcraft.config.option.VaultOptions;
 import com.grahambartley.heistcraft.config.option.WantedOptions;
+import com.grahambartley.heistcraft.skill.HeistSkills;
+import com.grahambartley.shared.skills.api.SkillCommands;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import java.util.List;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -54,7 +57,8 @@ public final class HeistCraftCommands {
             new OptionSectionCommands(executor, HeistOptions.section()),
             new OptionSectionCommands(executor, GunOptions.section()),
             new OptionSectionCommands(executor, WantedOptions.section()),
-            new OptionSectionCommands(executor, GoreOptions.section()));
+            new OptionSectionCommands(executor, GoreOptions.section()),
+            new OptionSectionCommands(executor, SkillOptions.section()));
     final LiteralArgumentBuilder<ServerCommandSource> root = CommandManager.literal(ROOT);
 
     root.then(new StatusCommand(executor, sections).node());
@@ -62,6 +66,7 @@ public final class HeistCraftCommands {
     for (final ConfigCommandSection section : sections) {
       root.then(section.node());
     }
+    root.then(SkillCommands.add(CommandManager.literal(SkillOptions.SECTION), HeistSkills.POOL));
     return root;
   }
 }

@@ -48,7 +48,9 @@ class AdvancementTreeTest {
           "the_floor_is_lava",
           "quiet_as_a_mouse",
           "tax_evasion",
-          "home_sweet_vault");
+          "home_sweet_vault",
+          "tricks_of_the_trade",
+          "master_of_the_craft");
 
   private static final Map<String, JsonObject> TREE = new TreeMap<>();
 
@@ -107,7 +109,9 @@ class AdvancementTreeTest {
             "the_floor_is_lava",
             "quiet_as_a_mouse",
             "tax_evasion",
-            "home_sweet_vault")) {
+            "home_sweet_vault",
+            "tricks_of_the_trade",
+            "master_of_the_craft")) {
       assertEquals("casing_the_joint", parentOf(name), name);
     }
   }

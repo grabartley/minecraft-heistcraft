@@ -89,7 +89,10 @@ class ConfigJsonSectionsTest {
             HeistCraftConfig.DEFAULT.withWanted(new WantedConfig(false, false, 9, 45))),
         Arguments.of(
             ConfigJsonSections.GORE,
-            HeistCraftConfig.DEFAULT.withGore(new GoreConfig(false, false))));
+            HeistCraftConfig.DEFAULT.withGore(new GoreConfig(false, false))),
+        Arguments.of(
+            ConfigJsonSections.SKILLS,
+            HeistCraftConfig.DEFAULT.withSkills(new SkillConfig(false, 250))));
   }
 
   @ParameterizedTest

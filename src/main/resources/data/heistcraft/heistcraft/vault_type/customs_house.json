@@ -1,5 +1,6 @@
 {
   "deposit_boxes": 6,
+  "skill_experience": 300,
   "metals": [
     "copper"
   ],

@@ -1,0 +1,23 @@
+{
+  "branch": "heistcraft:loud",
+  "icon": "heistcraft:textures/gui/skill/loud/showdown.png",
+  "column": 3,
+  "row": 0,
+  "requires": [
+    "heistcraft:loud/heads_down",
+    "heistcraft:loud/first_through_the_door"
+  ],
+  "ranks": [
+    {
+      "cost": 4
+    }
+  ],
+  "power": {
+    "cooldown_ticks": 6000,
+    "effects": [
+      {
+        "type": "heistcraft:not_ready"
+      }
+    ]
+  }
+}

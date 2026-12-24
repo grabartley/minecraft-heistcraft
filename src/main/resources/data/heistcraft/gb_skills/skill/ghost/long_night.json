@@ -1,0 +1,14 @@
+{
+  "branch": "heistcraft:ghost",
+  "icon": "heistcraft:textures/gui/skill/ghost/long_night.png",
+  "column": 4,
+  "row": 2,
+  "requires": [
+    "heistcraft:ghost/blind_spot"
+  ],
+  "ranks": [
+    {
+      "cost": 3
+    }
+  ]
+}

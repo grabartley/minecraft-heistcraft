@@ -1,0 +1,17 @@
+{
+  "branch": "heistcraft:con",
+  "icon": "heistcraft:textures/gui/skill/con/straight_face.png",
+  "column": 0,
+  "row": 1,
+  "ranks": [
+    {
+      "cost": 1
+    },
+    {
+      "cost": 1
+    },
+    {
+      "cost": 2
+    }
+  ]
+}

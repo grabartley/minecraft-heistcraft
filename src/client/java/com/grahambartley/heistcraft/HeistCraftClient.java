@@ -45,6 +45,7 @@ import com.grahambartley.heistcraft.client.render.gear.GearRenderers;
 import com.grahambartley.heistcraft.client.render.siren.VaultLampRenderer;
 import com.grahambartley.heistcraft.client.render.siren.VaultSiren;
 import com.grahambartley.heistcraft.client.render.stealth.StealthRenderers;
+import com.grahambartley.heistcraft.client.skill.SkillClient;
 import com.grahambartley.heistcraft.gate.GateLevers;
 import com.grahambartley.heistcraft.hatch.ModHatches;
 import com.grahambartley.heistcraft.menu.ModScreenHandlers;
@@ -127,6 +128,7 @@ public class HeistCraftClient implements ClientModInitializer {
     BlockEntityRendererFactories.register(VaultAlarmBlocks.lampEntity(), VaultLampRenderer::new);
     VaultSiren.register();
     CrewClient.register();
+    SkillClient.register(() -> serverConfig.get().skills());
     BodyHandling.register();
     ReviveHold.register();
     MarkedGuards.register();

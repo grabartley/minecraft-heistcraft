@@ -1,0 +1,22 @@
+{
+  "branch": "heistcraft:loud",
+  "icon": "heistcraft:textures/gui/skill/loud/kick_it_in.png",
+  "column": 1,
+  "row": 1,
+  "requires": [
+    "heistcraft:loud/grit"
+  ],
+  "ranks": [
+    {
+      "cost": 2
+    }
+  ],
+  "power": {
+    "cooldown_ticks": 300,
+    "effects": [
+      {
+        "type": "heistcraft:not_ready"
+      }
+    ]
+  }
+}

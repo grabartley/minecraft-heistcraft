@@ -74,6 +74,8 @@ hurt and it pays more still. If you die first, go back in and walk out.
 - **Stay quiet for more.** Take the top prize while the vault is calm, and never set off the alarm, and a bonus box
 opens for you. Raise the alarm, and the guards' barracks footlockers open instead, with the same bonus in the first one
 you open.
+- **Learn from the job.** Robbing earns skill points, and a harder vault earns them faster. Spend them anywhere on three
+trees, Ghost, Con and Loud, with ten skills in each. You keep every skill you learn, even when you die.
 - **Come back later.** A robbed vault locks up and fills again after a while, and you can rob it for the full take. The
 Waystation also lays out its back rooms afresh: where the vault room sits, which rooms stand around it, how many boxes
 there are and where the guards stand.
@@ -173,7 +175,8 @@ vault steel.
 
 HeistCraft works in singleplayer and on servers, on Minecraft `1.21.1`. A server needs it installed and so does every
 player. With a gun in your main hand, R reloads it, O uses what you are looking at, such as a door or a villager, and Y
-hits with the gun. You can change these keys under Guns in the controls screen.
+hits with the gun. K opens your skills, and R, G, V, B and N use the powers on your power bar. You can change all of
+these in the controls screen.
 
 ## Settings
 
@@ -278,6 +281,8 @@ straight away with no restart.
 | `planBonus` | 15 | What a crew that follows its plan earns on top of each member's take, from 0 to 100% |
 | `crewShareScale` | 100, 75, 60, 50, 45 | What each player gets from a box, a footlocker, the bonus and the getaway in a crew of 1, 2, 3, 4, and 5 or more, from 10 to 100%. A bigger crew can never get more each |
 | `downedEnabled` | On | Off means a player in a crew dies in a vault as anywhere else, and is never downed |
+| `skillsEnabled` | On | Off means no skill works and robbing earns no skill experience. What players have learned is kept for when it is turned on again |
+| `skillXpScale` | 100 | How much skill experience robbing pays, from 10 to 500% |
 | `gunDamage` | 100 | How hard HeistCraft's guns hit, from 10 to 500% |
 | `explosivesBreakBlocks` | On | Off stops grenades and sticky bombs breaking blocks outside a vault |
 | `explosivesBreakBlocksInWard` | Off | On lets grenades and sticky bombs break blocks inside a vault. The vault room and its door never break |
@@ -409,6 +414,10 @@ leader can invite and kick.
 /heistcraft heists planBonus <0..100>
 /heistcraft heists crewShareScale <1|2|3|4|5> <10..100>
 /heistcraft heists downedEnabled <true|false>
+/heistcraft skills skillsEnabled <true|false>
+/heistcraft skills skillXpScale <10..500>
+/heistcraft skills points <player> <amount>
+/heistcraft skills reset <player>
 /heistcraft guns gunDamage <10..500>
 /heistcraft guns explosivesBreakBlocks <true|false>
 /heistcraft guns explosivesBreakBlocksInWard <true|false>
@@ -465,8 +474,8 @@ the keys, the `%s` and `%%` placeholders and the line breaks as they are.
 ## Credits
 
 [docs/prd.md](docs/prd.md) says what the mod does and does not do. HeistCraft is released under the
-[MIT License](LICENSE). Most sounds are vanilla, a few are real recordings listed below, and the knocks and the
-doorbell chime were made for this mod.
+[MIT License](LICENSE). Most sounds are vanilla, a few are real recordings listed below, and the knocks, the
+doorbell chime and the skill point chime were made for this mod.
 
 <details>
 <summary><b>Sounds</b></summary>

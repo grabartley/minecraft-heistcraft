@@ -26,7 +26,8 @@ public final class ServerConfigOptions {
           HeistOptions.section(),
           GunOptions.section(),
           WantedOptions.section(),
-          GoreOptions.section());
+          GoreOptions.section(),
+          SkillOptions.section());
   private static final List<ConfigOption<HeistCraftConfig>> ALL =
       SECTIONS.stream().flatMap(section -> section.options().stream()).toList();
 

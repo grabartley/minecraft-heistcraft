@@ -29,7 +29,9 @@ public enum DoorMilestone implements StringIdentifiable {
   POUR_ESCAPED("pour_escaped"),
   RESERVE_ROBBED_QUIET("reserve_robbed_quiet"),
   AUDITOR_DEFEATED("auditor_defeated"),
-  VAULT_RETIRED("vault_retired");
+  VAULT_RETIRED("vault_retired"),
+  SKILL_LEARNED("skill_learned"),
+  SKILL_TREE_MASTERED("skill_tree_mastered");
 
   public static final Codec<DoorMilestone> CODEC =
       StringIdentifiable.createCodec(DoorMilestone::values);

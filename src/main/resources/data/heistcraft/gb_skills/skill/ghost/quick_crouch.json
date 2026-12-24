@@ -1,0 +1,17 @@
+{
+  "branch": "heistcraft:ghost",
+  "icon": "heistcraft:textures/gui/skill/ghost/quick_crouch.png",
+  "column": 2,
+  "row": 0,
+  "requires": [
+    "heistcraft:ghost/low_profile"
+  ],
+  "ranks": [
+    {
+      "cost": 1
+    },
+    {
+      "cost": 1
+    }
+  ]
+}

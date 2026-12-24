@@ -71,7 +71,8 @@ class ModSoundsTest {
                 ModSounds.PORTCULLIS_CATCH_NAME,
                 ModSounds.SHUTTER_RATTLE_NAME,
                 ModSounds.SHUTTER_SHUT_NAME,
-                ModSounds.SHUTTER_STOW_NAME)),
+                ModSounds.SHUTTER_STOW_NAME,
+                ModSounds.SKILL_POINT_NAME)),
         Arrays.stream(KnockMaterial.values()).map(KnockMaterial::soundName));
   }
 
@@ -92,7 +93,8 @@ class ModSoundsTest {
         Arguments.of(
             ModSounds.SHUTTER_RATTLE_NAME, (Supplier<SoundEvent>) ModSounds::shutterRattle),
         Arguments.of(ModSounds.SHUTTER_SHUT_NAME, (Supplier<SoundEvent>) ModSounds::shutterShut),
-        Arguments.of(ModSounds.SHUTTER_STOW_NAME, (Supplier<SoundEvent>) ModSounds::shutterStow));
+        Arguments.of(ModSounds.SHUTTER_STOW_NAME, (Supplier<SoundEvent>) ModSounds::shutterStow),
+        Arguments.of(ModSounds.SKILL_POINT_NAME, (Supplier<SoundEvent>) ModSounds::skillPoint));
   }
 
   private static Set<String> filesOf(final String name) {

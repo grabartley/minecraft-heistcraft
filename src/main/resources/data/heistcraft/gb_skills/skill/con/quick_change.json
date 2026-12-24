@@ -1,0 +1,21 @@
+{
+  "branch": "heistcraft:con",
+  "icon": "heistcraft:textures/gui/skill/con/quick_change.png",
+  "column": 3,
+  "row": 1,
+  "requires": [
+    "heistcraft:con/give_an_order"
+  ],
+  "ranks": [
+    {
+      "cost": 3
+    }
+  ],
+  "power": {
+    "effects": [
+      {
+        "type": "heistcraft:not_ready"
+      }
+    ]
+  }
+}

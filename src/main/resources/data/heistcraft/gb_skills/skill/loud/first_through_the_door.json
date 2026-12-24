@@ -1,0 +1,14 @@
+{
+  "branch": "heistcraft:loud",
+  "icon": "heistcraft:textures/gui/skill/loud/first_through_the_door.png",
+  "column": 2,
+  "row": 1,
+  "requires": [
+    "heistcraft:loud/kick_it_in"
+  ],
+  "ranks": [
+    {
+      "cost": 2
+    }
+  ]
+}

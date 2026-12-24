@@ -35,6 +35,9 @@ public final class ConfigJsonSections {
   static final String KEY_GORE = "gore";
   static final String KEY_DISMEMBERMENT_ENABLED = "dismembermentEnabled";
   static final String KEY_PLAYERS_CAN_BE_MAIMED = "playersCanBeMaimed";
+  static final String KEY_SKILLS = "skills";
+  static final String KEY_SKILLS_ENABLED = "skillsEnabled";
+  static final String KEY_SKILL_XP_SCALE = "skillXpScale";
   static final String KEY_WANTED_ENABLED = "wantedEnabled";
   static final String KEY_BOUNTY_PARTIES_ENABLED = "bountyPartiesEnabled";
   static final String KEY_WANTED_DECAY_DAYS = "wantedDecayDays";
@@ -222,6 +225,14 @@ public final class ConfigJsonSections {
           HeistCraftConfig::withGore,
           ConfigJsonSections::goreJson,
           ConfigJsonSections::readGore);
+
+  public static final ConfigJsonSection<SkillConfig> SKILLS =
+      new ConfigJsonSection<>(
+          KEY_SKILLS,
+          HeistCraftConfig::skills,
+          HeistCraftConfig::withSkills,
+          ConfigJsonSections::skillsJson,
+          ConfigJsonSections::readSkills);
 
   public static final ConfigJsonSection<HeistConfig> HEISTS =
       new ConfigJsonSection<>(
@@ -477,6 +488,19 @@ public final class ConfigJsonSections {
     return new GoreConfig(
         readBoolean(object, KEY_DISMEMBERMENT_ENABLED, GoreConfig.DEFAULT_DISMEMBERMENT_ENABLED),
         readBoolean(object, KEY_PLAYERS_CAN_BE_MAIMED, GoreConfig.DEFAULT_PLAYERS_CAN_BE_MAIMED));
+  }
+
+  private static JsonObject skillsJson(final SkillConfig config) {
+    final JsonObject section = new JsonObject();
+    section.addProperty(KEY_SKILLS_ENABLED, config.skillsEnabled());
+    section.addProperty(KEY_SKILL_XP_SCALE, config.skillXpScale());
+    return section;
+  }
+
+  private static SkillConfig readSkills(final JsonObject object) {
+    return new SkillConfig(
+        readBoolean(object, KEY_SKILLS_ENABLED, SkillConfig.DEFAULT_SKILLS_ENABLED),
+        readInt(object, KEY_SKILL_XP_SCALE, SkillConfig.DEFAULT_SKILL_XP_SCALE));
   }
 
   private static JsonObject wantedJson(final WantedConfig config) {

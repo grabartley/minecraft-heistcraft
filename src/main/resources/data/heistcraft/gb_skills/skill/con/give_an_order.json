@@ -1,0 +1,22 @@
+{
+  "branch": "heistcraft:con",
+  "icon": "heistcraft:textures/gui/skill/con/give_an_order.png",
+  "column": 2,
+  "row": 1,
+  "requires": [
+    "heistcraft:con/smooth_talk"
+  ],
+  "ranks": [
+    {
+      "cost": 2
+    }
+  ],
+  "power": {
+    "cooldown_ticks": 900,
+    "effects": [
+      {
+        "type": "heistcraft:not_ready"
+      }
+    ]
+  }
+}

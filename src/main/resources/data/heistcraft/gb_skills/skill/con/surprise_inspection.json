@@ -1,0 +1,23 @@
+{
+  "branch": "heistcraft:con",
+  "icon": "heistcraft:textures/gui/skill/con/surprise_inspection.png",
+  "column": 4,
+  "row": 0,
+  "requires": [
+    "heistcraft:con/belongs_here",
+    "heistcraft:con/quick_change"
+  ],
+  "ranks": [
+    {
+      "cost": 4
+    }
+  ],
+  "power": {
+    "cooldown_ticks": 6000,
+    "effects": [
+      {
+        "type": "heistcraft:not_ready"
+      }
+    ]
+  }
+}

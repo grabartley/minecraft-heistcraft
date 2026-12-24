@@ -1,5 +1,6 @@
 {
   "deposit_boxes": 6,
+  "skill_experience": 700,
   "box_rolls": {
     "min": 8,
     "max": 11

@@ -346,6 +346,14 @@ Each player gets their own share once per run, so friends never fight over a box
 
 Quiet runs pay more. Take the top prize with heat under Stirring, on a run where heat has not reached Alarm since your heist clock started, and a bonus box opens. It pays the vault's bonus pool on top of its usual loot. A loud run gets the same pool from the first footlocker a player opens at Alarm, so each player gets it once a run either way. Any top prize can roll a rare Deed, which lets you keep that vault.
 
+### Skills
+
+Robbing teaches the robber. Each player is paid skill experience as they get away: 200 for a Waystation, 300 for a Customs House, 400 for the Mint, 600 for the Bank, 700 for a Deep Reserve and 900 for a Black Treasury. A player who opened a box and then died, or left without the top prize, gets a quarter. If they come back in the same run and succeed, they are paid the rest.
+
+The first skill point costs 200 experience and each one after costs 1% more. Points are spent on three trees of ten skills, Ghost, Con and Loud, and each tree takes 30 points to fill. One Waystation pays the first point, about 14 average heists fill one tree, and about 56 fill all three.
+
+The trees are data in `data/heistcraft/gb_skills`. The full tables are in PRD section 5.12, and [ADR 0111](../adr/0111-skills-are-paid-by-the-run.md) records how the pay works.
+
 ### The Fence
 
 Vault tiers set the pace of raiding: each tier takes about two raids of the tier below, and prices come from measured payouts per vault. The levels are in PRD section 5.3.

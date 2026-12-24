@@ -17,7 +17,7 @@ class PocketHoldPayloadTest {
   @ValueSource(ints = {PocketHoldPayload.NOBODY, 0, 70_000})
   @DisplayName("whose pocket a player is in survives the wire")
   void survivesTheWire(final int target) {
-    final PocketHoldPayload payload = new PocketHoldPayload(target);
+    final PocketHoldPayload payload = new PocketHoldPayload(300, target);
     final PacketByteBuf buf = new PacketByteBuf(Unpooled.buffer());
     PocketHoldPayload.CODEC.encode(buf, payload);
     assertEquals(payload, PocketHoldPayload.CODEC.decode(buf));

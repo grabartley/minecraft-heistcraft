@@ -41,16 +41,25 @@ class PocketPressTest {
   }
 
   @Test
-  @DisplayName("a late end from the server does not spend a press that holds nobody")
-  void lateEnd() {
-    press.over();
-    assertFalse(press.takesUse());
+  @DisplayName("the end of an earlier press does not belong to the one held now")
+  void anEarlierPressIsNotThisOne() {
+    press.begin(GUARD);
+    final int first = press.number();
+    assertTrue(press.holds(first));
+    press.release();
+    assertFalse(press.holds(first));
+    press.begin(GUARD);
+    assertFalse(press.holds(first));
+    assertTrue(press.holds(press.number()));
   }
 
   @Test
-  @DisplayName("a press on nobody holds nothing")
-  void nobody() {
+  @DisplayName("a press that began on nobody never turns into a hold, and keeps its own use")
+  void aPressBeganOnNobody() {
     assertFalse(press.begin(PocketHoldPayload.NOBODY));
     assertFalse(press.takesUse());
+    assertFalse(press.begin(GUARD));
+    assertFalse(press.release());
+    assertTrue(press.begin(GUARD));
   }
 }

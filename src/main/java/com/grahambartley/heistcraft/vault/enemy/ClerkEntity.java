@@ -5,6 +5,7 @@ import com.grahambartley.heistcraft.sound.EnemySoundEvents;
 import com.grahambartley.heistcraft.vault.seal.VaultWards;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.shared.awareness.api.Watcher;
+import java.util.Optional;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.goal.FleeEntityGoal;
@@ -95,27 +96,26 @@ public final class ClerkEntity extends CountingOrderEntity {
   @Override
   protected void mobTick() {
     super.mobTick();
-    if (age % LOOKS_EVERY == 0) {
-      dataTracker.set(HIDING, isFrightened());
+    if (age % LOOKS_EVERY == 0 && getWorld() instanceof ServerWorld world) {
+      lookForPlayers(world);
     }
   }
 
-  private boolean isFrightened() {
-    if (site().isEmpty() || !(getWorld() instanceof ServerWorld world)) {
-      return false;
-    }
-    final VaultSite site = site().get();
-    boolean frightened = false;
+  public void lookForPlayers(final ServerWorld world) {
+    final Optional<VaultSite> site = site();
+    boolean hides = false;
     for (final ServerPlayerEntity player :
         world.getPlayers(near -> isInRange(near, NOTICES_WITHIN))) {
-      if (site.contains(player.getBlockPos()) && !VaultWards.isExempt(player)) {
+      if (!VaultWards.isExempt(player)) {
         if (knowsOf(player)) {
           nerves.saw(player.getUuid(), world.getTime());
         }
-        frightened |= isFrightenedOf(player);
+        hides |=
+            isFrightenedOf(player)
+                && site.filter(vault -> vault.contains(player.getBlockPos())).isPresent();
       }
     }
-    return frightened;
+    dataTracker.set(HIDING, hides);
   }
 
   private boolean knowsOf(final ServerPlayerEntity player) {

@@ -6,11 +6,11 @@ import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.network.ServerPlayerEntity;
 
-final class LookAtSeenPlayerGoal extends LookAtEntityGoal {
+public final class LookAtSeenPlayerGoal extends LookAtEntityGoal {
 
   private static final float RANGE = 8.0f;
 
-  LookAtSeenPlayerGoal(final MobEntity mob) {
+  public LookAtSeenPlayerGoal(final MobEntity mob) {
     super(mob, PlayerEntity.class, RANGE);
   }
 

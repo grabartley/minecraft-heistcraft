@@ -94,6 +94,12 @@ public class KeyCopyingRecipe implements CraftingRecipe {
     return LockRecipes.keyCopying();
   }
 
+  public static boolean isCopyable(final ItemStack stack) {
+    return stack.getItem() instanceof KeyItem key
+        && key.canBeCopied()
+        && LockIdentity.of(stack).isPresent();
+  }
+
   private Optional<ItemStack> original(final CraftingRecipeInput input) {
     ItemStack key = ItemStack.EMPTY;
     ItemStack bar = ItemStack.EMPTY;
@@ -101,7 +107,7 @@ public class KeyCopyingRecipe implements CraftingRecipe {
       if (stack.isEmpty()) {
         continue;
       }
-      if (key.isEmpty() && KeyringContents.isKey(stack) && LockIdentity.of(stack).isPresent()) {
+      if (key.isEmpty() && isCopyable(stack)) {
         key = stack;
       } else if (bar.isEmpty() && metal.test(stack)) {
         bar = stack;

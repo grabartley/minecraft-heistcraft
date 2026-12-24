@@ -21,6 +21,11 @@ public final class StaffKeyItem extends KeyItem {
   }
 
   @Override
+  public boolean canBeCopied() {
+    return false;
+  }
+
+  @Override
   public void appendTooltip(
       final ItemStack stack,
       final TooltipContext context,

@@ -32,10 +32,13 @@ public final class PocketHold {
   }
 
   public static void receive(final PocketProgressPayload payload) {
+    if (!PRESS.holds(payload.press())) {
+      return;
+    }
     if (payload.over()) {
       PRESS.over();
       FILL.clear();
-    } else if (PRESS.target() != PocketHoldPayload.NOBODY) {
+    } else {
       FILL.start(payload.needed());
     }
   }
@@ -62,16 +65,17 @@ public final class PocketHold {
   }
 
   private static void reachFor(final MinecraftClient client, final PlayerEntity player) {
-    if (client.targetedEntity != null
-        && !player.isUsingItem()
-        && PocketReach.mayStart(player, client.targetedEntity)
-        && PRESS.begin(client.targetedEntity.getId())) {
+    final boolean inReach =
+        client.targetedEntity != null
+            && !player.isUsingItem()
+            && PocketReach.mayStart(player, client.targetedEntity);
+    if (PRESS.begin(inReach ? client.targetedEntity.getId() : PocketHoldPayload.NOBODY)) {
       send();
     }
   }
 
   private static void send() {
-    ClientPlayNetworking.send(new PocketHoldPayload(PRESS.target()));
+    ClientPlayNetworking.send(new PocketHoldPayload(PRESS.number(), PRESS.target()));
   }
 
   private static void render(final DrawContext context, final RenderTickCounter counter) {

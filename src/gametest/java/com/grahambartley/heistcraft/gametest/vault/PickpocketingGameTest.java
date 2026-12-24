@@ -3,16 +3,22 @@ package com.grahambartley.heistcraft.gametest.vault;
 import static com.grahambartley.heistcraft.gametest.TestWaits.when;
 import static com.grahambartley.heistcraft.gametest.vault.VaultEnemySupport.stationed;
 
+import com.grahambartley.heistcraft.awareness.CrimeLog;
 import com.grahambartley.heistcraft.awareness.HeistWatchers;
+import com.grahambartley.heistcraft.fence.Fences;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
 import com.grahambartley.heistcraft.gametest.lock.LockTestSupport;
 import com.grahambartley.heistcraft.lock.KeyAccess;
+import com.grahambartley.heistcraft.lock.KeyCopyingRecipe;
 import com.grahambartley.heistcraft.lock.LockItems;
 import com.grahambartley.heistcraft.lock.LockMetal;
 import com.grahambartley.heistcraft.network.PocketHoldPayload;
+import com.grahambartley.heistcraft.stealth.StealthWeapons;
 import com.grahambartley.heistcraft.stun.Stuns;
 import com.grahambartley.heistcraft.vault.VaultTypes;
+import com.grahambartley.heistcraft.vault.enemy.ClerkEntity;
 import com.grahambartley.heistcraft.vault.enemy.CountingOrderEntity;
+import com.grahambartley.heistcraft.vault.enemy.LookAtSeenPlayerGoal;
 import com.grahambartley.heistcraft.vault.enemy.VaultEnemies;
 import com.grahambartley.heistcraft.vault.heat.HeatSource;
 import com.grahambartley.heistcraft.vault.kit.gear.HeistGear;
@@ -24,12 +30,15 @@ import com.grahambartley.heistcraft.vault.pocket.StaffKeys;
 import com.grahambartley.heistcraft.vault.site.PickedPocket;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
+import com.grahambartley.shared.awareness.api.Watcher;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.UUID;
 import java.util.function.BiConsumer;
+import java.util.stream.IntStream;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.entity.EntityType;
 import net.minecraft.item.Item;
@@ -38,6 +47,7 @@ import net.minecraft.item.Items;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
+import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
 
@@ -48,6 +58,9 @@ public final class PickpocketingGameTest implements FabricGameTest {
   private static final int LIMIT = 200;
   private static final int LONG_ENOUGH = PocketRules.TICKS + 2;
   private static final int HALFWAY = PocketRules.TICKS / 2;
+  private static final int STILL_A_CRIME = PocketRules.TICKS + (int) CrimeLog.NOTICE_TICKS;
+  private static final int BARELY_AWARE = 1;
+  private static final int LOOKS = 1000;
   private static final int LONG_SLEEP = 1000;
   private static final int ROLLS = 10_000;
   private static final double SPREAD = 0.02;
@@ -96,9 +109,18 @@ public final class PickpocketingGameTest implements FabricGameTest {
     return rig.site().run().pocketOf(guard.getUuid());
   }
 
+  private static void press(final ServerPlayerEntity thief, final int target) {
+    Pickpocketing.hold(thief, new PocketHoldPayload(1, target));
+  }
+
+  private static void noticeALittle(
+      final ServerPlayerEntity thief, final CountingOrderEntity guard) {
+    HeistWatchers.CHANNEL.set(Watcher.of(guard), thief, BARELY_AWARE);
+  }
+
   private static void assertPicking(
       final TestContext context, final ServerPlayerEntity thief, final CountingOrderEntity guard) {
-    Pickpocketing.hold(thief, guard.getId());
+    press(thief, guard.getId());
     context.assertTrue(Pickpocketing.isPicking(thief), "The hand should go into the pocket");
   }
 
@@ -107,7 +129,7 @@ public final class PickpocketingGameTest implements FabricGameTest {
       final ServerPlayerEntity thief,
       final CountingOrderEntity guard,
       final String why) {
-    Pickpocketing.hold(thief, guard.getId());
+    press(thief, guard.getId());
     context.assertFalse(Pickpocketing.isPicking(thief), why);
   }
 
@@ -145,7 +167,7 @@ public final class PickpocketingGameTest implements FabricGameTest {
     final VaultTestRig rig = rig(context);
     final ServerPlayerEntity thief = thief(context, BEHIND);
     final CountingOrderEntity guard = bellringer(context, rig);
-    HeistWatchers.alert(guard, thief);
+    noticeALittle(thief, guard);
     assertRefused(context, thief, guard, "A guard who has noticed should not be robbed");
     rig.finish(thief);
   }
@@ -175,7 +197,7 @@ public final class PickpocketingGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void lettingGoTakesNothing(final TestContext context) {
-    stopsHalfway(context, (thief, guard) -> Pickpocketing.hold(thief, PocketHoldPayload.NOBODY));
+    stopsHalfway(context, (thief, guard) -> press(thief, PocketHoldPayload.NOBODY));
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
@@ -191,7 +213,7 @@ public final class PickpocketingGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void beingNoticedTakesNothing(final TestContext context) {
-    stopsHalfway(context, (thief, guard) -> HeistWatchers.alert(guard, thief));
+    stopsHalfway(context, PickpocketingGameTest::noticeALittle);
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
@@ -228,7 +250,7 @@ public final class PickpocketingGameTest implements FabricGameTest {
     assertPicking(context, thief, guard);
     when(
         context,
-        LONG_ENOUGH,
+        STILL_A_CRIME,
         () -> HeistWatchers.alertedTo(onlooker, thief) && rig.site().run().heat() > 0,
         "The onlooker should be alerted and add heat",
         () -> {
@@ -236,6 +258,82 @@ public final class PickpocketingGameTest implements FabricGameTest {
               rig.site().run().heat(), HeatSource.PICKPOCKETING_SEEN.heat(), "heat added");
           rig.finish(thief);
         });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aGuardWhoTurnsOnTheHandInHisPocketIsAlerted(final TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerPlayerEntity thief = thief(context, BEHIND);
+    final CountingOrderEntity guard = bellringer(context, rig);
+    assertPicking(context, thief, guard);
+    context.waitAndRun(
+        HALFWAY,
+        () -> {
+          guard.setHeadYaw(FACING_WEST);
+          when(
+              context,
+              STILL_A_CRIME,
+              () -> HeistWatchers.alertedTo(guard, thief),
+              "He should be alerted to the thief",
+              () -> {
+                context.assertFalse(Pickpocketing.isPicking(thief), "The hold should have ended");
+                context.assertTrue(thief.getInventory().isEmpty(), "Nothing should be taken");
+                rig.finish(thief);
+              });
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void anItemUsedOnGuardsComesBeforeHisPocket(final TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerPlayerEntity thief = thief(context, BEHIND);
+    final CountingOrderEntity guard = bellringer(context, rig);
+    context.assertTrue(
+        use(thief, guard) == ActionResult.SUCCESS, "A bare hand goes for his pocket");
+    for (final Item item :
+        List.of(Fences.manacles(), StealthWeapons.fibreWire(), StealthWeapons.throwingKnife())) {
+      thief.setStackInHand(Hand.MAIN_HAND, new ItemStack(item));
+      assertRefused(context, thief, guard, item + " should keep its own use");
+    }
+    thief.setStackInHand(Hand.MAIN_HAND, new ItemStack(Fences.manacles()));
+    context.assertTrue(use(thief, guard) == ActionResult.PASS, "Manacles should reach the guard");
+    rig.finish(thief);
+  }
+
+  private static ActionResult use(final ServerPlayerEntity thief, final CountingOrderEntity guard) {
+    return UseEntityCallback.EVENT
+        .invoker()
+        .interact(thief, thief.getWorld(), Hand.MAIN_HAND, guard, null);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aGuardTurnsHisHeadOnlyToAPlayerHeSees(final TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerPlayerEntity thief = thief(context, BEHIND);
+    final CountingOrderEntity guard = bellringer(context, rig);
+    context.assertFalse(everLooks(guard), "He should not look at a player behind him");
+    guard.setHeadYaw(FACING_WEST);
+    context.assertTrue(everLooks(guard), "He should look at a player in front of him");
+    rig.finish(thief);
+  }
+
+  private static boolean everLooks(final CountingOrderEntity guard) {
+    guard.getRandom().setSeed(1L);
+    final LookAtSeenPlayerGoal goal = new LookAtSeenPlayerGoal(guard);
+    return IntStream.range(0, LOOKS).anyMatch(look -> goal.canStart());
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aClerkHidesOnlyFromAPlayerHeKnowsIsThere(final TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerPlayerEntity thief = thief(context, BEHIND);
+    final ClerkEntity clerk = guard(context, rig, VaultEnemies.CLERK, GUARD, FACING_EAST);
+    clerk.lookForPlayers(context.getWorld());
+    context.assertFalse(clerk.isHiding(), "He should not hide from a player behind him");
+    clerk.setHeadYaw(FACING_WEST);
+    clerk.lookForPlayers(context.getWorld());
+    context.assertTrue(clerk.isHiding(), "He should hide from a player he sees");
+    rig.finish(thief);
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
@@ -311,6 +409,8 @@ public final class PickpocketingGameTest implements FabricGameTest {
         () -> {
           context.assertEquals(first.getInventory().count(VaultItems.staffKey()), 1, "staff keys");
           context.assertTrue(opensStaffDoors(context, rig, first), "The key should open the doors");
+          context.assertFalse(
+              KeyCopyingRecipe.isCopyable(staffKeyOf(first)), "The key should not be copied");
           assertPicking(context, second, guard);
           finishesPicking(
               context,
@@ -324,6 +424,13 @@ public final class PickpocketingGameTest implements FabricGameTest {
                 rig.finish(first, second);
               });
         });
+  }
+
+  private static ItemStack staffKeyOf(final ServerPlayerEntity player) {
+    return player.getInventory().main.stream()
+        .filter(stack -> stack.isOf(VaultItems.staffKey()))
+        .findFirst()
+        .orElseThrow();
   }
 
   private static boolean opensStaffDoors(

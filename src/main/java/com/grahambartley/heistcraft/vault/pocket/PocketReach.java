@@ -2,7 +2,6 @@ package com.grahambartley.heistcraft.vault.pocket;
 
 import com.grahambartley.heistcraft.downed.Downed;
 import com.grahambartley.heistcraft.hold.Reach;
-import com.grahambartley.heistcraft.stealth.FibreWireItem;
 import com.grahambartley.heistcraft.stealth.Garrotting;
 import com.grahambartley.heistcraft.vault.body.BodyCarrying;
 import com.grahambartley.heistcraft.vault.body.BodyState;
@@ -39,7 +38,7 @@ public final class PocketReach {
         && !Downed.isDown(thief)
         && !BodyCarrying.isCarrying(thief)
         && !Garrotting.isHeldStill(thief)
-        && !thief.isHolding(stack -> stack.getItem() instanceof FibreWireItem);
+        && !thief.isHolding(stack -> stack.isIn(PocketTags.USED_ON_GUARDS));
   }
 
   private static Approach approach(final PlayerEntity thief, final CountingOrderEntity guard) {

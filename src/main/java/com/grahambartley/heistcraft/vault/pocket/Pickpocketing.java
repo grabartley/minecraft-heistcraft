@@ -1,6 +1,5 @@
 package com.grahambartley.heistcraft.vault.pocket;
 
-import com.grahambartley.heistcraft.HeistCraft;
 import com.grahambartley.heistcraft.awareness.Crime;
 import com.grahambartley.heistcraft.awareness.HeistWatchers;
 import com.grahambartley.heistcraft.hold.TargetHolds;
@@ -17,12 +16,12 @@ import com.grahambartley.heistcraft.vault.kit.gear.HeistGear;
 import com.grahambartley.heistcraft.vault.site.PickedPocket;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
-import com.grahambartley.shared.animation.api.Clip;
 import com.grahambartley.shared.animation.api.ClipChannel;
-import com.grahambartley.shared.animation.api.ClipPlay;
 import com.grahambartley.shared.animation.api.PlayerClips;
 import com.grahambartley.shared.awareness.api.Watcher;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -36,47 +35,58 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
-import net.minecraft.util.Identifier;
 
 public final class Pickpocketing {
 
-  public static final Clip CLIP =
-      new Clip(Identifier.of(HeistCraft.MOD_ID, "pickpocket"), "pickpocket");
   public static final String ALREADY_KEY = "heistcraft.pickpocket.already";
   public static final String NOTHING_KEY = "heistcraft.pickpocket.nothing";
   public static final String NOTICED_KEY = "heistcraft.pickpocket.noticed";
   public static final String TOOK_KEY = "heistcraft.pickpocket.took";
   public static final String WAX_TABLET_KEY = "heistcraft.pickpocket.wax_tablet";
 
-  private static final int BLEND_TICKS = 4;
   private static final int HEARD_WITHIN = 6;
   private static final TargetHolds HOLDS = new TargetHolds();
+  private static final Map<UUID, Integer> PRESSES = new HashMap<>();
 
   private Pickpocketing() {}
 
   public static void register() {
     ServerPlayNetworking.registerGlobalReceiver(
-        PocketHoldPayload.ID, (payload, context) -> hold(context.player(), payload.target()));
+        PocketHoldPayload.ID, (payload, context) -> hold(context.player(), payload));
     UseEntityCallback.EVENT.register(
         (player, world, hand, entity, hit) ->
             PocketReach.mayStart(player, entity) ? ActionResult.SUCCESS : ActionResult.PASS);
     ServerTickEvents.END_SERVER_TICK.register(Pickpocketing::tick);
     ServerPlayConnectionEvents.DISCONNECT.register(
-        (handler, server) -> HOLDS.stop(handler.getPlayer().getUuid()));
-    ServerLifecycleEvents.SERVER_STOPPED.register(server -> HOLDS.clear());
+        (handler, server) -> {
+          HOLDS.stop(handler.getPlayer().getUuid());
+          PRESSES.remove(handler.getPlayer().getUuid());
+        });
+    ServerLifecycleEvents.SERVER_STOPPED.register(
+        server -> {
+          HOLDS.clear();
+          PRESSES.clear();
+        });
   }
 
   public static boolean isPicking(final ServerPlayerEntity player) {
     return HOLDS.by(player.getUuid()).isPresent();
   }
 
-  public static void hold(final ServerPlayerEntity thief, final int targetId) {
+  public static void hold(final ServerPlayerEntity thief, final PocketHoldPayload payload) {
     letGo(thief);
-    if (targetId != PocketHoldPayload.NOBODY
-        && !(thief.getServerWorld().getEntityById(targetId) instanceof CountingOrderEntity guard
+    PRESSES.put(thief.getUuid(), payload.press());
+    if (payload.target() != PocketHoldPayload.NOBODY
+        && !(thief.getServerWorld().getEntityById(payload.target())
+                instanceof CountingOrderEntity guard
             && begin(thief, guard))) {
-      ServerPlayNetworking.send(thief, PocketProgressPayload.OVER);
+      sayOver(thief);
     }
+  }
+
+  private static void sayOver(final ServerPlayerEntity thief) {
+    ServerPlayNetworking.send(
+        thief, PocketProgressPayload.ended(PRESSES.getOrDefault(thief.getUuid(), 0)));
   }
 
   private static boolean begin(final ServerPlayerEntity thief, final CountingOrderEntity guard) {
@@ -98,10 +108,10 @@ public final class Pickpocketing {
     }
     HOLDS.start(thief.getUuid(), guard.getUuid(), PocketRules.TICKS);
     HeistWatchers.committed(thief, site.get(), Crime.PICKPOCKETING);
-    PlayerClips.start(
-        thief, ClipPlay.held(CLIP, ClipChannel.POSE).blending(BLEND_TICKS, BLEND_TICKS));
+    PlayerClips.start(thief, PocketClips.reaching(thief.getMainHandStack().isEmpty()));
     play(guard, PocketSoundEvents.REACH);
-    ServerPlayNetworking.send(thief, new PocketProgressPayload(PocketRules.TICKS));
+    ServerPlayNetworking.send(
+        thief, new PocketProgressPayload(PRESSES.get(thief.getUuid()), PocketRules.TICKS));
     if (guard.isLying()) {
       BodyCarrying.teachPickUp(thief);
     }
@@ -144,9 +154,9 @@ public final class Pickpocketing {
     }
   }
 
-  public static void stop(final ServerPlayerEntity thief) {
+  private static void stop(final ServerPlayerEntity thief) {
     if (letGo(thief)) {
-      ServerPlayNetworking.send(thief, PocketProgressPayload.OVER);
+      sayOver(thief);
     }
   }
 
@@ -155,7 +165,7 @@ public final class Pickpocketing {
       return false;
     }
     PlayerClips.playing(thief, ClipChannel.POSE)
-        .filter(play -> play.clip().equals(CLIP))
+        .filter(play -> PocketClips.isOne(play.clip()))
         .ifPresent(play -> PlayerClips.stop(thief, ClipChannel.POSE));
     return true;
   }

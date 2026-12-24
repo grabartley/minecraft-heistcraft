@@ -7,7 +7,7 @@ import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.network.packet.CustomPayload;
 import net.minecraft.util.Identifier;
 
-public record PocketHoldPayload(int target) implements CustomPayload {
+public record PocketHoldPayload(int press, int target) implements CustomPayload {
 
   public static final int NOBODY = -1;
 
@@ -15,9 +15,12 @@ public record PocketHoldPayload(int target) implements CustomPayload {
       new CustomPayload.Id<>(Identifier.of(HeistCraft.MOD_ID, "pocket_hold"));
 
   public static final PacketCodec<PacketByteBuf, PocketHoldPayload> CODEC =
-      PacketCodecs.VAR_INT
-          .<PacketByteBuf>cast()
-          .xmap(PocketHoldPayload::new, PocketHoldPayload::target);
+      PacketCodec.tuple(
+          PacketCodecs.VAR_INT,
+          PocketHoldPayload::press,
+          PacketCodecs.VAR_INT,
+          PocketHoldPayload::target,
+          PocketHoldPayload::new);
 
   @Override
   public Id<? extends CustomPayload> getId() {

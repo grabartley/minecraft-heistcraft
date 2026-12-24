@@ -1,7 +1,6 @@
 package com.grahambartley.heistcraft.vault.enemy;
 
 import com.grahambartley.heistcraft.config.ServerConfigHolder;
-import com.grahambartley.heistcraft.hearing.HeardNoises;
 import com.grahambartley.heistcraft.vault.VaultEvents;
 import com.grahambartley.heistcraft.vault.alarm.VaultAudience;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
@@ -40,7 +39,6 @@ public final class VaultGarrison {
     VaultEvents.ARMED.register((world, site) -> dismiss(world, site, guard -> true));
     VaultEvents.RETIRED.register((world, site) -> dismiss(world, site, guard -> true));
     VaultNoise.register();
-    HeardNoises.register();
   }
 
   public static boolean bellringerRunning(final ServerWorld world, final VaultSite site) {

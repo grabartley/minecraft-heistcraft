@@ -15,9 +15,9 @@
 
 **A vault hears through its guards or its sculk.** The search gives a list of sites that heard the shot: each site with a guard in range inside it, and each Deep Reserve with a sculk sensor in range. The heat rules only see that list and do not care which it was. The sensors are asked directly, not through the game's own vibrations, because those stop at 8 or 16 blocks and a rifle carries 80.
 
-**A breaching shell raises the alarm only in the vault it was fired in.** Heard from outside it stirs a vault like any other shot. An alarm for a shell fired somewhere down the road would let one player set off every vault nearby.
+**A heard breaching shell raises the alarm wherever it was fired from.** The requirements say so without a limit on distance beyond the gun's own range. Any other shot from outside only stirs a vault, and heat is added only for shots fired inside it.
 
-**Mobs react through what they already do.** Animals run with their own panic goal, which is told they are in danger for two seconds. Villagers use the same memory a raid bell sets. Goats, frogs and others that think with a brain get its panic memory. Nothing is faked as damage, because hurting a villager also angers golems and lowers prices.
+**Mobs react through what they already do.** Animals run with their own panic goal, which is told they are in danger for two seconds. The few with no way to panic, such as ocelots and axolotls, are given a goal that only answers gunfire, so being hurt still does to them what it always did. Slimes have no way to walk to a place, so the part of them that picks a direction to hop is pointed at the shot. Villagers use the same memory a raid bell sets. Goats, frogs and others that think with a brain get its panic memory. Nothing is faked as damage, because hurting a villager also angers golems and lowers prices.
 
 **Guards stop at the edge of their vault.** A shot from outside sends a Turnkey to the nearest place inside. Guards are pulled back when they leave, so sending them past the edge would have them walk back and forth across it.
 
@@ -29,5 +29,5 @@
 - One loud shot takes a quiet vault to Stirring and adds its own heat on top, so the first shot costs more than it used to.
 - A guard in an unloaded chunk hears nothing, and neither does sculk in one.
 - Villagers with no bed nearby get a hiding place set for them. Without one the game would leave them hiding forever.
-- A new kind of mob from another mod is sorted by what it extends: monsters come to look, mobs that hold a grudge do nothing, and anything else bolts.
-- The game's own goals are changed in two places, so an update to the game has to be checked against both.
+- A new kind of mob from another mod is sorted by what it extends: a monster that walks or hops comes to look, any other monster does nothing, a mob that holds a grudge does nothing, and anything else bolts if it can panic. An animal that cannot is given the same goal as an ocelot.
+- The game's own goals are changed in four places: the panic goal, how a slime picks its direction, and the goals that hostile mobs, animals and iron golems start with. An update to the game has to be checked against all of them.

@@ -159,6 +159,9 @@
       "com.grahambartley.heistcraft.gametest.wanted.WantedGameTest"
     ]
   },
+  "mixins": [
+    "heistcraft_gametest.mixins.json"
+  ],
   "depends": {
     "heistcraft": "*"
   }

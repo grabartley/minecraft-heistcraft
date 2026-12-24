@@ -46,7 +46,6 @@ public final class GunfireGameTest implements FabricGameTest {
   private static final int SHOTS_IN_A_SECOND = 10;
   private static final int TICKS_BETWEEN = 2;
   private static final float AT_THE_FLOOR = 90.0f;
-  private static final float TOWARD_THE_SHOOTER = 90.0f;
   private static final BlockPos BESIDE = SHOOTER.east();
   private static final BlockPos WARD_LEFT = new BlockPos(1, 1, 7);
   private static final BlockPos SENSOR = new BlockPos(6, 1, 2);
@@ -232,6 +231,23 @@ public final class GunfireGameTest implements FabricGameTest {
         new ItemStack(Gunsmithing.round(Round.BREACHING_SHELL)),
         ACROSS_THE_PAD);
     assertHeat(context, rig, ALARM, "a breaching shell");
+    rig.finish(player);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = "gunfire-breaching-outside", tickLimit = LIMIT)
+  public void aBreachingShellHeardFromOutsideRaisesTheAlarm(final TestContext context) {
+    final VaultTestRig rig = guarded(context);
+    final ServerPlayerEntity player = robber(context);
+    VaultEnemySupport.shrinkBounds(
+        context, rig, new BlockPos(LISTENER.getX(), 0, 0), VaultTestRig.WARD_MAX);
+    context.assertFalse(rig.site().contains(player.getBlockPos()), "The shooter stands outside");
+    guardFacingAway(context, rig, LISTENER);
+    fire(
+        player,
+        Firearm.PUMP_SHOTGUN,
+        new ItemStack(Gunsmithing.round(Round.BREACHING_SHELL)),
+        ACROSS_THE_PAD);
+    assertHeat(context, rig, ALARM, "a breaching shell from outside");
     rig.finish(player);
   }
 

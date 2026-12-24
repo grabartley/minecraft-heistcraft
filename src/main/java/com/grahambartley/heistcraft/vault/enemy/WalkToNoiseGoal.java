@@ -89,12 +89,19 @@ public final class WalkToNoiseGoal extends Goal {
     return switch (GuardDuty.of(site.run().band(), last.isPresent(), own.isPresent())) {
       case ROUTE -> Optional.empty();
       case HUNT ->
-          VaultNoise.nearestPlayer(world, site, mob.getBlockPos())
-              .map(player -> new Errand(player, false));
+          own.filter(HeardNoise::gunshot)
+              .map(shot -> errandTo(site, shot))
+              .or(
+                  () ->
+                      VaultNoise.nearestPlayer(world, site, mob.getBlockPos())
+                          .map(player -> new Errand(player, false)));
       case INVESTIGATE ->
-          own.or(() -> last.filter(this::notYetChecked))
-              .map(heard -> new Errand(site.nearestInside(heard.pos()), heard.gunshot()));
+          own.or(() -> last.filter(this::notYetChecked)).map(heard -> errandTo(site, heard));
     };
+  }
+
+  private static Errand errandTo(final VaultSite site, final HeardNoise heard) {
+    return new Errand(site.nearestInside(heard.pos()), heard.gunshot());
   }
 
   private BlockPos placeOf(final HeardNoise heard) {

@@ -49,27 +49,26 @@ public final class ShotNoise {
       final VaultSite site,
       final GunEvents.Shot shot,
       final HeardNoise noise) {
-    final boolean firedHere = site.contains(noise.pos());
     final boolean breaching =
         Gunsmithing.roundOf(shot.round().getItem())
             .filter(Round.BREACHING_SHELL::equals)
             .isPresent();
-    final HeatBand atLeast = raisesTo(firedHere, breaching);
+    final HeatBand atLeast = raisesTo(breaching);
     final HeatSource source =
         atLeast == HeatBand.ALARM ? HeatSource.EXPLOSIVE : sourceOf(world, shot);
     VaultNoise.hear(world, site, noise);
     VaultHeat.raiseToBand(world, site, atLeast, source);
-    if (!firedHere) {
+    if (!site.contains(noise.pos()) || !countsNow(shot.shooter().getUuid(), source, noise.tick())) {
       return;
     }
-    if (!breaching && countsNow(shot.shooter().getUuid(), source, noise.tick())) {
+    if (!breaching) {
       VaultHeat.add(world, site, source);
     }
     VaultSculkCreep.grow(world, noise.pos());
   }
 
-  static HeatBand raisesTo(final boolean firedHere, final boolean breaching) {
-    return firedHere && breaching ? HeatBand.ALARM : HeatBand.STIRRING;
+  static HeatBand raisesTo(final boolean breaching) {
+    return breaching ? HeatBand.ALARM : HeatBand.STIRRING;
   }
 
   private static boolean countsNow(final UUID shooter, final HeatSource source, final long now) {

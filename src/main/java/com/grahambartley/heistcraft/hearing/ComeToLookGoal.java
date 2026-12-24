@@ -9,7 +9,6 @@ import net.minecraft.util.math.Vec3d;
 public final class ComeToLookGoal extends Goal {
 
   private static final double SPEED = 1.0;
-  private static final double ARRIVED_SQUARED = 9.0;
   private static final double LEAST_PROGRESS = 1.0;
 
   private final PathAwareEntity mob;
@@ -45,7 +44,7 @@ public final class ComeToLookGoal extends Goal {
   @Override
   public void tick() {
     final Vec3d at = Vec3d.ofBottomCenter(heard.pos());
-    if (mob.squaredDistanceTo(at) <= ARRIVED_SQUARED) {
+    if (ShotReactions.hasReached(mob, at)) {
       HeardNoises.forget(mob);
     } else if (mob.getNavigation().isIdle()) {
       walkOn(at);

@@ -2,7 +2,6 @@ package com.grahambartley.heistcraft.vault.enemy;
 
 import com.grahambartley.heistcraft.hearing.FaceShotGoal;
 import com.grahambartley.heistcraft.sound.EnemySoundEvents;
-import com.grahambartley.heistcraft.vault.heat.HeatBand;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
@@ -11,6 +10,9 @@ import net.minecraft.entity.ai.goal.RevengeGoal;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.data.DataTracker;
+import net.minecraft.entity.data.TrackedData;
+import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.AxeItem;
@@ -26,7 +28,10 @@ public final class BailiffEntity extends CountingOrderEntity {
 
   private static final EnemyStride STRIDE = EnemyStride.of(5.25f);
   private static final long SHIELD_DOWN_TICKS = 100L;
-  private static final float TURN_PER_TICK = 5.0f;
+  private static final float TURN_PER_TICK = 2.5f;
+  private static final TrackedData<Boolean> FACING_SHOT =
+      DataTracker.registerData(BailiffEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
+
   private long shieldDownUntil;
 
   public BailiffEntity(final EntityType<? extends BailiffEntity> type, final World world) {
@@ -52,10 +57,17 @@ public final class BailiffEntity extends CountingOrderEntity {
   }
 
   @Override
+  protected void initDataTracker(final DataTracker.Builder builder) {
+    super.initDataTracker(builder);
+    builder.add(FACING_SHOT, false);
+  }
+
+  @Override
   protected void initGoals() {
     super.initGoals();
-    goalSelector.add(2, new FaceShotGoal(this, this::isCalm, this::readyHimself));
-    goalSelector.add(3, new BailiffPursuitGoal(this));
+    final BailiffPursuitGoal pursuit = new BailiffPursuitGoal(this);
+    goalSelector.add(2, new FaceShotGoal(this, pursuit::huntsNobody, this::readyHimself));
+    goalSelector.add(3, pursuit);
     goalSelector.add(4, searchGoal());
     targetSelector.add(1, new RevengeGoal(this));
     targetSelector.add(
@@ -75,11 +87,8 @@ public final class BailiffEntity extends CountingOrderEntity {
     return !huntsSomeoneElse(target) && inHisVault(target);
   }
 
-  private boolean isCalm() {
-    return site().filter(site -> site.run().band().atLeast(HeatBand.ALARM)).isEmpty();
-  }
-
   private void readyHimself(final boolean ready) {
+    dataTracker.set(FACING_SHOT, ready);
     setWindingUp(ready);
     setAttacking(ready);
   }
@@ -90,13 +99,14 @@ public final class BailiffEntity extends CountingOrderEntity {
 
   @Override
   public void tick() {
-    final float yaw = prevBodyYaw;
-    final float head = prevHeadYaw;
+    final float yaw = bodyYaw;
+    final float head = headYaw;
     super.tick();
     if (isLying()) {
       return;
     }
-    bodyYaw = MathHelper.stepUnwrappedAngleTowards(yaw, bodyYaw, TURN_PER_TICK);
+    final float turnsTo = dataTracker.get(FACING_SHOT) ? headYaw : bodyYaw;
+    bodyYaw = MathHelper.stepUnwrappedAngleTowards(yaw, turnsTo, TURN_PER_TICK);
     headYaw = MathHelper.stepUnwrappedAngleTowards(head, headYaw, TURN_PER_TICK);
     setYaw(bodyYaw);
   }

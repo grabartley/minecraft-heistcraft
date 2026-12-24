@@ -83,7 +83,7 @@ public final class VaultWitnessGameTest implements FabricGameTest {
         });
   }
 
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  @GameTest(templateName = TEMPLATE, batchId = "vault-awareness-shot-inside", tickLimit = LIMIT)
   public void aGunFiredInsideTheWardAlertsAWatcherWhoSeesIt(TestContext context) {
     final VaultTestRig rig = rig(context);
     final ServerPlayerEntity player =
@@ -101,7 +101,7 @@ public final class VaultWitnessGameTest implements FabricGameTest {
     rig.finish(player);
   }
 
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  @GameTest(templateName = TEMPLATE, batchId = "vault-awareness-shot-outside", tickLimit = LIMIT)
   public void aGunFiredOutsideTheWardIsNoticedOverTime(TestContext context) {
     final VaultTestRig rig = rig(context);
     final ServerPlayerEntity player = player(context);

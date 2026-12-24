@@ -44,14 +44,9 @@ class ShotNoiseTest {
   }
 
   @ParameterizedTest
-  @CsvSource({
-    "true, false, STIRRING",
-    "false, false, STIRRING",
-    "true, true, ALARM",
-    "false, true, STIRRING"
-  })
-  void aHeardShotStirsAndOnlyABreachingShellInsideRaisesTheAlarm(
-      final boolean firedHere, final boolean breaching, final HeatBand expected) {
-    assertEquals(expected, ShotNoise.raisesTo(firedHere, breaching));
+  @CsvSource({"false, STIRRING", "true, ALARM"})
+  void aHeardShotStirsAndAHeardBreachingShellRaisesTheAlarm(
+      final boolean breaching, final HeatBand expected) {
+    assertEquals(expected, ShotNoise.raisesTo(breaching));
   }
 }

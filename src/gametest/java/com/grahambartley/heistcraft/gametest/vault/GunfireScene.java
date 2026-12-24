@@ -1,15 +1,20 @@
 package com.grahambartley.heistcraft.gametest.vault;
 
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
+import com.grahambartley.heistcraft.gametest.mixin.MobGoalsAccessor;
 import com.grahambartley.heistcraft.gunsmith.Firearm;
 import com.grahambartley.heistcraft.gunsmith.Gunsmithing;
 import com.grahambartley.heistcraft.hearing.HeardNoises;
 import com.grahambartley.heistcraft.vault.enemy.VaultEnemies;
 import com.grahambartley.shared.guns.api.GunEvents;
+import java.util.stream.Stream;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.ai.goal.Goal;
+import net.minecraft.entity.ai.goal.PrioritizedGoal;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.test.GameTestException;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
@@ -51,6 +56,19 @@ final class GunfireScene {
     final Vec3d at = shooter.getPos().add(0.0, blocks, 0.0);
     guard.refreshPositionAndAngles(at.x, at.y, at.z, 0.0f, 0.0f);
     return guard;
+  }
+
+  static Stream<Goal> goalsOf(final MobEntity mob) {
+    return ((MobGoalsAccessor) mob)
+        .getGoalSelector().getGoals().stream().map(PrioritizedGoal::getGoal);
+  }
+
+  static <G extends Goal> G ownGoal(final MobEntity mob, final Class<G> kind) {
+    return goalsOf(mob)
+        .filter(kind::isInstance)
+        .map(kind::cast)
+        .findFirst()
+        .orElseThrow(() -> new GameTestException(mob.getType() + " has no " + kind));
   }
 
   static boolean heardShot(final MobEntity mob) {

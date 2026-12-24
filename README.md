@@ -53,12 +53,12 @@ is yours.
 - **Keep the heat down.** Nobody minds you walking around. Guards, villagers and iron golems take a moment to
 notice you, and a marker over their heads shows how close they are. Heat rises when one of them catches you
 trespassing, picking a lock or a pocket, fighting or looting more than one box, and when you make noise, a gunshot
-most of all. Guards in earshot come running for a gunshot, and out in the world villagers hide and animals bolt. Guards
-who find a body or fresh blood raise it too, so carry the fallen out of sight. As heat climbs a bell rings, the guards come out, and in the end the vault's own trap starts, such as a flood or lava. Once the alarm rings,
-only tripwires and being seen looting push the heat higher. Throw a noisemaker
-to draw guards off their posts, scatter caltrops to slow whoever follows, and wear a heist mask to hide your name
-tag from strangers. Wear a Counting Order uniform and guards take you for staff, until they grow suspicious or see
-a crime.
+most of all. Guards in earshot come running for a gunshot, and out in the world villagers hide and animals bolt.
+Guards who find a body or fresh blood raise it too, so carry the fallen out of sight. As heat climbs a bell rings,
+the guards come out, and in the end the vault's own trap starts, such as a flood or lava. Once the alarm rings,
+only tripwires and being seen looting push the heat higher. Throw a noisemaker to draw guards off their posts,
+scatter caltrops to slow whoever follows, and wear a heist mask to hide your name tag from strangers. Wear a
+Counting Order uniform and guards take you for staff, until they grow suspicious or see a crime.
 - **Mind your name.** Commit a crime where someone can see your face and you become wanted, shown by small bells beside your hotbar. Villagers
 raise their prices, then refuse to trade, iron golems come after you, and in the end bounty parties hunt you down. Lie
 low, change your clothes out of sight or pay a Fence to clear your name.

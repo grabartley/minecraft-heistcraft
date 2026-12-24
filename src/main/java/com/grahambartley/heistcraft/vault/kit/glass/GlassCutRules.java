@@ -30,7 +30,7 @@ public final class GlassCutRules {
     if (block instanceof CuttableGlass glass) {
       return glass.ticksToCutGlass(state);
     }
-    return taggedGlass ? GLASS_TICKS : NOT_CUTTABLE;
+    return taggedGlass && state.getBlock().getHardness() >= 0.0f ? GLASS_TICKS : NOT_CUTTABLE;
   }
 
   public static boolean cuts(final BlockState state) {

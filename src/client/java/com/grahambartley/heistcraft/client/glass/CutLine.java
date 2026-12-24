@@ -50,8 +50,15 @@ record CutLine(Direction side, double depth, double lowU, double lowV, double hi
 
   List<Piece> pieces(final int steps) {
     final double middle = (lowU + highU) / 2.0;
+    final double first = clockwiseGoesUp(side) ? highU : lowU;
+    final double second = lowU + highU - first;
     final double[][] corners = {
-      {middle, highV}, {highU, highV}, {highU, lowV}, {lowU, lowV}, {lowU, highV}, {middle, highV}
+      {middle, highV},
+      {first, highV},
+      {first, lowV},
+      {second, lowV},
+      {second, highV},
+      {middle, highV}
     };
     final double around = 2.0 * (highU - lowU + highV - lowV);
     double left = around * steps / STEPS;
@@ -83,6 +90,13 @@ record CutLine(Direction side, double depth, double lowU, double lowV, double hi
 
   private static Direction.Axis acrossOf(final Direction side) {
     return side.getAxis() == Direction.Axis.X ? Direction.Axis.Z : Direction.Axis.X;
+  }
+
+  private static boolean clockwiseGoesUp(final Direction side) {
+    return switch (side) {
+      case SOUTH, WEST, DOWN -> true;
+      case NORTH, EAST, UP -> false;
+    };
   }
 
   private static Direction.Axis upOf(final Direction side) {

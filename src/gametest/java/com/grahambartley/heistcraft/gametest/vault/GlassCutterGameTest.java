@@ -5,6 +5,7 @@ import static com.grahambartley.heistcraft.gametest.vault.WatcherScene.awareness
 import static com.grahambartley.heistcraft.gametest.vault.WatcherScene.guard;
 
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
+import com.grahambartley.heistcraft.gametest.TestWaits;
 import com.grahambartley.heistcraft.lock.LockMetal;
 import com.grahambartley.heistcraft.network.GlassCutPayload;
 import com.grahambartley.heistcraft.vault.VaultTypes;
@@ -17,8 +18,10 @@ import com.grahambartley.heistcraft.vault.seal.VaultBlocks;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Consumer;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.command.argument.EntityAnchorArgumentType.EntityAnchor;
@@ -37,6 +40,7 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameMode;
+import net.minecraft.world.border.WorldBorder;
 
 public final class GlassCutterGameTest implements FabricGameTest {
 
@@ -48,6 +52,10 @@ public final class GlassCutterGameTest implements FabricGameTest {
   private static final BlockPos STAND = new BlockPos(4, 1, 2);
   private static final BlockPos GLASS = new BlockPos(4, 2, 3);
   private static final BlockPos SENSOR = new BlockPos(6, 1, 2);
+  private static final BlockPos BESIDE = new BlockPos(2, 1, 2);
+  private static final String BORDER_BATCH = "glass-cutter-border";
+  private static final double BORDER_SIZE = 100.0;
+  private static final int SEEN_WITHIN = 60;
   private static final Set<BlockPos> PROTECTED = ConcurrentHashMap.newKeySet();
 
   static {
@@ -94,6 +102,47 @@ public final class GlassCutterGameTest implements FabricGameTest {
   private static void cutThrough(final TestContext context, final ServerPlayerEntity player) {
     press(context, player);
     hold(player, GlassCutRules.GLASS_TICKS);
+  }
+
+  private static ConnectedTestPlayer watcher(final TestContext context) {
+    return ConnectedTestPlayer.join(context, "glass-watcher")
+        .listeningTo(GlassCutPayload.ID)
+        .inSurvival()
+        .standingAt(context, BESIDE);
+  }
+
+  private static void whenSeen(
+      final TestContext context,
+      final ServerPlayerEntity player,
+      final ConnectedTestPlayer watcher,
+      final Runnable then) {
+    TestWaits.when(
+        context,
+        SEEN_WITHIN,
+        () -> {
+          context.getWorld().getChunkManager().updatePosition(watcher.player());
+          return PlayerLookup.tracking(player).contains(watcher.player());
+        },
+        "The watcher should come to see the player",
+        then);
+  }
+
+  private static void assertEndsTheCut(
+      final TestContext context, final Consumer<ServerPlayerEntity> interruption) {
+    context.setBlockState(GLASS, Blocks.GLASS);
+    final ConnectedTestPlayer joined = joined(context).listeningTo(GlassCutPayload.ID);
+    final ServerPlayerEntity player = joined.player();
+    press(context, player);
+    hold(player, HALFWAY);
+    interruption.accept(player);
+    context.waitAndRun(
+        2,
+        () -> {
+          context.assertTrue(
+              joined.receivedGlassCuts().getLast().over(), "The line should go with the cut");
+          assertStands(context, Blocks.GLASS, "The glass should stay in");
+          ConnectedTestPlayer.finish(context, player);
+        });
   }
 
   private static void assertStands(final TestContext context, final Block block, final String why) {
@@ -243,6 +292,135 @@ public final class GlassCutterGameTest implements FabricGameTest {
     context.assertEquals(
         shown.getFirst().pos(), context.getAbsolutePos(GLASS), "block the line is on");
     context.assertTrue(shown.getLast().over(), "The line should go when the cut is done");
+    ConnectedTestPlayer.finish(context, player);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aPlayerNearbyIsShownTheWholeCut(final TestContext context) {
+    context.setBlockState(GLASS, Blocks.GLASS);
+    final ServerPlayerEntity player = joined(context).player();
+    final ConnectedTestPlayer watcher = watcher(context);
+    whenSeen(
+        context,
+        player,
+        watcher,
+        () -> {
+          cutThrough(context, player);
+          final List<GlassCutPayload> shown = watcher.receivedGlassCuts();
+          context.assertEquals(shown.size(), 2, "messages the watcher got");
+          context.assertEquals(shown.getFirst().cutter(), player.getId(), "who is cutting");
+          context.assertEquals(shown.getFirst().ticks(), 0, "ticks already cut");
+          context.assertTrue(shown.getLast().over(), "The watcher should be told it ended");
+          watcher.close();
+          ConnectedTestPlayer.finish(context, player);
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aPlayerWhoArrivesLateIsShownTheCutSoFar(final TestContext context) {
+    final ServerPlayerEntity player = cutter(context, Blocks.GLASS);
+    press(context, player);
+    hold(player, HALFWAY);
+    final ConnectedTestPlayer watcher = watcher(context);
+    whenSeen(
+        context,
+        player,
+        watcher,
+        () -> {
+          final List<GlassCutPayload> shown = watcher.receivedGlassCuts();
+          context.assertEquals(shown.size(), 1, "messages the watcher got");
+          context.assertEquals(shown.getFirst().ticks(), HALFWAY, "ticks already cut");
+          context.assertEquals(shown.getFirst().needed(), GlassCutRules.GLASS_TICKS, "ticks shown");
+          watcher.close();
+          ConnectedTestPlayer.finish(context, player);
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void changingItemEndsTheCut(final TestContext context) {
+    assertEndsTheCut(
+        context,
+        player -> {
+          player.getInventory().selectedSlot = 1;
+          hold(player, 1);
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void losingTheUseOfTheHandEndsTheCut(final TestContext context) {
+    assertEndsTheCut(context, ServerPlayerEntity::clearActiveItem);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void dyingEndsTheCut(final TestContext context) {
+    assertEndsTheCut(context, ServerPlayerEntity::kill);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void twoCuttersOnOneBlockGetOneBlock(final TestContext context) {
+    final ServerPlayerEntity first = cutter(context, Blocks.GLASS);
+    final ServerPlayerEntity second = joined(context).player();
+    press(context, first);
+    press(context, second);
+    for (int tick = 0; tick < GlassCutRules.GLASS_TICKS; tick++) {
+      hold(first, 1);
+      hold(second, 1);
+    }
+    assertGone(context);
+    context.assertEquals(
+        carried(first, Items.GLASS) + carried(second, Items.GLASS), 1, "glass between them");
+    context.assertEquals(
+        first.getMainHandStack().getDamage() + second.getMainHandStack().getDamage(),
+        1,
+        "uses spent between them");
+    context.assertFalse(second.isUsingItem(), "The slower cut should be over");
+    ConnectedTestPlayer.leaveWithoutFinishing(context, second);
+    ConnectedTestPlayer.finish(context, first);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aBlockThatSaysHowItIsCutOpensInItsOwnTime(final TestContext context) {
+    final ServerPlayerEntity player = cutter(context, TestGlassCase.BLOCK);
+    press(context, player);
+    hold(player, TestGlassCase.TICKS - 1);
+    context.assertFalse(
+        context.getBlockState(GLASS).get(TestGlassCase.OPEN), "The case should still be shut");
+    hold(player, 1);
+    context.assertTrue(
+        context.getBlockState(GLASS).get(TestGlassCase.OPEN), "The case should be open");
+    context.assertEquals(player.getMainHandStack().getDamage(), 1, "uses spent");
+    ConnectedTestPlayer.finish(context, player);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aProtectedAreaKeepsItsCasesShut(final TestContext context) {
+    final BlockPos pos = context.getAbsolutePos(GLASS);
+    final ServerPlayerEntity player = cutter(context, TestGlassCase.BLOCK);
+    PROTECTED.add(pos);
+    press(context, player);
+    hold(player, TestGlassCase.TICKS);
+    PROTECTED.remove(pos);
+    context.assertFalse(
+        context.getBlockState(GLASS).get(TestGlassCase.OPEN), "The case should stay shut");
+    context.assertEquals(player.getMainHandStack().getDamage(), 0, "uses spent");
+    ConnectedTestPlayer.finish(context, player);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BORDER_BATCH, tickLimit = LIMIT)
+  public void groundThePlayerMayNotChangeKeepsItsGlass(final TestContext context) {
+    final ServerPlayerEntity player = cutter(context, Blocks.GLASS);
+    press(context, player);
+    hold(player, GlassCutRules.GLASS_TICKS - 1);
+    final WorldBorder border = context.getWorld().getWorldBorder();
+    final WorldBorder.Properties before = border.write();
+    final BlockPos pos = context.getAbsolutePos(GLASS);
+    border.setCenter(pos.getX(), pos.getZ() - BORDER_SIZE / 2.0);
+    border.setSize(BORDER_SIZE);
+    hold(player, 1);
+    final boolean started = press(context, player).isAccepted();
+    border.load(before);
+    assertStands(context, Blocks.GLASS, "Glass the player may not break should stay");
+    context.assertFalse(started, "A cut should not start on it either");
     ConnectedTestPlayer.finish(context, player);
   }
 

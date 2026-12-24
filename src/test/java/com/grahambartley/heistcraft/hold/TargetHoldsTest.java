@@ -17,10 +17,10 @@ class TargetHoldsTest {
   private static final UUID TARGET = new UUID(0L, 3L);
   private static final UUID OTHER = new UUID(0L, 4L);
 
-  private final TargetHolds holds = new TargetHolds();
+  private final TargetHolds<UUID> holds = new TargetHolds<>();
 
-  private TargetHolds.Hold held(final UUID holder, final int ticks) {
-    TargetHolds.Hold hold = holds.by(holder).orElseThrow();
+  private TargetHolds.Hold<UUID> held(final UUID holder, final int ticks) {
+    TargetHolds.Hold<UUID> hold = holds.by(holder).orElseThrow();
     for (int tick = 0; tick < ticks; tick++) {
       hold = holds.advance(hold);
     }
@@ -59,7 +59,7 @@ class TargetHoldsTest {
     holds.start(ANN, TARGET, NEEDED);
     held(ANN, 20);
     holds.start(ANN, OTHER, NEEDED);
-    assertEquals(new TargetHolds.Hold(ANN, OTHER, 0, NEEDED), holds.by(ANN).orElseThrow());
+    assertEquals(new TargetHolds.Hold<>(ANN, OTHER, 0, NEEDED), holds.by(ANN).orElseThrow());
     assertTrue(holds.stop(ANN).isPresent());
     assertEquals(Optional.empty(), holds.stop(ANN));
     holds.start(ANN, TARGET, NEEDED);

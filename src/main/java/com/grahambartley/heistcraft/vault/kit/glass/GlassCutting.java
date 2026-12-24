@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.vault.kit.glass;
 
+import com.grahambartley.heistcraft.hold.TargetHolds;
 import com.grahambartley.heistcraft.network.GlassCutPayload;
 import com.grahambartley.heistcraft.sound.KitSoundEvents;
 import com.grahambartley.heistcraft.sound.SoundCue;
@@ -8,11 +9,7 @@ import com.grahambartley.heistcraft.stealth.Hush;
 import com.grahambartley.heistcraft.vault.kit.gear.HeldAim;
 import com.grahambartley.shared.animation.api.ClipChannel;
 import com.grahambartley.shared.animation.api.PlayerClips;
-import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
@@ -43,19 +40,20 @@ public final class GlassCutting {
       SoundCue.block(KitSoundEvents.GLASS_POP, 0.7f, 1.0f)
           .in(SoundCategory.PLAYERS)
           .reaching(EARSHOT);
-  private static final Map<UUID, GlassCut> CUTS = new ConcurrentHashMap<>();
+  private static final TargetHolds<GlassCut> HOLDS = new TargetHolds<>();
 
   private GlassCutting() {}
 
   public static void register() {
-    ServerLifecycleEvents.SERVER_STOPPED.register(server -> CUTS.clear());
+    ServerLifecycleEvents.SERVER_STOPPED.register(server -> HOLDS.clear());
     ServerPlayConnectionEvents.DISCONNECT.register(
-        (handler, server) -> CUTS.remove(handler.getPlayer().getUuid()));
+        (handler, server) -> HOLDS.stop(handler.getPlayer().getUuid()));
     ServerTickEvents.END_SERVER_TICK.register(server -> endAbandoned());
     EntityTrackingEvents.START_TRACKING.register(
         (entity, watcher) ->
-            Optional.ofNullable(CUTS.get(entity.getUuid()))
-                .ifPresent(cut -> ServerPlayNetworking.send(watcher, cut.payload())));
+            HOLDS
+                .by(entity.getUuid())
+                .ifPresent(hold -> ServerPlayNetworking.send(watcher, payload(hold))));
   }
 
   static boolean start(final ServerPlayerEntity player, final Hand hand, final BlockHitResult hit) {
@@ -66,41 +64,47 @@ public final class GlassCutting {
     if (needed <= GlassCutRules.NOT_CUTTABLE || !mayCut(player, world, pos)) {
       return false;
     }
-    final GlassCut current = CUTS.get(player.getUuid());
-    if (current != null && !current.abandoned() && current.pos().equals(pos)) {
+    if (HOLDS
+        .by(player.getUuid())
+        .map(TargetHolds.Hold::target)
+        .filter(current -> !current.abandoned() && current.pos().equals(pos))
+        .isPresent()) {
       return true;
     }
     player.stopUsingItem();
-    final GlassCut cut = GlassCut.of(player, hand, hit, state.getBlock(), needed);
-    CUTS.put(player.getUuid(), cut);
+    HOLDS.stop(player.getUuid());
+    HOLDS.start(player.getUuid(), GlassCut.of(player, hand, hit, state.getBlock()), needed);
     player.setCurrentHand(hand);
-    PlayerClips.start(player, GlassCutClips.cutting(hand, needed));
-    tellWatchers(player, cut.payload());
+    PlayerClips.start(player, GlassCutClips.cutting(hand));
+    HOLDS.by(player.getUuid()).ifPresent(hold -> tellWatchers(player, payload(hold)));
     SoundPlayer.shared().atBlock(world, pos, SCORE);
     return true;
   }
 
   static void step(final ServerPlayerEntity player) {
-    final GlassCut before = CUTS.get(player.getUuid());
-    if (before == null || !stillOn(player, before)) {
+    final Optional<TargetHolds.Hold<GlassCut>> held =
+        HOLDS.by(player.getUuid()).filter(hold -> stillOn(player, hold.target()));
+    if (held.isEmpty()) {
       player.stopUsingItem();
       return;
     }
-    final GlassCut cut = before.advanced();
-    CUTS.put(player.getUuid(), cut);
-    if (cut.done()) {
+    final TargetHolds.Hold<GlassCut> hold = HOLDS.advance(held.get());
+    final GlassCut cut = hold.target();
+    if (hold.done()) {
       finish(player, cut);
-    } else if (cut.ticks() % TICKS_BETWEEN_SCORES == 0) {
+    } else if (hold.ticks() % TICKS_BETWEEN_SCORES == 0) {
       SoundPlayer.shared().atBlock(player.getServerWorld(), cut.pos(), SCORE);
     }
   }
 
   static void stop(final ServerPlayerEntity player) {
-    final GlassCut cut = CUTS.remove(player.getUuid());
-    if (cut != null) {
-      PlayerClips.stop(player, ClipChannel.ACTION);
-      quieten(player, cut);
-    }
+    HOLDS
+        .stop(player.getUuid())
+        .ifPresent(
+            hold -> {
+              PlayerClips.stop(player, ClipChannel.ACTION);
+              quieten(player, hold.target());
+            });
   }
 
   private static void finish(final ServerPlayerEntity player, final GlassCut cut) {
@@ -109,7 +113,7 @@ public final class GlassCutting {
       player.stopUsingItem();
       return;
     }
-    CUTS.remove(player.getUuid());
+    HOLDS.stop(player.getUuid());
     quieten(player, cut);
     PlayerClips.start(player, GlassCutClips.lifting(cut.hand()));
     SoundPlayer.shared().atBlock(world, cut.pos(), POP);
@@ -120,9 +124,6 @@ public final class GlassCutting {
   private static boolean takeOut(
       final ServerWorld world, final ServerPlayerEntity player, final BlockPos pos) {
     final BlockState state = world.getBlockState(pos);
-    if (state.getBlock() instanceof CuttableGlass glass) {
-      return glass.cutGlassOpen(world, pos, state, player);
-    }
     final BlockEntity blockEntity = world.getBlockEntity(pos);
     if (!PlayerBlockBreakEvents.BEFORE
         .invoker()
@@ -132,8 +133,13 @@ public final class GlassCutting {
           .onBlockBreakCanceled(world, player, pos, state, blockEntity);
       return false;
     }
+    if (state.getBlock() instanceof CuttableGlass glass) {
+      return glass.cutGlassOpen(world, pos, state, player);
+    }
     final ItemStack glass = state.getBlock().getPickStack(world, pos, state);
-    world.removeBlock(pos, false);
+    if (!world.removeBlock(pos, false)) {
+      return false;
+    }
     PlayerBlockBreakEvents.AFTER.invoker().afterBlockBreak(world, player, pos, state, blockEntity);
     Hush.quietly(player, () -> player.getInventory().offerOrDrop(glass));
     return true;
@@ -165,10 +171,14 @@ public final class GlassCutting {
   }
 
   private static void endAbandoned() {
-    for (final GlassCut cut : List.copyOf(CUTS.values())) {
-      if (cut.abandoned()) {
-        stop(cut.cutter());
+    for (final TargetHolds.Hold<GlassCut> hold : HOLDS.all()) {
+      if (hold.target().abandoned()) {
+        stop(hold.target().cutter());
       }
     }
+  }
+
+  private static GlassCutPayload payload(final TargetHolds.Hold<GlassCut> hold) {
+    return hold.target().payload(hold.needed(), hold.ticks());
   }
 }

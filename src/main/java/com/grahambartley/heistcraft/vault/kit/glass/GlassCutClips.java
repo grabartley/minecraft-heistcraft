@@ -17,10 +17,9 @@ public final class GlassCutClips {
 
   private GlassCutClips() {}
 
-  static ClipPlay cutting(final Hand hand, final int ticks) {
+  static ClipPlay cutting(final Hand hand) {
     return ClipPlay.held(CUT, ClipChannel.ACTION)
         .blending(BLEND_TICKS, BLEND_TICKS)
-        .lasting(ticks)
         .followingLook()
         .with(clipHand(hand));
   }

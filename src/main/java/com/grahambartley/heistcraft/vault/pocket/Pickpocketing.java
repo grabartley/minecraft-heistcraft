@@ -45,7 +45,7 @@ public final class Pickpocketing {
   public static final String WAX_TABLET_KEY = "heistcraft.pickpocket.wax_tablet";
 
   private static final int HEARD_WITHIN = 6;
-  private static final TargetHolds HOLDS = new TargetHolds();
+  private static final TargetHolds<UUID> HOLDS = new TargetHolds<>();
   private static final Map<UUID, Integer> PRESSES = new HashMap<>();
 
   private Pickpocketing() {}
@@ -128,7 +128,7 @@ public final class Pickpocketing {
   }
 
   private static void tick(final MinecraftServer server) {
-    for (final TargetHolds.Hold hold : HOLDS.all()) {
+    for (final TargetHolds.Hold<UUID> hold : HOLDS.all()) {
       final ServerPlayerEntity thief = server.getPlayerManager().getPlayer(hold.holder());
       if (thief == null) {
         HOLDS.stop(hold.holder());
@@ -138,7 +138,7 @@ public final class Pickpocketing {
     }
   }
 
-  private static void carryOn(final ServerPlayerEntity thief, final TargetHolds.Hold hold) {
+  private static void carryOn(final ServerPlayerEntity thief, final TargetHolds.Hold<UUID> hold) {
     if (!(thief.getServerWorld().getEntity(hold.target()) instanceof CountingOrderEntity guard)
         || !PocketReach.mayGoOn(thief, guard)
         || Garrotting.grips(guard)

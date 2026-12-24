@@ -18,7 +18,7 @@ class GlassCutClipsTest {
   @Test
   @DisplayName("the cutting clip is held in the hand with the cutter and loops")
   void cuttingIsHeldAndLoops() throws IOException {
-    final ClipPlay play = GlassCutClips.cutting(Hand.OFF_HAND, 160);
+    final ClipPlay play = GlassCutClips.cutting(Hand.OFF_HAND);
     assertEquals(GlassCutClips.CUT, play.clip());
     assertEquals(ClipHand.OFF, play.hand());
     assertTrue(play.held());

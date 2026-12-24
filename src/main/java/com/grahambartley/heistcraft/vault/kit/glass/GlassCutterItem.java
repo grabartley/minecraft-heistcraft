@@ -9,6 +9,7 @@ import net.minecraft.item.ItemUsageContext;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.ActionResult;
+import net.minecraft.util.Hand;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.world.World;
 import net.minecraft.world.event.GameEvent;
@@ -42,6 +43,15 @@ public final class GlassCutterItem extends Item {
             && GlassCutRules.cuts(context.getWorld().getBlockState(context.getBlockPos()))
         ? ActionResult.CONSUME
         : ActionResult.PASS;
+  }
+
+  @Override
+  public boolean allowComponentsUpdateAnimation(
+      final PlayerEntity player,
+      final Hand hand,
+      final ItemStack oldStack,
+      final ItemStack newStack) {
+    return false;
   }
 
   @Override

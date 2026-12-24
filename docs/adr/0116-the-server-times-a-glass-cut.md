@@ -15,9 +15,9 @@
 
 **Sculk is kept from hearing the tool being used.** The game sends a vibration when any player starts or stops using an item. That is dropped while the item is a glass cutter, in the mixin that already keeps thrown noisemakers quiet. Picking up the glass is hushed the same way as picking a pocket.
 
-**A block can say how it is cut.** `CuttableGlass` is an interface with two methods: how many ticks the cut takes, and what happens at the end. The museum case will implement it, so its 8 seconds and its open door do not need a change to the tool. Any other block is cut in 2 seconds if it is in `c:glass_blocks` or `c:glass_panes`, so glass from other mods works.
+**A block can say how it is cut.** `CuttableGlass` is an interface with two methods: how many ticks the cut takes, and what happens at the end. The museum case will implement it, so its 8 seconds and its open door do not need a change to the tool. The same permission checks run before it opens. Any other block is cut in 2 seconds if it is in `c:glass_blocks` or `c:glass_panes`, so glass from other mods works, unless it is glass that cannot be mined.
 
-**Doors and hatches are refused by what they are, not by a list.** A pack can put a glass door in the glass tag, and lifting out one block of a big door would leave a broken one.
+**Doors and hatches are refused by what they are, not by a list.** A pack can put a glass door in the glass tag, and lifting out one block of a big door would leave a broken one. This is checked before `CuttableGlass`, and it covers every `StructureBlock`, so a block that is to be cut open, such as the museum case, must not be one.
 
 ## Consequences
 

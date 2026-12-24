@@ -68,6 +68,15 @@ class GlassCutRulesTest {
   }
 
   @Test
+  @DisplayName("glass that cannot be mined is not cut, unless the block says how")
+  void unbreakableGlassIsNotCut() {
+    assertEquals(0, ticks(Blocks.BEDROCK, true));
+    assertEquals(
+        MUSEUM_GLASS_TICKS,
+        GlassCutRules.ticksFor(new Case(), Blocks.BEDROCK.getDefaultState(), true));
+  }
+
+  @Test
   @DisplayName("a block with its own glass sets its own time")
   void aBlockWithItsOwnGlassSetsItsTime() {
     assertEquals(

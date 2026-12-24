@@ -2,6 +2,7 @@ package com.grahambartley.heistcraft.client.glass;
 
 import com.grahambartley.heistcraft.HeistCraft;
 import com.grahambartley.heistcraft.network.GlassCutPayload;
+import java.util.List;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
@@ -18,8 +19,35 @@ final class CutLineDrawing {
 
   static final Identifier TEXTURE =
       Identifier.of(HeistCraft.MOD_ID, "textures/entity/glass_cut_line.png");
-  private static final double HALF_WIDTH = 0.75 / 16.0;
+  private static final double PIXEL = 0.5 / 16.0;
   private static final double LIFT = 0.004;
+  private static final double SLIT_LIFT = 0.006;
+
+  private static final float ROWS = 3.0f;
+
+  private enum Band {
+    OUTER_RIM(0, 1.5, LIFT),
+    INNER_RIM(2, 1.5, LIFT),
+    SLIT(1, 0.5, SLIT_LIFT);
+
+    private final int row;
+    private final double overrun;
+    private final double lift;
+
+    Band(final int row, final double overrun, final double lift) {
+      this.row = row;
+      this.overrun = overrun;
+      this.lift = lift;
+    }
+
+    private double from() {
+      return row - ROWS / 2.0;
+    }
+
+    private double to() {
+      return from() + 1.0;
+    }
+  }
 
   private CutLineDrawing() {}
 
@@ -41,8 +69,11 @@ final class CutLineDrawing {
                   pos.getX() - camera.x, pos.getY() - camera.y, pos.getZ() - camera.z);
               final VertexConsumer buffer =
                   consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(TEXTURE));
-              for (final CutLine.Piece piece : line.pieces(CutLine.stepsAt(progress))) {
-                strip(buffer, matrices.peek(), line, piece, light);
+              final List<CutLine.Piece> pieces = line.pieces(CutLine.stepsAt(progress));
+              for (final Band band : Band.values()) {
+                for (final CutLine.Piece piece : pieces) {
+                  strip(buffer, matrices.peek(), line, piece, band, light);
+                }
               }
               matrices.pop();
             });
@@ -53,18 +84,25 @@ final class CutLineDrawing {
       final MatrixStack.Entry entry,
       final CutLine line,
       final CutLine.Piece piece,
+      final Band band,
       final int light) {
-    final double alongU = Math.signum(piece.toU() - piece.fromU()) * HALF_WIDTH;
-    final double alongV = Math.signum(piece.toV() - piece.fromV()) * HALF_WIDTH;
-    final double startU = piece.fromU() - alongU;
-    final double startV = piece.fromV() - alongV;
-    final double endU = piece.toU() + alongU;
-    final double endV = piece.toV() + alongV;
-    final float length = (float) (piece.length() + 2.0 * HALF_WIDTH);
-    vertex(buffer, entry, line, startU - alongV, startV + alongU, 0.0f, 0.0f, light);
-    vertex(buffer, entry, line, endU - alongV, endV + alongU, length, 0.0f, light);
-    vertex(buffer, entry, line, endU + alongV, endV - alongU, length, 1.0f, light);
-    vertex(buffer, entry, line, startU + alongV, startV - alongU, 0.0f, 1.0f, light);
+    final double alongU = Math.signum(piece.toU() - piece.fromU()) * PIXEL;
+    final double alongV = Math.signum(piece.toV() - piece.fromV()) * PIXEL;
+    final double startU = piece.fromU() - alongU * band.overrun;
+    final double startV = piece.fromV() - alongV * band.overrun;
+    final double endU = piece.toU() + alongU * band.overrun;
+    final double endV = piece.toV() + alongV * band.overrun;
+    final double nearU = -alongV * band.from();
+    final double nearV = alongU * band.from();
+    final double farU = -alongV * band.to();
+    final double farV = alongU * band.to();
+    final float length = (float) (piece.length() + 2.0 * PIXEL * band.overrun);
+    final float top = band.row / ROWS;
+    final float bottom = (band.row + 1) / ROWS;
+    vertex(buffer, entry, line, startU + nearU, startV + nearV, band.lift, 0.0f, top, light);
+    vertex(buffer, entry, line, endU + nearU, endV + nearV, band.lift, length, top, light);
+    vertex(buffer, entry, line, endU + farU, endV + farV, band.lift, length, bottom, light);
+    vertex(buffer, entry, line, startU + farU, startV + farV, band.lift, 0.0f, bottom, light);
   }
 
   private static void vertex(
@@ -73,10 +111,11 @@ final class CutLineDrawing {
       final CutLine line,
       final double u,
       final double v,
+      final double lift,
       final float textureU,
       final float textureV,
       final int light) {
-    final Vec3d at = line.at(u, v, LIFT);
+    final Vec3d at = line.at(u, v, lift);
     buffer
         .vertex(entry, (float) at.x, (float) at.y, (float) at.z)
         .color(255, 255, 255, 255)

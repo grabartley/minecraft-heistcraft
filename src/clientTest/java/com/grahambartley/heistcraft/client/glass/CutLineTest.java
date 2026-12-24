@@ -11,6 +11,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.EnumSource;
 
 class CutLineTest {
 
@@ -42,6 +43,24 @@ class CutLineTest {
     final List<CutLine.Piece> whole = line.pieces(CutLine.STEPS);
     assertEquals(whole.getFirst().fromU(), whole.getLast().toU(), CLOSE);
     assertEquals(whole.getFirst().fromV(), whole.getLast().toV(), CLOSE);
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @EnumSource(Direction.class)
+  @DisplayName("the line runs clockwise for whoever faces the glass")
+  void runsClockwise(final Direction side) {
+    final CutLine line = onFullBlock(side, 0.5 + side.getDirection().offset() * 0.5);
+    final List<CutLine.Piece> pieces = line.pieces(CutLine.STEPS);
+    for (int corner = 0; corner + 1 < pieces.size(); corner++) {
+      final Vec3d turn =
+          along(line, pieces.get(corner)).crossProduct(along(line, pieces.get(corner + 1)));
+      assertTrue(turn.dotProduct(Vec3d.of(side.getVector())) < 0.0);
+    }
+  }
+
+  private static Vec3d along(final CutLine line, final CutLine.Piece piece) {
+    return line.at(piece.toU(), piece.toV(), 0.0)
+        .subtract(line.at(piece.fromU(), piece.fromV(), 0.0));
   }
 
   @Test

@@ -16,7 +16,7 @@ import org.junit.jupiter.params.provider.EnumSource;
 
 class PlanVerdictTest {
 
-  private static final PlanVisit BY_VENT = inBy(VaultWay.VENT).tookLoot();
+  private static final PlanVisit BY_VENT = inBy(VaultWay.VENT).taking(1);
 
   private static PlanVisit inBy(final VaultWay way) {
     return PlanVisit.begun(true).walkedOn(Optional.of(way), false);

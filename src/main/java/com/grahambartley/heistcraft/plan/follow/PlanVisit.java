@@ -15,7 +15,8 @@ public record PlanVisit(
     Optional<VaultWay> entry,
     Optional<VaultWay> wentInBy,
     Set<VaultWay> ways,
-    boolean strayed) {
+    boolean strayed,
+    int take) {
 
   public static final Codec<PlanVisit> CODEC =
       RecordCodecBuilder.create(
@@ -32,7 +33,8 @@ public record PlanVisit(
                           .<Set<VaultWay>>xmap(Set::copyOf, List::copyOf)
                           .fieldOf("ways")
                           .forGetter(PlanVisit::ways),
-                      Codec.BOOL.fieldOf("strayed").forGetter(PlanVisit::strayed))
+                      Codec.BOOL.fieldOf("strayed").forGetter(PlanVisit::strayed),
+                      Codec.INT.optionalFieldOf("take", 0).forGetter(PlanVisit::take))
                   .apply(instance, PlanVisit::new));
 
   public PlanVisit {
@@ -49,7 +51,7 @@ public record PlanVisit(
       final boolean outdoors,
       final Optional<VaultWay> entry,
       final Optional<VaultWay> wentInBy) {
-    return new PlanVisit(inside, away, outdoors, entry, wentInBy, Set.of(), false);
+    return new PlanVisit(inside, away, outdoors, entry, wentInBy, Set.of(), false, 0);
   }
 
   public boolean present() {
@@ -77,17 +79,28 @@ public record PlanVisit(
         by,
         crossing || beside.isPresent() ? wentInBy : by.or(() -> wentInBy),
         ways,
-        strayed);
+        strayed,
+        take);
   }
 
   public PlanVisit reachedTheVault() {
     final Set<VaultWay> used = new HashSet<>(ways);
     entry.ifPresent(used::add);
-    return new PlanVisit(inside, away, outdoors, entry, wentInBy, used, strayed || entry.isEmpty());
+    return new PlanVisit(
+        inside, away, outdoors, entry, wentInBy, used, strayed || entry.isEmpty(), take);
   }
 
-  public PlanVisit tookLoot() {
-    return inside || ways.isEmpty() ? reachedTheVault() : this;
+  public PlanVisit taking(final int emeralds) {
+    final PlanVisit looted = inside || ways.isEmpty() ? reachedTheVault() : this;
+    return looted.withTake(take + emeralds);
+  }
+
+  public PlanVisit paidOut() {
+    return withTake(0);
+  }
+
+  private PlanVisit withTake(final int emeralds) {
+    return new PlanVisit(inside, away, outdoors, entry, wentInBy, ways, strayed, emeralds);
   }
 
   public PlanVisit cameBack() {
@@ -108,6 +121,6 @@ public record PlanVisit(
 
   private PlanVisit placed(
       final boolean nowInside, final boolean nowAway, final boolean nowOutdoors) {
-    return new PlanVisit(nowInside, nowAway, nowOutdoors, entry, wentInBy, ways, strayed);
+    return new PlanVisit(nowInside, nowAway, nowOutdoors, entry, wentInBy, ways, strayed, take);
   }
 }

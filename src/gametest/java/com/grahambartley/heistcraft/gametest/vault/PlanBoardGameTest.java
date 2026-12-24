@@ -558,6 +558,78 @@ public final class PlanBoardGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aNewPlanPaysNothingForWhatWasTakenBeforeIt(final TestContext context) {
+    final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.BANK, LockMetal.IRON);
+    context.setBlockState(BOARD, PlanBoards.block());
+    final ConnectedTestPlayer joined =
+        planner(context, "plan-rewriter").listeningTo(HeistResultPayload.ID);
+    final ServerPlayerEntity player = joined.player();
+    CrewTestSupport.crewOf(player);
+    player.setStackInHand(Hand.MAIN_HAND, casedBlueprint(context, rig));
+    VaultLootSupport.use(context, player, BOARD);
+    commitAtTheBoard(context, player);
+    joined.standingAt(context, BY_THE_DOOR);
+    whenSeenAtTheDoor(
+        context,
+        rig,
+        player,
+        () -> {
+          take(rig, player, 100);
+          joined.standingAt(context, ABOVE_THE_SITE);
+          TestWaits.when(
+              context,
+              WAIT_TICKS,
+              () -> VaultOccupants.siteOf(player).isEmpty(),
+              "The first visit should end",
+              () -> {
+                context.assertTrue(
+                    sheet(context, player).bonusAtStake(), "The board should warn the leader");
+                commitAtTheBoard(context, player);
+                context.assertFalse(
+                    sheet(context, player).bonusAtStake(), "Nothing is left to lose");
+                joined.standingAt(context, BY_THE_DOOR);
+                whenSeenAtTheDoor(
+                    context,
+                    rig,
+                    player,
+                    () -> {
+                      takeWithThePrize(rig, player, 20);
+                      joined.standingAt(context, ABOVE_THE_SITE);
+                      whenTold(
+                          context,
+                          joined,
+                          "heistcraft.plan.bonus",
+                          () -> {
+                            context.assertEquals(
+                                joined.receivedHeistResults().getFirst().emeralds(),
+                                120,
+                                "emeralds taken in the run");
+                            context.assertEquals(
+                                VaultItems.stolenCount(player), 3, "bonus on the last 20");
+                            context.setBlockState(BOARD, Blocks.AIR);
+                            end(context, rig, player);
+                          });
+                    });
+              });
+        });
+  }
+
+  private static void commitAtTheBoard(final TestContext context, final ServerPlayerEntity leader) {
+    context.assertTrue(
+        PlanCommit.commit(leader, context.getAbsolutePos(BOARD), planFor(Approach.LOUD, leader))
+            .isEmpty(),
+        "The leader's plan should be taken");
+  }
+
+  private static PlanSheet sheet(final TestContext context, final ServerPlayerEntity player) {
+    final PlanBoardBlockEntity board = context.getBlockEntity(BOARD);
+    return OpenPlan.on(player, board)
+        .right()
+        .orElseThrow()
+        .sheetFor(player, context.getAbsolutePos(BOARD));
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void theGetawayPayCountsTowardsTheBonus(final TestContext context) {
     final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.BANK, LockMetal.IRON);
     final ConnectedTestPlayer joined =

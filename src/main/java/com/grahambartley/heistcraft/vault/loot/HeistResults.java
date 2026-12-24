@@ -42,16 +42,9 @@ final class HeistResults {
       final VaultSite site,
       final ServerPlayerEntity player,
       final HeistResult judged) {
-    final int taken = site.run().deedsOf(player.getUuid()).emeralds();
+    final HeistResult counted = judged.taking(site.run().deedsOf(player.getUuid()).emeralds());
     final List<HeistBonus> bonuses = new ArrayList<>();
-    VaultEvents.BONUSES
-        .invoker()
-        .addBonuses(
-            world,
-            site,
-            player,
-            judged,
-            (kind, percent) -> bonuses.add(HeistBonus.on(taken, kind, percent)));
-    return judged.paid(taken, bonuses);
+    VaultEvents.BONUSES.invoker().addBonuses(world, site, player, counted, bonuses::add);
+    return counted.paid(bonuses);
   }
 }

@@ -76,6 +76,10 @@ public final class PlanRunBook {
             });
   }
 
+  public boolean holdsTake(final DimensionKey site, final UUID crew) {
+    return visitsOf(site, crew).values().stream().anyMatch(visit -> visit.take() > 0);
+  }
+
   Set<UUID> notBeenIn(final DimensionKey site, final Crew crew) {
     final Map<UUID, PlanVisit> ours = visitsOf(site, crew.id());
     return crew.members().stream()

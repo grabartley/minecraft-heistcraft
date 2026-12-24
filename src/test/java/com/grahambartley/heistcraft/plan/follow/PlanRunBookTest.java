@@ -106,7 +106,7 @@ class PlanRunBookTest {
 
     book.enter(BANK, in(CREW, BEN));
     assertTrue(visitOf(BEN).present());
-    assertTrue(visitOf(BEN).tookLoot().cameOnlyBy(VaultWay.MAIN));
+    assertTrue(visitOf(BEN).taking(1).cameOnlyBy(VaultWay.MAIN));
   }
 
   @Test
@@ -125,16 +125,36 @@ class PlanRunBookTest {
   @DisplayName("ways used are kept for every later trip in the run")
   void waysAreKept() {
     goesIn(ADA);
-    book.update(BANK, in(CREW, ADA), PlanVisit::tookLoot);
+    book.update(BANK, in(CREW, ADA), visit -> visit.taking(1));
     leaves(ADA);
 
     enters(ADA);
     book.update(
         BANK,
         in(CREW, ADA),
-        visit -> visit.walkedOn(Optional.of(VaultWay.VENT), false).tookLoot().left());
+        visit -> visit.walkedOn(Optional.of(VaultWay.VENT), false).taking(1).left());
 
     assertEquals(Set.of(VaultWay.MAIN, VaultWay.VENT), visitOf(ADA).ways());
+  }
+
+  @Test
+  @DisplayName("a crew holds a take until it is paid, and a new plan gives it up")
+  void holdsTake() {
+    goesIn(ADA);
+    assertFalse(book.holdsTake(BANK, CREW.id()));
+
+    book.update(BANK, in(CREW, ADA), visit -> visit.taking(40));
+    leaves(ADA);
+    assertTrue(book.holdsTake(BANK, CREW.id()));
+    assertFalse(book.holdsTake(BANK, OTHERS.id()));
+
+    book.update(BANK, in(CREW, ADA), PlanVisit::paidOut);
+    assertFalse(book.holdsTake(BANK, CREW.id()));
+
+    book.update(BANK, in(CREW, ADA), visit -> visit.taking(40));
+    book.forget(BANK, CREW.id());
+    goesIn(ADA);
+    assertEquals(0, visitOf(ADA).take());
   }
 
   @Test
@@ -172,7 +192,7 @@ class PlanRunBookTest {
   @Test
   @DisplayName("updating a player with no visit does nothing")
   void updateWithoutAVisit() {
-    book.update(BANK, in(CREW, ADA), PlanVisit::tookLoot);
+    book.update(BANK, in(CREW, ADA), visit -> visit.taking(1));
 
     assertTrue(book.sites().isEmpty());
     assertFalse(book.takeChanged());

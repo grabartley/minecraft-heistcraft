@@ -8,10 +8,16 @@ import com.grahambartley.heistcraft.vault.loot.CrewTake;
 import com.grahambartley.heistcraft.vault.loot.DepositBoxKind;
 import com.grahambartley.heistcraft.vault.loot.GetawayLootRoll;
 import com.grahambartley.heistcraft.vault.loot.VaultItems;
+import com.grahambartley.heistcraft.vault.site.VaultFixture;
 import com.grahambartley.heistcraft.vault.site.VaultRun;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.entity.Entity;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
@@ -26,6 +32,7 @@ public final class GetawayRewardGameTest implements FabricGameTest {
   private static final int EMERALD_STACKS = 1;
   private static final int RESERVE_EXTRA_ROLLS = 2;
   private static final BlockPos BOX = new BlockPos(6, 1, 7);
+  private static final BlockPos ORDINARY = new BlockPos(6, 2, 7);
 
   private static ServerPlayerEntity survivor(final TestContext context) {
     return ConnectedTestPlayer.join(context)
@@ -38,10 +45,7 @@ public final class GetawayRewardGameTest implements FabricGameTest {
       final TestContext context, final VaultTestRig rig, final DepositBoxKind kind) {
     VaultLootSupport.place(context, BOX, kind);
     final ServerPlayerEntity player = survivor(context);
-    VaultLootSupport.use(context, player, BOX);
-    VaultLootSupport.takeEverything(player);
-    player.closeHandledScreen();
-    player.getInventory().clear();
+    empty(context, player, BOX);
     return player;
   }
 
@@ -122,6 +126,48 @@ public final class GetawayRewardGameTest implements FabricGameTest {
           extra + " extra rolls paid " + stacks + " stacks");
     }
     rig.finish(player);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aPerfectJobIsPaidOneMoreRoll(TestContext context) {
+    final VaultTestRig rig =
+        VaultTestRig.build(context, VaultTypes.DEEP_RESERVE, LockMetal.IRON)
+            .with(VaultFixture.DEPOSIT_BOX, BOX)
+            .with(VaultFixture.DEPOSIT_BOX, ORDINARY);
+    VaultLootSupport.place(context, BOX, DepositBoxKind.TOP);
+    VaultLootSupport.place(context, ORDINARY, DepositBoxKind.ORDINARY);
+    final ServerPlayerEntity perfect = survivor(context);
+    final ServerPlayerEntity partial = survivor(context);
+    empty(context, perfect, ORDINARY);
+    empty(context, perfect, BOX);
+    empty(context, partial, BOX);
+
+    for (final ServerPlayerEntity player : List.of(perfect, partial)) {
+      final List<ItemStack> expected =
+          GetawayLootRoll.roll(
+              context.getWorld(),
+              rig.site(),
+              player,
+              CrewTake.of(rig.site().run(), player).percent(),
+              player == perfect ? 1 : 0);
+      leave(context, rig, player);
+      context.assertEquals(counts(player.getInventory().main), counts(expected), "getaway payout");
+    }
+    rig.finish(perfect, partial);
+  }
+
+  private static void empty(
+      final TestContext context, final ServerPlayerEntity player, final BlockPos box) {
+    VaultLootSupport.use(context, player, box);
+    VaultLootSupport.takeEverything(player);
+    player.closeHandledScreen();
+    player.getInventory().clear();
+  }
+
+  private static Map<Item, Integer> counts(final List<ItemStack> stacks) {
+    return stacks.stream()
+        .filter(stack -> !stack.isEmpty())
+        .collect(Collectors.toMap(ItemStack::getItem, ItemStack::getCount, Integer::sum));
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)

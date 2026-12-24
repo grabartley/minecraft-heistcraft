@@ -21,6 +21,7 @@ public final class HeistRecorder {
     VaultEvents.EMERALDS_TAKEN.register(
         (world, site, player, emeralds) ->
             record(world, site, player, deeds -> deeds.withEmeralds(emeralds)));
+    VaultEvents.BAND_CHANGED.register((world, site, from, to) -> heardAlarm(world, site));
     VaultEvents.LEFT.register(
         (world, site, player) ->
             VaultSites.of(world)
@@ -34,14 +35,18 @@ public final class HeistRecorder {
   }
 
   public static void second(final ServerWorld world, final VaultSite site) {
-    final boolean loud = site.run().band().atLeast(HeatBand.ALARM);
+    heardAlarm(world, site);
     for (final ServerPlayerEntity player : VaultOccupants.of(world, site)) {
-      if (loud) {
-        record(world, site, player, HeistDeeds::asLoud);
-      }
       if (Disguises.covered(world, site, player)) {
         record(world, site, player, HeistDeeds::asDisguised);
       }
+    }
+  }
+
+  private static void heardAlarm(final ServerWorld world, final VaultSite site) {
+    if (site.run().band().atLeast(HeatBand.ALARM)) {
+      VaultOccupants.of(world, site)
+          .forEach(player -> record(world, site, player, HeistDeeds::asLoud));
     }
   }
 

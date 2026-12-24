@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -36,10 +37,11 @@ public final class PlanBonus {
       final VaultSite site,
       final ServerPlayerEntity player,
       final HeistResult result,
-      final VaultEvents.BonusSink bonuses) {
+      final Consumer<HeistBonus> bonuses) {
     judge(world, site, player)
         .filter(judged -> judged.verdict() == PlanVerdict.FOLLOWED)
-        .ifPresent(judged -> bonuses.add(BonusKind.PLAN, percent()));
+        .ifPresent(
+            judged -> bonuses.accept(HeistBonus.on(judged.take(), BonusKind.PLAN, percent())));
   }
 
   private static void tell(
@@ -49,6 +51,20 @@ public final class PlanBonus {
       final HeistResult result) {
     judge(world, site, player)
         .ifPresent(judged -> player.sendMessage(line(world, judged, result), false));
+    settle(world, site, player);
+  }
+
+  private static void settle(
+      final ServerWorld world, final VaultSite site, final ServerPlayerEntity player) {
+    final DimensionKey key = DimensionKey.of(world, site);
+    Crews.of(world.getServer())
+        .roster()
+        .crewOf(player.getUuid())
+        .map(crew -> new PlanVisitor(crew.id(), player.getUuid()))
+        .ifPresent(
+            visitor ->
+                PlanRuns.of(world.getServer())
+                    .change(book -> book.update(key, visitor, PlanVisit::paidOut)));
   }
 
   private static Text line(final ServerWorld world, final Judged judged, final HeistResult result) {
@@ -75,15 +91,16 @@ public final class PlanBonus {
             crew ->
                 crew.planFor(key)
                     .filter(plan -> plan.run() == site.runs())
-                    .map(plan -> judged(world, site, key, crew, plan)));
+                    .map(plan -> judged(world, site, player, crew, plan)));
   }
 
   private static Judged judged(
       final ServerWorld world,
       final VaultSite site,
-      final DimensionKey key,
+      final ServerPlayerEntity player,
       final Crew crew,
       final CrewPlan plan) {
+    final DimensionKey key = DimensionKey.of(world, site);
     final PlanRunBook book = PlanRuns.of(world.getServer()).book();
     final Set<UUID> notBeenIn = book.notBeenIn(key, crew);
     final Set<UUID> visitors = book.visitors(key, crew.id());
@@ -95,7 +112,10 @@ public final class PlanBonus {
             anyClock(site, visitors, HeistClock::alarmed),
             anyClock(site, visitors, HeistClock::coverBlown),
             !missing.isEmpty()),
-        missing);
+        missing,
+        book.visit(key, new PlanVisitor(crew.id(), player.getUuid()))
+            .map(PlanVisit::take)
+            .orElse(0));
   }
 
   private static boolean anyClock(
@@ -107,5 +127,5 @@ public final class PlanBonus {
     return ServerConfigHolder.current().heists().planBonus();
   }
 
-  private record Judged(PlanVerdict verdict, List<UUID> missing) {}
+  private record Judged(PlanVerdict verdict, List<UUID> missing, int take) {}
 }

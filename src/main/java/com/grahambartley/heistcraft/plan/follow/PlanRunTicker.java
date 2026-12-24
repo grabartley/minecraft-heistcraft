@@ -55,8 +55,8 @@ public final class PlanRunTicker {
                                 new PlanVisitor(crew.id(), player.getUuid()),
                                 visit ->
                                     PlanPresence.inside(site, player)
-                                        ? visit.tookLoot()
-                                        : visit.left().tookLoot())));
+                                        ? visit.taking(emeralds)
+                                        : visit.left().taking(emeralds))));
   }
 
   private static Optional<Crew> crewOf(final ServerPlayerEntity player) {

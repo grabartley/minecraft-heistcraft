@@ -2,11 +2,12 @@ package com.grahambartley.heistcraft.vault;
 
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
 import com.grahambartley.heistcraft.vault.heat.HeatSource;
-import com.grahambartley.heistcraft.vault.result.BonusKind;
+import com.grahambartley.heistcraft.vault.result.HeistBonus;
 import com.grahambartley.heistcraft.vault.result.HeistResult;
 import com.grahambartley.heistcraft.vault.site.VaultFixture;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import java.util.Optional;
+import java.util.function.Consumer;
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.EventFactory;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -215,13 +216,7 @@ public final class VaultEvents {
         VaultSite site,
         ServerPlayerEntity player,
         HeistResult result,
-        BonusSink bonuses);
-  }
-
-  @FunctionalInterface
-  public interface BonusSink {
-
-    void add(BonusKind kind, int percent);
+        Consumer<HeistBonus> bonuses);
   }
 
   @FunctionalInterface

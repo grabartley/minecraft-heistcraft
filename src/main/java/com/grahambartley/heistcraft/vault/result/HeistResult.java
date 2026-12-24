@@ -50,7 +50,7 @@ public record HeistResult(
     final HeistDeeds deeds = run.deedsOf(player);
     final Optional<HeistClock> clock = run.clockOf(player);
     return new HeistResult(
-        approachOf(deeds, clock.filter(HeistClock::alarmed).isPresent()),
+        approachOf(deeds),
         !lootBoxes.isEmpty() && deeds.boxes().containsAll(lootBoxes),
         team.stream().map(run::deedsOf).allMatch(HeistDeeds::unhurt),
         deeds.uniques().stream().sorted().toList(),
@@ -59,8 +59,8 @@ public record HeistResult(
         List.of());
   }
 
-  private static Approach approachOf(final HeistDeeds deeds, final boolean alarmed) {
-    if (deeds.loud() || alarmed) {
+  private static Approach approachOf(final HeistDeeds deeds) {
+    if (deeds.loud()) {
       return Approach.LOUD;
     }
     return deeds.disguised() ? Approach.CON : Approach.GHOST;
@@ -74,8 +74,12 @@ public record HeistResult(
     return outcome() == HeistOutcome.PERFECT_JOB ? 1 : 0;
   }
 
-  public HeistResult paid(final int taken, final List<HeistBonus> added) {
-    return new HeistResult(approach, allTheLoot, cleanRun, uniques, ticks, taken, added);
+  public HeistResult taking(final int taken) {
+    return new HeistResult(approach, allTheLoot, cleanRun, uniques, ticks, taken, bonuses);
+  }
+
+  public HeistResult paid(final List<HeistBonus> added) {
+    return new HeistResult(approach, allTheLoot, cleanRun, uniques, ticks, emeralds, added);
   }
 
   public Optional<HeistBonus> bonus(final BonusKind kind) {

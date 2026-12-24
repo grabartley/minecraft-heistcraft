@@ -95,8 +95,8 @@ class HeistResultTest {
         Arguments.of(
             later(RUNNING.withDeeds(ADA, uniform)).withDeeds(ADA, HeistDeeds::asLoud),
             Approach.LOUD),
-        Arguments.of(rung(RUNNING), Approach.LOUD),
-        Arguments.of(rung(RUNNING.withDeeds(ADA, uniform)), Approach.LOUD),
+        Arguments.of(rung(RUNNING), Approach.GHOST),
+        Arguments.of(rung(RUNNING.withDeeds(ADA, uniform)), Approach.CON),
         Arguments.of(
             VaultRun.quiet().withDeeds(ADA, HeistDeeds::asLoud).withoutScouting(ADA),
             Approach.GHOST));
@@ -104,7 +104,8 @@ class HeistResultTest {
 
   @ParameterizedTest
   @MethodSource("approaches")
-  @DisplayName("an alarm or a loud shot is Loud, else a uniform is Con, else it is Ghost")
+  @DisplayName(
+      "a loud player is Loud, else a uniform is Con, and an alarm they were not there for is neither")
   void approach(final VaultRun run, final Approach expected) {
     assertEquals(expected, of(run).approach());
   }
@@ -140,7 +141,7 @@ class HeistResultTest {
   @DisplayName("paying a result fills in the take and its bonuses and changes nothing else")
   void paid() {
     final HeistBonus plan = HeistBonus.on(100, BonusKind.PLAN, 15);
-    final HeistResult paid = of(robbed(RUNNING)).paid(100, List.of(plan));
+    final HeistResult paid = of(robbed(RUNNING)).taking(100).paid(List.of(plan));
 
     assertEquals(100, paid.emeralds());
     assertEquals(Optional.of(plan), paid.bonus(BonusKind.PLAN));

@@ -9,6 +9,7 @@ import com.grahambartley.heistcraft.gunsmith.Gunsmithing;
 import com.grahambartley.heistcraft.lock.LockMetal;
 import com.grahambartley.heistcraft.network.HeistResultPayload;
 import com.grahambartley.heistcraft.vault.VaultEvents;
+import com.grahambartley.heistcraft.vault.VaultOccupants;
 import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.grahambartley.heistcraft.vault.clock.HeistClocks;
 import com.grahambartley.heistcraft.vault.kit.gear.HeistGear;
@@ -40,6 +41,7 @@ public final class HeistResultGameTest implements FabricGameTest {
   private static final BlockPos ORDINARY = new BlockPos(6, 1, 7);
   private static final BlockPos PRIZE = new BlockPos(6, 2, 7);
   private static final BlockPos BONUS = new BlockPos(6, 3, 7);
+  private static final BlockPos ABOVE_THE_SITE = new BlockPos(4, 8, 1);
   private static final BlockPos BY_THE_BOXES = new BlockPos(5, 1, 7);
 
   private static VaultTestRig rig(final TestContext context) {
@@ -130,6 +132,33 @@ public final class HeistResultGameTest implements FabricGameTest {
         List.of(Registries.ITEM.getId(unique.getItem())),
         "uniques in the result");
     rig.finish(player);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void anAlarmIsLoudOnlyForThoseWhoWereInside(final TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerPlayerEntity inside = robber(context, "result-inside").player();
+    final ConnectedTestPlayer away =
+        robber(context, "result-away").standingAt(context, ABOVE_THE_SITE);
+    away.player().setNoGravity(true);
+    CrewTestSupport.crewOf(inside, away.player());
+    HeistClocks.start(context.getWorld(), rig.site().entrance(), inside);
+    TestWaits.when(
+        context,
+        WAIT_TICKS,
+        () -> VaultOccupants.siteOf(inside).isPresent(),
+        "The robber should be seen inside",
+        () -> {
+          rig.heatTo(100);
+          rig.heatTo(0);
+          context.assertTrue(deeds(rig, inside).loud(), "A short alarm counts for who was there");
+          context.assertTrue(
+              rig.site().run().clockOf(away.player().getUuid()).orElseThrow().alarmed(),
+              "The clock at home should have seen the alarm");
+          context.assertFalse(deeds(rig, away.player()).loud(), "Nobody at home was loud");
+          CrewTestSupport.disband(context.getWorld().getServer(), inside, away.player());
+          rig.finish(inside, away.player());
+        });
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)

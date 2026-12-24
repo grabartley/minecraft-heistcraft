@@ -16,6 +16,7 @@ import com.grahambartley.heistcraft.vault.enemy.CountingOrderEntity;
 import com.grahambartley.heistcraft.vault.enemy.VaultEnemies;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
 import com.grahambartley.heistcraft.vault.site.VaultFixture;
+import java.util.Optional;
 import java.util.function.Predicate;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
@@ -86,7 +87,8 @@ public final class RedstoneJamGameTest implements FabricGameTest {
     context.setBlockState(LAMP, VaultAlarmBlocks.lamp());
     context.setBlockState(SHUTTER, VaultAlarmBlocks.shutter());
     rig.with(VaultFixture.LAMP, LAMP).with(VaultFixture.SHUTTER, SHUTTER);
-    RedstoneJams.start(context.getWorld(), context.getAbsolutePos(LAMP), SHORT_JAM);
+    RedstoneJams.start(
+        context.getWorld(), context.getAbsolutePos(LAMP), SHORT_JAM, Optional.empty());
     context.assertTrue(
         context.getBlockState(LAMP).get(VaultLampBlock.DARK), "A jammed vault lamp goes dark");
     rig.heatTo(70);
@@ -119,7 +121,8 @@ public final class RedstoneJamGameTest implements FabricGameTest {
     guard.setYaw(guard.getYaw() + turnedBy);
     guard.setBodyYaw(guard.getYaw());
     guard.setHeadYaw(guard.getYaw());
-    RedstoneJams.start(context.getWorld(), context.getAbsolutePos(LAMP), SHORT_JAM);
+    RedstoneJams.start(
+        context.getWorld(), context.getAbsolutePos(LAMP), SHORT_JAM, Optional.empty());
     context.waitAndRun(
         LAMP_SETTLES,
         () -> {
@@ -163,7 +166,8 @@ public final class RedstoneJamGameTest implements FabricGameTest {
         LAMP_SETTLES,
         () -> {
           context.assertTrue(powered.test(true), "The rail and the lamp start powered");
-          RedstoneJams.start(context.getWorld(), context.getAbsolutePos(repeater), SHORT_JAM);
+          RedstoneJams.start(
+              context.getWorld(), context.getAbsolutePos(repeater), SHORT_JAM, Optional.empty());
         });
     context.waitAndRun(
         SHORT_JAM,

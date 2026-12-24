@@ -66,6 +66,10 @@ public class BreachingChargeEntity extends Entity {
     return (int) Math.max(0L, FUSE_TICKS - (getWorld().getTime() - dataTracker.get(LIT_AT)));
   }
 
+  public Optional<UUID> placer() {
+    return Optional.ofNullable(placer);
+  }
+
   public Direction facing() {
     return dataTracker.get(FACING);
   }
@@ -94,8 +98,7 @@ public class BreachingChargeEntity extends Entity {
         POWER,
         false,
         World.ExplosionSourceType.NONE);
-    VaultHeat.raiseToBandAt(
-        world, wall, HeatBand.ALARM, HeatSource.BREACHING_CHARGE.by(Optional.ofNullable(placer)));
+    VaultHeat.raiseToBandAt(world, wall, HeatBand.ALARM, HeatSource.BREACHING_CHARGE.by(placer()));
     openWall(world, wall, state -> state.isIn(GearTags.WEAK_WALLS));
   }
 

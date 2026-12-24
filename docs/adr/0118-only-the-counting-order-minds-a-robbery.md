@@ -15,13 +15,15 @@
 
 **Only the Order knows a face, and only in plain sight.** The doubling applies to what a guard notices about an undisguised player. It does not touch the tells of a disguise, because an intact disguise hides who the player is.
 
-**Heat remembers who caused it.** Every change to heat names a player or nobody. The vault keeps the last player whose act raised it, until the heat is gone or the vault re-arms. A bell rung by a Bellringer, or a body he finds, is then still put down to the thief who made it happen. The name is saved, so an alarm that runs across a restart keeps it. It is a player id, so it still counts if that player has logged off.
+**Heat remembers who caused it.** Every change to heat names a player or nobody. The vault keeps the last player whose act raised it, until the heat is gone or the vault re-arms. A bell rung by a Bellringer, or a body he finds, is then still put down to the thief who made it happen. The name is saved, so an alarm that runs across a restart keeps it. It is a player id, so it still counts if that player has logged off. A charge, a jammer dart, sleep gas and a sleeping guard each carry the id of the player behind them for the same reason.
 
 **The level is read when a squad answers.** A player who reaches level 2 during an alarm meets the bigger squads from then on.
 
 **The extra Turnkey comes after `enemyScale`.** The PRD says one more for each squad, so a low scale must not round it away and a high one must not turn it into three.
 
 **A mask does not stop the extra Turnkey.** The PRD gives the mask as an exception for being noticed and not for squads.
+
+**Only a Fence ends an open trade.** A new wanted level used to close any trade screen, because every villager's prices moved with it. Now only a Fence prices anything by wanted level, so only his closes.
 
 **A golem still turns to face a gunshot.** That is hearing, not taking sides, as [ADR 0115](0115-gunfire-is-heard-by-what-is-in-range.md) says. It shared a mixin with the grudge, so it now has its own.
 

@@ -180,11 +180,12 @@ public class StickyBombEntity extends StickingPropEntity {
     }
   }
 
-  public void fire(final ServerWorld world) {
-    fire(world, state -> state.isIn(GearTags.WEAK_WALLS));
+  public void fire(final ServerWorld world, final Entity firedBy) {
+    fire(world, firedBy, state -> state.isIn(GearTags.WEAK_WALLS));
   }
 
-  public void fire(final ServerWorld world, final Predicate<BlockState> weak) {
+  public void fire(
+      final ServerWorld world, final Entity firedBy, final Predicate<BlockState> weak) {
     if (isRemoved()) {
       return;
     }
@@ -192,7 +193,9 @@ public class StickyBombEntity extends StickingPropEntity {
     stuckBlock()
         .filter(block -> weak.test(world.getBlockState(block)))
         .ifPresent(block -> BreachingChargeEntity.openWall(world, block, weak));
-    Blasts.explode(world, this, getOwner(), getPos(), Blasts.STICKY_BOMB_POWER);
+    final Entity thrower = getOwner();
+    Blasts.explode(
+        world, this, thrower == null ? firedBy : thrower, getPos(), Blasts.STICKY_BOMB_POWER);
   }
 
   @Override

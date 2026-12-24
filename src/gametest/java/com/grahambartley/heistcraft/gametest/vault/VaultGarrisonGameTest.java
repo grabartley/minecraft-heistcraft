@@ -216,6 +216,21 @@ public final class VaultGarrisonGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aStrangersAlarmBringsNobodyExtraForANotoriousCrewmate(TestContext context) {
+    final VaultTestRig rig = rig(context).with(VaultFixture.BARRACKS, BARRACKS);
+    final ServerPlayerEntity notorious = survivor(context, VaultTestRig.OUTSIDE);
+    final ServerPlayerEntity stranger = survivor(context, VaultTestRig.INSIDE);
+    final CountingOrderEntity witness = stationed(context, rig, VaultEnemies.TURNKEY, POST);
+    witness.setAiDisabled(true);
+    sees(witness, notorious, Crime.KILLING);
+    context.assertEquals(WantedRecord.NOTORIOUS, WantedLevels.of(notorious), "A seen killing");
+    VaultHeat.raiseToBand(
+        context.getWorld(), rig.site(), HeatBand.ALARM, HeatSource.BELL_RUNG.by(stranger));
+    context.assertEquals(3L, calledOut(context, rig), "Two players bring a squad of three");
+    rig.finish(notorious, stranger);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void aSquadGoesHomeWhenTheSiteFallsQuiet(TestContext context) {
     final VaultTestRig rig = rig(context).with(VaultFixture.BARRACKS, BARRACKS);
     final ServerPlayerEntity player = survivor(context, VaultTestRig.OUTSIDE);

@@ -1236,7 +1236,7 @@
   "heistcraft.config.section.wanted": "Fahndung",
   "heistcraft.config.section.wanted.description": "Wie ohne Maske gesehene Verbrechen einen Spieler verfolgen.",
   "heistcraft.config.option.wanted.wantedEnabled": "Fahndungsstufen",
-  "heistcraft.config.option.wanted.wantedEnabled.description": "Ob gesehene Verbrechen die Fahndungsstufe erhöhen. Ist dies aus, kümmern sich Wachen und Kopfgeldjäger nicht um die Taten der Spieler.",
+  "heistcraft.config.option.wanted.wantedEnabled.description": "Ob gesehene Verbrechen die Fahndungsstufe erhöhen. Ist dies aus, behandeln Wachen jeden Spieler wie einen Fremden und es kommen keine Kopfgeldjäger.",
   "heistcraft.config.option.wanted.bountyPartiesEnabled": "Kopfgeldtrupps",
   "heistcraft.config.option.wanted.bountyPartiesEnabled.description": "Ob Jäger einen Spieler auf Fahndungsstufe 3 verfolgen.",
   "heistcraft.config.option.wanted.wantedDecayDays": "Tage bis zum Sinken",

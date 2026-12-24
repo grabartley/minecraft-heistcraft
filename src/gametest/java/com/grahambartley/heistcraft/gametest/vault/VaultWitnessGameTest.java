@@ -178,7 +178,6 @@ public final class VaultWitnessGameTest implements FabricGameTest {
             context.assertTrue(
                 awareness(onlooker, player) == 0.0, onlooker + " takes no notice of the robber");
           }
-          context.assertTrue(golem.getTarget() == null, "The golem goes for nobody");
           context.assertEquals(
               WantedRecord.NONE, WantedLevels.of(player), "Nobody the Order listens to saw it");
           context.assertEquals(0, rig.site().run().heat(), "The vault stays cold");

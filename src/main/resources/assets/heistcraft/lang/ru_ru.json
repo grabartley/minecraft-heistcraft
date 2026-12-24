@@ -1236,7 +1236,7 @@
   "heistcraft.config.section.wanted": "Розыск",
   "heistcraft.config.section.wanted.description": "Как преступления, замеченные без маски, преследуют игрока.",
   "heistcraft.config.option.wanted.wantedEnabled": "Уровни розыска",
-  "heistcraft.config.option.wanted.wantedEnabled.description": "Повышают ли замеченные преступления уровень розыска. Если выключить, стражники и охотники за головами не обращают внимания на поступки игроков.",
+  "heistcraft.config.option.wanted.wantedEnabled.description": "Повышают ли замеченные преступления уровень розыска. Если выключить, стражники считают каждого игрока незнакомцем, а охотники за головами не приходят.",
   "heistcraft.config.option.wanted.bountyPartiesEnabled": "Отряды охотников за головами",
   "heistcraft.config.option.wanted.bountyPartiesEnabled.description": "Преследуют ли охотники игрока с уровнем розыска 3.",
   "heistcraft.config.option.wanted.wantedDecayDays": "Дней до снижения",

@@ -34,14 +34,14 @@ public final class Provocations {
   }
 
   public static void struck(final ServerPlayerEntity attacker, final LivingEntity victim) {
-    if (victim instanceof CountingOrderEntity member && HeistWatchers.isWatcher(member)) {
+    if (victim instanceof CountingOrderEntity member && member.isAlive()) {
       culprit(attacker).ifPresent(player -> commitAgainst(player, member, Crime.FIGHTING));
     }
   }
 
   private static void hurt(
       final LivingEntity victim, final DamageSource source, final float dealt) {
-    if (victim instanceof CountingOrderEntity member && HeistWatchers.isWatcher(member)) {
+    if (victim instanceof CountingOrderEntity member && member.isAlive()) {
       attacker(source).ifPresent(player -> hurtBy(player, member, dealt));
     }
   }
@@ -96,7 +96,7 @@ public final class Provocations {
 
   private static void commitAgainst(
       final ServerPlayerEntity player, final CountingOrderEntity member, final Crime crime) {
-    member.body().hurtBy(player);
+    member.body().hurtBy(player.getUuid());
     siteAt(player, member.getBlockPos())
         .ifPresent(
             site -> {

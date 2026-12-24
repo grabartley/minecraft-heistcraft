@@ -23,13 +23,13 @@ public final class BlastNoise {
     final BlockPos from = BlockPos.ofFloored(at);
     if (VaultSites.of(world).activeAt(from).isPresent()) {
       HeardNoises.lureGuards(world, from, HEARD_AT);
-      VaultHeat.raiseToBandAt(world, from, HeatBand.ALARM, sourceOf(source).by(causedBy));
+      VaultHeat.raiseToBandAt(world, from, HeatBand.ALARM, causeOf(source, causedBy));
     }
   }
 
-  private static HeatSource sourceOf(@Nullable final Entity source) {
-    return source instanceof BreachingChargeEntity
-        ? HeatSource.BREACHING_CHARGE
-        : HeatSource.EXPLOSIVE;
+  private static HeatCause causeOf(@Nullable final Entity source, @Nullable final Entity causedBy) {
+    return source instanceof BreachingChargeEntity charge
+        ? HeatSource.BREACHING_CHARGE.by(charge.placer())
+        : HeatSource.EXPLOSIVE.by(causedBy);
   }
 }

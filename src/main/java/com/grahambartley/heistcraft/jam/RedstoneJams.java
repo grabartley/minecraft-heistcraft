@@ -3,6 +3,8 @@ package com.grahambartley.heistcraft.jam;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -55,11 +57,15 @@ public final class RedstoneJams {
     return fields == null ? 0L : fields.left(pos, world.getTime());
   }
 
-  public static void start(final ServerWorld world, final BlockPos centre, final int ticks) {
+  public static void start(
+      final ServerWorld world,
+      final BlockPos centre,
+      final int ticks,
+      final Optional<UUID> jammer) {
     final JamField field = new JamField(centre, world.getTime() + ticks);
     WATCHED
         .computeIfAbsent(world.getRegistryKey(), key -> new ArrayList<>())
-        .add(LitLamps.within(world, field, world.getTime()));
+        .add(LitLamps.within(world, field, world.getTime(), jammer));
     final JamFields fields = JamFields.of(world);
     fields.add(field);
     remember(world, fields);
@@ -100,7 +106,9 @@ public final class RedstoneJams {
       return;
     }
     for (final LitLamps lamps : List.copyOf(watched)) {
-      lamps.goneOut(world).forEach(lamp -> JamEvents.LAMP_OUT.invoker().onLampOut(world, lamp));
+      lamps
+          .goneOut(world)
+          .forEach(lamp -> JamEvents.LAMP_OUT.invoker().onLampOut(world, lamp, lamps.jammer()));
     }
     watched.removeIf(lamps -> lamps.done(world.getTime()));
     if (watched.isEmpty()) {

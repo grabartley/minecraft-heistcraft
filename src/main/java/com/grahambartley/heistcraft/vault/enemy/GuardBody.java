@@ -49,8 +49,8 @@ public final class GuardBody {
     return Optional.ofNullable(hurtBy);
   }
 
-  public void hurtBy(final ServerPlayerEntity player) {
-    hurtBy = player.getUuid();
+  public void hurtBy(final UUID player) {
+    hurtBy = player;
   }
 
   public void pickUp(final ServerPlayerEntity player) {

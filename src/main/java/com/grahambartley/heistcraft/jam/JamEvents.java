@@ -1,5 +1,7 @@
 package com.grahambartley.heistcraft.jam;
 
+import java.util.Optional;
+import java.util.UUID;
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.EventFactory;
 import net.minecraft.server.world.ServerWorld;
@@ -14,7 +16,7 @@ public final class JamEvents {
 
   @FunctionalInterface
   public interface LampOut {
-    void onLampOut(ServerWorld world, BlockPos lamp);
+    void onLampOut(ServerWorld world, BlockPos lamp, Optional<UUID> jammer);
   }
 
   public static final Event<FieldChanged> CHANGED =
@@ -31,9 +33,9 @@ public final class JamEvents {
       EventFactory.createArrayBacked(
           LampOut.class,
           listeners ->
-              (world, lamp) -> {
+              (world, lamp, jammer) -> {
                 for (final LampOut listener : listeners) {
-                  listener.onLampOut(world, lamp);
+                  listener.onLampOut(world, lamp, jammer);
                 }
               });
 

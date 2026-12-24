@@ -1236,7 +1236,7 @@
   "heistcraft.config.section.wanted": "Recherche",
   "heistcraft.config.section.wanted.description": "Comment les crimes vus sans masque poursuivent un joueur.",
   "heistcraft.config.option.wanted.wantedEnabled": "Niveaux de recherche",
-  "heistcraft.config.option.wanted.wantedEnabled.description": "Si les crimes vus augmentent le niveau de recherche. Désactivé, les gardes et les chasseurs de primes ignorent les actes des joueurs.",
+  "heistcraft.config.option.wanted.wantedEnabled.description": "Si les crimes vus augmentent le niveau de recherche. Désactivé, les gardes traitent chaque joueur comme un inconnu et aucun chasseur de primes ne vient.",
   "heistcraft.config.option.wanted.bountyPartiesEnabled": "Groupes de chasseurs de primes",
   "heistcraft.config.option.wanted.bountyPartiesEnabled.description": "Si des chasseurs traquent un joueur au niveau de recherche 3.",
   "heistcraft.config.option.wanted.wantedDecayDays": "Jours avant la baisse",

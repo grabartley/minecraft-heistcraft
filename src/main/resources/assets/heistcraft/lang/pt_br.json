@@ -1236,7 +1236,7 @@
   "heistcraft.config.section.wanted": "Procurado",
   "heistcraft.config.section.wanted.description": "Como os crimes vistos sem máscara perseguem um jogador.",
   "heistcraft.config.option.wanted.wantedEnabled": "Níveis de procurado",
-  "heistcraft.config.option.wanted.wantedEnabled.description": "Se crimes vistos aumentam o nível de procurado. Desligado, guardas e caçadores de recompensa ignoram o que os jogadores fizeram.",
+  "heistcraft.config.option.wanted.wantedEnabled.description": "Se crimes vistos aumentam o nível de procurado. Desligado, os guardas tratam todo jogador como um estranho e nenhum caçador de recompensas aparece.",
   "heistcraft.config.option.wanted.bountyPartiesEnabled": "Grupos de caçadores de recompensa",
   "heistcraft.config.option.wanted.bountyPartiesEnabled.description": "Se caçadores perseguem um jogador no nível de procurado 3.",
   "heistcraft.config.option.wanted.wantedDecayDays": "Dias para cair",

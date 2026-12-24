@@ -258,6 +258,26 @@ public final class WantedGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 40)
+  public void aNewLevelEndsATradeWithAFenceAndNoOther(final TestContext context) {
+    final ServerPlayerEntity player = player(context);
+    final CountingOrderEntity guard = guard(context);
+    final VillagerEntity farmer = farmer(context);
+    farmer.interactMob(player, Hand.MAIN_HAND);
+    sees(guard, player, Crime.FIGHTING);
+    context.assertTrue(farmer.getCustomer() == player, "His prices are the same at any level");
+    player.closeHandledScreen();
+    final VillagerEntity fence = Fences.spawnAt(context.getWorld(), context.getAbsolutePos(MIDDLE));
+    fence.setAiDisabled(true);
+    fence.interactMob(player, Hand.MAIN_HAND);
+    sees(guard, player, Crime.FIGHTING);
+    context.assertTrue(fence.getCustomer() == player, "The same level again changes no price");
+    sees(guard, player, Crime.KILLING);
+    context.assertTrue(fence.getCustomer() == null, "A new level changes what a notice costs");
+    fence.discard();
+    ConnectedTestPlayer.finish(context, player);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 40)
   public void aRunningFailsafeMarksTheUnmaskedInTheWard(final TestContext context) {
     final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.WAYSTATION, LockMetal.GOLD);
     final ServerPlayerEntity outside = player(context);

@@ -825,11 +825,8 @@ public final class ExplosivesGameTest implements FabricGameTest {
     context.setBlockState(weak, Blocks.CRACKED_STONE_BRICKS);
     context.setBlockState(weak.up(), Blocks.CRACKED_STONE_BRICKS);
     context.setBlockState(weak.south(), Blocks.STONE_BRICKS);
-    final StickyBombEntity bomb =
-        bomb(
-            context,
-            context.createMockPlayer(GameMode.SURVIVAL),
-            new ItemStack(Explosives.stickyBomb()));
+    final PlayerEntity thrower = context.createMockPlayer(GameMode.SURVIVAL);
+    final StickyBombEntity bomb = bomb(context, thrower, new ItemStack(Explosives.stickyBomb()));
     final Vec3d start = centreOf(context, weak).add(-2.0, 0.0, 0.0);
     bomb.setPosition(start.x, start.y, start.z);
     bomb.setVelocity(0.6, 0.0, 0.0);
@@ -840,7 +837,7 @@ public final class ExplosivesGameTest implements FabricGameTest {
         bomb::stuck,
         "The sticky bomb should stick to the weak wall",
         () -> {
-          bomb.fire(context.getWorld(), state -> state.isOf(Blocks.CRACKED_STONE_BRICKS));
+          bomb.fire(context.getWorld(), thrower, state -> state.isOf(Blocks.CRACKED_STONE_BRICKS));
           context.expectBlock(Blocks.AIR, weak);
           context.expectBlock(Blocks.AIR, weak.up());
           context.expectBlock(Blocks.STONE_BRICKS, weak.south());

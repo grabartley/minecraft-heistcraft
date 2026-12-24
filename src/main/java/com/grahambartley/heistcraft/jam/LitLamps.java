@@ -4,6 +4,8 @@ import com.grahambartley.heistcraft.HeistCraft;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.registry.RegistryKeys;
@@ -20,13 +22,16 @@ final class LitLamps {
 
   private final Map<BlockPos, Block> lit = new HashMap<>();
   private final long until;
+  private final Optional<UUID> jammer;
 
-  private LitLamps(final long until) {
+  private LitLamps(final long until, final Optional<UUID> jammer) {
     this.until = until;
+    this.jammer = jammer;
   }
 
-  static LitLamps within(final BlockView world, final JamField field, final long now) {
-    final LitLamps lamps = new LitLamps(now + WATCHED_TICKS);
+  static LitLamps within(
+      final BlockView world, final JamField field, final long now, final Optional<UUID> jammer) {
+    final LitLamps lamps = new LitLamps(now + WATCHED_TICKS, jammer);
     BlockPos.stream(field.box())
         .filter(field::covers)
         .forEach(
@@ -51,6 +56,10 @@ final class LitLamps {
             .toList();
     out.forEach(lit::remove);
     return out;
+  }
+
+  Optional<UUID> jammer() {
+    return jammer;
   }
 
   boolean done(final long now) {

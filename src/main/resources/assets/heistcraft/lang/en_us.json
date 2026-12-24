@@ -1236,7 +1236,7 @@
   "heistcraft.config.section.wanted": "Wanted",
   "heistcraft.config.section.wanted.description": "How crimes seen without a mask follow a player around.",
   "heistcraft.config.option.wanted.wantedEnabled": "Wanted levels",
-  "heistcraft.config.option.wanted.wantedEnabled.description": "Whether seen crimes raise a wanted level. Off, guards and bounty hunters ignore what players have done.",
+  "heistcraft.config.option.wanted.wantedEnabled.description": "Whether seen crimes raise a wanted level. Off, guards treat every player as a stranger and no bounty hunters come.",
   "heistcraft.config.option.wanted.bountyPartiesEnabled": "Bounty parties",
   "heistcraft.config.option.wanted.bountyPartiesEnabled.description": "Whether hunters come for a player at wanted level 3.",
   "heistcraft.config.option.wanted.wantedDecayDays": "Days to fall",

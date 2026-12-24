@@ -1236,7 +1236,7 @@
   "heistcraft.config.section.wanted": "Búsqueda",
   "heistcraft.config.section.wanted.description": "Cómo persiguen a un jugador los delitos vistos sin máscara.",
   "heistcraft.config.option.wanted.wantedEnabled": "Niveles de búsqueda",
-  "heistcraft.config.option.wanted.wantedEnabled.description": "Si los delitos vistos suben el nivel de búsqueda. Apagado, los guardias y los cazarrecompensas ignoran lo que hayan hecho los jugadores.",
+  "heistcraft.config.option.wanted.wantedEnabled.description": "Si los delitos vistos suben el nivel de búsqueda. Apagado, los guardias tratan a cada jugador como a un desconocido y no viene ningún cazarrecompensas.",
   "heistcraft.config.option.wanted.bountyPartiesEnabled": "Partidas de cazarrecompensas",
   "heistcraft.config.option.wanted.bountyPartiesEnabled.description": "Si los cazadores van a por un jugador con nivel de búsqueda 3.",
   "heistcraft.config.option.wanted.wantedDecayDays": "Días para bajar",

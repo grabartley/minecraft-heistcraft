@@ -29,8 +29,11 @@ public final class BlastNoise {
   }
 
   private static HeatCause causeOf(@Nullable final Entity source, @Nullable final Entity causedBy) {
-    return source instanceof BreachingChargeEntity charge
-        ? HeatSource.BREACHING_CHARGE.by(charge.placer())
-        : HeatSource.EXPLOSIVE.by(ThrownPropEntity.throwerOf(source, causedBy));
+    if (source instanceof BreachingChargeEntity charge) {
+      return HeatSource.BREACHING_CHARGE.by(charge.placer());
+    }
+    return causedBy == null && source instanceof ThrownPropEntity thrown
+        ? HeatSource.EXPLOSIVE.by(thrown.thrower())
+        : HeatSource.EXPLOSIVE.by(causedBy);
   }
 }

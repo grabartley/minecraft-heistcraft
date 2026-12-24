@@ -16,11 +16,13 @@ import com.grahambartley.heistcraft.lock.LockMetal;
 import com.grahambartley.heistcraft.stun.Stuns;
 import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.grahambartley.heistcraft.vault.alarm.VaultBells;
+import com.grahambartley.heistcraft.vault.body.BloodTraces;
 import com.grahambartley.heistcraft.vault.enemy.CountingOrderEntity;
 import com.grahambartley.heistcraft.vault.enemy.VaultEnemies;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
 import com.grahambartley.heistcraft.vault.heat.HeatSource;
 import com.grahambartley.heistcraft.vault.heat.VaultHeat;
+import com.grahambartley.heistcraft.vault.heat.VaultSculkNoise;
 import com.grahambartley.heistcraft.vault.kit.gear.BreachingChargeEntity;
 import com.grahambartley.heistcraft.vault.site.VaultFixture;
 import java.util.Optional;
@@ -28,6 +30,8 @@ import java.util.UUID;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
 import net.minecraft.command.argument.EntityAnchorArgumentType.EntityAnchor;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.mob.CreeperEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -37,6 +41,8 @@ import net.minecraft.test.TestContext;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.GameMode;
+import net.minecraft.world.World;
 
 public final class HeatRaiserGameTest implements FabricGameTest {
 
@@ -64,6 +70,12 @@ public final class HeatRaiserGameTest implements FabricGameTest {
     final CountingOrderEntity guard = stationed(context, rig, VaultEnemies.TURNKEY, MIDDLE);
     guard.setAiDisabled(true);
     return guard;
+  }
+
+  private static void lookout(final TestContext context, final VaultTestRig rig) {
+    final CountingOrderEntity lookout = stationed(context, rig, VaultEnemies.TURNKEY, RIGHT);
+    lookout.setAiDisabled(true);
+    lookout.setHeadYaw(WatcherScene.FACING_THE_MIDDLE);
   }
 
   private static void assertRaisedBy(
@@ -144,6 +156,92 @@ public final class HeatRaiserGameTest implements FabricGameTest {
     grenade.tick();
     assertRaisedBy(context, rig, thrower.getUuid());
     rig.finish();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = "heat-raiser-creeper", tickLimit = LIMIT)
+  public void aCreepersBlastIsPutDownToTheLastPlayerWhoAddedHeat(final TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerPlayerEntity thief = exempt(context, "thief");
+    final CreeperEntity creeper = context.spawnEntity(EntityType.CREEPER, MIDDLE);
+    creeper.setAiDisabled(true);
+    VaultHeat.add(context.getWorld(), rig.site(), HeatSource.TRIPWIRE.by(thief));
+    context
+        .getWorld()
+        .createExplosion(
+            creeper,
+            creeper.getX(),
+            creeper.getY(),
+            creeper.getZ(),
+            0.1f,
+            World.ExplosionSourceType.MOB);
+    context.assertEquals(HeatBand.ALARM, rig.site().run().band(), "The blast raises alarm");
+    assertRaisedBy(context, rig, thief.getUuid());
+    rig.finish(thief);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aThrownItemHeardBySculkIsPutDownToAThrowerWhoHasLeft(final TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerPlayerEntity thrower = exempt(context, "thrower");
+    final GrenadeEntity grenade =
+        GrenadeEntity.thrown(
+            context.getWorld(), thrower, new ItemStack(Explosives.grenade(Grenade.SMOKE)), LIMIT);
+    ConnectedTestPlayer.leaveWithoutFinishing(context, thrower);
+    VaultSculkNoise.heard(context.getWorld(), context.getAbsolutePos(MIDDLE), grenade);
+    assertRaisedBy(context, rig, thrower.getUuid());
+    rig.finish();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aFoundBodyIsPutDownToTheKiller(final TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerPlayerEntity bystander = exempt(context, "bystander");
+    final ServerPlayerEntity killer = exempt(context, "killer");
+    killer.changeGameMode(GameMode.SURVIVAL);
+    final CountingOrderEntity body = guard(context, rig);
+    body.damage(killer.getDamageSources().playerAttack(killer), Float.MAX_VALUE);
+    ConnectedTestPlayer.leaveWithoutFinishing(context, killer);
+    VaultHeat.add(context.getWorld(), rig.site(), HeatSource.TRIPWIRE.by(bystander));
+    lookout(context, rig);
+    when(
+        context,
+        WAIT,
+        () -> body.body().found(),
+        "A guard facing the body should find it",
+        () -> {
+          assertRaisedBy(context, rig, killer.getUuid());
+          rig.finish(bystander);
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aGuardsBloodIsPutDownToWhoeverDrewIt(final TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerPlayerEntity attacker = exempt(context, "attacker");
+    BloodTraces.spill(guard(context, rig), attacker);
+    assertBloodPutDownTo(context, rig, attacker);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aPlayersBloodDrawnByNoOtherPlayerIsPutDownToThem(final TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerPlayerEntity bleeding = exempt(context, "bleeding");
+    BloodTraces.spill(bleeding, guard(context, rig));
+    assertBloodPutDownTo(context, rig, bleeding);
+  }
+
+  private static void assertBloodPutDownTo(
+      final TestContext context, final VaultTestRig rig, final ServerPlayerEntity player) {
+    lookout(context, rig);
+    when(
+        context,
+        WAIT,
+        () -> rig.site().run().band() == HeatBand.STIRRING,
+        "A guard who sees fresh blood should stir the vault",
+        () -> {
+          assertRaisedBy(context, rig, player.getUuid());
+          rig.finish(player);
+        });
   }
 
   @GameTest(templateName = TEMPLATE, batchId = "heat-raiser-dart", tickLimit = LIMIT)

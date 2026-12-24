@@ -16,6 +16,7 @@ import com.grahambartley.heistcraft.vault.heat.HeatBand;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
@@ -123,6 +124,7 @@ public final class AuditorGameTest implements FabricGameTest {
     context.waitAndRun(
         25,
         () -> {
+          auditor.body().hurtBy(player.getUuid());
           auditor.setHealth(auditor.getMaxHealth() * 0.5f);
           when(
               context,
@@ -132,6 +134,8 @@ public final class AuditorGameTest implements FabricGameTest {
               () -> {
                 context.assertTrue(
                     rig.site().run().band().atLeast(HeatBand.ALARM), "Penalties raise the alarm");
+                context.assertEquals(
+                    Optional.of(player.getUuid()), rig.site().run().heatRaisedBy(), "who did it");
                 auditor.setHealth(auditor.getMaxHealth() * 0.2f);
                 when(
                     context,

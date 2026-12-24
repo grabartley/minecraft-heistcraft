@@ -6,6 +6,7 @@ import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
 import com.grahambartley.heistcraft.vault.loot.VaultItems;
 import com.grahambartley.heistcraft.vault.relic.SealedDoorTool;
+import com.grahambartley.heistcraft.vault.site.SiteRecord;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
 import java.util.List;
@@ -81,7 +82,7 @@ public final class DeedItem extends Item implements SealedDoorTool {
       final TooltipContext context,
       final List<Text> lines,
       final TooltipType type) {
-    final DeedRecord deed = stack.get(VaultItems.deedRecord());
+    final SiteRecord deed = stack.get(VaultItems.deedRecord());
     lines.add(
         (deed == null
                 ? Text.translatable(BLANK_KEY)

@@ -3,6 +3,7 @@ package com.grahambartley.heistcraft.vault.deed;
 import com.grahambartley.heistcraft.vault.loot.BoxAtOrigin;
 import com.grahambartley.heistcraft.vault.loot.VaultItems;
 import com.grahambartley.heistcraft.vault.loot.VaultLootTypes;
+import com.grahambartley.heistcraft.vault.site.SiteRecord;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
@@ -39,14 +40,7 @@ public final class BindDeedFunction extends ConditionalLootFunction {
   protected ItemStack process(final ItemStack stack, final LootContext context) {
     BoxAtOrigin.siteOf(context)
         .ifPresent(
-            site ->
-                stack.set(
-                    VaultItems.deedRecord(),
-                    new DeedRecord(
-                        site.key(),
-                        site.type(),
-                        context.getWorld().getRegistryKey().getValue(),
-                        site.entrance())));
+            site -> stack.set(VaultItems.deedRecord(), SiteRecord.of(context.getWorld(), site)));
     return stack;
   }
 }

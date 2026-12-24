@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.downed;
 
 import com.grahambartley.heistcraft.crew.Crews;
+import com.grahambartley.heistcraft.hold.TargetHolds;
 import com.grahambartley.heistcraft.network.DownedPayload;
 import com.grahambartley.heistcraft.network.ReviveHoldPayload;
 import com.grahambartley.heistcraft.stealth.Garrotting;
@@ -18,8 +19,9 @@ import net.minecraft.util.ActionResult;
 
 public final class Reviving {
 
+  public static final int TICKS = 60;
   private static final double REACH_MARGIN = 1.0;
-  private static final ReviveHolds HOLDS = new ReviveHolds();
+  private static final TargetHolds HOLDS = new TargetHolds();
 
   private Reviving() {}
 
@@ -49,7 +51,7 @@ public final class Reviving {
         .isPresent()) {
       stop(reviver);
     }
-    if (HOLDS.start(reviver.getUuid(), downed.getUuid())) {
+    if (HOLDS.start(reviver.getUuid(), downed.getUuid(), TICKS)) {
       Downed.show(reviver);
       Downed.show(downed);
     }
@@ -69,10 +71,10 @@ public final class Reviving {
   }
 
   static void stopAllOn(final ServerPlayerEntity target) {
-    for (final ReviveHolds.Hold hold : HOLDS.all()) {
+    for (final TargetHolds.Hold hold : HOLDS.all()) {
       if (hold.target().equals(target.getUuid())) {
-        HOLDS.stop(hold.reviver());
-        final ServerPlayerEntity reviver = online(target.getServer(), hold.reviver());
+        HOLDS.stop(hold.holder());
+        final ServerPlayerEntity reviver = online(target.getServer(), hold.holder());
         if (reviver != null) {
           Downed.show(reviver);
         }
@@ -83,24 +85,24 @@ public final class Reviving {
   static DownedPayload view(final ServerPlayerEntity viewer) {
     final MinecraftServer server = viewer.getServer();
     final Optional<BleedOut> bleed = Downed.bleeding(viewer);
-    final Optional<ReviveHolds.Hold> hold =
-        bleed.isPresent() ? HOLDS.closestToReviving(viewer.getUuid()) : HOLDS.by(viewer.getUuid());
+    final Optional<TargetHolds.Hold> hold =
+        bleed.isPresent() ? HOLDS.furthestOn(viewer.getUuid()) : HOLDS.by(viewer.getUuid());
     final ServerPlayerEntity other =
-        hold.map(held -> online(server, bleed.isPresent() ? held.reviver() : held.target()))
+        hold.map(held -> online(server, bleed.isPresent() ? held.holder() : held.target()))
             .orElse(null);
     return new DownedPayload(
         bleed.map(BleedOut::left).orElse(0),
         bleed.map(BleedOut::total).orElse(0),
-        hold.map(ReviveHolds.Hold::ticks).orElse(0),
+        hold.map(TargetHolds.Hold::ticks).orElse(0),
         other == null ? "" : other.getGameProfile().getName());
   }
 
   static void tick(final MinecraftServer server, final Predicate<ServerPlayerEntity> canHelp) {
-    for (final ReviveHolds.Hold hold : HOLDS.all()) {
-      final ServerPlayerEntity reviver = online(server, hold.reviver());
+    for (final TargetHolds.Hold hold : HOLDS.all()) {
+      final ServerPlayerEntity reviver = online(server, hold.holder());
       final ServerPlayerEntity target = online(server, hold.target());
       if (reviver == null) {
-        HOLDS.stop(hold.reviver());
+        HOLDS.stop(hold.holder());
       } else if (target == null || !mayRevive(reviver, target, canHelp)) {
         stop(reviver);
       } else if (HOLDS.advance(hold).done()) {

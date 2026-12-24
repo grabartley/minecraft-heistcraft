@@ -12,7 +12,6 @@ import com.grahambartley.heistcraft.crew.Role;
 import com.grahambartley.heistcraft.downed.BleedOut;
 import com.grahambartley.heistcraft.downed.CrawlClips;
 import com.grahambartley.heistcraft.downed.Downed;
-import com.grahambartley.heistcraft.downed.ReviveHolds;
 import com.grahambartley.heistcraft.downed.Reviving;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
 import com.grahambartley.heistcraft.gametest.crew.CrewPlans;
@@ -197,9 +196,9 @@ public final class DownedGameTest implements FabricGameTest {
           pair.hurt().damage(pair.hurt().getDamageSources().generic(), 3.0f);
           context.assertTrue(pair.hurt().getHealth() < 10.0f, "The blow should take health");
         });
-    pair.at(DownedPair.CAN_BE_HURT + ReviveHolds.TICKS - 1, pair::assertDown);
+    pair.at(DownedPair.CAN_BE_HURT + Reviving.TICKS - 1, pair::assertDown);
     pair.at(
-        DownedPair.CAN_BE_HURT + ReviveHolds.TICKS,
+        DownedPair.CAN_BE_HURT + Reviving.TICKS,
         () -> {
           context.assertTrue(!Downed.isDown(pair.hurt()), "Three seconds should revive them");
           context.assertEquals(pair.hurt().getHealth(), 6.0f, "health after a revive");
@@ -263,9 +262,9 @@ public final class DownedGameTest implements FabricGameTest {
           Reviving.hold(pair.mate(), ReviveHoldPayload.NOBODY);
           Reviving.hold(pair.mate(), pair.hurt().getId());
         });
-    pair.at(again + ReviveHolds.TICKS - 1, pair::assertDown);
+    pair.at(again + Reviving.TICKS - 1, pair::assertDown);
     pair.at(
-        again + ReviveHolds.TICKS,
+        again + Reviving.TICKS,
         () -> {
           context.assertTrue(!Downed.isDown(pair.hurt()), "A full second hold should revive them");
           pair.finish();
@@ -526,7 +525,7 @@ public final class DownedGameTest implements FabricGameTest {
           pair.mate().setAttached(NIGHTBORN_DOWNED, nightbornPhase("downed"));
         });
     pair.at(
-        DownedPair.CAN_BE_HURT + ReviveHolds.TICKS + 2,
+        DownedPair.CAN_BE_HURT + Reviving.TICKS + 2,
         () -> {
           pair.assertDown();
           CrewTestSupport.disband(context.getWorld().getServer(), other);
@@ -605,15 +604,15 @@ public final class DownedGameTest implements FabricGameTest {
           Reviving.hold(pair.mate(), pair.hurt().getId());
           Reviving.hold(other, pair.hurt().getId());
         });
-    pair.at(DownedPair.CAN_BE_HURT + ReviveHolds.TICKS - 1, pair::assertDown);
+    pair.at(DownedPair.CAN_BE_HURT + Reviving.TICKS - 1, pair::assertDown);
     pair.at(
-        DownedPair.CAN_BE_HURT + ReviveHolds.TICKS,
+        DownedPair.CAN_BE_HURT + Reviving.TICKS,
         () -> {
           context.assertTrue(!Downed.isDown(pair.hurt()), "They should be up");
           pair.kill();
         });
     pair.at(
-        DownedPair.CAN_BE_HURT + ReviveHolds.TICKS + 2,
+        DownedPair.CAN_BE_HURT + Reviving.TICKS + 2,
         () -> {
           pair.assertDown();
           CrewTestSupport.disband(context.getWorld().getServer(), other);

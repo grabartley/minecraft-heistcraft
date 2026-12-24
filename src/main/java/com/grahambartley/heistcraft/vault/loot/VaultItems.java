@@ -3,12 +3,12 @@ package com.grahambartley.heistcraft.vault.loot;
 import com.grahambartley.heistcraft.HeistCraft;
 import com.grahambartley.heistcraft.lock.pick.LockpickItem;
 import com.grahambartley.heistcraft.vault.deed.DeedItem;
-import com.grahambartley.heistcraft.vault.deed.DeedRecord;
 import com.grahambartley.heistcraft.vault.relic.SealItem;
 import com.grahambartley.heistcraft.vault.relic.SkeletonKeyItem;
 import com.grahambartley.heistcraft.vault.relic.SovereignKeyItem;
 import com.grahambartley.heistcraft.vault.relic.VaultCrownItem;
 import com.grahambartley.heistcraft.vault.relic.WhisperPickItem;
+import com.grahambartley.heistcraft.vault.site.SiteRecord;
 import java.util.List;
 import net.minecraft.component.ComponentType;
 import net.minecraft.entity.player.PlayerEntity;
@@ -30,7 +30,7 @@ public final class VaultItems {
   private static final int SEAL_STACK_SIZE = 16;
 
   private static ComponentType<Unit> stolen;
-  private static ComponentType<DeedRecord> deedRecord;
+  private static ComponentType<SiteRecord> deedRecord;
   private static DeedItem deed;
   private static SealItem seal;
   private static SovereignKeyItem sovereignKey;
@@ -56,9 +56,9 @@ public final class VaultItems {
         Registry.register(
             Registries.DATA_COMPONENT_TYPE,
             id("deed_record"),
-            ComponentType.<DeedRecord>builder()
-                .codec(DeedRecord.CODEC)
-                .packetCodec(DeedRecord.PACKET_CODEC)
+            ComponentType.<SiteRecord>builder()
+                .codec(SiteRecord.CODEC)
+                .packetCodec(SiteRecord.PACKET_CODEC)
                 .build());
     deed =
         item("deed", new DeedItem(new Item.Settings().maxCount(1).rarity(Rarity.RARE).fireproof()));
@@ -97,7 +97,7 @@ public final class VaultItems {
     return require(stolen);
   }
 
-  public static ComponentType<DeedRecord> deedRecord() {
+  public static ComponentType<SiteRecord> deedRecord() {
     return require(deedRecord);
   }
 

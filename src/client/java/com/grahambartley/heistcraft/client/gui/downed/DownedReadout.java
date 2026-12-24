@@ -1,6 +1,6 @@
 package com.grahambartley.heistcraft.client.gui.downed;
 
-import com.grahambartley.heistcraft.downed.ReviveHolds;
+import com.grahambartley.heistcraft.downed.Reviving;
 import com.grahambartley.heistcraft.network.DownedPayload;
 
 final class DownedReadout {
@@ -22,7 +22,7 @@ final class DownedReadout {
         new DownedPayload(
             Math.max(0, shown.left() - 1),
             shown.total(),
-            shown.reviving() ? Math.min(ReviveHolds.TICKS, shown.revived() + 1) : 0,
+            shown.reviving() ? Math.min(Reviving.TICKS, shown.revived() + 1) : 0,
             shown.other());
   }
 
@@ -47,6 +47,6 @@ final class DownedReadout {
   }
 
   int revivePixels(final int width) {
-    return width * shown.revived() / ReviveHolds.TICKS;
+    return width * shown.revived() / Reviving.TICKS;
   }
 }

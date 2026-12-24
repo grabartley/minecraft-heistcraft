@@ -10,7 +10,8 @@ public final class PocketRules {
   private PocketRules() {}
 
   public static boolean mayStart(final Approach approach) {
-    return mayGoOn(approach) && (approach.lying() || behindOrBeside(approach.yawOff()));
+    return mayGoOn(approach)
+        && (approach.lying() ? !approach.sneaking() : behindOrBeside(approach.yawOff()));
   }
 
   public static boolean mayGoOn(final Approach approach) {

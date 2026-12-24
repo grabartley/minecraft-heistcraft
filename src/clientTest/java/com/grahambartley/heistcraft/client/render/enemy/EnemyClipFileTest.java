@@ -104,6 +104,14 @@ class EnemyClipFileTest {
   }
 
   @ParameterizedTest
+  @ValueSource(strings = {"turnkey", "bellringer", "clerk"})
+  void everyGuardWithAPocketFeelsItPicked(final String enemy) {
+    final Animation clip = EnemyClipFile.read(enemy).get(EnemyClip.PICKPOCKETED);
+    assertFalse(clip.looping());
+    assertEquals(1.0f, clip.lengthInSeconds(), CLOSE);
+  }
+
+  @ParameterizedTest
   @ValueSource(strings = {"bailiff", "bellringer"})
   void aDeathEndsBeforeTheBodyIsRemoved(final String enemy) {
     assertTrue(EnemyClipFile.read(enemy).get(EnemyClip.DEATH).lengthInSeconds() <= 1.0f);

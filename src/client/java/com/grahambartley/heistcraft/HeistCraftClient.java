@@ -27,6 +27,7 @@ import com.grahambartley.heistcraft.client.lock.LootWeightTooltip;
 import com.grahambartley.heistcraft.client.lock.StolenTooltip;
 import com.grahambartley.heistcraft.client.lock.VaultHintTooltip;
 import com.grahambartley.heistcraft.client.plan.MarkedGuards;
+import com.grahambartley.heistcraft.client.pocket.PocketHold;
 import com.grahambartley.heistcraft.client.registry.DoorRenderLayers;
 import com.grahambartley.heistcraft.client.registry.DyedDoorTints;
 import com.grahambartley.heistcraft.client.registry.VaultRenderLayers;
@@ -131,6 +132,7 @@ public class HeistCraftClient implements ClientModInitializer {
     SkillClient.register(() -> serverConfig.get().skills());
     BodyHandling.register();
     ReviveHold.register();
+    PocketHold.register();
     MarkedGuards.register();
     BlueprintViewer.install(
         hand -> MinecraftClient.getInstance().setScreen(new BlueprintScreen(hand)));

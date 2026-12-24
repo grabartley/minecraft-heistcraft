@@ -7,6 +7,7 @@ import java.util.EnumSet;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Stream;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -29,6 +30,7 @@ class ClipChooserTest {
         hurt,
         windingUp,
         acting,
+        false,
         false,
         running,
         moving);
@@ -59,6 +61,14 @@ class ClipChooserTest {
     assertEquals(expected, ClipChooser.playing(cues, GESTURE));
   }
 
+  @Test
+  void aPickedPocketIsFeltWhileHeWalks() {
+    final EnemyCues cues =
+        new EnemyCues(BodyState.UP, false, false, false, false, false, true, false, true);
+    assertEquals(
+        EnumSet.of(EnemyClip.WALK, EnemyClip.PICKPOCKETED), ClipChooser.playing(cues, GESTURE));
+  }
+
   @ParameterizedTest
   @CsvSource({
     "ASLEEP,false,SLEEPING",
@@ -70,7 +80,7 @@ class ClipChooserTest {
   })
   void aBodyLiesAsItFellUnlessCarried(
       final BodyState body, final boolean carried, final EnemyClip expected) {
-    final EnemyCues cues = new EnemyCues(body, carried, true, true, true, true, true, true);
+    final EnemyCues cues = new EnemyCues(body, carried, true, true, true, true, true, true, true);
     assertEquals(EnumSet.of(expected), ClipChooser.playing(cues, GESTURE));
   }
 }

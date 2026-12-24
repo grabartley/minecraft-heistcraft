@@ -10,6 +10,7 @@ import com.grahambartley.heistcraft.sound.PocketSoundEvents;
 import com.grahambartley.heistcraft.sound.SoundCue;
 import com.grahambartley.heistcraft.sound.SoundPlayer;
 import com.grahambartley.heistcraft.stealth.Garrotting;
+import com.grahambartley.heistcraft.vault.body.BodyCarrying;
 import com.grahambartley.heistcraft.vault.enemy.CountingOrderEntity;
 import com.grahambartley.heistcraft.vault.enemy.TurnkeyEntity;
 import com.grahambartley.heistcraft.vault.kit.gear.HeistGear;
@@ -70,9 +71,10 @@ public final class Pickpocketing {
   }
 
   public static void hold(final ServerPlayerEntity thief, final int targetId) {
-    stop(thief);
-    if (thief.getServerWorld().getEntityById(targetId) instanceof CountingOrderEntity guard
-        && !begin(thief, guard)) {
+    letGo(thief);
+    if (targetId != PocketHoldPayload.NOBODY
+        && !(thief.getServerWorld().getEntityById(targetId) instanceof CountingOrderEntity guard
+            && begin(thief, guard))) {
       ServerPlayNetworking.send(thief, PocketProgressPayload.OVER);
     }
   }
@@ -100,6 +102,9 @@ public final class Pickpocketing {
         thief, ClipPlay.held(CLIP, ClipChannel.POSE).blending(BLEND_TICKS, BLEND_TICKS));
     play(guard, PocketSoundEvents.REACH);
     ServerPlayNetworking.send(thief, new PocketProgressPayload(PocketRules.TICKS));
+    if (guard.isLying()) {
+      BodyCarrying.teachPickUp(thief);
+    }
     return true;
   }
 
@@ -140,13 +145,19 @@ public final class Pickpocketing {
   }
 
   public static void stop(final ServerPlayerEntity thief) {
+    if (letGo(thief)) {
+      ServerPlayNetworking.send(thief, PocketProgressPayload.OVER);
+    }
+  }
+
+  private static boolean letGo(final ServerPlayerEntity thief) {
     if (HOLDS.stop(thief.getUuid()).isEmpty()) {
-      return;
+      return false;
     }
     PlayerClips.playing(thief, ClipChannel.POSE)
         .filter(play -> play.clip().equals(CLIP))
         .ifPresent(play -> PlayerClips.stop(thief, ClipChannel.POSE));
-    ServerPlayNetworking.send(thief, PocketProgressPayload.OVER);
+    return true;
   }
 
   private static void take(

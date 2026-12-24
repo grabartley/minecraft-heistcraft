@@ -10,13 +10,13 @@ import org.junit.jupiter.api.Test;
 class EnemyAnimationsTest {
 
   private static final EnemyCues WINDING =
-      new EnemyCues(BodyState.UP, false, false, true, false, false, false, false);
+      new EnemyCues(BodyState.UP, false, false, true, false, false, false, false, false);
   private static final EnemyCues STANDING =
-      new EnemyCues(BodyState.UP, false, false, false, false, false, false, false);
+      new EnemyCues(BodyState.UP, false, false, false, false, false, false, false, false);
   private static final EnemyCues ASLEEP =
-      new EnemyCues(BodyState.ASLEEP, false, false, false, false, false, false, false);
+      new EnemyCues(BodyState.ASLEEP, false, false, false, false, false, false, false, false);
   private static final EnemyCues CARRIED =
-      new EnemyCues(BodyState.ASLEEP, true, false, false, false, false, false, false);
+      new EnemyCues(BodyState.ASLEEP, true, false, false, false, false, false, false, false);
 
   @Test
   void aCueStartsItsClipAndSilenceStopsIt() {

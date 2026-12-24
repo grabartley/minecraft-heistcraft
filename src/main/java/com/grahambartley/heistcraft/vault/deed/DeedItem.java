@@ -47,10 +47,7 @@ public final class DeedItem extends Item implements SealedDoorTool {
     final boolean ownVault =
         site.isPresent()
             && Optional.ofNullable(held.get(VaultItems.siteRecord()))
-                .filter(
-                    deed ->
-                        deed.site() == site.get().key()
-                            && deed.dimension().equals(world.getRegistryKey().getValue()))
+                .filter(deed -> deed.names(world, site.get()))
                 .isPresent();
     final long now = world.getTime();
     final DeedRules.Verdict verdict =

@@ -196,8 +196,8 @@ public class HeistCraft implements ModInitializer {
     PlanRunTicker.register();
     PlanCommit.register();
     HeistWatchers.register();
-    BodyCarrying.register();
     Pickpocketing.register();
+    BodyCarrying.register();
     Downed.register();
     EffectRounds.register();
     StealthWeapons.registerBehaviour();

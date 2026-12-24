@@ -37,6 +37,11 @@ public final class VaultItemInfo {
             Text.translatable(KEY_PREFIX + "skeleton_key.door"),
             Text.translatable(KEY_PREFIX + "skeleton_key.limits")),
         page(
+            "staff_key",
+            VaultItems.staffKey(),
+            Text.translatable(KEY_PREFIX + "staff_key.source"),
+            Text.translatable(KEY_PREFIX + "staff_key.use")),
+        page(
             "whisper_pick",
             VaultItems.whisperPick(),
             Text.translatable(KEY_PREFIX + "whisper_pick.use"),

@@ -97,17 +97,17 @@ public final class BodyCarrying {
 
   private static void teachPickUpOnceHandsAreBack(final ServerPlayerEntity player) {
     final MinecraftServer server = player.getServer();
-    server.send(
-        new ServerTask(
-            server.getTicks(),
-            () ->
-                player.sendMessage(
-                    hint(
-                        "heistcraft.body.pick_up",
-                        player.getMainHandStack().getItem() instanceof GunItem
-                            ? GunKeyNames.INTERACT
-                            : GunKeyNames.USE),
-                    true)));
+    server.send(new ServerTask(server.getTicks(), () -> teachPickUp(player)));
+  }
+
+  public static void teachPickUp(final ServerPlayerEntity player) {
+    player.sendMessage(
+        hint(
+            "heistcraft.body.pick_up",
+            player.getMainHandStack().getItem() instanceof GunItem
+                ? GunKeyNames.INTERACT
+                : GunKeyNames.USE),
+        true);
   }
 
   public static void pickUp(final ServerPlayerEntity player, final CountingOrderEntity guard) {

@@ -1,5 +1,8 @@
 {
   "values": [
-    "heistcraft:heist_mask"
+    "heistcraft:heist_mask",
+    "heistcraft:toll_keepers_cap",
+    "heistcraft:harbour_masters_coat",
+    "heistcraft:bankers_waistcoat"
   ]
 }

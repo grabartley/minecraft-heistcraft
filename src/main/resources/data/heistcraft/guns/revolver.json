@@ -45,6 +45,7 @@
   "mod_slots": {
     "optic": [],
     "barrel": [],
-    "finish": []
+    "finish": [],
+    "gilding": ["heistcraft:gilding_kit"]
   }
 }

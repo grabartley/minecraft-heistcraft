@@ -97,7 +97,7 @@ Loot tracks picking difficulty. The sweet spot narrows from 21 degrees to 5, so 
 | **The Old Mint** | Iron, 7° | Inside mountains | 96 / 30 | Foundry crews, heavies | Lava pours from the crucibles | Diamonds, enchanted books |
 | **The Bank** | Gold, iron, diamond | Plains, desert, savanna | 120 / 36 | Full garrison | Shaft cage, then cistern | All three tiers in one run |
 | **The Deep Reserve** | Diamond, 5° | Deep dark level | 120 / 36 | Sculk, then a warden | Moat lava rises | Netherite scrap, a Seal |
-| **The Black Treasury** | Netherite, no pick | Nether lava seas | 108 / 36 | The Auditor boss | Floors drop into lava | Unique relics |
+| **The Black Treasury** | Netherite, no pick | Nether lava seas | 108 / 36 | The Auditor boss | Floors drop into lava | Its own uniques |
 
 Rarity is the random spread, spacing over separation. For scale, read from the Minecraft 1.21.1 data: ancient cities 24 / 8, trial chambers 34 / 12, woodland mansions 80 / 20. So the rarest vaults sit half again as far apart as mansions, and the biome limits thin them out further.
 
@@ -228,7 +228,7 @@ The gatehouse holds a garrison room, an audit hall with clerks' desks and chains
 5. **Dropping floors.** Sections fall away into lava as the fight goes on.
 6. **The chains.** The fight's last phase cuts them one by one.
 
-**The payoff:** a long arc from one gold lock to this door, and the relics inside exist nowhere else. It fits your existing rule that netherite can never be picked. The rule becomes the hook that makes this the last door.
+**The payoff:** a long arc from one gold lock to this door, and the uniques inside exist nowhere else. It fits your existing rule that netherite can never be picked. The rule becomes the hook that makes this the last door.
 
 ## Enemies, tools and rewards
 
@@ -342,7 +342,27 @@ Each player gets their own share once per run, so friends never fight over a box
 
 **Diamond.** Netherite scrap, top books, a Seal.
 
-**Netherite relics.** Whisper Pick, which makes no sound. The Vault Crown, a wearable trophy. The Skeleton Key, one use, opens one sealed vault door below netherite.
+**Uniques.** Each vault has items found only in its own prize chest. A prize always pays the vault's ordinary prize in full, and can hold one unique on top.
+
+| Vault | Chance | Uniques |
+|---|---|---|
+| Waystation | 20% | Toll Keeper's Cap (common) |
+| Customs House | 20% | Harbour Master's Coat (common) |
+| Mint | 20% | Gilding Kit (rare) |
+| Bank | 25% | Banker's Waistcoat (common) |
+| Deep Reserve | 30% | Reserve Mask (common) |
+| Black Treasury | 50% | Skeleton Key (common), Whisper Pick (uncommon), Vault Crown (rare) |
+
+A common unique has 60 shares of the finds, an uncommon one 30 and a rare one 10. A unique that is not in the game yet, or that a setting rules out, gives its share to the vault's others. Until the rest of the eighteen are built, a vault with one unique always gives that one.
+
+Each prize a player takes with no unique adds 5 points to their chance in that kind of vault. Finding one sets it back to the start. The extra chance is saved with the player and kept through death.
+
+- The Toll Keeper's Cap has the armour of a leather cap. The Harbour Master's Coat and the Banker's Waistcoat have the armour of a leather tunic. All three can be dyed.
+- The Reserve Mask works as a heist mask, and cannot be dyed.
+- The Gilding Kit plates any gun in gold. Drop it on a gun to fit it, and take it off in the Gunsmith's Bench. It changes no stat and takes no mod slot.
+- The Whisper Pick makes no sound. The Vault Crown is a wearable trophy. The Skeleton Key has one use and opens one sealed vault door below netherite.
+
+See [ADR 0112](../adr/0112-uniques-belong-to-the-vault-and-the-prize-to-the-player.md).
 
 Quiet runs pay more. Take the top prize with heat under Stirring, on a run where heat has not reached Alarm since your heist clock started, and a bonus box opens. It pays the vault's bonus pool on top of its usual loot. A loud run gets the same pool from the first footlocker a player opens at Alarm, so each player gets it once a run either way. Any top prize can roll a rare Deed, which lets you keep that vault.
 
@@ -436,7 +456,9 @@ A deposit box has no inventory of its own. It keeps one list of items for each p
 
 **When a box rolls.** A box rolls the first time a player opens it, and the list is saved, so it shows the same items on every open and survives a restart. Looking is free. Heat, the share, and the top prize alarm all happen when the first item leaves the box.
 
-**Which table a box rolls.** Each box rolls `heistcraft:chests/vault_<metal>`. The table sets how many times it rolls, unless the vault's type gives its own `box_rolls`, as the Deep Reserve does with 8 to 11. In a structure with one metal, that is the metal. In the Bank, a box takes the metal of the sealed door on its own level: the door with the smallest height difference, and then the nearest across the floor. If no door has been adopted yet, it falls back to the structure's softest metal, so it never overpays. The top box also rolls the vault's prize table, `heistcraft:gameplay/vault_prize/<vault>`, once a run. The bonus box also rolls the vault's bonus pool, `heistcraft:gameplay/vault_bonus/<vault>`, and so does the first footlocker a player opens at Alarm. The run remembers who has had it, so nobody gets it twice before the re-arm. A box's roll mixes in the site, the run, the box and the player, so each player and each run gets a fresh roll.
+**When the prize rolls.** The prize is rolled apart from the rest of the prize chest. It rolls for the player who opens the lock, at that moment, and for each other player when they first come within 16 blocks of the unlocked chest. The roll is saved in the chest. It joins the player's share when they first open the chest, so a crewmate still has to earn that share.
+
+**Which table a box rolls.** Each box rolls `heistcraft:chests/vault_<metal>`. The table sets how many times it rolls, unless the vault's type gives its own `box_rolls`, as the Deep Reserve does with 8 to 11. In a structure with one metal, that is the metal. In the Bank, a box takes the metal of the sealed door on its own level: the door with the smallest height difference, and then the nearest across the floor. If no door has been adopted yet, it falls back to the structure's softest metal, so it never overpays. The top box also holds the player's prize: a roll of `heistcraft:gameplay/vault_prize/<vault>`, and perhaps a unique from the `uniques` in the vault's type. The bonus box also rolls the vault's bonus pool, `heistcraft:gameplay/vault_bonus/<vault>`, and so does the first footlocker a player opens at Alarm. The run remembers who has had it, so nobody gets it twice before the re-arm. A box's roll mixes in the site, the run, the box and the player, so each player and each run gets a fresh roll.
 
 **What the tables can see.** A box passes its position, the opening player, and their luck, as a chest does, and also the player's crew share as `heistcraft:crew_share`. `vaultLootScale` lives in this mod's `heistcraft:vault_rolls` number provider, so it changes the rolls of this mod's pools and leaves pools other mods add alone. It never goes below one roll. The crew share acts on the same provider, after that scale, and a fractional roll becomes the chance of one more, so a small share can skip a pool. The `heistcraft:crew_share` number provider scales any number the same way, and the getaway tables use it. A vault's `box_rolls` reach the box tables through the `heistcraft:box_rolls` provider, which falls back to the number written in the table. Seals and Deeds are table entries too, behind the `heistcraft:seal_due` and `heistcraft:deed_roll` conditions, so a data pack can move them.
 
@@ -454,7 +476,7 @@ A deposit box has no inventory of its own. It keeps one list of items for each p
 
 ## Loot bags
 
-A loot bag holds up to 100 weight. Weights are a data pack registry, `heistcraft:loot_weight`, where each file lists `items`, an id or a tag, and a `weight` from 1 to 100. The heaviest listing wins. An item with no listing weighs 64 divided by its stack size, from 1 to 8. The tags `heistcraft:relics` and `heistcraft:top_prizes` hold the prizes that weigh 25. The tag `heistcraft:uniques` lists the uniques a heist result names.
+A loot bag holds up to 100 weight. Weights are a data pack registry, `heistcraft:loot_weight`, where each file lists `items`, an id or a tag, and a `weight` from 1 to 100. The heaviest listing wins. An item with no listing weighs 64 divided by its stack size, from 1 to 8. Items in the tag `heistcraft:top_prizes` weigh 25, and so will museum relics, whose tag `heistcraft:relics` is empty until they exist. The tag `heistcraft:uniques` lists the uniques a heist result names, and each weighs 1.
 
 Anything that weighs 10 or more is heavy. In a vault that is still active, clicking it in a box or walking over it puts it straight into a carried bag with room, and it stays where it is without one. Emptying a bag there keeps heavy loot in. Outside a vault nothing is restricted, so a gold farm is not affected. While you carry a loot bag, heavy items show their weight.
 
@@ -492,7 +514,7 @@ Every vault room piece has a one block jacket of ordinary blocks round its shell
 
 **Slice 3: Customs and Mint.** Flood and lava failsafes.
 
-**Slice 4: Reserve and Treasury.** Noise as heat, the Auditor, Seals, relics.
+**Slice 4: Reserve and Treasury.** Noise as heat, the Auditor, Seals, uniques.
 
 Models and animation are made in Blockbench, reviewed by render outside the game first. Each slice ends with a real playtest in-game. Renders here are blockouts to show layout, not final builds.
 

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "heistcraft:item/toll_keepers_cap",
+    "layer1": "heistcraft:item/toll_keepers_cap_overlay"
+  }
+}

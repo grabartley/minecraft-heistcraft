@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.vault.loot;
 
+import com.grahambartley.heistcraft.HeistCraft;
 import com.grahambartley.heistcraft.lock.DoorLock;
 import com.grahambartley.heistcraft.lock.pick.PickTarget;
 import com.grahambartley.heistcraft.sound.SoundCue;
@@ -22,6 +23,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtHelper;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -37,6 +39,9 @@ public final class DepositBoxBlockEntity extends BlockEntity implements PickTarg
   private static final long LOCK_ID_HIGH_BITS = 0x6465706f73697442L;
 
   private static final String KEY_SHARES = "shares";
+  private static final String KEY_PRIZES = "prizes";
+  private static final String KEY_PRIZES_TAKEN = "prizes_taken";
+  private static final String KEY_ROLL = "roll";
   private static final String KEY_OWNER = "owner";
   private static final String KEY_ITEMS = "items";
   private static final String KEY_TAKEN = "taken";
@@ -46,6 +51,8 @@ public final class DepositBoxBlockEntity extends BlockEntity implements PickTarg
   private static final float LID_PITCH = 0.75f;
 
   private final Map<UUID, BoxShare> shares = new HashMap<>();
+  private final Map<UUID, PrizeRoll> prizes = new HashMap<>();
+  private final Set<UUID> prizesTaken = new HashSet<>();
   private final LinkedHashSet<UUID> takenBy = new LinkedHashSet<>();
   private final Set<UUID> unlockedBy = new HashSet<>();
   private boolean teamRolled;
@@ -116,10 +123,36 @@ public final class DepositBoxBlockEntity extends BlockEntity implements PickTarg
     if (world != null) {
       world.setBlockState(pos, getCachedState().with(DepositBoxBlock.LOCK, BoxLock.NONE));
     }
+    if (world instanceof ServerWorld server) {
+      PrizeRolling.unlocked(server, this, picker);
+    }
   }
 
   public Optional<BoxShare> share(final UUID owner) {
     return Optional.ofNullable(shares.get(owner));
+  }
+
+  public Optional<PrizeRoll> prize(final UUID owner) {
+    return Optional.ofNullable(prizes.get(owner));
+  }
+
+  Optional<PrizeRoll> claimPrize(final UUID owner) {
+    final Optional<PrizeRoll> prize = prize(owner).filter(roll -> prizesTaken.add(owner));
+    if (prize.isPresent()) {
+      markDirty();
+    }
+    return prize;
+  }
+
+  PrizeRoll holdPrize(final UUID owner, final PrizeRoll rolled) {
+    prizes.put(owner, rolled);
+    markDirty();
+    return rolled;
+  }
+
+  boolean isUnlockedPrize() {
+    return getCachedState().get(DepositBoxBlock.KIND) == DepositBoxKind.TOP
+        && (asLock().isEmpty() || !isPickable());
   }
 
   public BoxShare hold(final UUID owner, final List<ItemStack> rolled) {
@@ -157,6 +190,8 @@ public final class DepositBoxBlockEntity extends BlockEntity implements PickTarg
 
   public void empty() {
     shares.clear();
+    prizes.clear();
+    prizesTaken.clear();
     takenBy.clear();
     unlockedBy.clear();
     teamRolled = false;
@@ -202,7 +237,18 @@ public final class DepositBoxBlockEntity extends BlockEntity implements PickTarg
     }
   }
 
-  void taken(final PlayerEntity player, final BoxCount before, final BoxCount after) {
+  private Optional<UUID> ownerOf(final BoxShare share) {
+    return shares.entrySet().stream()
+        .filter(held -> held.getValue() == share)
+        .map(Map.Entry::getKey)
+        .findFirst();
+  }
+
+  void taken(
+      final PlayerEntity player,
+      final BoxShare share,
+      final BoxCount before,
+      final BoxCount after) {
     markDirty();
     final boolean first = !takenBy.remove(player.getUuid());
     takenBy.add(player.getUuid());
@@ -211,6 +257,7 @@ public final class DepositBoxBlockEntity extends BlockEntity implements PickTarg
       if (first) {
         BoxTakings.taken(server, pos, kind, taker);
       }
+      ownerOf(share).ifPresent(owner -> BoxTakings.prizeTaken(server, this, owner, taker));
       BoxTakings.uniquesTaken(server, pos, kind, taker, before.uniquesMissingFrom(after));
       BoxTakings.emeraldsTaken(server, pos, kind, taker, before.emeralds() - after.emeralds());
     }
@@ -229,6 +276,8 @@ public final class DepositBoxBlockEntity extends BlockEntity implements PickTarg
       saved.add(entry);
     }
     nbt.put(KEY_SHARES, saved);
+    nbt.put(KEY_PRIZES, prizesToNbt(registries));
+    nbt.put(KEY_PRIZES_TAKEN, playersToNbt(prizesTaken));
     nbt.put(KEY_TAKEN, playersToNbt(takenBy));
     nbt.put(KEY_UNLOCKED_BY, playersToNbt(unlockedBy));
     nbt.putBoolean(KEY_TEAM_ROLLED, teamRolled);
@@ -238,6 +287,7 @@ public final class DepositBoxBlockEntity extends BlockEntity implements PickTarg
   protected void readNbt(final NbtCompound nbt, final RegistryWrapper.WrapperLookup registries) {
     super.readNbt(nbt, registries);
     shares.clear();
+    prizesTaken.clear();
     takenBy.clear();
     unlockedBy.clear();
     for (final NbtElement saved : nbt.getList(KEY_SHARES, NbtElement.COMPOUND_TYPE)) {
@@ -248,9 +298,36 @@ public final class DepositBoxBlockEntity extends BlockEntity implements PickTarg
       }
       shares.put(entry.getUuid(KEY_OWNER), BoxShare.of(items));
     }
+    readPrizes(nbt, registries);
+    readPlayers(nbt, KEY_PRIZES_TAKEN, prizesTaken);
     readPlayers(nbt, KEY_TAKEN, takenBy);
     readPlayers(nbt, KEY_UNLOCKED_BY, unlockedBy);
     teamRolled = nbt.getBoolean(KEY_TEAM_ROLLED);
+  }
+
+  private NbtList prizesToNbt(final RegistryWrapper.WrapperLookup registries) {
+    final NbtList saved = new NbtList();
+    prizes.forEach(
+        (owner, roll) -> {
+          final NbtCompound entry = new NbtCompound();
+          entry.putUuid(KEY_OWNER, owner);
+          entry.put(
+              KEY_ROLL,
+              PrizeRoll.CODEC.encodeStart(registries.getOps(NbtOps.INSTANCE), roll).getOrThrow());
+          saved.add(entry);
+        });
+    return saved;
+  }
+
+  private void readPrizes(final NbtCompound nbt, final RegistryWrapper.WrapperLookup registries) {
+    prizes.clear();
+    for (final NbtElement saved : nbt.getList(KEY_PRIZES, NbtElement.COMPOUND_TYPE)) {
+      final NbtCompound entry = (NbtCompound) saved;
+      PrizeRoll.CODEC
+          .parse(registries.getOps(NbtOps.INSTANCE), entry.get(KEY_ROLL))
+          .resultOrPartial(HeistCraft.LOGGER::warn)
+          .ifPresent(roll -> prizes.put(entry.getUuid(KEY_OWNER), roll));
+    }
   }
 
   private static NbtList playersToNbt(final Set<UUID> players) {

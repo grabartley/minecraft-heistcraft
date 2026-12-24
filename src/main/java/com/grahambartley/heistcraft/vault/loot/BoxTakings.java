@@ -9,6 +9,7 @@ import com.grahambartley.heistcraft.vault.site.VaultFixture;
 import com.grahambartley.heistcraft.vault.site.VaultRun;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
+import com.grahambartley.heistcraft.vault.unique.UniqueLuck;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -78,6 +79,26 @@ public final class BoxTakings {
               site ->
                   sites.updateRun(site.key(), run -> searched(run, player.getUuid(), box, kind)));
     }
+  }
+
+  static void prizeTaken(
+      final ServerWorld world,
+      final DepositBoxBlockEntity chest,
+      final UUID owner,
+      final ServerPlayerEntity player) {
+    if (VaultWards.isExempt(player)) {
+      return;
+    }
+    VaultSites.of(world)
+        .activeAt(chest.getPos())
+        .ifPresent(
+            site ->
+                chest
+                    .claimPrize(owner)
+                    .ifPresent(
+                        prize ->
+                            UniqueLuck.prizeTaken(
+                                player, site.type(), prize.unique().isPresent())));
   }
 
   static void uniquesTaken(

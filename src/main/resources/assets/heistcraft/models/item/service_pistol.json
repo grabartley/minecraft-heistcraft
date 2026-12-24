@@ -1462,5 +1462,13 @@
         0.655
       ]
     }
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "heistcraft:gilded": 1
+      },
+      "model": "heistcraft:item/service_pistol_gilded"
+    }
+  ]
 }

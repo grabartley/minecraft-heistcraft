@@ -9,6 +9,7 @@ import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.grahambartley.heistcraft.vault.loot.CrewTake;
 import com.grahambartley.heistcraft.vault.loot.DepositBoxKind;
 import com.grahambartley.heistcraft.vault.loot.GetawayLootRoll;
+import com.grahambartley.heistcraft.vault.loot.PrizeRoll;
 import com.grahambartley.heistcraft.vault.loot.VaultLootRoll;
 import com.grahambartley.heistcraft.vault.site.VaultFixture;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
@@ -169,7 +170,9 @@ public final class VaultPayGameTest implements FabricGameTest {
                       open(world, robbed, level(metal, box), DepositBoxKind.ORDINARY, player));
                 }
               });
-      tally.add(open(world, robbed, level(vault.top(), 0), DepositBoxKind.TOP, player));
+      final BlockPos top = level(vault.top(), 0);
+      tally.add(open(world, robbed, top, DepositBoxKind.TOP, player));
+      tally.add(PrizeRoll.of(world, robbed, top, player, player.getUuid()).stacks());
       tally.add(GetawayLootRoll.roll(world, robbed, player, CrewTake.FULL_PERCENT, 0));
     }
     vault.ordinary().keySet().forEach(metal -> DoorLocks.store(world).detach(level(metal, 0)));

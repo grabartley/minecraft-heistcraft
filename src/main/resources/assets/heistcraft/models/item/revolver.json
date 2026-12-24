@@ -1806,5 +1806,13 @@
         0.622
       ]
     }
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "heistcraft:gilded": 1
+      },
+      "model": "heistcraft:item/revolver_gilded"
+    }
+  ]
 }

@@ -1,9 +1,7 @@
 package com.grahambartley.heistcraft.vault.kit.gear;
 
 import com.grahambartley.heistcraft.HeistCraft;
-import java.util.EnumMap;
 import java.util.List;
-import java.util.Map;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnGroup;
@@ -15,7 +13,6 @@ import net.minecraft.recipe.SpecialRecipeSerializer;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Rarity;
 
@@ -27,7 +24,6 @@ public final class HeistGear {
   public static final int MASK_DURABILITY = 55;
   public static final int CROWBAR_DURABILITY = 250;
   public static final int WIRE_KIT_USES = 64;
-  private static final int CLOTH_ENCHANTABILITY = 15;
   private static final int THROWN_TRACKING_RANGE = 4;
   private static final int THROWN_UPDATE_RATE = 10;
 
@@ -54,8 +50,10 @@ public final class HeistGear {
       return;
     }
     uniformMaterial =
-        material("counting_order_uniform", ArmorItem.Type.CHESTPLATE, UNIFORM_ARMOUR, false);
-    maskMaterial = material("heist_mask", ArmorItem.Type.HELMET, MASK_ARMOUR, true);
+        ClothMaterials.plain("counting_order_uniform", ArmorItem.Type.CHESTPLATE, UNIFORM_ARMOUR);
+    maskMaterial =
+        ClothMaterials.dyeable(
+            "heist_mask", ArmorItem.Type.HELMET, MASK_ARMOUR, () -> Ingredient.EMPTY);
     noisemakerEntity = thrown("noisemaker", NoisemakerEntity::new);
     thrownCaltropsEntity = thrown("thrown_caltrops", ThrownCaltropsEntity::new);
     caltropsEntity =
@@ -119,29 +117,6 @@ public final class HeistGear {
         caltrops(),
         waxTablet(),
         wireKit());
-  }
-
-  private static RegistryEntry<ArmorMaterial> material(
-      final String name, final ArmorItem.Type slot, final int armour, final boolean dyeable) {
-    final Map<ArmorItem.Type, Integer> defense = new EnumMap<>(ArmorItem.Type.class);
-    for (final ArmorItem.Type type : ArmorItem.Type.values()) {
-      defense.put(type, type == slot ? armour : 0);
-    }
-    return Registry.registerReference(
-        Registries.ARMOR_MATERIAL,
-        id(name),
-        new ArmorMaterial(
-            defense,
-            CLOTH_ENCHANTABILITY,
-            SoundEvents.ITEM_ARMOR_EQUIP_LEATHER,
-            () -> Ingredient.EMPTY,
-            dyeable
-                ? List.of(
-                    new ArmorMaterial.Layer(id(name), "", true),
-                    new ArmorMaterial.Layer(id(name), "_overlay", false))
-                : List.of(new ArmorMaterial.Layer(id(name))),
-            0.0f,
-            0.0f));
   }
 
   private static <T extends Entity> EntityType<T> thrown(

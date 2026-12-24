@@ -41,6 +41,7 @@
     "heard_at": 40
   },
   "mod_slots": {
-    "finish": []
+    "finish": [],
+    "gilding": ["heistcraft:gilding_kit"]
   }
 }

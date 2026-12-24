@@ -1,0 +1,9 @@
+{
+  "parent": "heistcraft:item/submachine_gun",
+  "textures": {
+    "0": "heistcraft:item/arms/gilded_gunmetal",
+    "11": "heistcraft:item/arms/gilded_knurl",
+    "27": "heistcraft:item/arms/gilded_steel",
+    "particle": "heistcraft:item/arms/gilded_gunmetal"
+  }
+}

@@ -3,16 +3,12 @@ package com.grahambartley.heistcraft.vault.loot;
 import com.grahambartley.heistcraft.HeistCraft;
 import com.grahambartley.heistcraft.lock.LockMetal;
 import com.grahambartley.heistcraft.vault.VaultTypes;
-import com.grahambartley.heistcraft.vault.roll.InteriorRoll;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.item.ItemStack;
 import net.minecraft.loot.LootTable;
-import net.minecraft.loot.context.LootContextParameterSet;
-import net.minecraft.loot.context.LootContextParameters;
-import net.minecraft.loot.context.LootContextTypes;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -24,7 +20,6 @@ import net.minecraft.util.math.Vec3d;
 public final class VaultLootRoll {
 
   private static final String TABLE_PREFIX = "chests/vault_";
-  private static final long PRIZE_SALT = 0x5DEECE66DL;
   public static final RegistryKey<LootTable> LOCKER_TABLE =
       RegistryKey.of(
           RegistryKeys.LOOT_TABLE, Identifier.of(HeistCraft.MOD_ID, "gameplay/vault_locker"));
@@ -69,31 +64,7 @@ public final class VaultLootRoll {
                     percent,
                     VaultTypes.of(world, site.type()).boxRolls()),
                 ShareSeed.of(site.key(), site.runs(), box.asLong(), owner)));
-    if (kind == DepositBoxKind.TOP) {
-      rolled.addAll(prize(world, site, box, player));
-    }
     rolled.forEach(StolenStamp::stampLoot);
     return rolled;
-  }
-
-  public static List<ItemStack> prize(
-      final ServerWorld world,
-      final VaultSite site,
-      final BlockPos box,
-      final ServerPlayerEntity player) {
-    return world
-        .getServer()
-        .getReloadableRegistries()
-        .getLootTable(VaultTables.prizeFor(site.type()))
-        .generateLoot(
-            new LootContextParameterSet.Builder(world)
-                .add(LootContextParameters.ORIGIN, Vec3d.ofCenter(box))
-                .add(LootContextParameters.THIS_ENTITY, player)
-                .build(LootContextTypes.CHEST),
-            prizeSeed(world.getSeed(), site.key(), site.runs(), box));
-  }
-
-  static long prizeSeed(final long worldSeed, final long site, final int run, final BlockPos box) {
-    return InteriorRoll.seed(worldSeed, site, run) ^ PRIZE_SALT ^ box.asLong();
   }
 }

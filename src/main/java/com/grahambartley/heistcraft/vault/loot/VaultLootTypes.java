@@ -25,8 +25,6 @@ public final class VaultLootTypes {
   public static final LootNumberProviderType SEALS_PER_SHARE =
       new LootNumberProviderType(SealsPerShare.CODEC);
   public static final LootConditionType SEAL_DUE = new LootConditionType(SealDueCondition.CODEC);
-  public static final LootConditionType SKELETON_KEY_ENABLED =
-      new LootConditionType(SkeletonKeyEnabledCondition.CODEC);
   public static final LootConditionType DEED_ROLL = new LootConditionType(DeedRollCondition.CODEC);
   public static final LootFunctionType<BindDeedFunction> BIND_DEED =
       new LootFunctionType<>(BindDeedFunction.CODEC);
@@ -40,8 +38,6 @@ public final class VaultLootTypes {
     Registry.register(Registries.LOOT_NUMBER_PROVIDER_TYPE, id("getaway_rolls"), GETAWAY_ROLLS);
     Registry.register(Registries.LOOT_NUMBER_PROVIDER_TYPE, id("seals_per_share"), SEALS_PER_SHARE);
     Registry.register(Registries.LOOT_CONDITION_TYPE, id("seal_due"), SEAL_DUE);
-    Registry.register(
-        Registries.LOOT_CONDITION_TYPE, id("skeleton_key_enabled"), SKELETON_KEY_ENABLED);
     Registry.register(Registries.LOOT_CONDITION_TYPE, id("deed_roll"), DEED_ROLL);
     Registry.register(Registries.LOOT_FUNCTION_TYPE, id("bind_deed"), BIND_DEED);
   }

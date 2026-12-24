@@ -46,7 +46,7 @@ public final class DepositBoxOpening {
       return;
     }
     final boolean personal = ServerConfigHolder.current().vaults().perPlayerLoot();
-    final UUID owner = personal ? player.getUuid() : DepositBoxBlockEntity.SHARED_SHARE;
+    final UUID owner = PrizeRolling.ownerFor(player);
     final Optional<BoxShare> rolled = box.share(owner);
     final BoxAccess access =
         BoxAccess.judge(viewer(site.get().run(), player, personal && rolled.isPresent()), kind);
@@ -72,7 +72,7 @@ public final class DepositBoxOpening {
         rolled.orElseGet(
             () ->
                 box.hold(
-                    owner, rolled(world, site.get(), pos, kind, player, owner, take.percent()))),
+                    owner, rolled(world, site.get(), box, kind, player, owner, take.percent()))),
         kind,
         player);
   }
@@ -80,13 +80,17 @@ public final class DepositBoxOpening {
   private static List<ItemStack> rolled(
       final ServerWorld world,
       final VaultSite site,
-      final BlockPos pos,
+      final DepositBoxBlockEntity box,
       final DepositBoxKind kind,
       final ServerPlayerEntity player,
       final UUID owner,
       final int percent) {
+    final BlockPos pos = box.getPos();
     final List<ItemStack> loot =
         new ArrayList<>(VaultLootRoll.roll(world, site, pos, kind, player, owner, percent));
+    if (kind == DepositBoxKind.TOP) {
+      loot.addAll(PrizeRolling.hold(world, site, box, player).stacks());
+    }
     loot.addAll(BonusPool.claim(world, site, pos, kind, player, owner, percent));
     return loot;
   }

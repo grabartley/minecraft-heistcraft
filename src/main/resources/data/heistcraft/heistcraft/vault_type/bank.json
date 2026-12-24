@@ -7,6 +7,23 @@
     "diamond"
   ],
   "switches": "bank",
+  "uniques": {
+    "chance": 25,
+    "finds": [
+      {
+        "item": "heistcraft:bankers_waistcoat",
+        "rarity": "common"
+      },
+      {
+        "item": "heistcraft:diamond_drill_bit",
+        "rarity": "uncommon"
+      },
+      {
+        "item": "heistcraft:cashiers_pistol",
+        "rarity": "rare"
+      }
+    ]
+  },
   "survey": {
     "kit_emeralds": 24,
     "fence": {

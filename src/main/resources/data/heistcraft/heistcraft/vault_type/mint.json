@@ -5,6 +5,23 @@
     "iron"
   ],
   "switches": "mint",
+  "uniques": {
+    "chance": 20,
+    "finds": [
+      {
+        "item": "heistcraft:engravers_loupe",
+        "rarity": "common"
+      },
+      {
+        "item": "heistcraft:recut_die",
+        "rarity": "uncommon"
+      },
+      {
+        "item": "heistcraft:gilding_kit",
+        "rarity": "rare"
+      }
+    ]
+  },
   "survey": {
     "kit_emeralds": 16,
     "fence": {

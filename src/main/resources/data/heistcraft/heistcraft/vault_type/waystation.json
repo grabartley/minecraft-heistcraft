@@ -5,6 +5,23 @@
     "gold"
   ],
   "switches": "waystation",
+  "uniques": {
+    "chance": 20,
+    "finds": [
+      {
+        "item": "heistcraft:toll_keepers_cap",
+        "rarity": "common"
+      },
+      {
+        "item": "heistcraft:road_wardens_cosh",
+        "rarity": "uncommon"
+      },
+      {
+        "item": "heistcraft:pocket_watch",
+        "rarity": "rare"
+      }
+    ]
+  },
   "survey": {
     "kit_emeralds": 8,
     "kit_sells_beside_fence": true

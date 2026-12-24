@@ -112,6 +112,7 @@ Shared engineering standards across all the mods in this family live in [`../sta
 | [0109](0109-each-vault-has-its-own-pay.md) | Each vault has its own pay |
 | [0110](0110-a-getaway-makes-one-result.md) | A getaway makes one result |
 | [0111](0111-skills-are-paid-by-the-run.md) | Skills are paid by the run |
+| [0112](0112-uniques-belong-to-the-vault-and-the-prize-to-the-player.md) | Uniques belong to the vault, and the prize to the player |
 
 ## Writing A New Record
 

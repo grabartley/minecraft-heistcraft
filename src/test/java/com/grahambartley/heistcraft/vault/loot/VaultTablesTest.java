@@ -143,6 +143,21 @@ class VaultTablesTest {
     }
   }
 
+  @Test
+  @DisplayName("no prize table gives a unique, since the vault's own data does")
+  void prizesHoldNoUnique() throws IOException {
+    for (final Map.Entry<RegistryKey<VaultType>, VaultType> vault :
+        ShippedVaultTypes.all().entrySet()) {
+      final String table = Files.readString(file(VaultTables.prizeFor(vault.getKey())));
+      vault
+          .getValue()
+          .uniques()
+          .orElseThrow()
+          .finds()
+          .forEach(find -> assertFalse(table.contains(find.item().toString()), table));
+    }
+  }
+
   @ParameterizedTest
   @CsvSource(
       delimiter = '|',

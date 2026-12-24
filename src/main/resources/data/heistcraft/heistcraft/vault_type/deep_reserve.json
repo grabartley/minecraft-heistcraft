@@ -9,6 +9,23 @@
     "diamond"
   ],
   "switches": "deep_reserve",
+  "uniques": {
+    "chance": 30,
+    "finds": [
+      {
+        "item": "heistcraft:reserve_mask",
+        "rarity": "common"
+      },
+      {
+        "item": "heistcraft:padded_haul_bag",
+        "rarity": "uncommon"
+      },
+      {
+        "item": "heistcraft:drill_muffler",
+        "rarity": "rare"
+      }
+    ]
+  },
   "survey": {
     "kit_emeralds": 28,
     "fence": {

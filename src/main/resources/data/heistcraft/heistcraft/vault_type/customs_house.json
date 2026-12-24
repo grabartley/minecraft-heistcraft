@@ -5,6 +5,23 @@
     "copper"
   ],
   "switches": "customs_house",
+  "uniques": {
+    "chance": 20,
+    "finds": [
+      {
+        "item": "heistcraft:harbour_masters_coat",
+        "rarity": "common"
+      },
+      {
+        "item": "heistcraft:smugglers_case",
+        "rarity": "uncommon"
+      },
+      {
+        "item": "heistcraft:boarding_hook",
+        "rarity": "rare"
+      }
+    ]
+  },
   "survey": {
     "kit_emeralds": 12,
     "fence": {

@@ -13,6 +13,7 @@ public final class ShippedItemInfo {
             AccessoryInfo.forShippedItems(AccessoryItems.shipped()),
             HatchInfo.forHatches(ModHatches.hatches()),
             VaultItemInfo.forShippedItems(),
+            UniqueInfo.forShippedItems(),
             VaultKitInfo.forShippedItems(),
             GearInfo.forShippedItems(),
             VaultDecorInfo.forShippedItems(),

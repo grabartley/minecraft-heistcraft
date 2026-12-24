@@ -26,6 +26,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import org.junit.jupiter.api.BeforeAll;
@@ -41,10 +42,12 @@ import org.junit.jupiter.params.provider.ValueSource;
 class FirearmTest {
 
   private static final Set<String> MOD_SLOTS =
-      Set.of("muzzle", "optic", "underbarrel", "magazine", "barrel", "stock", "finish");
+      Set.of("muzzle", "optic", "underbarrel", "magazine", "barrel", "stock", "finish", "gilding");
 
   private static final Path GUNS = Path.of("src/main/resources/data/heistcraft/guns");
   private static final Path MODELS = Path.of("src/main/resources/assets/heistcraft/models/item");
+
+  private static final Path TEXTURES = Path.of("src/main/resources/assets/heistcraft/textures");
 
   private static final String NO_SOUND = "minecraft:intentionally_empty";
 
@@ -331,20 +334,20 @@ class FirearmTest {
 
   @ParameterizedTest
   @CsvSource({
-    "SERVICE_PISTOL, muzzle optic underbarrel magazine stock finish",
-    "POCKET_PISTOL, finish",
-    "REVOLVER, optic barrel finish",
-    "PUMP_SHOTGUN, muzzle optic underbarrel barrel stock finish",
-    "SUBMACHINE_GUN, muzzle optic underbarrel magazine stock finish",
-    "CARBINE, muzzle optic underbarrel magazine barrel stock finish",
-    "MARKSMAN_RIFLE, muzzle optic magazine barrel stock finish",
-    "LEDGER_GUN, optic barrel finish",
-    "REDSTONE_JAMMER, finish",
-    "NET_LAUNCHER, finish",
-    "HARPOON_GUN, finish",
-    "PAINT_MARKER, finish",
-    "FLARE_GUN, finish",
-    "GAS_LAUNCHER, finish"
+    "SERVICE_PISTOL, muzzle optic underbarrel magazine stock finish gilding",
+    "POCKET_PISTOL, finish gilding",
+    "REVOLVER, optic barrel finish gilding",
+    "PUMP_SHOTGUN, muzzle optic underbarrel barrel stock finish gilding",
+    "SUBMACHINE_GUN, muzzle optic underbarrel magazine stock finish gilding",
+    "CARBINE, muzzle optic underbarrel magazine barrel stock finish gilding",
+    "MARKSMAN_RIFLE, muzzle optic magazine barrel stock finish gilding",
+    "LEDGER_GUN, optic barrel finish gilding",
+    "REDSTONE_JAMMER, finish gilding",
+    "NET_LAUNCHER, finish gilding",
+    "HARPOON_GUN, finish gilding",
+    "PAINT_MARKER, finish gilding",
+    "FLARE_GUN, finish gilding",
+    "GAS_LAUNCHER, finish gilding"
   })
   @DisplayName("each gun has the mod slots of the mods that fit it in the PRD table")
   void modSlotsMatchThePrd(final Firearm gun, final String slots) throws IOException {
@@ -353,10 +356,11 @@ class FirearmTest {
 
   @ParameterizedTest
   @EnumSource(Firearm.class)
-  @DisplayName("every mod slot a gun lists is one the PRD names, and every gun takes a finish")
+  @DisplayName(
+      "every mod slot a gun lists is one the PRD names, and every gun takes a finish and a gilding")
   void modSlotsAreKnown(final Firearm gun) throws IOException {
     assertTrue(MOD_SLOTS.containsAll(info(gun).modSlots()));
-    assertTrue(info(gun).modSlots().contains("finish"));
+    assertTrue(info(gun).modSlots().containsAll(Set.of("finish", "gilding")));
   }
 
   @ParameterizedTest(name = "{0}")
@@ -459,5 +463,38 @@ class FirearmTest {
     final String json =
         Files.readString(MODELS.resolve(gun.id() + ".json"), StandardCharsets.UTF_8);
     return JsonParser.parseString(json).getAsJsonObject();
+  }
+
+  @ParameterizedTest
+  @EnumSource(Firearm.class)
+  @DisplayName("every gun has a gilded model and swaps to it when it is gilded")
+  void gildedModel(final Firearm gun) throws IOException {
+    final String gilded = gun.id() + "_gilded";
+    final JsonObject plainModel = model(gun.id());
+    final JsonObject gildedModel = model(gilded);
+    assertEquals("heistcraft:item/" + gun.id(), gildedModel.get("parent").getAsString());
+    final JsonObject plated = gildedModel.getAsJsonObject("textures");
+    assertFalse(plated.isEmpty());
+    for (final String key : plated.keySet()) {
+      assertTrue(plainModel.getAsJsonObject("textures").has(key), key);
+      final Identifier texture = Identifier.of(plated.get(key).getAsString());
+      assertTrue(Files.exists(TEXTURES.resolve(texture.getPath() + ".png")), texture.toString());
+    }
+    final JsonArray overrides = plainModel.getAsJsonArray("overrides");
+    assertTrue(
+        overrides.asList().stream()
+            .map(JsonElement::getAsJsonObject)
+            .anyMatch(
+                override ->
+                    override.getAsJsonObject("predicate").has("heistcraft:gilded")
+                        && override
+                            .get("model")
+                            .getAsString()
+                            .equals("heistcraft:item/" + gilded)));
+  }
+
+  private static JsonObject model(final String name) throws IOException {
+    return JsonParser.parseString(Files.readString(MODELS.resolve(name + ".json")))
+        .getAsJsonObject();
   }
 }

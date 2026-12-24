@@ -25,6 +25,14 @@ final class VaultPlacements {
     return object("level", level, "emeralds", emeralds);
   }
 
+  private static Object uniques(final int chance, final Object... finds) {
+    return object("chance", chance, "finds", array(finds));
+  }
+
+  private static Object find(final String item, final String rarity) {
+    return object("item", NAMESPACE + item, "rarity", rarity);
+  }
+
   static void write(final WorldgenData data) {
     waystation(data);
     customsHouse(data);
@@ -46,6 +54,12 @@ final class VaultPlacements {
             array("gold"),
             "switches",
             "waystation",
+            "uniques",
+            uniques(
+                20,
+                find("toll_keepers_cap", "common"),
+                find("road_wardens_cosh", "uncommon"),
+                find("pocket_watch", "rare")),
             "survey",
             object("kit_emeralds", 8, "kit_sells_beside_fence", true)));
     for (final String g : List.of("plains", "taiga", "meadow")) {
@@ -97,6 +111,12 @@ final class VaultPlacements {
             array("copper"),
             "switches",
             "customs_house",
+            "uniques",
+            uniques(
+                20,
+                find("harbour_masters_coat", "common"),
+                find("smugglers_case", "uncommon"),
+                find("boarding_hook", "rare")),
             "survey",
             object("kit_emeralds", 12, "fence", fence(1, 12)),
             "failsafe",
@@ -153,6 +173,12 @@ final class VaultPlacements {
             array("iron"),
             "switches",
             "mint",
+            "uniques",
+            uniques(
+                20,
+                find("engravers_loupe", "common"),
+                find("recut_die", "uncommon"),
+                find("gilding_kit", "rare")),
             "survey",
             object("kit_emeralds", 16, "fence", fence(1, 14)),
             "failsafe",
@@ -211,6 +237,12 @@ final class VaultPlacements {
             array("gold", "iron", "diamond"),
             "switches",
             "bank",
+            "uniques",
+            uniques(
+                25,
+                find("bankers_waistcoat", "common"),
+                find("diamond_drill_bit", "uncommon"),
+                find("cashiers_pistol", "rare")),
             "survey",
             object("kit_emeralds", 24, "fence", fence(2, 30)),
             "seals",
@@ -266,6 +298,12 @@ final class VaultPlacements {
             array("diamond"),
             "switches",
             "deep_reserve",
+            "uniques",
+            uniques(
+                30,
+                find("reserve_mask", "common"),
+                find("padded_haul_bag", "uncommon"),
+                find("drill_muffler", "rare")),
             "survey",
             object("kit_emeralds", 28, "fence", fence(3, 44)),
             "seals",
@@ -333,6 +371,18 @@ final class VaultPlacements {
             array("netherite"),
             "switches",
             "black_treasury",
+            "uniques",
+            uniques(
+                50,
+                object(
+                    "item",
+                    NAMESPACE + "skeleton_key",
+                    "rarity",
+                    "common",
+                    "setting",
+                    "skeleton_key"),
+                find("whisper_pick", "uncommon"),
+                find("vault_crown", "rare")),
             "survey",
             object("kit_emeralds", 32, "fence", fence(5, 60)),
             "failsafe",

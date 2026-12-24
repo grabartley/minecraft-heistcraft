@@ -2093,5 +2093,13 @@
         0.557
       ]
     }
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "heistcraft:gilded": 1
+      },
+      "model": "heistcraft:item/tranquilliser_pistol_gilded"
+    }
+  ]
 }

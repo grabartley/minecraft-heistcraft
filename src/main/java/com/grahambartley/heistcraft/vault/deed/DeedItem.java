@@ -46,7 +46,7 @@ public final class DeedItem extends Item implements SealedDoorTool {
     final Optional<VaultSite> site = VaultSites.of(world).at(anchor);
     final boolean ownVault =
         site.isPresent()
-            && Optional.ofNullable(held.get(VaultItems.deedRecord()))
+            && Optional.ofNullable(held.get(VaultItems.siteRecord()))
                 .filter(
                     deed ->
                         deed.site() == site.get().key()
@@ -82,7 +82,7 @@ public final class DeedItem extends Item implements SealedDoorTool {
       final TooltipContext context,
       final List<Text> lines,
       final TooltipType type) {
-    final SiteRecord deed = stack.get(VaultItems.deedRecord());
+    final SiteRecord deed = stack.get(VaultItems.siteRecord());
     lines.add(
         (deed == null
                 ? Text.translatable(BLANK_KEY)

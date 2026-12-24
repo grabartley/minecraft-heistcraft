@@ -39,7 +39,8 @@ public record VaultRun(
     Map<UUID, HeistClock> clocks,
     Set<UUID> shownOut,
     Set<UUID> bonusesPaid,
-    Map<UUID, HeistDeeds> deeds) {
+    Map<UUID, HeistDeeds> deeds,
+    Map<UUID, PickedPocket> pockets) {
 
   public static final long NO_FAILSAFE = -1L;
   public static final long NEVER_STARTED = -1L;
@@ -123,6 +124,7 @@ public record VaultRun(
                               Map.of(),
                               Set.of(),
                               Set.of(),
+                              Map.of(),
                               Map.of())));
 
   public static final Codec<VaultRun> CODEC =
@@ -148,7 +150,10 @@ public record VaultRun(
                           .forGetter(VaultRun::bonusesPaid),
                       Codec.unboundedMap(Uuids.CODEC, HeistDeeds.CODEC)
                           .optionalFieldOf("deeds", Map.of())
-                          .forGetter(VaultRun::deeds))
+                          .forGetter(VaultRun::deeds),
+                      Codec.unboundedMap(Uuids.CODEC, PickedPocket.CODEC)
+                          .optionalFieldOf("pockets", Map.of())
+                          .forGetter(VaultRun::pockets))
                   .apply(instance, VaultRun::withLaterFields));
 
   public static VaultRun quiet() {
@@ -174,6 +179,7 @@ public record VaultRun(
         Map.of(),
         Set.of(),
         Set.of(),
+        Map.of(),
         Map.of());
   }
 
@@ -384,6 +390,15 @@ public record VaultRun(
         : with(kept, player, kept.get(player).withoutApproach());
   }
 
+  public PickedPocket pocketOf(final UUID guard) {
+    return pockets.getOrDefault(guard, PickedPocket.UNTOUCHED);
+  }
+
+  public VaultRun withPocketPicked(final UUID guard, final UUID thief, final boolean tookKey) {
+    return edited(
+        edit -> edit.pockets = with(pockets, guard, pocketOf(guard).withRobber(thief, tookKey)));
+  }
+
   public VaultRun withQuietPrize(final UUID player) {
     return edited(edit -> edit.quietPrizes = added(quietPrizes, player));
   }
@@ -431,7 +446,8 @@ public record VaultRun(
       final Map<UUID, HeistClock> times,
       final Set<UUID> out,
       final Set<UUID> paid,
-      final Map<UUID, HeistDeeds> done) {
+      final Map<UUID, HeistDeeds> done,
+      final Map<UUID, PickedPocket> picked) {
     return edited(
         edit -> {
           edit.wardSeconds = seconds;
@@ -440,6 +456,7 @@ public record VaultRun(
           edit.shownOut = out;
           edit.bonusesPaid = paid;
           edit.deeds = done;
+          edit.pockets = picked;
         });
   }
 
@@ -470,6 +487,7 @@ public record VaultRun(
           edit.quietPrizes = Set.of();
           edit.bonusesPaid = Set.of();
           edit.deeds = Map.of();
+          edit.pockets = Map.of();
         });
   }
 

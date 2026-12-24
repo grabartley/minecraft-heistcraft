@@ -12,6 +12,7 @@ public enum EnemyClip {
   WINDUP,
   ACTION,
   REACT,
+  PICKPOCKETED,
   HIT,
   DEATH,
   KNOCKED_OUT,

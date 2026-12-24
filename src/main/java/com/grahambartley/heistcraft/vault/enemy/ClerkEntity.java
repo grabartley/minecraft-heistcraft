@@ -1,8 +1,12 @@
 package com.grahambartley.heistcraft.vault.enemy;
 
+import com.grahambartley.heistcraft.awareness.HeistWatchers;
 import com.grahambartley.heistcraft.sound.EnemySoundEvents;
 import com.grahambartley.heistcraft.vault.seal.VaultWards;
+import com.grahambartley.heistcraft.vault.site.VaultSite;
+import com.grahambartley.shared.awareness.api.Watcher;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.goal.FleeEntityGoal;
 import net.minecraft.entity.ai.goal.LookAroundGoal;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
@@ -14,6 +18,7 @@ import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.world.World;
 
@@ -27,7 +32,9 @@ public final class ClerkEntity extends CountingOrderEntity {
   private static final double HIDE_SPEED = 1.0;
   private static final double BOLT_SPEED = 1.3;
   private static final int DIVE_TICKS = 8;
+  private static final int LOOKS_EVERY = 2;
 
+  private final ClerkNerves nerves = new ClerkNerves();
   private int hidingFor;
 
   public ClerkEntity(final EntityType<? extends ClerkEntity> type, final World world) {
@@ -55,12 +62,7 @@ public final class ClerkEntity extends CountingOrderEntity {
     goalSelector.add(
         3,
         new FleeEntityGoal<>(
-            this,
-            PlayerEntity.class,
-            HIDES_FROM,
-            HIDE_SPEED,
-            BOLT_SPEED,
-            player -> !VaultWards.isExempt(player)));
+            this, PlayerEntity.class, HIDES_FROM, HIDE_SPEED, BOLT_SPEED, this::isFrightenedOf));
     goalSelector.add(4, searchGoal());
     goalSelector.add(9, new LookAroundGoal(this));
   }
@@ -93,15 +95,36 @@ public final class ClerkEntity extends CountingOrderEntity {
   @Override
   protected void mobTick() {
     super.mobTick();
-    dataTracker.set(HIDING, playerNearby());
+    if (age % LOOKS_EVERY == 0) {
+      dataTracker.set(HIDING, isFrightened());
+    }
   }
 
-  private boolean playerNearby() {
-    final PlayerEntity player =
-        getWorld().getClosestPlayer(getX(), getY(), getZ(), NOTICES_WITHIN, false);
-    return player != null
-        && !VaultWards.isExempt(player)
-        && site().map(site -> site.contains(player.getBlockPos())).orElse(false);
+  private boolean isFrightened() {
+    if (site().isEmpty() || !(getWorld() instanceof ServerWorld world)) {
+      return false;
+    }
+    final VaultSite site = site().get();
+    boolean frightened = false;
+    for (final ServerPlayerEntity player :
+        world.getPlayers(near -> isInRange(near, NOTICES_WITHIN))) {
+      if (site.contains(player.getBlockPos()) && !VaultWards.isExempt(player)) {
+        if (knowsOf(player)) {
+          nerves.saw(player.getUuid(), world.getTime());
+        }
+        frightened |= isFrightenedOf(player);
+      }
+    }
+    return frightened;
+  }
+
+  private boolean knowsOf(final ServerPlayerEntity player) {
+    return HeistWatchers.CHANNEL.value(Watcher.of(this), player) > 0.0
+        || HeistWatchers.sighting(this, player).isPresent();
+  }
+
+  private boolean isFrightenedOf(final LivingEntity player) {
+    return nerves.fears(player.getUuid(), getWorld().getTime());
   }
 
   @Override

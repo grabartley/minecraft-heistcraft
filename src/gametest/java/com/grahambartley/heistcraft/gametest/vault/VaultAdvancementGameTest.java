@@ -289,7 +289,7 @@ public final class VaultAdvancementGameTest implements FabricGameTest {
     final VaultSite site = rig.site();
     final ServerPlayerEntity player = survivor(context, DOOR_STAND);
     final ItemStack deed = new ItemStack(VaultItems.deed());
-    deed.set(VaultItems.deedRecord(), SiteRecord.of(context.getWorld(), site));
+    deed.set(VaultItems.siteRecord(), SiteRecord.of(context.getWorld(), site));
     player.setStackInHand(Hand.MAIN_HAND, deed);
 
     rig.use(player);

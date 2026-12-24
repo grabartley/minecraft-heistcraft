@@ -74,7 +74,7 @@ public final class VaultDeedGameTest implements FabricGameTest {
 
   private static ItemStack deedFor(final TestContext context, final VaultSite site) {
     final ItemStack deed = new ItemStack(VaultItems.deed());
-    deed.set(VaultItems.deedRecord(), SiteRecord.of(context.getWorld(), site));
+    deed.set(VaultItems.siteRecord(), SiteRecord.of(context.getWorld(), site));
     return deed;
   }
 
@@ -170,7 +170,7 @@ public final class VaultDeedGameTest implements FabricGameTest {
     final VaultTestRig rig = rig(context);
     final ItemStack foreign = new ItemStack(VaultItems.deed());
     foreign.set(
-        VaultItems.deedRecord(),
+        VaultItems.siteRecord(),
         new SiteRecord(
             rig.site().key() + 1L,
             rig.site().type(),

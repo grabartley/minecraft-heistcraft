@@ -177,7 +177,7 @@ public final class VaultLootTablesGameTest implements FabricGameTest {
                   .filter(stack -> stack.isOf(VaultItems.deed()))
                   .findFirst()
                   .orElseThrow();
-          final SiteRecord record = deed.get(VaultItems.deedRecord());
+          final SiteRecord record = deed.get(VaultItems.siteRecord());
           context.assertTrue(
               record != null && record.site() == rig.site().key(), "A Deed names its site");
         });

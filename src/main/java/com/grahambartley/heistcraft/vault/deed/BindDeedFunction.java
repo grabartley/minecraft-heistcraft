@@ -40,7 +40,7 @@ public final class BindDeedFunction extends ConditionalLootFunction {
   protected ItemStack process(final ItemStack stack, final LootContext context) {
     BoxAtOrigin.siteOf(context)
         .ifPresent(
-            site -> stack.set(VaultItems.deedRecord(), SiteRecord.of(context.getWorld(), site)));
+            site -> stack.set(VaultItems.siteRecord(), SiteRecord.of(context.getWorld(), site)));
     return stack;
   }
 }

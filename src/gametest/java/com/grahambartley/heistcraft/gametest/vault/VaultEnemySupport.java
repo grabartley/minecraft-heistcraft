@@ -47,6 +47,7 @@ final class VaultEnemySupport {
                 site.shift(),
                 site.runs(),
                 site.rooms(),
-                site.sockets()));
+                site.sockets(),
+                site.staffRooms()));
   }
 }

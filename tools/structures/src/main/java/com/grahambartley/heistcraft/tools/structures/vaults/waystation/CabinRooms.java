@@ -70,7 +70,7 @@ final class CabinRooms {
     }
     VaultFixtures.box(t, 19, 2, 15, "west", "locker");
     VaultFixtures.box(t, 19, 2, 16, "west", "locker");
-    t.set(19, 6, 16, of("lantern", "hanging", "true"));
+    t.set(19, 5, 16, of("lantern", "hanging", "true"));
     Books.loreLectern(t, 19, 2, 14, "west", PLACE, "letter", "Unsent Letter", 2);
   }
 }

@@ -34,6 +34,9 @@ class VaultSiteTest {
           BlockPos.ORIGIN,
           StructureLiquidSettings.IGNORE_WATERLOGGING,
           List.of(new BlockPos(4, 2, 4)));
+  private static final BlockPos STAFF_ONLY = new BlockPos(7, 2, 7);
+  private static final StaffRoom KITCHEN =
+      StaffRoom.of(List.of(STAFF_ONLY, STAFF_ONLY.east(), STAFF_ONLY.up()));
   private static final VaultRoom HALL = new VaultRoom("bank.hall", new BlockBox(2, 1, 2, 8, 4, 8));
 
   @Test
@@ -59,6 +62,39 @@ class VaultSiteTest {
   @DisplayName("retiring a site lifts its ward")
   void retiredLiftsTheWard() {
     assertFalse(SITE.withRun(SITE.run().asRetired()).warded(new BlockPos(5, 1, 5)));
+  }
+
+  @Test
+  @DisplayName("only the space inside a staff room is for staff, even within the ward")
+  void staffOnly() {
+    final VaultSite site = SITE.withStaffRooms(List.of(KITCHEN));
+    assertTrue(site.staffOnly(STAFF_ONLY));
+    assertFalse(site.staffOnly(STAFF_ONLY.west()));
+    assertTrue(site.warded(STAFF_ONLY.west()));
+  }
+
+  @Test
+  @DisplayName("a retired site has no staff only space")
+  void retiredHasNoStaffRooms() {
+    final VaultSite site = SITE.withStaffRooms(List.of(KITCHEN));
+    assertFalse(site.withRun(site.run().asRetired()).staffOnly(STAFF_ONLY));
+  }
+
+  @Test
+  @DisplayName("every change to a site keeps its staff rooms")
+  void changesKeepStaffRooms() {
+    final VaultSite site = SITE.withStaffRooms(List.of(KITCHEN));
+    final List<VaultSite> changed =
+        List.of(
+            site.withRun(site.run()),
+            site.withShift(site.shift()),
+            site.withEntrance(BlockPos.ORIGIN),
+            site.withRooms(List.of(HALL)),
+            site.withSockets(List.of(SOCKET)),
+            site.withoutFixturesIn(SOCKET.box()),
+            site.withFixture(VaultFixture.BELL, BlockPos.ORIGIN),
+            site.rearmed());
+    changed.forEach(each -> assertEquals(List.of(KITCHEN), each.staffRooms()));
   }
 
   @Test
@@ -89,6 +125,7 @@ class VaultSiteTest {
     final VaultSite site =
         SITE.withRooms(List.of(HALL))
             .withSockets(List.of(SOCKET))
+            .withStaffRooms(List.of(KITCHEN))
             .rearmed()
             .withFixture(VaultFixture.WAY_OUT, new BlockPos(1, 1, 1))
             .withEntrance(new BlockPos(2, 2, 2));
@@ -101,6 +138,7 @@ class VaultSiteTest {
     assertEquals(site.runs(), read.runs());
     assertEquals(site.rooms(), read.rooms());
     assertEquals(site.sockets(), read.sockets());
+    assertEquals(site.staffRooms(), read.staffRooms());
   }
 
   @Test
@@ -126,21 +164,25 @@ class VaultSiteTest {
     saved.getAsJsonObject().remove("runs");
     saved.getAsJsonObject().remove("rooms");
     saved.getAsJsonObject().remove("sockets");
+    saved.getAsJsonObject().remove("staff_rooms");
     final VaultSite read = VaultSite.CODEC.parse(JsonOps.INSTANCE, saved).getOrThrow();
     assertEquals(0, read.runs());
     assertEquals(List.of(), read.rooms());
     assertEquals(List.of(), read.sockets());
+    assertEquals(List.of(), read.staffRooms());
   }
 
   @Test
-  @DisplayName("a new interior swaps the wards, rooms and sockets and keeps the run")
+  @DisplayName("a new interior swaps the wards, rooms, sockets and staff rooms and keeps the run")
   void withInterior() {
     final BlockBox ward = new BlockBox(4, 2, 4, 8, 5, 8);
     final VaultSite site =
-        SITE.rearmed().withInterior(List.of(ward), List.of(HALL), List.of(SOCKET));
+        SITE.rearmed()
+            .withInterior(List.of(ward), List.of(HALL), List.of(SOCKET), List.of(KITCHEN));
     assertEquals(List.of(ward), site.wards());
     assertEquals(List.of(HALL), site.rooms());
     assertEquals(List.of(SOCKET), site.sockets());
+    assertEquals(List.of(KITCHEN), site.staffRooms());
     assertEquals(1, site.runs());
   }
 

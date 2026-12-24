@@ -50,6 +50,7 @@ final class HallRooms {
   }
 
   static void harbourOffice(final Template t, final CustomsPalette p, final String variant) {
+    t.fill(4, 9, 9, 8, 9, 16, p.wood());
     Furnishing.decor(t, 4, 5, 10, "key_rack", "east");
     Furnishing.onlyAir(t, 5, 3, 10, 7, 3, 12, "cyan_carpet");
     t.fill(5, 3, 14, 7, 3, 14, of(p.slab(), "type", "top"));

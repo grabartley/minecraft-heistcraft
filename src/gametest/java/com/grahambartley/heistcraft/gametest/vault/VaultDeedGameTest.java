@@ -240,7 +240,8 @@ public final class VaultDeedGameTest implements FabricGameTest {
                 near.shift(),
                 near.runs(),
                 near.rooms(),
-                near.sockets()));
+                near.sockets(),
+                near.staffRooms()));
     final ServerPlayerEntity player = holder(context, new ItemStack(Items.AIR));
     VaultRetirement.retire(world, rig.site(), player);
     context.assertTrue(

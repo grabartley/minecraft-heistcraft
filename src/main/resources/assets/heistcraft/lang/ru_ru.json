@@ -1239,6 +1239,8 @@
   "heistcraft.fence.wanted_notice": "Сорванное объявление о розыске",
   "heistcraft.fence.wanted_notice.description": "Покупка снижает ваш уровень розыска на один",
   "heistcraft.hud.heat.source.explosive": "Что-то взорвалось",
+  "heistcraft.hud.heat.source.explosive_seen": "Кто-то был замечен за броском взрывчатки",
+  "heistcraft.hud.heat.source.door_kicked": "Дверь выбили ногой",
   "item.heistcraft.cosh": "Дубинка",
   "item.heistcraft.throwing_knife": "Метательный нож",
   "item.heistcraft.fibre_wire": "Волоконная удавка",

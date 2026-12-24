@@ -10,10 +10,10 @@ import com.grahambartley.heistcraft.vault.disguise.DisguiseTags;
 import com.grahambartley.heistcraft.vault.disguise.Disguises;
 import com.grahambartley.heistcraft.vault.enemy.BailiffEntity;
 import com.grahambartley.heistcraft.vault.enemy.CountingOrderEntity;
-import com.grahambartley.heistcraft.vault.enemy.VaultCrimes;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
+import com.grahambartley.heistcraft.vault.world.VaultRooms;
 import com.grahambartley.shared.awareness.api.AwarenessChannel;
 import com.grahambartley.shared.awareness.api.AwarenessEvents;
 import com.grahambartley.shared.awareness.api.NoticeRate;
@@ -81,7 +81,8 @@ public final class AwarenessScan {
     final VaultSites sites = VaultSites.of(world);
     for (final ServerPlayerEntity player : world.getPlayers()) {
       final UUID id = player.getUuid();
-      final Optional<VaultSite> site = sites.activeAt(player.getBlockPos());
+      final Optional<VaultSite> site =
+          sites.activeAt(player.getBlockPos()).map(found -> VaultRooms.of(world, found));
       if (!WatcherSight.seeable(player)) {
         continue;
       }
@@ -109,8 +110,7 @@ public final class AwarenessScan {
     if (PuzzleAttempts.shared().of(id).isPresent() || PickAttempts.shared().of(id).isPresent()) {
       HeistWatchers.committed(player, site, Crime.PICKING);
     }
-    if (VaultCrimes.isStaffOnly(site, player.getBlockPos())
-        && !Disguises.covered(world, site, player)) {
+    if (site.staffOnly(player.getBlockPos()) && !Disguises.covered(world, site, player)) {
       HeistWatchers.committed(player, site, Crime.TRESPASS);
     }
   }
@@ -198,7 +198,7 @@ public final class AwarenessScan {
                   drawsSuspicion(player.getMainHandStack())
                       || drawsSuspicion(player.getOffHandStack()),
                   player.getInventory().containsAny(stack -> stack.isIn(DisguiseTags.LOOT_BAGS)),
-                  VaultCrimes.isStaffOnly(site.get(), player.getBlockPos()))
+                  site.get().staffOnly(player.getBlockPos()))
               : Tells.NONE;
       return new Seen(
           site,

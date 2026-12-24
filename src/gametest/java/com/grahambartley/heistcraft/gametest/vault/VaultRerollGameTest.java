@@ -110,6 +110,7 @@ public final class VaultRerollGameTest implements FabricGameTest {
               site.warded(after.box().getCenter()), "The ward should follow the vault room");
           context.assertFalse(
               site.warded(before.box().getCenter()), "The old room should lose its ward");
+          StaffRoomProof.proves(context, "The re-armed waystation ", site);
         });
   }
 

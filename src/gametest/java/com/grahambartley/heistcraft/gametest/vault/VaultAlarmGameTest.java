@@ -10,6 +10,8 @@ import com.grahambartley.heistcraft.vault.alarm.VaultAlarmBlocks;
 import com.grahambartley.heistcraft.vault.alarm.VaultLampBlock;
 import com.grahambartley.heistcraft.vault.alarm.VaultShutterBlock;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
+import com.grahambartley.heistcraft.vault.heat.HeatSource;
+import com.grahambartley.heistcraft.vault.heat.VaultHeat;
 import com.grahambartley.heistcraft.vault.site.VaultFixture;
 import com.grahambartley.heistcraft.vault.site.VaultRun;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
@@ -91,6 +93,23 @@ public final class VaultAlarmGameTest implements FabricGameTest {
           context.assertTrue(!shutterDown(context), "Shutters wait for the alarm");
           rig.finish();
         });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void atAlarmOnlyATripwireAndSeenLootingAddHeat(TestContext context) {
+    final VaultTestRig rig = rig(context);
+    rig.heatTo(60);
+    for (final HeatSource source : HeatSource.values()) {
+      if (source != HeatSource.TRIPWIRE && source != HeatSource.EXTRA_BOX) {
+        VaultHeat.add(context.getWorld(), rig.site(), source);
+        context.assertTrue(rig.site().run().heat() == 60, source + " added heat at alarm");
+      }
+    }
+    VaultHeat.add(context.getWorld(), rig.site(), HeatSource.TRIPWIRE);
+    context.assertTrue(rig.site().run().heat() == 72, "A tripwire adds 12 at alarm");
+    VaultHeat.add(context.getWorld(), rig.site(), HeatSource.EXTRA_BOX);
+    context.assertTrue(rig.site().run().heat() == 80, "Seen looting adds 8 at alarm");
+    rig.finish();
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)

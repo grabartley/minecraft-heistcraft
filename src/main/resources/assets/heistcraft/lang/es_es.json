@@ -1239,6 +1239,8 @@
   "heistcraft.fence.wanted_notice": "Cartel de búsqueda roto",
   "heistcraft.fence.wanted_notice.description": "Comprarlo baja uno tu nivel de búsqueda",
   "heistcraft.hud.heat.source.explosive": "Algo ha explotado",
+  "heistcraft.hud.heat.source.explosive_seen": "Han visto a alguien lanzar un explosivo",
+  "heistcraft.hud.heat.source.door_kicked": "Han derribado una puerta de una patada",
   "item.heistcraft.cosh": "Cachiporra",
   "item.heistcraft.throwing_knife": "Cuchillo arrojadizo",
   "item.heistcraft.fibre_wire": "Alambre de fibra",

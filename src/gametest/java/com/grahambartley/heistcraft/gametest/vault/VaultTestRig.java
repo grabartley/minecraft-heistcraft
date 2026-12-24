@@ -14,6 +14,7 @@ import com.grahambartley.heistcraft.vault.VaultType;
 import com.grahambartley.heistcraft.vault.heat.VaultHeat;
 import com.grahambartley.heistcraft.vault.seal.SealedDoors;
 import com.grahambartley.heistcraft.vault.seal.VaultBlocks;
+import com.grahambartley.heistcraft.vault.site.StaffRoom;
 import com.grahambartley.heistcraft.vault.site.VaultFixture;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
@@ -47,6 +48,7 @@ public final class VaultTestRig {
   public static final BlockPos ENTRANCE = new BlockPos(4, 1, 0);
   private static final int DOOR_WIDTH = 2;
   private static final int DOOR_HEIGHT = 3;
+  private static final int BARRACKS_REACH = 1;
   private static final int SITE_KEY_BASE = 2_000_000;
   private static final int SITE_KEY_SPREAD = 1_000_000;
 
@@ -88,7 +90,8 @@ public final class VaultTestRig {
                 bounds,
                 List.of(ward),
                 context.getAbsolutePos(ENTRANCE))
-            .withFixture(VaultFixture.SEALED_DOOR, placed.origin());
+            .withFixture(VaultFixture.SEALED_DOOR, placed.origin())
+            .withStaffRooms(List.of(roomFilling(ward)));
     VaultSites.of(world).put(site.withRun(site.run().withLastInside(world.getTime())));
     return new VaultTestRig(context, placed, site.key());
   }
@@ -117,6 +120,27 @@ public final class VaultTestRig {
     final BlockPos absolute = context.getAbsolutePos(relative);
     VaultSites.of(context.getWorld()).update(key, site -> site.withFixture(fixture, absolute));
     return this;
+  }
+
+  public VaultTestRig withBarracks(final BlockPos relative) {
+    final StaffRoom room =
+        roomFilling(new BlockBox(context.getAbsolutePos(relative)).expand(BARRACKS_REACH));
+    VaultSites.of(context.getWorld())
+        .update(
+            key,
+            site ->
+                site.withStaffRooms(
+                    Stream.concat(site.staffRooms().stream(), Stream.of(room)).toList()));
+    return with(VaultFixture.BARRACKS, relative);
+  }
+
+  public VaultTestRig withoutStaffRooms() {
+    VaultSites.of(context.getWorld()).update(key, site -> site.withStaffRooms(List.of()));
+    return this;
+  }
+
+  private static StaffRoom roomFilling(final BlockBox box) {
+    return StaffRoom.of(BlockPos.stream(box).map(BlockPos::toImmutable).toList());
   }
 
   public void heatTo(final int heat) {

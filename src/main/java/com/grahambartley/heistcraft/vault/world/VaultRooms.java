@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.vault.world;
 
 import com.grahambartley.heistcraft.vault.site.DimensionKey;
+import com.grahambartley.heistcraft.vault.site.StaffRoom;
 import com.grahambartley.heistcraft.vault.site.VaultRoom;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
@@ -8,6 +9,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.structure.StructureStart;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.ChunkStatus;
@@ -24,7 +26,7 @@ public final class VaultRooms {
 
   public static VaultSite of(final ServerWorld world, final VaultSite site) {
     final DimensionKey key = DimensionKey.of(world, site);
-    if (!site.rooms().isEmpty() || CHECKED.contains(key)) {
+    if ((!site.rooms().isEmpty() && !site.staffRooms().isEmpty()) || CHECKED.contains(key)) {
       return site;
     }
     final ChunkPos start = new ChunkPos(site.key());
@@ -33,15 +35,19 @@ public final class VaultRooms {
       return site;
     }
     CHECKED.add(key);
-    return VaultStarts.in(chunk, site)
-        .map(VaultAdoption::roomsOf)
-        .filter(rooms -> !rooms.isEmpty())
-        .map(rooms -> rooms(world, site, rooms))
-        .orElse(site);
+    return VaultStarts.in(chunk, site).map(built -> filledIn(world, site, built)).orElse(site);
   }
 
-  private static VaultSite rooms(
-      final ServerWorld world, final VaultSite site, final List<VaultRoom> rooms) {
-    return VaultSites.of(world).update(site.key(), current -> current.withRooms(rooms));
+  private static VaultSite filledIn(
+      final ServerWorld world, final VaultSite site, final StructureStart built) {
+    final List<VaultRoom> rooms =
+        site.rooms().isEmpty() ? VaultAdoption.roomsOf(built) : site.rooms();
+    final List<StaffRoom> staffRooms =
+        site.staffRooms().isEmpty()
+            ? StaffRooms.of(
+                world.getStructureTemplateManager(), built.getChildren(), site.sockets())
+            : site.staffRooms();
+    return VaultSites.of(world)
+        .update(site.key(), current -> current.withRooms(rooms).withStaffRooms(staffRooms));
   }
 }

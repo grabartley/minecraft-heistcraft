@@ -10,7 +10,7 @@ public enum Crime {
   FIGHTING(HeatSource.FIGHTING, false, false),
   KILLING(HeatSource.FIGHTING, false, false),
   FIRED_GUN(HeatSource.FIGHTING, false, false),
-  EXPLOSIVE(HeatSource.EXPLOSIVE, true, false),
+  EXPLOSIVE(HeatSource.EXPLOSIVE_SEEN, false, false),
   LOOTED(null, false, false),
   EXTRA_BOX(HeatSource.EXTRA_BOX, false, false),
   TOP_PRIZE(HeatSource.TOP_PRIZE, true, false),

@@ -159,6 +159,7 @@ public final class VaultLootSupport {
         site.shift(),
         run,
         site.rooms(),
-        site.sockets());
+        site.sockets(),
+        site.staffRooms());
   }
 }

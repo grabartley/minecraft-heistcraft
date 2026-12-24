@@ -70,7 +70,8 @@ final class BackOfHouse {
     t.set(5, 3, 5, of("smoker", "facing", "south", "lit", "false"));
     t.set(6, 3, 5, "barrel");
     t.set(7, 3, 5, a ? "cauldron" : of("smoker", "facing", "south", "lit", "false"));
-    for (int x = 8; x < 12; x++) {
+    t.fill(8, 3, 5, 8, 7, 5, wood + "_planks");
+    for (int x = 9; x < 12; x++) {
       t.set(x, 3, 5, x % 2 != 0 ? "barrel" : "composter");
     }
     t.set(9, 4, 5, "barrel");
@@ -80,14 +81,14 @@ final class BackOfHouse {
     t.set(6, 3, 8, of(wood + "_stairs", "facing", "east", "half", "bottom"));
     t.set(6, 3, 9, of(wood + "_stairs", "facing", "east", "half", "bottom"));
     t.set(6, 7, 7, of("lantern", "hanging", "true"));
+    VaultFixtures.box(t, 5, 3, 7, "east", "locker");
+    VaultFixtures.box(t, 5, 3, 10, "east", "locker");
   }
 
   private static void stairToOffices(final Template t, final BankPalette p) {
     final String wood = p.staff();
     t.fill(27, 3, 5, 27, 7, 10, wood + "_planks");
     t.air(28, 3, 5, 29, 7, 13);
-    VaultFixtures.box(t, 28, 3, 13, "north", "locker");
-    VaultFixtures.box(t, 29, 3, 13, "north", "locker");
     t.set(28, 7, 13, of("lantern", "hanging", "true"));
     for (int k = 0; k < 6; k++) {
       if (k != 0) {

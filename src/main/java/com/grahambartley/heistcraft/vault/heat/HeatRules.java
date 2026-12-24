@@ -11,6 +11,12 @@ public final class HeatRules {
 
   private HeatRules() {}
 
+  public static boolean counts(final HeatSource source, final HeatBand band) {
+    return !band.atLeast(HeatBand.ALARM)
+        || source == HeatSource.TRIPWIRE
+        || source == HeatSource.EXTRA_BOX;
+  }
+
   public static int gained(final int amount, final int gainPercent) {
     return Math.max(1, amount * gainPercent / PERCENT);
   }

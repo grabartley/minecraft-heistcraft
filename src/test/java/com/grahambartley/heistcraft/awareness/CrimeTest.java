@@ -23,7 +23,7 @@ class CrimeTest {
     assertEquals(Optional.of(HeatSource.FIGHTING), Crime.FIRED_GUN.heat());
     assertEquals(Optional.of(HeatSource.EXTRA_BOX), Crime.EXTRA_BOX.heat());
     assertEquals(Optional.of(HeatSource.TOP_PRIZE), Crime.TOP_PRIZE.heat());
-    assertEquals(Optional.of(HeatSource.EXPLOSIVE), Crime.EXPLOSIVE.heat());
+    assertEquals(Optional.of(HeatSource.EXPLOSIVE_SEEN), Crime.EXPLOSIVE.heat());
     assertEquals(Optional.of(HeatSource.SNAPPED_PICK), Crime.SNAPPED_PICK.heat());
     assertEquals(Optional.of(HeatSource.GAVE_UP), Crime.GAVE_UP.heat());
     assertEquals(Optional.of(HeatSource.PICKPOCKETING_SEEN), Crime.PICKPOCKETING.heat());
@@ -31,11 +31,11 @@ class CrimeTest {
   }
 
   @Test
-  @DisplayName("a seen top prize or thrown explosive raises heat to alarm")
-  void someRaiseToAlarm() {
-    assertTrue(Crime.TOP_PRIZE.raisesToAlarm());
-    assertTrue(Crime.EXPLOSIVE.raisesToAlarm());
-    assertEquals(2, Arrays.stream(Crime.values()).filter(Crime::raisesToAlarm).count());
+  @DisplayName("only a seen top prize raises heat to alarm")
+  void onlyTheTopPrizeRaisesToAlarm() {
+    assertEquals(
+        Set.of(Crime.TOP_PRIZE),
+        Arrays.stream(Crime.values()).filter(Crime::raisesToAlarm).collect(Collectors.toSet()));
   }
 
   @Test

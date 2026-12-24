@@ -66,7 +66,11 @@ public final class InteriorRebuild {
             site.key(),
             current -> {
               VaultSite rolled =
-                  current.withInterior(wards(current, sockets), rooms(current, sockets), sockets);
+                  current.withInterior(
+                      wards(current, sockets),
+                      rooms(current, sockets),
+                      sockets,
+                      StaffRooms.rerolled(world.getStructureTemplateManager(), current, sockets));
               for (final VaultSocket socket : sockets) {
                 rolled = rolled.withoutFixturesIn(socket.box());
               }
@@ -163,7 +167,7 @@ public final class InteriorRebuild {
     return wards;
   }
 
-  private static boolean encloses(final BlockBox outer, final BlockBox inner) {
+  static boolean encloses(final BlockBox outer, final BlockBox inner) {
     return outer.contains(inner.getMinX(), inner.getMinY(), inner.getMinZ())
         && outer.contains(inner.getMaxX(), inner.getMaxY(), inner.getMaxZ());
   }

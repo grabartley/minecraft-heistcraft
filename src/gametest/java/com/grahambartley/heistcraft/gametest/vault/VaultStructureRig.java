@@ -22,6 +22,7 @@ import net.minecraft.structure.StructureStart;
 import net.minecraft.structure.pool.StructurePool;
 import net.minecraft.structure.pool.StructurePoolBasedGenerator;
 import net.minecraft.structure.pool.alias.StructurePoolAliasLookup;
+import net.minecraft.util.BlockRotation;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
@@ -34,6 +35,7 @@ public final class VaultStructureRig {
 
   private static final int CHAIN = 20;
   private static final int REACH = 128;
+  private static final int MOST_SEEDS = 256;
   private static final int CHUNK_SIZE = 16;
 
   private final ServerWorld world;
@@ -62,6 +64,19 @@ public final class VaultStructureRig {
       final long seed,
       final int reach) {
     return pieces(world, pool, chunk, 150, seed, reach);
+  }
+
+  static long seedTurned(
+      final ServerWorld world,
+      final String pool,
+      final ChunkPos chunk,
+      final BlockRotation rotation) {
+    for (long seed = 0; seed < MOST_SEEDS; seed++) {
+      if (layout(world, pool, chunk, seed, 1).pieces().getFirst().getRotation() == rotation) {
+        return seed;
+      }
+    }
+    throw new IllegalStateException("No seed turns " + pool + " to " + rotation);
   }
 
   public static VaultStructureRig build(

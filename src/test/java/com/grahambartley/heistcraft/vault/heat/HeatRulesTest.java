@@ -1,14 +1,65 @@
 package com.grahambartley.heistcraft.vault.heat;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 class HeatRulesTest {
+
+  @ParameterizedTest
+  @CsvSource({
+    "TRESPASS,false",
+    "PICKING_SEEN,false",
+    "PICKPOCKETING_SEEN,false",
+    "FIGHTING,false",
+    "EXPLOSIVE_SEEN,false",
+    "SNAPPED_PICK,false",
+    "GAVE_UP,false",
+    "EXTRA_BOX,true",
+    "TRIPWIRE,true",
+    "LOUD_MOVEMENT,false",
+    "DOOR_KICKED,false",
+    "SCULK_NOISE,false",
+    "FOUND_OPEN,false",
+    "PISTOL_SHOT,false",
+    "HEAVY_SHOT,false",
+    "BODY_FOUND,false",
+    "GUARD_OUT,false",
+    "GUARD_WOKE,false",
+    "BLOOD,false",
+    "LAMP_OUT,false",
+    "BELL_RUNG,false",
+    "DRILL,false",
+    "TOP_PRIZE,false",
+    "AUDITOR,false",
+    "BREACHING_CHARGE,false",
+    "EXPLOSIVE,false",
+    "COVER_BLOWN,false"
+  })
+  @DisplayName(
+      "every source counts below alarm, and only a tripwire and seen looting count after it")
+  void counts(final HeatSource source, final boolean afterAlarm) {
+    assertTrue(HeatRules.counts(source, HeatBand.QUIET));
+    assertTrue(HeatRules.counts(source, HeatBand.STIRRING));
+    assertEquals(afterAlarm, HeatRules.counts(source, HeatBand.ALARM));
+    assertEquals(afterAlarm, HeatRules.counts(source, HeatBand.FAILSAFE));
+  }
+
+  @Test
+  @DisplayName("the table above covers every source")
+  void everySourceIsInTheTable() throws NoSuchMethodException {
+    final CsvSource table =
+        HeatRulesTest.class
+            .getDeclaredMethod("counts", HeatSource.class, boolean.class)
+            .getAnnotation(CsvSource.class);
+    assertEquals(HeatSource.values().length, table.value().length);
+  }
 
   @ParameterizedTest
   @CsvSource({"10,100,10", "10,50,5", "10,500,50", "1,10,1", "4,10,1"})

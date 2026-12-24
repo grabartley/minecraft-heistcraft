@@ -29,6 +29,7 @@ These export to `models/block/`. A project ending in `_item` exports to `models/
 | Museum relic case | `relic_case_bottom`, `relic_case_top`, `relic_case_top_open` | The top needs the cutout render layer for its glass. The relic lies on the gold plate, at y 1.9 of the top block. In `relic_case_top_open` the door is ajar and the empty plate has sunk to y 1.5 |
 | Combination safe | `combination_safe`, `combination_safe_door`, `combination_safe_dial`, `combination_safe_handle` | See below |
 | Portcullis winch | `portcullis_winch`, `portcullis_winch_crank`, `portcullis_winch_item` | See below |
+| Prize chest | `prize_chest`, `prize_chest_lid`, `prize_chest_lid_open`, `prize_chest_ring`, `prize_chest_light` | See below |
 | Ledger Eye | `ledger_eye`, `ledger_eye_yoke`, `ledger_eye_head`, `ledger_eye_head_off` | The bracket hangs on the wall to its south. The yoke and the head sweep together about the y axis through 8, 8, 8, up to 45 degrees each way. Only the head tilts, about the x axis through the same point, up to 30 degrees each way |
 
 ### Portcullis Winch
@@ -55,6 +56,28 @@ The body is hollow. The door sits in the same space as the body and turns about 
 | `combination_safe_handle` | 6.2, 5.9, 1.05 | 0.28 |
 
 The dial has 40 marks, one for each number from 0 to 39, so one number is 9 degrees.
+
+### Prize Chest
+
+The chest is drawn in five metals. `prize_chest`, `prize_chest_lid` and `prize_chest_lid_open` hold the shape, and a child model for each metal, such as `prize_chest_gold`, fills in the textures. Every model sits in the same space as the chest, so none of them needs moving into place. The deposit box blockstate draws the top prize box with the gold models. The other metals are ready for the block that knows its vault's metal.
+
+| Model | Drawn | Notes |
+|---|---|---|
+| `prize_chest_ring`, `prize_chest_ring_unique` | While the lock is open and the chest is not | A ring of radius 12.5 about 8, 6, 8. White for an ordinary prize, purple for a unique |
+| `prize_chest_light`, `prize_chest_light_unique` | While a unique's chest opens | Light spilling out of the chest, scaled about 8, 7, 8 |
+
+Draw both at full brightness, on a translucent layer.
+
+The clips are in `animation/prize_chest.animation.json`. Their project is `tools/models/prize_chest_clips.bbmodel`, which holds the whole chest as one rig. It sits outside this folder because it exports clips and not a model.
+
+| Clip | Length | Motion |
+|---|---|---|
+| `open` | 1.5 seconds | The lid turns 90 degrees about its hinge at 8, 8, 14.5 and the chest gives a small hop |
+| `open_unique` | 3 seconds | The lid shakes at 0.1, 0.45, 0.8 and 1.1 seconds and is thrown open at 1.45. The light grows with it. The `item` bone, which starts at 8, 5, 8 inside the chest, rises 13.5 and turns once |
+| `ring` | 4 seconds, loops | One turn of the ring |
+| `ring_unique` | 1.5 seconds, loops | Two rings, tilted 24 degrees each way about the z axis, each turning once in opposite directions |
+
+When a clip ends, swap `prize_chest_lid` for `prize_chest_lid_open`. The lid is in the same place in both.
 
 ## Entity Parts
 

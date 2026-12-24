@@ -1,0 +1,9 @@
+{
+  "parent": "heistcraft:block/prize_chest_lid",
+  "textures": {
+    "particle": "minecraft:block/diamond_block",
+    "metal": "minecraft:block/diamond_block",
+    "trim": "minecraft:block/netherite_block",
+    "accent": "minecraft:block/gold_block"
+  }
+}

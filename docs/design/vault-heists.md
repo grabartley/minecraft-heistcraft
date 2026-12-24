@@ -385,6 +385,42 @@ See [ADR 0112](../adr/0112-uniques-belong-to-the-vault-and-the-prize-to-the-play
 
 Quiet runs pay more. Take the top prize with heat under Stirring, on a run where heat has not reached Alarm since your heist clock started, and a bonus box opens. It pays the vault's bonus pool on top of its usual loot. A loud run gets the same pool from the first footlocker a player opens at Alarm, so each player gets it once a run either way. Any top prize can roll a rare Deed, which lets you keep that vault.
 
+### Reward art and sound
+
+The pictures and sounds for the reward moments (PRD REWARD-3, REWARD-4, REWARD-6, UNIQUE-4 to UNIQUE-6) are one set. The prize chest, its rings and its clips are described in the [props README](../../tools/models/props/README.md).
+
+**Banner.** The pictures are in `textures/gui/reward/`. Each is a strip of square frames, one above the other, shown at 10 frames a second. Their middles all go on one point.
+
+| Strip | Frame | Frames | What it shows |
+|---|---|---|---|
+| `emblem_ghost`, `emblem_con`, `emblem_loud` | 48 | 16 | The emblem draws itself in: out of smoke, under a wax stamp, or struck in sparks |
+| `emblem_*_gold` | 48 | 12 | The same emblem fills with gold. The last frame is held |
+| `ring` | 64 | 16 | A bright ring closes round the emblem. The last frame is held |
+| `sparks` | 64 | 20, loops | Gold sparks fall from the emblem |
+
+The result's name goes on the `reward/banner` sprite, 22 high, which stretches to fit it and overlaps the lower edge of the emblem. The banner is then 78 pixels high at most, inside the top third of the smallest screen the game scales to, 240 high.
+
+**Tunes.** There is one for each approach and result, `reward.<approach>.<result>`. All twelve are at -16 LUFS, measured with the EBU R128 meter in ffmpeg. Every tune reaches its first held chord at 2 seconds. In The Perfect Job the full ending chord comes at 4.5 seconds. Start each part of the banner at these times so that it lands with the music:
+
+| Part | Got Away | Cleaned Out | Not A Scratch | The Perfect Job |
+|---|---|---|---|---|
+| Emblem | 0.4 | 0.4 | 0.4 | 0.4 |
+| Gold fill | | 2.1 | | 2.3 |
+| Ring | | | 2.1 | 3.4 |
+| Sparks | | | | 4.5 |
+| End | 3 | 4 | 4 | 6 |
+
+**Other moments.**
+
+| Moment | Picture | Sound |
+|---|---|---|
+| The vault door opens | `particle/vault_dust_0` to `vault_dust_7`, a puff that fades | `block.vault_door.boom`, 2 seconds |
+| A prize waits in its chest | The rings | `block.prize_chest.hum`, a 4 second loop, or `block.prize_chest.chime`, a 3 second loop of two turns |
+| The prize chest opens | The opening clips | `block.prize_chest.open` or `block.prize_chest.open_unique`, as long as their clips |
+| The loot screen | `reward/loot_frame` round each item, with `loot_rays` or `loot_rays_unique` turning behind it | |
+| The total counts up | `coin`, 6 frames of a turning coin, on the `reward/tally` sprite | `reward.coin_count`, 2 seconds, then `reward.coin_total` |
+| The first find of a unique | `reward/notice` unrolls between two `reward/notice_roll` ends | `reward.first_find`, 4 seconds |
+
 ### Skills
 
 Robbing teaches the robber. Each player is paid skill experience as they get away: 200 for a Waystation, 300 for a Customs House, 400 for the Mint, 600 for the Bank, 700 for a Deep Reserve and 900 for a Black Treasury. A player who opened a deposit box, even without taking anything, and then died or left without the top prize gets a quarter. Guards' footlockers and crew boxes do not count. If they come back in the same run and succeed, they are paid the rest.

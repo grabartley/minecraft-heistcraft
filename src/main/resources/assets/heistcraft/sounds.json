@@ -1269,5 +1269,125 @@
         "pitch": 1.4
       }
     ]
+  },
+  "reward.ghost.got_away": {
+    "subtitle": "heistcraft.subtitles.reward.ghost",
+    "sounds": [
+      "heistcraft:reward/ghost/got_away"
+    ]
+  },
+  "reward.ghost.cleaned_out": {
+    "subtitle": "heistcraft.subtitles.reward.ghost",
+    "sounds": [
+      "heistcraft:reward/ghost/cleaned_out"
+    ]
+  },
+  "reward.ghost.not_a_scratch": {
+    "subtitle": "heistcraft.subtitles.reward.ghost",
+    "sounds": [
+      "heistcraft:reward/ghost/not_a_scratch"
+    ]
+  },
+  "reward.ghost.the_perfect_job": {
+    "subtitle": "heistcraft.subtitles.reward.ghost",
+    "sounds": [
+      "heistcraft:reward/ghost/the_perfect_job"
+    ]
+  },
+  "reward.con.got_away": {
+    "subtitle": "heistcraft.subtitles.reward.con",
+    "sounds": [
+      "heistcraft:reward/con/got_away"
+    ]
+  },
+  "reward.con.cleaned_out": {
+    "subtitle": "heistcraft.subtitles.reward.con",
+    "sounds": [
+      "heistcraft:reward/con/cleaned_out"
+    ]
+  },
+  "reward.con.not_a_scratch": {
+    "subtitle": "heistcraft.subtitles.reward.con",
+    "sounds": [
+      "heistcraft:reward/con/not_a_scratch"
+    ]
+  },
+  "reward.con.the_perfect_job": {
+    "subtitle": "heistcraft.subtitles.reward.con",
+    "sounds": [
+      "heistcraft:reward/con/the_perfect_job"
+    ]
+  },
+  "reward.loud.got_away": {
+    "subtitle": "heistcraft.subtitles.reward.loud",
+    "sounds": [
+      "heistcraft:reward/loud/got_away"
+    ]
+  },
+  "reward.loud.cleaned_out": {
+    "subtitle": "heistcraft.subtitles.reward.loud",
+    "sounds": [
+      "heistcraft:reward/loud/cleaned_out"
+    ]
+  },
+  "reward.loud.not_a_scratch": {
+    "subtitle": "heistcraft.subtitles.reward.loud",
+    "sounds": [
+      "heistcraft:reward/loud/not_a_scratch"
+    ]
+  },
+  "reward.loud.the_perfect_job": {
+    "subtitle": "heistcraft.subtitles.reward.loud",
+    "sounds": [
+      "heistcraft:reward/loud/the_perfect_job"
+    ]
+  },
+  "reward.coin_count": {
+    "subtitle": "heistcraft.subtitles.reward.coin_count",
+    "sounds": [
+      "heistcraft:reward/coin_count"
+    ]
+  },
+  "reward.coin_total": {
+    "subtitle": "heistcraft.subtitles.reward.coin_total",
+    "sounds": [
+      "heistcraft:reward/coin_total"
+    ]
+  },
+  "reward.first_find": {
+    "subtitle": "heistcraft.subtitles.reward.first_find",
+    "sounds": [
+      "heistcraft:reward/first_find"
+    ]
+  },
+  "block.prize_chest.hum": {
+    "subtitle": "heistcraft.subtitles.prize_chest.hum",
+    "sounds": [
+      "heistcraft:block/prize_chest/hum"
+    ]
+  },
+  "block.prize_chest.chime": {
+    "subtitle": "heistcraft.subtitles.prize_chest.chime",
+    "sounds": [
+      "heistcraft:block/prize_chest/chime"
+    ]
+  },
+  "block.prize_chest.open": {
+    "subtitle": "heistcraft.subtitles.prize_chest.open",
+    "sounds": [
+      "heistcraft:block/prize_chest/open"
+    ]
+  },
+  "block.prize_chest.open_unique": {
+    "subtitle": "heistcraft.subtitles.prize_chest.open",
+    "sounds": [
+      "heistcraft:block/prize_chest/open_unique"
+    ]
+  },
+  "block.vault_door.boom": {
+    "subtitle": "heistcraft.subtitles.vault.boom",
+    "sounds": [
+      "heistcraft:block/vault_door/boom"
+    ]
   }
 }

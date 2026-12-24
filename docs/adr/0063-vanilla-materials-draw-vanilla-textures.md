@@ -34,6 +34,7 @@
 | `leather` | Harness, bridle and case leather. Vanilla has leather only as an item |
 | `heist_papers` | Blueprints, contracts, maps, notes and brass plaques. Vanilla has no printed paper |
 | `ledger_eye_iris` | The Ledger Eye's lit iris |
+| `prize_ring_*`, `prize_light_*` | The rings of light round a prize chest and the light that spills out of it. Vanilla has no such glow |
 | `safe_dial` | A dial face with 40 marks |
 | `door_hardware` | Hinge, handle, stud, and strap swatches, and metals vanilla lacks: brass, bronze, and dark iron |
 

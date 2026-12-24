@@ -1357,7 +1357,7 @@
   "heistcraft.config.section.skills.description": "Whether robbing pays skill experience, and how much.",
   "heistcraft.config.option.skills.skillsEnabled": "Skills",
   "heistcraft.config.option.skills.skillsEnabled.description": "Whether players can earn, learn and use skills. Off, what they have learned is kept for later.",
-  "heistcraft.config.option.skills.skillXpScale": "Skill Experience",
+  "heistcraft.config.option.skills.skillXpScale": "Skill experience",
   "heistcraft.config.option.skills.skillXpScale.description": "How much skill experience robbing pays, as a percentage.",
   "heistcraft.subtitles.skill_point": "Something learned"
 }

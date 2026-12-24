@@ -25,7 +25,6 @@ import com.grahambartley.heistcraft.vault.enemy.CountingOrderEntity;
 import com.grahambartley.heistcraft.vault.enemy.VaultEnemies;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
 import com.grahambartley.heistcraft.vault.kit.gear.HeistGear;
-import com.grahambartley.heistcraft.vault.site.VaultFixture;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.entity.EquipmentSlot;
@@ -84,7 +83,7 @@ public final class VaultDisguiseGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void aDisguisedPlayerInAStaffOnlyAreaIsNotTrespassing(TestContext context) {
-    final VaultTestRig rig = rig(context).with(VaultFixture.BARRACKS, MIDDLE);
+    final VaultTestRig rig = rig(context).withBarracks(MIDDLE);
     final ServerPlayerEntity player = disguised(context);
     watching(stationed(context, rig, VaultEnemies.TURNKEY, RIGHT));
     context.waitAndRun(
@@ -284,7 +283,7 @@ public final class VaultDisguiseGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void withoutTheUniformThereIsNoCover(TestContext context) {
-    final VaultTestRig rig = rig(context).with(VaultFixture.BARRACKS, MIDDLE);
+    final VaultTestRig rig = rig(context).withBarracks(MIDDLE);
     final ServerPlayerEntity player = disguised(context);
     player.equipStack(EquipmentSlot.CHEST, ItemStack.EMPTY);
     watching(stationed(context, rig, VaultEnemies.TURNKEY, RIGHT));

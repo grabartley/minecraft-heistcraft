@@ -1239,6 +1239,8 @@
   "heistcraft.fence.wanted_notice": "撕下的通缉令",
   "heistcraft.fence.wanted_notice.description": "购买后你的通缉等级降低一级",
   "heistcraft.hud.heat.source.explosive": "有东西爆炸了",
+  "heistcraft.hud.heat.source.explosive_seen": "有人被看到投掷爆炸物",
+  "heistcraft.hud.heat.source.door_kicked": "一扇门被踢开了",
   "item.heistcraft.cosh": "短棍",
   "item.heistcraft.throwing_knife": "飞刀",
   "item.heistcraft.fibre_wire": "纤维绞线",

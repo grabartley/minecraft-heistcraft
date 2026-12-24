@@ -53,7 +53,7 @@ final class HallFloor {
 
   static void markers(final Template t) {
     VaultFixtures.marker(t, OX - 3, 3, OZ + 1, "way_out");
-    VaultFixtures.marker(t, 27, 3, 11, "barracks");
+    VaultFixtures.marker(t, 6, 3, 7, "barracks");
     VaultFixtures.marker(t, 13, 3, 12, "turnkey_post");
     VaultFixtures.marker(t, 19, 3, 18, "turnkey_post");
     VaultFixtures.marker(t, 10, 3, 17, "turnkey_post");

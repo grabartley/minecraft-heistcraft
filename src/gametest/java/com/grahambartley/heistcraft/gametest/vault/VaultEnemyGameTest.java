@@ -26,6 +26,7 @@ import com.grahambartley.heistcraft.vault.enemy.TurnkeyEntity;
 import com.grahambartley.heistcraft.vault.enemy.VaultEnemies;
 import com.grahambartley.heistcraft.vault.enemy.VaultGarrison;
 import com.grahambartley.heistcraft.vault.enemy.VaultNoise;
+import com.grahambartley.heistcraft.vault.enemy.WindUpMeleeGoal;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
 import com.grahambartley.heistcraft.vault.heat.HeatSource;
 import com.grahambartley.heistcraft.vault.site.VaultFixture;
@@ -34,7 +35,9 @@ import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.block.entity.BellBlockEntity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -51,6 +54,7 @@ public final class VaultEnemyGameTest implements FabricGameTest {
   private static final String TEMPLATE = VaultTestRig.TEMPLATE;
   private static final String BATCH = "vault-enemy";
   private static final int LIMIT = 300;
+  private static final int SHORT_WIND_UP = 3;
   private static final int PAST_THE_NOTICE_WINDOW = (int) CrimeLog.NOTICE_TICKS + 2;
   private static final float FACING_THE_MIDDLE = 90.0f;
   private static final float FACING_LEFT = 90.0f;
@@ -131,17 +135,23 @@ public final class VaultEnemyGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
-  public void aTurnkeyHitsAPlayerItFinds(TestContext context) {
+  public void aTurnkeysBlowLandsAfterItsWindUp(TestContext context) {
     final VaultTestRig rig = rig(context);
-    final ServerPlayerEntity player = survivor(context, MIDDLE);
-    rig.heatTo(30);
-    stationed(context, rig, VaultEnemies.TURNKEY, LEFT);
-    when(
-        context,
-        200,
-        () -> player.getHealth() < player.getMaxHealth(),
-        "The Turnkey should land a blow",
-        () -> rig.finish(player));
+    final TurnkeyEntity turnkey = stationed(context, rig, VaultEnemies.TURNKEY, LEFT);
+    turnkey.setAiDisabled(true);
+    final VillagerEntity target = context.spawnEntity(EntityType.VILLAGER, LEFT.east());
+    target.setAiDisabled(true);
+    turnkey.setTarget(target);
+    final WindUpMeleeGoal goal = new WindUpMeleeGoal(turnkey, 1.0, SHORT_WIND_UP);
+    goal.start();
+    for (int tick = 0; tick < SHORT_WIND_UP; tick++) {
+      goal.tick();
+    }
+    context.assertTrue(
+        target.getHealth() == target.getMaxHealth(), "The blow waits for the wind up");
+    goal.tick();
+    context.assertTrue(target.getHealth() < target.getMaxHealth(), "The Turnkey lands a blow");
+    rig.finish();
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
@@ -186,7 +196,7 @@ public final class VaultEnemyGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void aGuardThatSeesATrespasserAddsHeat(TestContext context) {
-    final VaultTestRig rig = rig(context).with(VaultFixture.BARRACKS, MIDDLE);
+    final VaultTestRig rig = rig(context).withBarracks(MIDDLE);
     final ServerPlayerEntity player = survivor(context, MIDDLE);
     watching(stationed(context, rig, VaultEnemies.TURNKEY, RIGHT));
     when(

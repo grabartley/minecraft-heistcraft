@@ -13,6 +13,8 @@ import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class VaultSocketTest {
 
@@ -52,6 +54,28 @@ class VaultSocketTest {
             .rolled(socket("vault_room_a", List.of()).template(), List.of(BlockPos.ORIGIN));
 
     assertEquals(socket("vault_room_a", List.of(BlockPos.ORIGIN)), rolled);
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+    "10,60,10,26,67,23,true",
+    "12,61,12,20,65,20,true",
+    "9,61,12,20,65,20,false",
+    "12,61,12,20,68,20,false",
+    "30,61,12,34,65,20,false"
+  })
+  @DisplayName("a socket encloses a box only when all of it is inside")
+  void encloses(
+      final int minX,
+      final int minY,
+      final int minZ,
+      final int maxX,
+      final int maxY,
+      final int maxZ,
+      final boolean expected) {
+    assertEquals(
+        expected,
+        socket("store_room", List.of()).encloses(new BlockBox(minX, minY, minZ, maxX, maxY, maxZ)));
   }
 
   @Test

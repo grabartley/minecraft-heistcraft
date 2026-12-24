@@ -28,6 +28,7 @@ import com.grahambartley.heistcraft.vault.twin.TwinKeyholes;
 import com.grahambartley.heistcraft.vault.twin.TwinLayout;
 import com.grahambartley.heistcraft.vault.world.Doorstep;
 import com.grahambartley.heistcraft.vault.world.VaultBasin;
+import com.grahambartley.heistcraft.vault.world.VaultRooms;
 import com.grahambartley.heistcraft.vault.world.VaultStructure;
 import com.grahambartley.heistcraft.vault.world.VaultThreshold;
 import java.util.Comparator;
@@ -35,6 +36,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -52,6 +54,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.structure.StructurePiece;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
+import net.minecraft.util.BlockRotation;
 import net.minecraft.util.Hand;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockBox;
@@ -69,7 +72,7 @@ public final class VaultStructureGameTest implements FabricGameTest {
   private static final int LIMIT = 400;
   private static final int FAR = 6000;
   private static final int GAP = 40;
-  private static final int SEEDS = 4;
+  private static final int ROTATIONS = BlockRotation.values().length;
   private static final int SETTLE_TICKS = 40;
   private static final float BLAST = 10.0f;
   private static final int CHAINS = 8;
@@ -169,29 +172,48 @@ public final class VaultStructureGameTest implements FabricGameTest {
   private static void provesAll(final TestContext context, final List<Spec> specs) {
     int step = 0;
     for (final Spec spec : specs) {
-      for (int seed = 0; seed < SEEDS; seed++) {
-        final int vaultSeed = seed;
-        context.runAtTick((long) step * VAULT_TICKS, () -> provesOne(context, spec, vaultSeed));
+      for (final BlockRotation rotation : BlockRotation.values()) {
+        context.runAtTick((long) step * VAULT_TICKS, () -> provesOne(context, spec, rotation));
         step++;
       }
     }
     context.runAtTick((long) step * VAULT_TICKS, context::complete);
   }
 
-  private static void provesOne(final TestContext context, final Spec spec, final int seed) {
-    final ChunkPos chunk = new ChunkPos(FAR + seed * GAP, FAR + spec.row() * GAP);
+  private static void provesOne(
+      final TestContext context, final Spec spec, final BlockRotation rotation) {
+    final ChunkPos chunk = new ChunkPos(FAR + rotation.ordinal() * GAP, FAR + spec.row() * GAP);
+    final long seed =
+        VaultStructureRig.seedTurned(context.getWorld(), spec.pool(), chunk, rotation);
     final VaultStructureRig rig =
         VaultStructureRig.build(
             context.getWorld(), spec.structure(), spec.pool(), chunk, spec.y(), seed);
     try {
       final VaultSite site = rig.adoptAll();
       proves(context, spec, site);
+      StaffRoomProof.proves(context, spec.structure() + " ", site);
+      anOlderSaveFindsItsStaffRooms(context, spec, site);
       provesItsOwnFittings(context, spec, site);
       mainDoorLeadsOutside(context, spec, site);
       shortcutsFail(context, site);
     } finally {
       rig.remove();
     }
+  }
+
+  private static void anOlderSaveFindsItsStaffRooms(
+      final TestContext context, final Spec spec, final VaultSite site) {
+    final ServerWorld world = context.getWorld();
+    final VaultSite older = site.withStaffRooms(List.of());
+    VaultSites.of(world).put(older);
+    VaultRooms.forget();
+    final VaultSite found = VaultRooms.of(world, older);
+    context.assertTrue(
+        Set.copyOf(found.staffRooms()).equals(Set.copyOf(site.staffRooms())),
+        spec.structure() + " saved without staff rooms did not find them again");
+    context.assertTrue(
+        VaultSites.of(world).latest(older).staffRooms().equals(found.staffRooms()),
+        spec.structure() + " did not save the staff rooms it found");
   }
 
   private static void lockersBesideEachBarracks(
@@ -555,7 +577,7 @@ public final class VaultStructureGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void adoptionFindsThePostsInChunksNobodyLoaded(TestContext context) {
-    final ChunkPos chunk = new ChunkPos(FAR + SEEDS * GAP, FAR);
+    final ChunkPos chunk = new ChunkPos(FAR + ROTATIONS * GAP, FAR);
     final VaultStructureRig rig =
         VaultStructureRig.build(
             context.getWorld(), "bank_plains", "vault/bank/plains/hall", chunk, 150, 1L);
@@ -583,7 +605,7 @@ public final class VaultStructureGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void aPostFoundAfterTheGarrisonStillGetsItsGuard(TestContext context) {
-    final ChunkPos chunk = new ChunkPos(FAR + (SEEDS + 1) * GAP, FAR);
+    final ChunkPos chunk = new ChunkPos(FAR + (ROTATIONS + 1) * GAP, FAR);
     final VaultStructureRig rig =
         VaultStructureRig.build(
             context.getWorld(), "bank_plains", "vault/bank/plains/hall", chunk, 150, 1L);

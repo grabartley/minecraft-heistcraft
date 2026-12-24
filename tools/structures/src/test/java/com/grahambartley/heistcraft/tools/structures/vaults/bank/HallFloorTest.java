@@ -51,4 +51,10 @@ class HallFloorTest {
   private List<Pos> marked(final String kind) {
     return t.fixtures().stream().filter(f -> f.kind().equals(kind)).map(Fixture::pos).toList();
   }
+
+  @Test
+  void theBarracksIsInTheStaffKitchen() {
+    HallFloor.markers(t);
+    assertEquals(List.of(new Pos(6, 3, 7)), marked("barracks"));
+  }
 }

@@ -69,9 +69,23 @@ public final class VaultLootTablesGameTest implements FabricGameTest {
       final VaultSite site,
       final ServerPlayerEntity player,
       final int times) {
+    return rollMany(
+        context,
+        site,
+        context.getAbsolutePos(BOX),
+        context.getBlockState(BOX).get(DepositBoxBlock.KIND),
+        player,
+        times);
+  }
+
+  private static List<ItemStack> rollMany(
+      final TestContext context,
+      final VaultSite site,
+      final BlockPos box,
+      final DepositBoxKind kind,
+      final ServerPlayerEntity player,
+      final int times) {
     final List<ItemStack> all = new ArrayList<>();
-    final BlockPos box = context.getAbsolutePos(BOX);
-    final DepositBoxKind kind = context.getBlockState(BOX).get(DepositBoxBlock.KIND);
     for (int roll = 0; roll < times; roll++) {
       final UUID owner = new UUID(415L, roll);
       all.addAll(VaultLootRoll.roll(context.getWorld(), site, box, kind, player, owner, 100));
@@ -84,10 +98,6 @@ public final class VaultLootTablesGameTest implements FabricGameTest {
 
   private static int count(final List<ItemStack> stacks, final Item item) {
     return stacks.stream().filter(stack -> stack.isOf(item)).mapToInt(ItemStack::getCount).sum();
-  }
-
-  private static VaultSite as(final VaultSite site, final RegistryKey<VaultType> type) {
-    return VaultLootSupport.inRun(site, type, site.runs());
   }
 
   @GameTest(templateName = TEMPLATE, batchId = "vault-loot-tables", tickLimit = LIMIT)
@@ -115,10 +125,16 @@ public final class VaultLootTablesGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = "vault-loot-picks", tickLimit = LIMIT)
   public void aboutOnePickPaysPerTenSharesAndMasterPicksOnlyDeep(TestContext context) {
     final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.MINT, LockMetal.IRON);
-    VaultLootSupport.place(context, BOX, DepositBoxKind.ORDINARY);
     final ServerPlayerEntity player = survivor(context);
     for (final RegistryKey<VaultType> type : PICK_PAYING_VAULTS) {
-      final List<ItemStack> rolled = rollMany(context, as(rig.site(), type), player, PICK_SHARES);
+      final List<ItemStack> rolled =
+          rollMany(
+              context,
+              VaultLootSupport.keyed(0L, rig.site(), type, 0),
+              BlockPos.ORIGIN,
+              DepositBoxKind.ORDINARY,
+              player,
+              PICK_SHARES);
       final int masters = count(rolled, LockItems.masterPick());
       final int picks = count(rolled, LockItems.lockpick()) + masters;
       context.assertTrue(

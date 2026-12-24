@@ -8,6 +8,7 @@ import com.grahambartley.heistcraft.vault.site.SiteChunks;
 import com.grahambartley.heistcraft.vault.site.VaultRoom;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
+import com.grahambartley.heistcraft.vault.site.VaultSocket;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -155,7 +156,7 @@ public final class VaultAdoption {
         .stream()
         .filter(start -> start.getPos().toLong() == key)
         .findFirst()
-        .flatMap(start -> site(sites, vault, start));
+        .flatMap(start -> site(world, sites, vault, start));
   }
 
   private static void retireWhatThisChunkCutShort(
@@ -189,7 +190,10 @@ public final class VaultAdoption {
   }
 
   private static Optional<VaultSite> site(
-      final VaultSites sites, final VaultStructure structure, final StructureStart start) {
+      final ServerWorld world,
+      final VaultSites sites,
+      final VaultStructure structure,
+      final StructureStart start) {
     if (!start.hasChildren()) {
       return Optional.empty();
     }
@@ -201,12 +205,15 @@ public final class VaultAdoption {
     final BlockBox bounds =
         structure.siteBounds(
             VaultBasin.builtBounds(start.getChildren()).orElse(start.getBoundingBox()));
+    final List<VaultSocket> sockets =
+        InteriorWorldgen.siteSockets(start.getChildren(), structure.liquidSettings());
     final VaultSite fresh =
         VaultSite.fresh(
                 start.getPos(), structure.vaultKey(), bounds, wardsOf(start), bounds.getCenter())
             .withRooms(roomsOf(start))
-            .withSockets(
-                InteriorWorldgen.siteSockets(start.getChildren(), structure.liquidSettings()));
+            .withSockets(sockets)
+            .withStaffRooms(
+                StaffRooms.of(world.getStructureTemplateManager(), start.getChildren(), sockets));
     sites.put(fresh);
     return Optional.of(fresh);
   }

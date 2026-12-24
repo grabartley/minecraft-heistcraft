@@ -164,6 +164,10 @@ public final class Walker {
     return standing(x, y, z).isPresent();
   }
 
+  public boolean standsIn(final int x, final int y, final int z) {
+    return standing(x, y, z).filter(node -> cellOf(node) == WalkMap.key(x, y, z)).isPresent();
+  }
+
   public Optional<Long> standing(final int x, final int y, final int z) {
     for (final int[] spot : SPOTS) {
       final int px = x * UNIT + spot[0];

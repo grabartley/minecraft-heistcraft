@@ -11,12 +11,22 @@ public final class HeatRules {
 
   private HeatRules() {}
 
+  public static boolean counts(final HeatSource source, final HeatBand band) {
+    return !band.atLeast(HeatBand.ALARM)
+        || source == HeatSource.TRIPWIRE
+        || source == HeatSource.EXTRA_BOX;
+  }
+
   public static int gained(final int amount, final int gainPercent) {
     return Math.max(1, amount * gainPercent / PERCENT);
   }
 
-  public static int raised(final int heat, final int gain) {
-    return Math.clamp((long) heat + gain, 0, HeatBand.MAX_HEAT);
+  public static int highestFrom(final HeatSource source, final int failsafeFloor) {
+    return counts(source, HeatBand.ALARM) ? HeatBand.MAX_HEAT : failsafeFloor - 1;
+  }
+
+  public static int raised(final int heat, final int gain, final int highest) {
+    return Math.clamp((long) heat + gain, 0, highest);
   }
 
   public static boolean cools(final HeatBand band, final boolean bellringerRunning) {

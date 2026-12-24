@@ -3,6 +3,7 @@ package com.grahambartley.heistcraft.vault.heat;
 import com.grahambartley.heistcraft.config.ServerConfigHolder;
 import com.grahambartley.heistcraft.config.VaultConfig;
 import com.grahambartley.heistcraft.vault.VaultEvents;
+import com.grahambartley.heistcraft.vault.site.VaultRun;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
 import java.util.Optional;
@@ -29,11 +30,18 @@ public final class VaultHeat {
 
   public static void raise(
       final ServerWorld world, final VaultSite site, final HeatSource source, final int amount) {
+    final VaultRun run = VaultSites.of(world).latest(site).run();
+    if (!HeatRules.counts(source, run.band())) {
+      return;
+    }
     final VaultConfig config = ServerConfigHolder.current().vaults();
     setHeat(
         world,
         site,
-        HeatRules.raised(site.run().heat(), HeatRules.gained(amount, config.heatGain())),
+        HeatRules.raised(
+            run.heat(),
+            HeatRules.gained(amount, config.heatGain()),
+            HeatRules.highestFrom(source, config.heatFailsafe())),
         Optional.of(source));
   }
 
@@ -43,7 +51,7 @@ public final class VaultHeat {
     setHeat(
         world,
         site,
-        Math.max(site.run().heat(), HeatBand.floorOf(band, config)),
+        Math.max(VaultSites.of(world).latest(site).run().heat(), HeatBand.floorOf(band, config)),
         Optional.of(source));
   }
 

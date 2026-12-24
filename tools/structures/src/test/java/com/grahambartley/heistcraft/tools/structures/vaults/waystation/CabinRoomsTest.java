@@ -66,7 +66,7 @@ class CabinRoomsTest {
   @CsvSource({
     "17, 2, 14, 'minecraft:red_bed[facing=east,occupied=false,part=foot]'",
     "18, 2, 16, 'minecraft:red_bed[facing=east,occupied=false,part=head]'",
-    "19, 6, 16, 'minecraft:lantern[hanging=true]'",
+    "19, 5, 16, 'minecraft:lantern[hanging=true]'",
     "19, 2, 16, 'heistcraft:deposit_box[facing=west,kind=locker]'",
     "19, 2, 14, 'minecraft:lectern[facing=west,has_book=true,powered=false]'"
   })

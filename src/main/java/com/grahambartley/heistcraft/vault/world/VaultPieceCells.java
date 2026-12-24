@@ -37,13 +37,17 @@ public final class VaultPieceCells {
     }
     if (piece instanceof PoolStructurePiece pool
         && pool.getPoolElement() instanceof SinglePoolElement single) {
-      final StructureTemplate template =
-          ((SinglePoolElementAccessor) single)
-              .heistCraft$location()
-              .map(templates::getTemplateOrBlank, found -> found);
-      return placedBy(template, pool.getPos(), pool.getRotation(), pool.getBoundingBox());
+      return placedBy(
+          templateOf(single, templates), pool.getPos(), pool.getRotation(), pool.getBoundingBox());
     }
     return pos -> false;
+  }
+
+  static StructureTemplate templateOf(
+      final SinglePoolElement single, final StructureTemplateManager templates) {
+    return ((SinglePoolElementAccessor) single)
+        .heistCraft$location()
+        .map(templates::getTemplateOrBlank, found -> found);
   }
 
   static Predicate<BlockPos> placedBy(

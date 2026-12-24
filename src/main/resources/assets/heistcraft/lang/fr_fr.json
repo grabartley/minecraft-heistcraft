@@ -1239,6 +1239,8 @@
   "heistcraft.fence.wanted_notice": "Avis de recherche déchiré",
   "heistcraft.fence.wanted_notice.description": "L'acheter baisse votre niveau de recherche d'un",
   "heistcraft.hud.heat.source.explosive": "Quelque chose a explosé",
+  "heistcraft.hud.heat.source.explosive_seen": "Quelqu'un a été vu en train de lancer un explosif",
+  "heistcraft.hud.heat.source.door_kicked": "Une porte a été enfoncée d'un coup de pied",
   "item.heistcraft.cosh": "Matraque",
   "item.heistcraft.throwing_knife": "Couteau de lancer",
   "item.heistcraft.fibre_wire": "Fil de fibre",

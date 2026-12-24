@@ -40,4 +40,14 @@ class HallRoomsTest {
     assertEquals("minecraft:cobweb", t.get(4, 6, 6));
     assertEquals("minecraft:oak_log[axis=y]", t.get(21, 3, 4));
   }
+
+  @Test
+  void theHarbourOfficeHasItsOwnCeiling() {
+    HallRooms.harbourOffice(t, p, "a");
+    for (int x = 4; x <= 8; x++) {
+      for (int z = 9; z <= 16; z++) {
+        assertEquals("minecraft:oak_planks", t.get(x, 9, z));
+      }
+    }
+  }
 }

@@ -139,6 +139,7 @@ final class Cabin {
     if (variant.equals("a")) {
       t.fill(17, 6, 13, 19, 9, 13, of(p.planks()));
     }
+    t.fill(17, 6, 14, 19, 6, 16, of(p.planks()));
     Doors.door(t, 16, 2, 15, p.door(), "west", "left");
   }
 

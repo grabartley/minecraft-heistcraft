@@ -8,7 +8,13 @@
   ],
   "ranks": [
     {
-      "cost": 2
+      "cost": 2,
+      "values": {
+        "heistcraft:order_blocks": 8,
+        "heistcraft:order_choice_seconds": 10,
+        "heistcraft:order_spot_blocks": 24,
+        "heistcraft:order_stay_seconds": 20
+      }
     }
   ],
   "power": {

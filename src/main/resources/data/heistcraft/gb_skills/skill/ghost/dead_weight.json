@@ -8,10 +8,17 @@
   ],
   "ranks": [
     {
-      "cost": 1
+      "cost": 1,
+      "values": {
+        "heistcraft:body_carry_speed": 0.8
+      }
     },
     {
-      "cost": 2
+      "cost": 2,
+      "values": {
+        "heistcraft:body_carry_speed": 1,
+        "heistcraft:body_catch": 1
+      }
     }
   ]
 }

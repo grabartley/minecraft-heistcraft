@@ -8,7 +8,12 @@
   ],
   "ranks": [
     {
-      "cost": 2
+      "cost": 2,
+      "values": {
+        "heistcraft:grease_blocks": 3,
+        "heistcraft:grease_price": 3,
+        "heistcraft:grease_seconds": 45
+      }
     }
   ],
   "power": {

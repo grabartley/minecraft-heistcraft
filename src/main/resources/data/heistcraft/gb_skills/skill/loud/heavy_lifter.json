@@ -8,10 +8,19 @@
   ],
   "ranks": [
     {
-      "cost": 1
+      "cost": 1,
+      "values": {
+        "heistcraft:heavy_bag_slow": 0.05,
+        "heistcraft:very_heavy_bag_slow": 0.15
+      }
     },
     {
-      "cost": 2
+      "cost": 2,
+      "values": {
+        "heistcraft:any_weight_sprint": 1,
+        "heistcraft:heavy_bag_slow": 0,
+        "heistcraft:very_heavy_bag_slow": 0.1
+      }
     }
   ]
 }

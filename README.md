@@ -79,8 +79,9 @@ to have one.
 opens for you. Raise the alarm, and the guards' barracks footlockers open instead, with the same bonus in the first one
 you open.
 - **Learn from the job.** Robbing earns skill points, and a harder vault earns them faster. Spend them anywhere on three
-trees, Ghost, Con and Loud, with ten skills in each. You keep every skill you learn, even when you die. The skills do
-nothing yet: you can earn and spend points now, and what each skill does will come in later versions.
+trees, Ghost, Con and Loud, with ten skills in each, drawn on a blueprint that tells you what every skill will do. You
+keep every skill you learn, even when you die. The skills do nothing yet: you can earn and spend points and set out your
+power bar now, and the skills start working in later versions.
 - **Come back later.** A robbed vault locks up and fills again after a while, and you can rob it for the full take. The
 Waystation also lays out its back rooms afresh: where the vault room sits, which rooms stand around it, how many boxes
 there are and where the guards stand.
@@ -181,7 +182,8 @@ vault steel.
 HeistCraft works in singleplayer and on servers, on Minecraft `1.21.1`. A server needs it installed and so does every
 player. With a gun in your main hand, R reloads it, O uses what you are looking at, such as a door or a villager, and Y
 hits with the gun. K opens your skills, and R, G, V, B and N are for the powers on your power bar, which do nothing
-yet. You can change all of these in the controls screen.
+yet. R only reloads while your gun is not full. If another mod adds a power bar of its own, full stop switches between
+them. You can change all of these in the controls screen.
 
 ## Settings
 

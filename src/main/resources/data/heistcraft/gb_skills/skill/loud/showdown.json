@@ -9,11 +9,18 @@
   ],
   "ranks": [
     {
-      "cost": 4
+      "cost": 4,
+      "values": {
+        "heistcraft:showdown_damage_cut": 0.25,
+        "heistcraft:showdown_extra_seconds": 1,
+        "heistcraft:showdown_most_seconds": 20,
+        "heistcraft:showdown_reload_cut": 0.5
+      }
     }
   ],
   "power": {
     "cooldown_ticks": 6000,
+    "last_ticks": 240,
     "effects": [
       {
         "type": "heistcraft:not_ready"

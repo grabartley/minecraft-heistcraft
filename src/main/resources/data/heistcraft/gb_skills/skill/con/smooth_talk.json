@@ -8,7 +8,12 @@
   ],
   "ranks": [
     {
-      "cost": 2
+      "cost": 2,
+      "values": {
+        "heistcraft:smooth_talk_blocks": 4,
+        "heistcraft:smooth_talk_group_blocks": 6,
+        "heistcraft:smooth_talk_seconds": 20
+      }
     }
   ],
   "power": {

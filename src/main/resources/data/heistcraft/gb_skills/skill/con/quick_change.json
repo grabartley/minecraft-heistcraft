@@ -8,7 +8,10 @@
   ],
   "ranks": [
     {
-      "cost": 3
+      "cost": 3,
+      "values": {
+        "heistcraft:quick_change_seconds": 2
+      }
     }
   ],
   "power": {

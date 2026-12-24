@@ -8,7 +8,12 @@
   ],
   "ranks": [
     {
-      "cost": 2
+      "cost": 2,
+      "values": {
+        "heistcraft:doorway_aim_cut": 0.5,
+        "heistcraft:doorway_damage": 0.25,
+        "heistcraft:doorway_seconds": 5
+      }
     }
   ]
 }

@@ -8,7 +8,12 @@
   ],
   "ranks": [
     {
-      "cost": 2
+      "cost": 2,
+      "values": {
+        "heistcraft:whistle_blocks": 16,
+        "heistcraft:whistle_look_seconds": 5,
+        "heistcraft:whistle_rest_seconds": 60
+      }
     }
   ],
   "power": {

@@ -8,7 +8,12 @@
   ],
   "ranks": [
     {
-      "cost": 2
+      "cost": 2,
+      "values": {
+        "heistcraft:adrenaline_heal": 6,
+        "heistcraft:adrenaline_heal_seconds": 4,
+        "heistcraft:adrenaline_speed_seconds": 8
+      }
     }
   ],
   "power": {

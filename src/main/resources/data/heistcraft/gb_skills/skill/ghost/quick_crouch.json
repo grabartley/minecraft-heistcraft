@@ -8,10 +8,16 @@
   ],
   "ranks": [
     {
-      "cost": 1
+      "cost": 1,
+      "values": {
+        "heistcraft:sneak_speed": 0.45
+      }
     },
     {
-      "cost": 1
+      "cost": 1,
+      "values": {
+        "heistcraft:sneak_speed": 0.6
+      }
     }
   ]
 }

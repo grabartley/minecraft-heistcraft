@@ -8,13 +8,26 @@
   ],
   "ranks": [
     {
-      "cost": 1
+      "cost": 1,
+      "values": {
+        "heistcraft:key_impression_seconds": 2.5,
+        "heistcraft:pickpocket_seconds": 1.6
+      }
     },
     {
-      "cost": 1
+      "cost": 1,
+      "values": {
+        "heistcraft:key_impression_seconds": 2,
+        "heistcraft:pickpocket_seconds": 1.2
+      }
     },
     {
-      "cost": 2
+      "cost": 2,
+      "values": {
+        "heistcraft:key_impression_seconds": 1.5,
+        "heistcraft:pickpocket_seconds": 0.8,
+        "heistcraft:staff_key_always": 1
+      }
     }
   ]
 }

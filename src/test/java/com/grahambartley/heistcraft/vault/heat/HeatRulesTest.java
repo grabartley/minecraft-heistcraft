@@ -73,10 +73,23 @@ class HeatRulesTest {
   }
 
   @ParameterizedTest
-  @CsvSource({"0,5,5", "98,5,100", "100,1,100", "2147483647,5,100"})
-  @DisplayName("raised heat stays within the scale")
-  void raised(final int heat, final int gain, final int expected) {
-    assertEquals(expected, HeatRules.raised(heat, gain));
+  @CsvSource({"0,5,100,5", "98,5,100,100", "100,1,100,100", "2147483647,5,100,100", "59,45,89,89"})
+  @DisplayName("raised heat stops at the highest it may reach")
+  void raised(final int heat, final int gain, final int highest, final int expected) {
+    assertEquals(expected, HeatRules.raised(heat, gain, highest));
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+    "TRIPWIRE,90,100",
+    "EXTRA_BOX,90,100",
+    "HEAVY_SHOT,90,89",
+    "LOUD_MOVEMENT,90,89",
+    "TRESPASS,75,74"
+  })
+  @DisplayName("only a tripwire and seen looting can carry heat into the failsafe")
+  void highestFrom(final HeatSource source, final int failsafeFloor, final int expected) {
+    assertEquals(expected, HeatRules.highestFrom(source, failsafeFloor));
   }
 
   @ParameterizedTest

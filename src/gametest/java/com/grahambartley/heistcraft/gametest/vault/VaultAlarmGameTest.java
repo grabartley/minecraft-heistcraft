@@ -148,6 +148,19 @@ public final class VaultAlarmGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void oneBigShotBelowAlarmStopsShortOfTheFailsafe(TestContext context) {
+    final VaultTestRig rig = rig(context);
+    rig.heatTo(59);
+    VaultHeat.raise(context.getWorld(), rig.site(), HeatSource.HEAVY_SHOT, 45);
+    context.assertTrue(rig.site().run().heat() == 89, "A shot should stop at 89");
+    context.assertTrue(rig.site().run().band() == HeatBand.ALARM, "A shot should reach alarm");
+    rig.heatTo(59);
+    VaultHeat.raise(context.getWorld(), rig.site(), HeatSource.TRIPWIRE, 45);
+    context.assertTrue(rig.site().run().band() == HeatBand.FAILSAFE, "A tripwire should go on");
+    rig.finish();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void alarmRingsBellsExceptCutOnesAndDropsShutters(TestContext context) {
     final VaultTestRig rig = rig(context);
     final BlockPos cut = context.getAbsolutePos(CUT_BELL);

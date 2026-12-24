@@ -21,8 +21,12 @@ public final class HeatRules {
     return Math.max(1, amount * gainPercent / PERCENT);
   }
 
-  public static int raised(final int heat, final int gain) {
-    return Math.clamp((long) heat + gain, 0, HeatBand.MAX_HEAT);
+  public static int highestFrom(final HeatSource source, final int failsafeFloor) {
+    return counts(source, HeatBand.ALARM) ? HeatBand.MAX_HEAT : failsafeFloor - 1;
+  }
+
+  public static int raised(final int heat, final int gain, final int highest) {
+    return Math.clamp((long) heat + gain, 0, highest);
   }
 
   public static boolean cools(final HeatBand band, final boolean bellringerRunning) {

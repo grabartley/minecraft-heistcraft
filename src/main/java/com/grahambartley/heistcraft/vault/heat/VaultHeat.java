@@ -38,7 +38,10 @@ public final class VaultHeat {
     setHeat(
         world,
         site,
-        HeatRules.raised(run.heat(), HeatRules.gained(amount, config.heatGain())),
+        HeatRules.raised(
+            run.heat(),
+            HeatRules.gained(amount, config.heatGain()),
+            HeatRules.highestFrom(source, config.heatFailsafe())),
         Optional.of(source));
   }
 

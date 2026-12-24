@@ -17,7 +17,7 @@
 
 **A deposit box does not make a vault room.** The Waystation's second room can hold boxes, but it is not behind the vault door.
 
-**The heat rule sits where heat is raised.** `HeatRules.counts` answers for a source and a band, so no caller has to know the current band. It reads the latest saved run, because two sources can land in the same tick.
+**The heat rule sits where heat is raised.** `HeatRules.counts` answers for a source and a band, so no caller has to know the current band. It reads the latest saved run, because two sources can land in the same tick. With `heatGain` turned up, one act below Alarm could pass the whole Alarm band, so every source but those two stops one short of Failsafe.
 
 **The Auditor's fight is left alone.** He starts the Black Treasury's failsafe by setting the band as part of his fight. That is not an act that adds heat, so the rule does not touch it. Checks that ask whether a player is in the vault's grounds, such as those for shots and shares, still use the ward.
 

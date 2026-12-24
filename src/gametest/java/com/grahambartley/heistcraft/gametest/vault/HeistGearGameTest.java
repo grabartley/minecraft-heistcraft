@@ -75,6 +75,7 @@ public final class HeistGearGameTest implements FabricGameTest {
           "noisemaker",
           "heist_mask",
           "crowbar",
+          "glass_cutter",
           "breaching_charge",
           "caltrops",
           "wax_tablet",

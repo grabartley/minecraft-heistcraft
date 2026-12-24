@@ -24,7 +24,6 @@ import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.UseAction;
 import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.event.GameEvent;
@@ -35,7 +34,6 @@ public class CrowbarItem extends ClubItem {
   private static final double ATTACK_SPEED = 1.2;
   private static final int TICKS_BETWEEN_SCRAPES = 10;
   private static final int HOLD_TICKS = 72000;
-  private static final double REACH = 4.5;
   private static final float SCRAPE_VOLUME = 0.35f;
   private static final float SCRAPE_PITCH = 1.6f;
   private static final float SCRAPE_PITCH_SPREAD = 0.2f;
@@ -143,12 +141,7 @@ public class CrowbarItem extends ClubItem {
 
   private static boolean stillOn(
       final ServerWorld world, final LivingEntity user, final Prying prying) {
-    final double reach =
-        user instanceof PlayerEntity player ? player.getBlockInteractionRange() : REACH;
-    final HitResult hit = user.raycast(reach, 0.0f, false);
-    return hit instanceof BlockHitResult block
-        && hit.getType() == HitResult.Type.BLOCK
-        && block.getBlockPos().equals(prying.pos())
+    return HeldAim.isOn(user, prying.pos())
         && world.getBlockState(prying.pos()).equals(prying.state());
   }
 

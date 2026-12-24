@@ -3,6 +3,7 @@ package com.grahambartley.heistcraft.network;
 import com.grahambartley.heistcraft.HeistCraftClient;
 import com.grahambartley.heistcraft.client.camouflage.CamouflageRebuilds;
 import com.grahambartley.heistcraft.client.crew.CrewClient;
+import com.grahambartley.heistcraft.client.glass.GlassCutView;
 import com.grahambartley.heistcraft.client.gui.downed.DownedHud;
 import com.grahambartley.heistcraft.client.gui.heat.VaultHeatHud;
 import com.grahambartley.heistcraft.client.gui.plan.PlanScreen;
@@ -59,6 +60,8 @@ public final class ModNetworkingClient {
         DownedPayload.ID, (payload, context) -> DownedHud.receive(payload));
     ClientPlayNetworking.registerGlobalReceiver(
         PocketProgressPayload.ID, (payload, context) -> PocketHold.receive(payload));
+    ClientPlayNetworking.registerGlobalReceiver(
+        GlassCutPayload.ID, (payload, context) -> GlassCutView.receive(payload));
     ClientPlayNetworking.registerGlobalReceiver(
         CrewSyncPayload.ID, (payload, context) -> CrewClient.receive(payload));
     ClientPlayNetworking.registerGlobalReceiver(

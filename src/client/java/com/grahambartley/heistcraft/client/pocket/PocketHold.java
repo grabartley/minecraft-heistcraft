@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.client.pocket;
 
 import com.grahambartley.heistcraft.client.body.HeldUse;
+import com.grahambartley.heistcraft.client.hold.HoldFill;
 import com.grahambartley.heistcraft.network.PocketHoldPayload;
 import com.grahambartley.heistcraft.network.PocketProgressPayload;
 import com.grahambartley.heistcraft.vault.pocket.PocketReach;
@@ -17,7 +18,7 @@ import net.minecraft.entity.player.PlayerEntity;
 public final class PocketHold {
 
   private static final PocketPress PRESS = new PocketPress();
-  private static final PocketFill FILL = new PocketFill();
+  private static final HoldFill FILL = new HoldFill();
 
   private PocketHold() {}
 

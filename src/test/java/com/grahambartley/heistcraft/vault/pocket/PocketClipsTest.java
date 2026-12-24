@@ -2,18 +2,13 @@ package com.grahambartley.heistcraft.vault.pocket;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
+import com.grahambartley.heistcraft.animation.ShippedClips;
 import com.grahambartley.shared.animation.api.Clip;
 import com.grahambartley.shared.animation.api.ClipHand;
 import com.grahambartley.shared.animation.api.ClipPlay;
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -39,24 +34,12 @@ class PocketClipsTest {
     final ClipPlay play = PocketClips.reaching(mainHandFree);
     assertTrue(play.held());
     assertTrue(PocketClips.isOne(play.clip()));
-    final JsonObject clips = shipped(play.clip());
-    assertTrue(clips.has(play.clip().name()));
-    assertTrue(clips.has(play.clip().name() + ".first_person"));
+    ShippedClips.bothViewsOf(play.clip());
   }
 
   @Test
   @DisplayName("another clip is not a reach")
   void othersAreNot() {
     assertFalse(PocketClips.isOne(new Clip(PocketClips.MAIN_HAND.set(), "something_else")));
-  }
-
-  private static JsonObject shipped(final Clip clip) throws IOException {
-    final String path = "/assets/" + clip.file().getNamespace() + "/" + clip.file().getPath();
-    try (InputStream file = PocketClipsTest.class.getResourceAsStream(path)) {
-      assertNotNull(file, path);
-      return JsonParser.parseReader(new InputStreamReader(file, StandardCharsets.UTF_8))
-          .getAsJsonObject()
-          .getAsJsonObject("animations");
-    }
   }
 }

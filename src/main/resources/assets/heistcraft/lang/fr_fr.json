@@ -1494,6 +1494,7 @@
   "heistcraft.config.option.skills.skillXpScale": "Expérience de compétence",
   "heistcraft.config.option.skills.skillXpScale.description": "Combien d'expérience de compétence rapportent les vols, en pourcentage.",
   "heistcraft.subtitles.skill_point": "Quelque chose appris",
+  "heistcraft.subtitles.village.golems_turn": "Golem résonne de colère",
   "item.heistcraft.toll_keepers_cap": "Casquette du péager",
   "item.heistcraft.harbour_masters_coat": "Manteau du capitaine de port",
   "item.heistcraft.bankers_waistcoat": "Gilet du banquier",

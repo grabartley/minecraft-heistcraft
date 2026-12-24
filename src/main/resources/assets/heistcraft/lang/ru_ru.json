@@ -1494,6 +1494,7 @@
   "heistcraft.config.option.skills.skillXpScale": "Опыт навыков",
   "heistcraft.config.option.skills.skillXpScale.description": "Сколько опыта навыков дают ограбления, в процентах.",
   "heistcraft.subtitles.skill_point": "Получено умение",
+  "heistcraft.subtitles.village.golems_turn": "Голем гневно лязгает",
   "item.heistcraft.toll_keepers_cap": "Фуражка сборщика пошлин",
   "item.heistcraft.harbour_masters_coat": "Мундир начальника порта",
   "item.heistcraft.bankers_waistcoat": "Жилет банкира",

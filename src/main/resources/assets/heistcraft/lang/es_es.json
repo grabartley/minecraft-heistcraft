@@ -1494,6 +1494,7 @@
   "heistcraft.config.option.skills.skillXpScale": "Experiencia de habilidad",
   "heistcraft.config.option.skills.skillXpScale.description": "Cuánta experiencia de habilidad dan los robos, en porcentaje.",
   "heistcraft.subtitles.skill_point": "Algo aprendido",
+  "heistcraft.subtitles.village.golems_turn": "Gólem resuena enfadado",
   "item.heistcraft.toll_keepers_cap": "Gorra del cobrador de peaje",
   "item.heistcraft.harbour_masters_coat": "Abrigo del capitán de puerto",
   "item.heistcraft.bankers_waistcoat": "Chaleco del banquero",

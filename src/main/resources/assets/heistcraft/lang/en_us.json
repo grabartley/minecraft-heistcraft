@@ -1494,6 +1494,7 @@
   "heistcraft.config.option.skills.skillXpScale": "Skill experience",
   "heistcraft.config.option.skills.skillXpScale.description": "How much skill experience robbing pays, as a percentage.",
   "heistcraft.subtitles.skill_point": "Something learned",
+  "heistcraft.subtitles.village.golems_turn": "Golem clangs in anger",
   "item.heistcraft.toll_keepers_cap": "Toll Keeper's Cap",
   "item.heistcraft.harbour_masters_coat": "Harbour Master's Coat",
   "item.heistcraft.bankers_waistcoat": "Banker's Waistcoat",

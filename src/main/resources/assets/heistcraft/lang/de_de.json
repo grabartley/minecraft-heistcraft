@@ -1494,6 +1494,7 @@
   "heistcraft.config.option.skills.skillXpScale": "Fähigkeitserfahrung",
   "heistcraft.config.option.skills.skillXpScale.description": "Wie viel Fähigkeitserfahrung Raubzüge einbringen, in Prozent.",
   "heistcraft.subtitles.skill_point": "Etwas gelernt",
+  "heistcraft.subtitles.village.golems_turn": "Golem scheppert wütend",
   "item.heistcraft.toll_keepers_cap": "Mütze des Zöllners",
   "item.heistcraft.harbour_masters_coat": "Mantel des Hafenmeisters",
   "item.heistcraft.bankers_waistcoat": "Weste des Bankiers",

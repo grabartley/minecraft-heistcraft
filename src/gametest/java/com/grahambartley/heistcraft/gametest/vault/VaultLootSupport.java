@@ -148,8 +148,13 @@ public final class VaultLootSupport {
   }
 
   static VaultSite inRun(final VaultSite site, final RegistryKey<VaultType> type, final int run) {
+    return keyed(site.key(), site, type, run);
+  }
+
+  static VaultSite keyed(
+      final long key, final VaultSite site, final RegistryKey<VaultType> type, final int run) {
     return new VaultSite(
-        site.key(),
+        key,
         type,
         site.bounds(),
         site.wards(),

@@ -28,7 +28,7 @@
 - A staff key has no door to open until staff doors are built. Its page in game says so.
 - A wax tablet in the other hand stops the theft and leaves the pocket full. The issue that adds impressions has one place to hook into.
 - Players can get closer to Clerks, Turnkeys and Bellringers than before, whether or not they mean to rob them.
-- A fibre wire, manacles or a throwing knife in either hand turns pickpocketing off, because each is used on a guard with the same button from the same place. They are listed in the `used_on_guards` item tag.
+- A fibre wire, manacles, a sticky bomb or a throwing knife in either hand turns pickpocketing off, because each is used on a guard with the same button from the same place. They are listed in the `used_on_guards` item tag.
 - A staff key cannot be copied at a crafting table or by the Locksmith. One pocket gives one key, and a second one needs an impression.
 - A press of use that began on something else never turns into a theft. The player has to press again.
 - Sneaking and using a guard who is out picks him up, so robbing him is done standing.

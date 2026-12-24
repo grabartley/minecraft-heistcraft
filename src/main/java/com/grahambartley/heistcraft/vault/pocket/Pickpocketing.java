@@ -99,11 +99,11 @@ public final class Pickpocketing {
     }
     final Optional<VaultSite> site = guard.site().filter(VaultSite::active);
     if (site.isEmpty()) {
-      thief.sendMessage(Text.translatable(NOTHING_KEY), true);
+      sayNothingLeft(thief, guard, NOTHING_KEY);
       return false;
     }
     if (site.get().run().pocketOf(guard.getUuid()).robbedBy(thief.getUuid())) {
-      thief.sendMessage(Text.translatable(ALREADY_KEY), true);
+      sayNothingLeft(thief, guard, ALREADY_KEY);
       return false;
     }
     HOLDS.start(thief.getUuid(), guard.getUuid(), PocketRules.TICKS);
@@ -116,6 +116,15 @@ public final class Pickpocketing {
       BodyCarrying.teachPickUp(thief);
     }
     return true;
+  }
+
+  private static void sayNothingLeft(
+      final ServerPlayerEntity thief, final CountingOrderEntity guard, final String why) {
+    if (guard.isLying()) {
+      BodyCarrying.teachPickUp(thief);
+    } else {
+      thief.sendMessage(Text.translatable(why), true);
+    }
   }
 
   private static void tick(final MinecraftServer server) {

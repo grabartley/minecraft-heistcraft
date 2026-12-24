@@ -5,6 +5,7 @@ import static com.grahambartley.heistcraft.gametest.vault.VaultEnemySupport.stat
 
 import com.grahambartley.heistcraft.awareness.CrimeLog;
 import com.grahambartley.heistcraft.awareness.HeistWatchers;
+import com.grahambartley.heistcraft.explosive.Explosives;
 import com.grahambartley.heistcraft.fence.Fences;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
 import com.grahambartley.heistcraft.gametest.lock.LockTestSupport;
@@ -61,6 +62,7 @@ public final class PickpocketingGameTest implements FabricGameTest {
   private static final int STILL_A_CRIME = PocketRules.TICKS + (int) CrimeLog.NOTICE_TICKS;
   private static final int BARELY_AWARE = 1;
   private static final int LOOKS = 1000;
+  private static final int RUNS_TO_FIND_A_KEY = 64;
   private static final int LONG_SLEEP = 1000;
   private static final int ROLLS = 10_000;
   private static final double SPREAD = 0.02;
@@ -291,7 +293,11 @@ public final class PickpocketingGameTest implements FabricGameTest {
     context.assertTrue(
         use(thief, guard) == ActionResult.SUCCESS, "A bare hand goes for his pocket");
     for (final Item item :
-        List.of(Fences.manacles(), StealthWeapons.fibreWire(), StealthWeapons.throwingKnife())) {
+        List.of(
+            Fences.manacles(),
+            StealthWeapons.fibreWire(),
+            StealthWeapons.throwingKnife(),
+            Explosives.stickyBomb())) {
       thief.setStackInHand(Hand.MAIN_HAND, new ItemStack(item));
       assertRefused(context, thief, guard, item + " should keep its own use");
     }
@@ -399,9 +405,11 @@ public final class PickpocketingGameTest implements FabricGameTest {
     final ServerPlayerEntity first = thief(context, BEHIND);
     final ServerPlayerEntity second = thief(context, BESIDE);
     final CountingOrderEntity guard = guard(context, rig, VaultEnemies.TURNKEY, GUARD, FACING_EAST);
-    while (!Pickpocketing.hasKey(guard, rig.site())) {
+    for (int run = 0; run < RUNS_TO_FIND_A_KEY && !Pickpocketing.hasKey(guard, rig.site()); run++) {
       VaultSites.of(context.getWorld()).update(rig.site().key(), VaultSite::rearmed);
     }
+    context.assertTrue(
+        Pickpocketing.hasKey(guard, rig.site()), "The Turnkey should carry a key in some run");
     assertPicking(context, first, guard);
     finishesPicking(
         context,

@@ -1,0 +1,13 @@
+{
+  "on_guns": {
+    "heistcraft:carbine": {
+      "model": "heistcraft:item/fitted/carbine_quick_release_magazine"
+    },
+    "heistcraft:service_pistol": {
+      "model": "heistcraft:item/fitted/service_pistol_quick_release_magazine"
+    },
+    "heistcraft:submachine_gun": {
+      "model": "heistcraft:item/fitted/submachine_gun_quick_release_magazine"
+    }
+  }
+}

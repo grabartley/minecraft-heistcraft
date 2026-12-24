@@ -1,0 +1,8 @@
+{
+  "model": "heistcraft:item/compensator",
+  "moves_muzzle": [
+    0,
+    0,
+    -3.6
+  ]
+}

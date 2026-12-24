@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.compat;
 
 import com.grahambartley.heistcraft.gunsmith.Firearm;
+import com.grahambartley.heistcraft.gunsmith.GunMod;
 import com.grahambartley.heistcraft.gunsmith.GunPart;
 import com.grahambartley.heistcraft.gunsmith.Gunsmithing;
 import com.grahambartley.heistcraft.gunsmith.Round;
@@ -12,6 +13,7 @@ import net.minecraft.text.Text;
 public final class GunsmithInfo {
 
   private static final String KEY_PREFIX = "heistcraft.info.";
+  private static final String HINT_PREFIX = "heistcraft.hint.";
   public static final String BENCH_KEY = KEY_PREFIX + "gunsmith_bench";
   public static final String BENCH_RETURNS_KEY = KEY_PREFIX + "gunsmith_bench.returns";
   public static final String PART_KEY = KEY_PREFIX + "gun_part";
@@ -25,6 +27,11 @@ public final class GunsmithInfo {
   public static final String GADGET_ROUND_KEY = KEY_PREFIX + "round_gadget";
   public static final String VARIANT_KEY = KEY_PREFIX + "round_variant";
   public static final String SILVER_KEY = KEY_PREFIX + "round_silver";
+
+  public static final String MOD_KEY = KEY_PREFIX + "gun_mod";
+  public static final String BENCH_MOD_KEY = KEY_PREFIX + "gun_mod.bench";
+  public static final String RARE_MOD_KEY = KEY_PREFIX + "gun_mod.rare";
+  public static final String WORN_MOD_KEY = KEY_PREFIX + "gun_mod.worn";
 
   private GunsmithInfo() {}
 
@@ -46,7 +53,19 @@ public final class GunsmithInfo {
     for (final Round round : Round.values()) {
       pages.add(page(round.id(), Gunsmithing.round(round), keysFor(round)));
     }
+    for (final GunMod mod : GunMod.values()) {
+      pages.add(page(mod.id(), Gunsmithing.mod(mod), keysFor(mod)));
+    }
     return List.copyOf(pages);
+  }
+
+  public static List<String> keysFor(final GunMod mod) {
+    final String source =
+        switch (mod) {
+          case WORN_SUPPRESSOR -> WORN_MOD_KEY;
+          default -> mod.crafted() ? BENCH_MOD_KEY : RARE_MOD_KEY;
+        };
+    return List.of(HINT_PREFIX + mod.id(), MOD_KEY, source);
   }
 
   public static List<String> keysFor(final GunPart part) {

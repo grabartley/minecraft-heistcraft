@@ -120,6 +120,7 @@ Shared engineering standards across all the mods in this family live in [`../sta
 | [0117](0117-the-grappling-hook-rides-on-the-shared-grapple.md) | The grappling hook rides on the shared grapple |
 | [0118](0118-only-the-counting-order-minds-a-robbery.md) | Only the Counting Order minds a robbery, and it knows a wanted face |
 | [0119](0119-a-village-holds-its-own-grudge.md) | A village holds its own grudge |
+| [0120](0120-a-fitted-mod-is-a-part-placed-by-data.md) | A fitted mod is a part placed by data |
 
 ## Writing A New Record
 

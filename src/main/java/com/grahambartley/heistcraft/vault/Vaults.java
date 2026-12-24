@@ -7,6 +7,7 @@ import com.grahambartley.heistcraft.vault.bag.LootBags;
 import com.grahambartley.heistcraft.vault.clock.HeistClocks;
 import com.grahambartley.heistcraft.vault.decor.VaultDecorBlocks;
 import com.grahambartley.heistcraft.vault.deed.VaultRetirement;
+import com.grahambartley.heistcraft.vault.disguise.ConcealedGuns;
 import com.grahambartley.heistcraft.vault.disguise.CoverBlowing;
 import com.grahambartley.heistcraft.vault.enemy.StolenGoods;
 import com.grahambartley.heistcraft.vault.enemy.VaultDrowned;
@@ -79,6 +80,7 @@ public final class Vaults {
     VaultDrowned.register();
     VaultGarrison.register();
     CoverBlowing.register();
+    ConcealedGuns.register();
     SealedDoorTools.register();
     VaultRetirement.register();
     GetawayReward.register();

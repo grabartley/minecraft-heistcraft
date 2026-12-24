@@ -81,7 +81,7 @@ public final class TakeCoverGoal extends Goal {
       run(latest);
       return;
     }
-    heard = new HeardNoise(heard.pos(), latest.tick(), true);
+    heard = HeardNoise.gunshot(heard.pos(), latest.tick());
     if (crouching > 0) {
       crouching = ShotReactions.ANSWER_TICKS;
     }

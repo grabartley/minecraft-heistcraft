@@ -1,0 +1,9 @@
+{
+  "items": "heistcraft:padded_stock",
+  "slot": "stock",
+  "changes": {
+    "recoil": {
+      "multiply": 0.7
+    }
+  }
+}

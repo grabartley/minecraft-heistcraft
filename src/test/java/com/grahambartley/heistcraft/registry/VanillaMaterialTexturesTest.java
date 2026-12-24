@@ -45,6 +45,9 @@ class VanillaMaterialTexturesTest {
   private static final Path ITEM_TEXTURES = TEXTURES.resolve("item");
   private static final Path ITEM_MODELS =
       DoorStyleResources.RESOURCE_ROOT.resolve("assets/heistcraft/models/item");
+  private static final Path GUN_MOD_MODELS =
+      DoorStyleResources.RESOURCE_ROOT.resolve("assets/heistcraft/gun_mod_models");
+  private static final String FITTED_PART = "fitted/";
   private static final String ITEM_TILE = "heistcraft:item/arms/";
   private static final String MOD_TEXTURE = "heistcraft:";
   private static final Path BLOCK_MODELS =
@@ -664,13 +667,18 @@ class VanillaMaterialTexturesTest {
   }
 
   private static Stream<String> itemModels() throws IOException {
-    try (Stream<Path> files = Files.list(ITEM_MODELS)) {
+    try (Stream<Path> files = Files.walk(ITEM_MODELS)) {
       return files
-          .map(file -> file.getFileName().toString().replace(".json", ""))
+          .filter(Files::isRegularFile)
+          .map(file -> ITEM_MODELS.relativize(file).toString().replace(".json", ""))
           .sorted()
           .toList()
           .stream();
     }
+  }
+
+  private static Stream<String> solidItems() throws IOException {
+    return solidModels().filter(model -> !model.startsWith(FITTED_PART));
   }
 
   private static Stream<String> solidModels() throws IOException {
@@ -698,11 +706,17 @@ class VanillaMaterialTexturesTest {
   }
 
   @ParameterizedTest(name = "{0}")
+  @MethodSource("solidItems")
+  @DisplayName("a solid item model is more than one cube")
+  void aSolidItemIsNotFlat(final String item) throws IOException {
+    assertTrue(elementsOf(modelAt(ITEM_MODELS.resolve(item + ".json"))).count() > 1, item);
+  }
+
+  @ParameterizedTest(name = "{0}")
   @MethodSource("solidModels")
   @DisplayName("a solid item model draws only textures that ship, and no leftover sprite")
   void aSolidModelDrawsOnlyShippedTextures(final String item) throws IOException {
     final JsonObject model = modelAt(ITEM_MODELS.resolve(item + ".json"));
-    assertTrue(elementsOf(model).count() > 1, item + " is flat");
     final Set<String> drawn = new TreeSet<>();
     for (final Map.Entry<String, JsonElement> texture :
         model.getAsJsonObject("textures").entrySet()) {
@@ -723,19 +737,21 @@ class VanillaMaterialTexturesTest {
   }
 
   @Test
-  @DisplayName("every arms tile the mod ships is drawn by an item model")
+  @DisplayName("every arms tile the mod ships is drawn by an item model or a weapon finish")
   void everyArmsTileIsDrawn() throws IOException {
     final Set<String> drawn = new TreeSet<>();
-    try (Stream<Path> files = Files.list(ITEM_MODELS)) {
-      for (final Path file : files.toList()) {
-        final JsonObject textures = modelAt(file).getAsJsonObject("textures");
-        if (textures == null) {
-          continue;
-        }
-        for (final Map.Entry<String, JsonElement> texture : textures.entrySet()) {
-          final String id = texture.getValue().getAsString();
-          if (id.startsWith(ITEM_TILE)) {
-            drawn.add(id.substring(ITEM_TILE.length()));
+    for (final Path folder : List.of(ITEM_MODELS, GUN_MOD_MODELS)) {
+      try (Stream<Path> files = Files.walk(folder)) {
+        for (final Path file : files.filter(Files::isRegularFile).toList()) {
+          final JsonObject textures = modelAt(file).getAsJsonObject("textures");
+          if (textures == null) {
+            continue;
+          }
+          for (final Map.Entry<String, JsonElement> texture : textures.entrySet()) {
+            final String id = texture.getValue().getAsString();
+            if (id.startsWith(ITEM_TILE)) {
+              drawn.add(id.substring(ITEM_TILE.length()));
+            }
           }
         }
       }

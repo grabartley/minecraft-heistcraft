@@ -1,0 +1,12 @@
+{
+  "items": "heistcraft:compensator",
+  "slot": "muzzle",
+  "changes": {
+    "recoil": {
+      "multiply": 0.6
+    },
+    "heard_at": {
+      "add": 8
+    }
+  }
+}

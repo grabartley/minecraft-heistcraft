@@ -41,9 +41,9 @@ to 24 blocks away and be on the roof in under a second. The vault room cannot be
 its door, or mount a thermal drill on it and hold the room until it cuts through. The Black Treasury opens only to a
 Sovereign Key, forged from Seals found in the Deep Reserve.
 - **Arm yourself.** Build guns from parts at the Gunsmith's Bench and make your own rounds and shells to feed them,
-from hollow points to tracers. A shot to the head hits harder, a bad wound can cost an arm or a leg, and a worn gun
-is mended at an anvil. Throw frag, flash, smoke and sleep gas grenades, and set off sticky bombs from afar with a
-detonator.
+from hollow points to tracers. Drop sights, suppressors, bigger magazines and other mods on a gun to fit them, and
+they show on it. A shot to the head hits harder, a bad wound can cost an arm or a leg, and a worn gun is mended at an
+anvil. Throw frag, flash, smoke and sleep gas grenades, and set off sticky bombs from afar with a detonator.
 - **Go quietly.** Come up behind someone who has not noticed you. A cosh knocks them out, a fibre wire kills without a
 sound, and a throwing knife hits twice as hard and can be picked back up. A tranquilliser pistol puts them to sleep
 from across the room. Or leave them standing, and lift a staff key, some emeralds or a lockpick from their pocket.
@@ -183,10 +183,11 @@ vault steel.
 3. Craft a lockpick and look for a Waystation Strongroom by a road.
 
 HeistCraft works in singleplayer and on servers, on Minecraft `1.21.1`. A server needs it installed and so does every
-player. With a gun in your main hand, O uses what you are looking at, such as a door or a villager, and Y hits with the
-gun. K opens your skills, and R, G, V, B and N are for the powers on your power bar, which do nothing yet. While the gun
-in your hand is not full, R reloads it. Otherwise R uses your first power. If another mod adds a power bar of its own,
-full stop switches between them. You can change all of these in the controls screen.
+player. With a gun in your main hand, O uses what you are looking at, such as a door or a villager, or switches the
+gun's flashlight if there is nothing to use, and Y hits with the gun. K opens your skills, and R, G, V, B and N are
+for the powers on your power bar, which do nothing yet. While the gun in your hand is not full, R reloads it.
+Otherwise R uses your first power. If another mod adds a power bar of its own, full stop switches between them. You
+can change all of these in the controls screen.
 
 ## Settings
 

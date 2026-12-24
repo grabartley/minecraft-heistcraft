@@ -1,0 +1,18 @@
+{
+  "items": "heistcraft:laser_sight",
+  "slot": "underbarrel",
+  "changes": {
+    "hip_spread": {
+      "multiply": 0.6
+    },
+    "moving_spread": {
+      "multiply": 0.6
+    }
+  },
+  "effects": {
+    "laser": {
+      "range": 64,
+      "seen_from": 16
+    }
+  }
+}

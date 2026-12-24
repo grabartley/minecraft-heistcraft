@@ -1,0 +1,10 @@
+{
+  "on_guns": {
+    "heistcraft:carbine": {
+      "model": "heistcraft:item/fitted/carbine_bayonet"
+    },
+    "heistcraft:pump_shotgun": {
+      "model": "heistcraft:item/fitted/pump_shotgun_bayonet"
+    }
+  }
+}

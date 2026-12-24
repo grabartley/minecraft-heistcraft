@@ -1,0 +1,10 @@
+{
+  "items": "heistcraft:flashlight",
+  "slot": "underbarrel",
+  "effects": {
+    "light": {
+      "level": 12,
+      "range": 16
+    }
+  }
+}

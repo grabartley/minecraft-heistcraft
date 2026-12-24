@@ -1,0 +1,28 @@
+{
+  "on_guns": {
+    "heistcraft:revolver": {
+      "model": "heistcraft:item/fitted/revolver_short_barrel",
+      "moves_muzzle": [
+        0,
+        0,
+        4.64
+      ]
+    },
+    "heistcraft:ledger_gun": {
+      "model": "heistcraft:item/fitted/ledger_gun_short_barrel",
+      "moves_muzzle": [
+        0,
+        0,
+        4.64
+      ]
+    },
+    "heistcraft:pump_shotgun": {
+      "model": "heistcraft:item/fitted/pump_shotgun_short_barrel",
+      "moves_muzzle": [
+        0,
+        0,
+        3.64
+      ]
+    }
+  }
+}

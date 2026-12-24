@@ -1,0 +1,9 @@
+{
+  "items": "heistcraft:weapon_grip",
+  "slot": "underbarrel",
+  "changes": {
+    "recoil": {
+      "multiply": 0.75
+    }
+  }
+}

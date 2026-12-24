@@ -1,8 +1,0 @@
-{
-  "parent": "heistcraft:item/flare_gun",
-  "textures": {
-    "2": "heistcraft:item/arms/gilded_gunmetal",
-    "4": "heistcraft:item/arms/gilded_bright_steel",
-    "6": "heistcraft:item/arms/gold"
-  }
-}

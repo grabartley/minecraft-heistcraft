@@ -1,0 +1,23 @@
+{
+  "items": "heistcraft:heavy_suppressor",
+  "slot": "muzzle",
+  "changes": {
+    "heard_at": {
+      "set": 4
+    },
+    "damage": {
+      "multiply": 0.9
+    },
+    "suppressed": {
+      "set": 1
+    }
+  },
+  "worn": "heistcraft:worn_suppressor",
+  "on_guns": {
+    "heistcraft:marksman_rifle": {
+      "heard_at": {
+        "set": 6
+      }
+    }
+  }
+}

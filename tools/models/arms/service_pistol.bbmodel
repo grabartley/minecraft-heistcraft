@@ -274,95 +274,6 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "80f92273-d5eb-4e0c-ad74-856df771db4c",
-			"name": "mag_base",
-			"origin": [
-				8,
-				8,
-				13.5
-			],
-			"rotation": [
-				-22.5,
-				0,
-				0
-			],
-			"color": 0,
-			"type": "cube",
-			"from": [
-				6.7,
-				-0.3,
-				11.2
-			],
-			"to": [
-				9.3,
-				0.4,
-				16.2
-			],
-			"box_uv": false,
-			"faces": {
-				"north": {
-					"uv": [
-						0,
-						0,
-						2.6000000000000005,
-						0.7
-					],
-					"texture": 27
-				},
-				"east": {
-					"uv": [
-						0,
-						0,
-						5,
-						0.7
-					],
-					"texture": 27
-				},
-				"south": {
-					"uv": [
-						0,
-						0,
-						2.6000000000000005,
-						0.7
-					],
-					"texture": 27
-				},
-				"west": {
-					"uv": [
-						0,
-						0,
-						5,
-						0.7
-					],
-					"texture": 27
-				},
-				"up": {
-					"uv": [
-						0,
-						0,
-						2.6000000000000005,
-						5
-					],
-					"texture": 27
-				},
-				"down": {
-					"uv": [
-						0,
-						0,
-						2.6000000000000005,
-						5
-					],
-					"texture": 27
-				}
-			},
-			"rescale": false,
-			"locked": false,
-			"light_emission": 0,
-			"render_order": "default",
-			"allow_mirror_modeling": true,
-			"autouv": 0
-		},
-		{
 			"uuid": "39cd0eaa-ddc7-4508-9585-3506f44a592a",
 			"name": "beavertail",
 			"origin": [
@@ -1638,7 +1549,6 @@
 		"455500f5-e8a9-489b-9d29-b0edee0075bb",
 		"5c973483-8c7d-4ca4-a777-6db44ab68260",
 		"0e0a11f6-0c5f-4a6f-bd3f-4d5588f944f6",
-		"80f92273-d5eb-4e0c-ad74-856df771db4c",
 		"39cd0eaa-ddc7-4508-9585-3506f44a592a",
 		"e79cce18-2a20-44c3-8184-72b0a9330da5",
 		"8cca4352-15f3-4416-aff3-e0748475c4d5",
@@ -2661,5 +2571,5 @@
 	"timeline_setups": [],
 	"unhandled_root_fields": {},
 	"ai_used": true,
-	"ai_agents": "local-agent-mode-bbmodel"
+	"ai_agents": "local-agent-mode-bbmodel, parts"
 }

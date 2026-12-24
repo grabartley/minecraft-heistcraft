@@ -1,0 +1,9 @@
+{
+  "items": "heistcraft:scope_8x",
+  "slot": "optic",
+  "changes": {
+    "zoom": {
+      "set": 8
+    }
+  }
+}

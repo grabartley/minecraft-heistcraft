@@ -41,6 +41,7 @@ public final class Gunsmithing {
   private static final Map<GunPart, Item> PARTS = new EnumMap<>(GunPart.class);
   private static final Map<Firearm, Item> GUNS = new EnumMap<>(Firearm.class);
   private static final Map<Round, Item> ROUNDS = new EnumMap<>(Round.class);
+  private static final Map<GunMod, Item> MODS = new EnumMap<>(GunMod.class);
 
   private Gunsmithing() {}
 
@@ -60,6 +61,9 @@ public final class Gunsmithing {
     speedloader = item(SPEEDLOADER_NAME, new Item(new Item.Settings().maxCount(SPEEDLOADER_STACK)));
     for (final Round round : Round.values()) {
       ROUNDS.put(round, item(round.id(), new Item(new Item.Settings().maxCount(ROUND_STACK))));
+    }
+    for (final GunMod mod : GunMod.values()) {
+      MODS.put(mod, item(mod.id(), new Item(mod.settings())));
     }
     recipeType =
         Registry.register(
@@ -104,6 +108,7 @@ public final class Gunsmithing {
     items.addAll(require(GUNS).values());
     items.add(speedloader());
     items.addAll(require(ROUNDS).values());
+    items.addAll(require(MODS).values());
     return List.copyOf(items);
   }
 
@@ -129,6 +134,10 @@ public final class Gunsmithing {
 
   public static Item round(final Round round) {
     return require(ROUNDS.get(round));
+  }
+
+  public static Item mod(final GunMod mod) {
+    return require(MODS.get(mod));
   }
 
   public static Optional<Firearm> firearmOf(final Item item) {

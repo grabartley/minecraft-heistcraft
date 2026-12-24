@@ -1,0 +1,10 @@
+{
+  "on_guns": {
+    "heistcraft:carbine": {
+      "model": "heistcraft:item/fitted/carbine_drum_magazine"
+    },
+    "heistcraft:submachine_gun": {
+      "model": "heistcraft:item/fitted/submachine_gun_drum_magazine"
+    }
+  }
+}

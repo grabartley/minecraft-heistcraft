@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.vault.kit;
 
 import com.grahambartley.heistcraft.HeistCraft;
+import com.grahambartley.heistcraft.gunsmith.GunMod;
 import java.util.Optional;
 import java.util.Set;
 import net.minecraft.util.Identifier;
@@ -43,7 +44,8 @@ public final class VaultItemHints {
   private VaultItemHints() {}
 
   public static Optional<String> keyFor(final Identifier item) {
-    return item.getNamespace().equals(HeistCraft.MOD_ID) && HINTED.contains(item.getPath())
+    return item.getNamespace().equals(HeistCraft.MOD_ID)
+            && (HINTED.contains(item.getPath()) || GunMod.isId(item.getPath()))
         ? Optional.of(KEY_PREFIX + item.getPath())
         : Optional.empty();
   }

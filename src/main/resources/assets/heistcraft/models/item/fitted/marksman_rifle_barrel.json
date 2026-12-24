@@ -1,0 +1,218 @@
+{
+  "gui_light": "side",
+  "textures": {
+    "0": "heistcraft:item/arms/gunmetal",
+    "1": "heistcraft:item/arms/black_paint",
+    "2": "heistcraft:item/arms/steel",
+    "particle": "heistcraft:item/arms/gunmetal"
+  },
+  "elements": [
+    {
+      "name": "brake",
+      "from": [
+        7.1,
+        7.1,
+        -11
+      ],
+      "to": [
+        8.9,
+        8.9,
+        -9.6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            1.8,
+            1.8
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            1.4,
+            1.8
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            1.8,
+            1.8
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            1.4,
+            1.8
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            1.8,
+            1.4
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            1.8,
+            1.4
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "bore",
+      "from": [
+        7.6,
+        7.6,
+        -11.1
+      ],
+      "to": [
+        8.4,
+        8.4,
+        -11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            0.8,
+            0.8
+          ],
+          "texture": "#1"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0.1,
+            0.8
+          ],
+          "texture": "#1"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0.8,
+            0.8
+          ],
+          "texture": "#1"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0.1,
+            0.8
+          ],
+          "texture": "#1"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0.8,
+            0.1
+          ],
+          "texture": "#1"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0.8,
+            0.1
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "barrel",
+      "from": [
+        7.4,
+        7.4,
+        -9.6
+      ],
+      "to": [
+        8.6,
+        8.6,
+        8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            1.2,
+            1.2
+          ],
+          "texture": "#2"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            1.2
+          ],
+          "texture": "#2"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            1.2,
+            1.2
+          ],
+          "texture": "#2"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            1.2
+          ],
+          "texture": "#2"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            1.2,
+            16
+          ],
+          "texture": "#2"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            1.2,
+            16
+          ],
+          "texture": "#2"
+        }
+      }
+    }
+  ]
+}

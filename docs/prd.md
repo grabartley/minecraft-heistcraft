@@ -1037,6 +1037,8 @@ Every gun has mod slots. A fitted mod shows on the gun's model in first and thir
 | MOD-2 | Mod effects multiply the gun's stats and stack across slots |
 | MOD-3 | A mod marked bench-made is crafted at the bench. The rest come only from the Fence or vault boxes |
 
+The Auditor's Ledger Gun takes every mod the revolver does. The tranquilliser pistol and the fun and utility guns take finishes only.
+
 | Slot | Mod | Effect | Fits | Source |
 |---|---|---|---|---|
 | Muzzle | Suppressor | No reaction to the sound (QUIET-1). Players hear it at 8 blocks, or 12 from a rifle. 95% damage. Wears out after 150 shots | Service pistol, SMG, carbine, marksman rifle | Fence |
@@ -1044,7 +1046,7 @@ Every gun has mod slots. A fitted mod shows on the gun's model in first and thir
 | Muzzle | Compensator | 60% recoil. Heard 8 blocks further | Service pistol, shotgun, SMG, carbine | Bench-made: 2 iron ingots, a copper ingot |
 | Muzzle | Flash hider | No muzzle flash, so a guard more than 16 blocks away who did not see the shooter cannot place them | Carbine, marksman rifle | Bench-made: 2 iron ingots, a coal |
 | Muzzle | Choke | Pellet cone 60%, aimed, hip and moving | Shotgun | Bench-made: 2 iron ingots |
-| Optic | Red dot | Aimed spread 70% | All but the pocket pistol | Bench-made: an iron ingot, a glass pane, a redstone |
+| Optic | Red dot | Aimed spread 70% | Service pistol, revolver, shotgun, SMG, carbine, marksman rifle | Bench-made: an iron ingot, a glass pane, a redstone |
 | Optic | 4x scope | Aim zoom 4 times | Revolver, carbine, marksman rifle | Fence |
 | Optic | 8x scope | Aim zoom 8 times | Marksman rifle | Fence |
 | Optic | Sculk lens | Aim zoom 2 times. While aiming, outlines living creatures within 16 blocks through walls | Carbine, marksman rifle | Fence |

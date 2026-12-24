@@ -49,7 +49,11 @@
     "draw_ticks": 10
   },
   "mod_slots": {
-    "finish": [],
+    "finish": [
+      "heistcraft:netherite_finish",
+      "heistcraft:camo_finish",
+      "heistcraft:engraved_finish"
+    ],
     "gilding": ["heistcraft:gilding_kit"]
   },
   "sounds": {

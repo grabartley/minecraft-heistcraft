@@ -6,6 +6,7 @@ import com.grahambartley.heistcraft.config.HeistConfig;
 import com.grahambartley.heistcraft.config.ServerConfigHolder;
 import com.grahambartley.heistcraft.lock.pick.PickAttempts;
 import com.grahambartley.heistcraft.lock.pick.PuzzleAttempts;
+import com.grahambartley.heistcraft.vault.disguise.ConcealedGuns;
 import com.grahambartley.heistcraft.vault.disguise.DisguiseTags;
 import com.grahambartley.heistcraft.vault.disguise.Disguises;
 import com.grahambartley.heistcraft.vault.enemy.BailiffEntity;
@@ -192,8 +193,8 @@ public final class AwarenessScan {
     }
   }
 
-  private static boolean drawsSuspicion(final ItemStack stack) {
-    return stack.isIn(DisguiseTags.DRAWS_SUSPICION);
+  private static boolean drawsSuspicion(final ServerPlayerEntity player, final ItemStack stack) {
+    return stack.isIn(DisguiseTags.DRAWS_SUSPICION) && !ConcealedGuns.hides(player, stack);
   }
 
   private record Seen(
@@ -219,8 +220,8 @@ public final class AwarenessScan {
               ? new Tells(
                   false,
                   player.isSprinting(),
-                  drawsSuspicion(player.getMainHandStack())
-                      || drawsSuspicion(player.getOffHandStack()),
+                  drawsSuspicion(player, player.getMainHandStack())
+                      || drawsSuspicion(player, player.getOffHandStack()),
                   player.getInventory().containsAny(stack -> stack.isIn(DisguiseTags.LOOT_BAGS)),
                   site.get().staffOnly(player.getBlockPos()))
               : Tells.NONE;

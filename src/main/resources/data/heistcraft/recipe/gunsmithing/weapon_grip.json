@@ -1,0 +1,17 @@
+{
+  "type": "heistcraft:gunsmithing",
+  "ingredients": [
+    {
+      "item": "minecraft:stick"
+    },
+    {
+      "item": "minecraft:stick"
+    },
+    {
+      "item": "minecraft:leather"
+    }
+  ],
+  "result": {
+    "id": "heistcraft:weapon_grip"
+  }
+}

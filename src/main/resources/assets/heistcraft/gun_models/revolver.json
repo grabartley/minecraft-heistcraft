@@ -1,0 +1,19 @@
+{
+  "slots": {
+    "optic": {
+      "at": [
+        8,
+        13.2,
+        10.5
+      ]
+    },
+    "barrel": {
+      "at": [
+        8,
+        11.9,
+        7
+      ],
+      "standard": "heistcraft:item/fitted/revolver_barrel"
+    }
+  }
+}

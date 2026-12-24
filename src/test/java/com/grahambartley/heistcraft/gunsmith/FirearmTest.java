@@ -45,6 +45,7 @@ class FirearmTest {
       Set.of("muzzle", "optic", "underbarrel", "magazine", "barrel", "stock", "finish", "gilding");
 
   private static final Path GUNS = Path.of("src/main/resources/data/heistcraft/guns");
+  private static final Path ASSETS = Path.of("src/main/resources/assets/heistcraft");
   private static final Path MODELS = Path.of("src/main/resources/assets/heistcraft/models/item");
 
   private static final Path TEXTURES = Path.of("src/main/resources/assets/heistcraft/textures");
@@ -367,19 +368,63 @@ class FirearmTest {
   @EnumSource(value = Firearm.class, names = "TRANQUILLISER_PISTOL", mode = EnumSource.Mode.EXCLUDE)
   @DisplayName("the muzzle flash sits at the end of the bore on the gun's model")
   void barrel(final Firearm gun) throws IOException {
-    final JsonObject bore = bore(gun);
-    final JsonArray from = bore.getAsJsonArray("from");
-    final JsonArray to = bore.getAsJsonArray("to");
-    final JsonArray barrel = file(gun).getAsJsonArray("barrel");
-    assertEquals(
-        (from.get(0).getAsDouble() + to.get(0).getAsDouble()) / 2,
-        barrel.get(0).getAsDouble(),
-        1e-6);
-    assertEquals(
-        (from.get(1).getAsDouble() + to.get(1).getAsDouble()) / 2,
-        barrel.get(1).getAsDouble(),
-        1e-6);
-    assertEquals(from.get(2).getAsDouble(), barrel.get(2).getAsDouble(), 1e-6);
+    final Optional<JsonObject> own = part(model(gun), "bore");
+    final Vec3d end =
+        own.isPresent()
+            ? boreEnd(own.orElseThrow())
+            : fittedBoreEnd(gun, barrelSlot(gun).get("standard").getAsString());
+    assertClose(muzzle(gun), end);
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+    "long_barrel_kit, REVOLVER",
+    "long_barrel_kit, LEDGER_GUN",
+    "long_barrel_kit, PUMP_SHOTGUN",
+    "long_barrel_kit, CARBINE",
+    "long_barrel_kit, MARKSMAN_RIFLE",
+    "short_barrel_kit, REVOLVER",
+    "short_barrel_kit, LEDGER_GUN",
+    "short_barrel_kit, PUMP_SHOTGUN",
+    "match_grade_barrel, CARBINE",
+    "match_grade_barrel, MARKSMAN_RIFLE"
+  })
+  @DisplayName("a fitted barrel moves the muzzle flash to the end of its own bore")
+  void fittedBarrel(final String kit, final Firearm gun) throws IOException {
+    final JsonObject drawing =
+        json(ASSETS.resolve("gun_mod_models/" + kit + ".json"))
+            .getAsJsonObject("on_guns")
+            .getAsJsonObject(Gunsmithing.id(gun.id()).toString());
+    final Vec3d moved = drawing.has("moves_muzzle") ? vector(drawing, "moves_muzzle") : Vec3d.ZERO;
+    assertClose(muzzle(gun).add(moved), fittedBoreEnd(gun, drawing.get("model").getAsString()));
+  }
+
+  private static void assertClose(final Vec3d expected, final Vec3d actual) {
+    assertTrue(expected.distanceTo(actual) < 1.0e-4, () -> expected + " is not " + actual);
+  }
+
+  private static Vec3d muzzle(final Firearm gun) throws IOException {
+    return vector(file(gun), "barrel");
+  }
+
+  private static JsonObject barrelSlot(final Firearm gun) throws IOException {
+    return json(ASSETS.resolve("gun_models/" + gun.id() + ".json"))
+        .getAsJsonObject("slots")
+        .getAsJsonObject("barrel");
+  }
+
+  private static Vec3d fittedBoreEnd(final Firearm gun, final String model) throws IOException {
+    final JsonObject fitted =
+        json(ASSETS.resolve("models/" + Identifier.of(model).getPath() + ".json"));
+    return boreEnd(part(fitted, "bore").orElseThrow())
+        .subtract(8.0, 8.0, 8.0)
+        .add(vector(barrelSlot(gun), "at"));
+  }
+
+  private static Vec3d boreEnd(final JsonObject bore) {
+    final Vec3d from = vector(bore, "from");
+    final Vec3d to = vector(bore, "to");
+    return new Vec3d((from.x + to.x) / 2, (from.y + to.y) / 2, from.z);
   }
 
   @ParameterizedTest(name = "{0}")
@@ -447,13 +492,13 @@ class FirearmTest {
         values.get(0).getAsDouble(), values.get(1).getAsDouble(), values.get(2).getAsDouble());
   }
 
-  private static JsonObject bore(final Firearm gun) throws IOException {
-    return part(gun, "bore").orElseThrow();
-  }
-
   private static Optional<JsonObject> part(final Firearm gun, final String name)
       throws IOException {
-    return model(gun).getAsJsonArray("elements").asList().stream()
+    return part(model(gun), name);
+  }
+
+  private static Optional<JsonObject> part(final JsonObject model, final String name) {
+    return model.getAsJsonArray("elements").asList().stream()
         .map(JsonElement::getAsJsonObject)
         .filter(part -> name.equals(part.get("name").getAsString()))
         .findFirst();
@@ -466,35 +511,52 @@ class FirearmTest {
   }
 
   @ParameterizedTest
-  @EnumSource(Firearm.class)
-  @DisplayName("every gun has a gilded model and swaps to it when it is gilded")
-  void gildedModel(final Firearm gun) throws IOException {
-    final String gilded = gun.id() + "_gilded";
-    final JsonObject plainModel = model(gun.id());
-    final JsonObject gildedModel = model(gilded);
-    assertEquals("heistcraft:item/" + gun.id(), gildedModel.get("parent").getAsString());
-    final JsonObject plated = gildedModel.getAsJsonObject("textures");
-    assertFalse(plated.isEmpty());
-    for (final String key : plated.keySet()) {
-      assertTrue(plainModel.getAsJsonObject("textures").has(key), key);
-      final Identifier texture = Identifier.of(plated.get(key).getAsString());
-      assertTrue(Files.exists(TEXTURES.resolve(texture.getPath() + ".png")), texture.toString());
+  @CsvSource({"gilding_kit", "netherite_finish", "camo_finish", "engraved_finish"})
+  @DisplayName("gilding and every finish swap at least one texture on every gun for a shipped one")
+  void platedTextures(final String plating) throws IOException {
+    final JsonObject swaps =
+        json(ASSETS.resolve("gun_mod_models/" + plating + ".json")).getAsJsonObject("textures");
+    for (final String swap : swaps.keySet()) {
+      final Identifier texture = Identifier.of(swaps.get(swap).getAsString());
+      assertTrue(
+          texture.getNamespace().equals("minecraft")
+              || Files.exists(TEXTURES.resolve(texture.getPath() + ".png")),
+          texture.toString());
     }
-    final JsonArray overrides = plainModel.getAsJsonArray("overrides");
-    assertTrue(
-        overrides.asList().stream()
-            .map(JsonElement::getAsJsonObject)
-            .anyMatch(
-                override ->
-                    override.getAsJsonObject("predicate").has("heistcraft:gilded")
-                        && override
-                            .get("model")
-                            .getAsString()
-                            .equals("heistcraft:item/" + gilded)));
+    for (final Firearm gun : Firearm.values()) {
+      assertTrue(
+          model(gun).getAsJsonObject("textures").asMap().values().stream()
+              .map(JsonElement::getAsString)
+              .anyMatch(swaps::has),
+          gun.id());
+    }
   }
 
-  private static JsonObject model(final String name) throws IOException {
-    return JsonParser.parseString(Files.readString(MODELS.resolve(name + ".json")))
-        .getAsJsonObject();
+  @ParameterizedTest
+  @EnumSource(Firearm.class)
+  @DisplayName("every slot that holds a visible mod has a place on the gun's model")
+  void slotsHaveAPlace(final Firearm gun) throws IOException {
+    final JsonObject places =
+        json(ASSETS.resolve("gun_models/" + gun.id() + ".json")).getAsJsonObject("slots");
+    assertEquals(
+        info(gun).modSlots().stream()
+            .filter(slot -> !Set.of("finish", "gilding").contains(slot))
+            .collect(Collectors.toSet()),
+        places.keySet());
+    for (final String slot : places.keySet()) {
+      final JsonElement standard = places.getAsJsonObject(slot).get("standard");
+      if (standard != null) {
+        assertTrue(
+            Files.exists(
+                MODELS.resolve(
+                    Identifier.of(standard.getAsString()).getPath().substring("item/".length())
+                        + ".json")),
+            standard.getAsString());
+      }
+    }
+  }
+
+  private static JsonObject json(final Path file) throws IOException {
+    return JsonParser.parseString(Files.readString(file)).getAsJsonObject();
   }
 }

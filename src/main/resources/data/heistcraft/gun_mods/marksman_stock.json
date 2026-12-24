@@ -1,0 +1,12 @@
+{
+  "items": "heistcraft:marksman_stock",
+  "slot": "stock",
+  "changes": {
+    "aimed_spread": {
+      "multiply": 0.7
+    },
+    "zoom": {
+      "add": 0.5
+    }
+  }
+}

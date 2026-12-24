@@ -1,0 +1,41 @@
+{
+  "slots": {
+    "muzzle": {
+      "at": [
+        8,
+        11.8,
+        -2.4
+      ],
+      "on_muzzle": true
+    },
+    "optic": {
+      "at": [
+        8,
+        13.7,
+        12
+      ]
+    },
+    "underbarrel": {
+      "at": [
+        8,
+        7.4,
+        1.6
+      ]
+    },
+    "magazine": {
+      "at": [
+        8,
+        8,
+        13.5
+      ],
+      "standard": "heistcraft:item/fitted/service_pistol_magazine"
+    },
+    "stock": {
+      "at": [
+        8,
+        9,
+        17.4
+      ]
+    }
+  }
+}

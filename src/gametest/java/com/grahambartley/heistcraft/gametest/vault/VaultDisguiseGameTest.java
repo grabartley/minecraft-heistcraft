@@ -9,6 +9,9 @@ import com.grahambartley.heistcraft.config.ServerConfigHolder;
 import com.grahambartley.heistcraft.config.ServerConfigService;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
 import com.grahambartley.heistcraft.gametest.lock.LockTestSupport;
+import com.grahambartley.heistcraft.gunsmith.Firearm;
+import com.grahambartley.heistcraft.gunsmith.GunMod;
+import com.grahambartley.heistcraft.gunsmith.Gunsmithing;
 import com.grahambartley.heistcraft.lock.DoorLock;
 import com.grahambartley.heistcraft.lock.DoorLocks;
 import com.grahambartley.heistcraft.lock.LockItems;
@@ -26,6 +29,7 @@ import com.grahambartley.heistcraft.vault.enemy.VaultEnemies;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
 import com.grahambartley.heistcraft.vault.kit.gear.HeistGear;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
+import com.grahambartley.shared.guns.api.FittedMods;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.item.ItemStack;
@@ -235,6 +239,34 @@ public final class VaultDisguiseGameTest implements FabricGameTest {
               suspicion(context, rig, armed) > crewmateSuspicion,
               "Only the player holding a weapon should draw the extra suspicion");
           rig.finish(armed, crewmate);
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aFoldedGunDrawsNoMoreSuspicionThanEmptyHands(TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerPlayerEntity armed = disguised(context);
+    final ServerPlayerEntity concealing = disguised(context);
+    final ServerPlayerEntity unarmed = disguised(context);
+    final ItemStack folded = new ItemStack(Gunsmithing.gun(Firearm.SERVICE_PISTOL));
+    FittedMods.fit(concealing, folded, new ItemStack(Gunsmithing.mod(GunMod.FOLDING_STOCK)))
+        .orElseThrow();
+    armed.setStackInHand(Hand.MAIN_HAND, new ItemStack(Gunsmithing.gun(Firearm.SERVICE_PISTOL)));
+    concealing.setStackInHand(Hand.MAIN_HAND, folded);
+    watching(stationed(context, rig, VaultEnemies.TURNKEY, RIGHT));
+    context.waitAndRun(
+        45,
+        () -> {
+          final int plain = suspicion(context, rig, unarmed);
+          context.assertTrue(plain > 0, "A guard close by draws suspicion on each");
+          context.assertEquals(
+              suspicion(context, rig, concealing),
+              plain,
+              "suspicion of a player with a folded gun");
+          context.assertTrue(
+              suspicion(context, rig, armed) > plain,
+              "A gun with a fixed stock should draw the extra suspicion");
+          rig.finish(armed, concealing, unarmed);
         });
   }
 

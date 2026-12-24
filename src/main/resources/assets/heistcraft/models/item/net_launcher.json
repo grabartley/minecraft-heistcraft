@@ -3363,13 +3363,5 @@
         0.34
       ]
     }
-  },
-  "overrides": [
-    {
-      "predicate": {
-        "heistcraft:gilded": 1
-      },
-      "model": "heistcraft:item/net_launcher_gilded"
-    }
-  ]
+  }
 }

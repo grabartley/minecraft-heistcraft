@@ -12,6 +12,7 @@ import com.grahambartley.heistcraft.MinecraftBootstrapExtension;
 import com.grahambartley.heistcraft.explosive.Explosives;
 import com.grahambartley.heistcraft.explosive.Grenade;
 import com.grahambartley.heistcraft.gunsmith.Firearm;
+import com.grahambartley.heistcraft.gunsmith.GunMod;
 import com.grahambartley.heistcraft.gunsmith.GunPart;
 import com.grahambartley.heistcraft.gunsmith.Gunsmithing;
 import com.grahambartley.heistcraft.gunsmith.Round;
@@ -118,6 +119,8 @@ class GunsmithingRecipeTest {
     expected.add(StealthWeapons.COSH_NAME);
     expected.add(StealthWeapons.KNIFE_NAME);
     expected.add(StealthWeapons.WIRE_NAME);
+    Stream.of(GunMod.values()).filter(GunMod::crafted).map(GunMod::id).forEach(expected::add);
+    expected.add(GunMod.SUPPRESSOR.id());
     assertEquals(expected.stream().sorted().toList(), SHIPPED.keySet().stream().sorted().toList());
     SHIPPED.forEach(
         (name, recipe) ->
@@ -164,11 +167,29 @@ class GunsmithingRecipeTest {
         "harpoon | minecraft:iron_ingot minecraft:string | 1",
         "paint_pellet | #c:dyes | 8",
         "flare | minecraft:paper minecraft:gunpowder minecraft:glowstone_dust | 2",
+        "compensator | minecraft:iron_ingot minecraft:iron_ingot minecraft:copper_ingot | 1",
+        "flash_hider | minecraft:iron_ingot minecraft:iron_ingot minecraft:coal | 1",
+        "choke | minecraft:iron_ingot minecraft:iron_ingot | 1",
+        "red_dot | minecraft:iron_ingot minecraft:glass_pane minecraft:redstone | 1",
+        "laser_sight | minecraft:iron_nugget minecraft:redstone minecraft:glass_pane | 1",
+        "flashlight | minecraft:iron_ingot minecraft:glowstone_dust | 1",
+        "weapon_grip | minecraft:stick minecraft:stick minecraft:leather | 1",
+        "bayonet | minecraft:iron_ingot minecraft:iron_nugget | 1",
+        "extended_magazine | minecraft:iron_ingot minecraft:iron_ingot minecraft:iron_ingot | 1",
+        "long_barrel_kit | heistcraft:long_barrel | 1",
+        "short_barrel_kit | heistcraft:short_barrel | 1",
+        "folding_stock | minecraft:iron_ingot minecraft:iron_ingot | 1",
+        "padded_stock | heistcraft:gun_stock #minecraft:wool | 1",
+        "netherite_finish | minecraft:netherite_ingot minecraft:netherite_ingot minecraft:netherite_ingot minecraft:netherite_ingot | 1",
+        "camo_finish | minecraft:green_dye minecraft:brown_dye | 1",
+        "engraved_finish | minecraft:amethyst_shard | 1",
+        "suppressor | heistcraft:worn_suppressor minecraft:iron_ingot minecraft:iron_ingot | 1",
         "pistol_round | minecraft:copper_ingot minecraft:gunpowder minecraft:iron_nugget minecraft:iron_nugget | 12",
         "rifle_round | minecraft:copper_ingot minecraft:gunpowder minecraft:iron_nugget minecraft:iron_nugget | 6",
         "shotgun_shell | minecraft:paper minecraft:gunpowder minecraft:iron_nugget minecraft:iron_nugget minecraft:iron_nugget minecraft:iron_nugget | 6"
       })
-  @DisplayName("each part, gun and gear recipe takes the PRD's parts and makes the PRD's amount")
+  @DisplayName(
+      "each part, gun, mod and gear recipe takes the PRD's parts and makes the PRD's amount")
   void partsMatchThePrd(final String name, final String parts, final int made) {
     final GunsmithingRecipe recipe = SHIPPED.get(name);
     assertEquals(

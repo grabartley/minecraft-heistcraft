@@ -1,0 +1,10 @@
+{
+  "on_guns": {
+    "heistcraft:carbine": {
+      "model": "heistcraft:item/fitted/carbine_marksman_stock"
+    },
+    "heistcraft:marksman_rifle": {
+      "model": "heistcraft:item/fitted/marksman_rifle_marksman_stock"
+    }
+  }
+}

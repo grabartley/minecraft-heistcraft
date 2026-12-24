@@ -10,6 +10,7 @@ public final class DisguiseTags {
 
   public static final TagKey<Item> DISGUISES = item("disguises");
   public static final TagKey<Item> DRAWS_SUSPICION = item("draws_suspicion");
+  public static final TagKey<Item> CONCEALS_GUN = item("conceals_gun");
   public static final TagKey<Item> LOOT_BAGS = item("loot_bags");
 
   private DisguiseTags() {}

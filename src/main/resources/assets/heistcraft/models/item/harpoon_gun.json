@@ -3221,13 +3221,5 @@
         0.309
       ]
     }
-  },
-  "overrides": [
-    {
-      "predicate": {
-        "heistcraft:gilded": 1
-      },
-      "model": "heistcraft:item/harpoon_gun_gilded"
-    }
-  ]
+  }
 }

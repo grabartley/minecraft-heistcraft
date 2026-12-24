@@ -1,0 +1,9 @@
+{
+  "textures": {
+    "heistcraft:item/arms/gunmetal": "heistcraft:item/arms/engraved_gunmetal",
+    "heistcraft:item/arms/steel": "heistcraft:item/arms/engraved_steel",
+    "heistcraft:item/arms/bright_steel": "heistcraft:item/arms/engraved_bright_steel",
+    "heistcraft:item/arms/knurl": "heistcraft:item/arms/engraved_gunmetal",
+    "heistcraft:item/arms/gold": "heistcraft:item/arms/engraved_gold"
+  }
+}

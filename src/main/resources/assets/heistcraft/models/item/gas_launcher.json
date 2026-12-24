@@ -2878,13 +2878,5 @@
         0.363
       ]
     }
-  },
-  "overrides": [
-    {
-      "predicate": {
-        "heistcraft:gilded": 1
-      },
-      "model": "heistcraft:item/gas_launcher_gilded"
-    }
-  ]
+  }
 }

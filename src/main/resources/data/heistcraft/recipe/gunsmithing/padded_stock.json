@@ -1,0 +1,14 @@
+{
+  "type": "heistcraft:gunsmithing",
+  "ingredients": [
+    {
+      "item": "heistcraft:gun_stock"
+    },
+    {
+      "tag": "minecraft:wool"
+    }
+  ],
+  "result": {
+    "id": "heistcraft:padded_stock"
+  }
+}

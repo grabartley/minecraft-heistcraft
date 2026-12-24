@@ -34,8 +34,7 @@ public final class GuardSight {
   }
 
   public static boolean sees(final LivingEntity watcher, final Vec3d point, final double within) {
-    return watcher.isAlive()
-        && !Stuns.seesNothing(watcher)
+    return canLook(watcher)
         && WatcherSight.point(
                 HeistWatchers.CHANNEL,
                 watcher.getWorld(),
@@ -44,5 +43,22 @@ public final class GuardSight {
                 point,
                 Math.min(within, rangeOf(watcher)))
             .isPresent();
+  }
+
+  public static boolean seesPath(final LivingEntity watcher, final Vec3d from, final Vec3d to) {
+    return canLook(watcher)
+        && WatcherSight.path(
+                HeistWatchers.CHANNEL,
+                watcher.getWorld(),
+                Gaze.of(watcher),
+                ViewCone.EYES,
+                from,
+                to,
+                rangeOf(watcher))
+            .isPresent();
+  }
+
+  private static boolean canLook(final LivingEntity watcher) {
+    return watcher.isAlive() && !Stuns.seesNothing(watcher);
   }
 }

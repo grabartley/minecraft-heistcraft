@@ -294,8 +294,8 @@ public final class PlanScreen extends Screen {
     if (sheet.crewInside()) {
       return PlanText.of("screen.crew_inside");
     }
-    return sheet.takeWaiting() && sheet.leading()
-        ? PlanText.of("screen.take_waiting")
+    return sheet.bonusAtStake() && sheet.leading()
+        ? PlanText.of("screen.bonus_at_stake")
         : PlanText.of("screen.bonus", sheet.bonusPercent());
   }
 

@@ -4,9 +4,13 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.ItemStack;
+import net.minecraft.registry.Registries;
+import net.minecraft.util.Identifier;
 
 public final class BoxShare {
 
@@ -53,8 +57,19 @@ public final class BoxShare {
     return stacks().stream().mapToInt(ItemStack::getCount).sum();
   }
 
-  public int emeralds() {
-    return StolenStamp.emeraldsIn(stacks());
+  public BoxCount count() {
+    final List<ItemStack> held = stacks();
+    return new BoxCount(total(), StolenStamp.emeraldsIn(held), uniquesIn(held));
+  }
+
+  private static Map<Identifier, Integer> uniquesIn(final List<ItemStack> held) {
+    return held.stream()
+        .filter(stack -> stack.isIn(VaultItems.UNIQUES))
+        .collect(
+            Collectors.toMap(
+                stack -> Registries.ITEM.getId(stack.getItem()),
+                ItemStack::getCount,
+                Integer::sum));
   }
 
   public boolean isEmpty() {

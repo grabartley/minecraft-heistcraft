@@ -20,6 +20,7 @@ public final class ModNetworking {
     PayloadTypeRegistry.playS2C().register(PlanSheetPayload.ID, PlanSheetPayload.CODEC);
     PayloadTypeRegistry.playS2C().register(PlanAnswerPayload.ID, PlanAnswerPayload.CODEC);
     PayloadTypeRegistry.playC2S().register(PlanCommitPayload.ID, PlanCommitPayload.CODEC);
+    PayloadTypeRegistry.playS2C().register(HeistResultPayload.ID, HeistResultPayload.CODEC);
     PayloadTypeRegistry.playS2C().register(CoverPayload.ID, CoverPayload.CODEC);
     PayloadTypeRegistry.playS2C().register(GuardMarksPayload.ID, GuardMarksPayload.CODEC);
     PayloadTypeRegistry.playS2C().register(WantedLevelPayload.ID, WantedLevelPayload.CODEC);

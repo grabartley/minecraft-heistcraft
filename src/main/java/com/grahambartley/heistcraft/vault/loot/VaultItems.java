@@ -16,11 +16,16 @@ import net.minecraft.item.Item;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.tag.TagKey;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Rarity;
 import net.minecraft.util.Unit;
 
 public final class VaultItems {
+
+  public static final TagKey<Item> UNIQUES =
+      TagKey.of(RegistryKeys.ITEM, Identifier.of(HeistCraft.MOD_ID, "uniques"));
 
   private static final int SEAL_STACK_SIZE = 16;
 

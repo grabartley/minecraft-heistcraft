@@ -1,7 +1,9 @@
 package com.grahambartley.heistcraft.vault.loot;
 
 import com.grahambartley.shared.menus.api.ItemStore;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
@@ -16,10 +18,21 @@ public final class StolenStamp {
     stack.set(VaultItems.stolen(), Unit.INSTANCE);
   }
 
-  public static void stampLoot(final ItemStack stack) {
+  static void stampLoot(final ItemStack stack) {
     if (stack.isOf(Items.EMERALD)) {
       stamp(stack);
     }
+  }
+
+  static List<ItemStack> stacksOf(final int emeralds) {
+    final List<ItemStack> stacks = new ArrayList<>();
+    for (int left = emeralds; left > 0; left -= Items.EMERALD.getMaxCount()) {
+      final ItemStack stack =
+          new ItemStack(Items.EMERALD, Math.min(left, Items.EMERALD.getMaxCount()));
+      stamp(stack);
+      stacks.add(stack);
+    }
+    return stacks;
   }
 
   public static boolean isStolen(final ItemStack stack) {

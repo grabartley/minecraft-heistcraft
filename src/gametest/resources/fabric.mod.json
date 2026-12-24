@@ -51,6 +51,7 @@
       "com.grahambartley.heistcraft.gametest.vault.GetawayRewardGameTest",
       "com.grahambartley.heistcraft.gametest.vault.DoorstepGameTest",
       "com.grahambartley.heistcraft.gametest.vault.HeistClockGameTest",
+      "com.grahambartley.heistcraft.gametest.vault.HeistResultGameTest",
       "com.grahambartley.heistcraft.gametest.vault.BoxPickingGameTest",
       "com.grahambartley.heistcraft.gametest.vault.VaultLootTablesGameTest",
       "com.grahambartley.heistcraft.gametest.vault.VaultDeedGameTest",

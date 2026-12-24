@@ -3,6 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-12-23
 - **Amends:** [ADR 0080](0080-a-held-key-turns-the-lock-and-a-vault-locks-its-own-boxes.md) and [ADR 0108](0108-the-heist-clock-judges-the-run.md)
+- **Superseded in part by [ADR 0110](0110-a-getaway-makes-one-result.md):** the extra roll is given for a clean run with all the loot.
 
 ## Context
 

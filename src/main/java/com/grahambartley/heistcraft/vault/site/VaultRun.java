@@ -38,7 +38,8 @@ public record VaultRun(
     Map<UUID, Set<UUID>> workedWith,
     Map<UUID, HeistClock> clocks,
     Set<UUID> shownOut,
-    Set<UUID> bonusesPaid) {
+    Set<UUID> bonusesPaid,
+    Map<UUID, HeistDeeds> deeds) {
 
   public static final long NO_FAILSAFE = -1L;
   public static final long NEVER_STARTED = -1L;
@@ -121,7 +122,8 @@ public record VaultRun(
                               Map.of(),
                               Map.of(),
                               Set.of(),
-                              Set.of())));
+                              Set.of(),
+                              Map.of())));
 
   public static final Codec<VaultRun> CODEC =
       RecordCodecBuilder.create(
@@ -143,7 +145,10 @@ public record VaultRun(
                           .forGetter(VaultRun::shownOut),
                       Uuids.SET_CODEC
                           .optionalFieldOf("bonuses_paid", Set.of())
-                          .forGetter(VaultRun::bonusesPaid))
+                          .forGetter(VaultRun::bonusesPaid),
+                      Codec.unboundedMap(Uuids.CODEC, HeistDeeds.CODEC)
+                          .optionalFieldOf("deeds", Map.of())
+                          .forGetter(VaultRun::deeds))
                   .apply(instance, VaultRun::withLaterFields));
 
   public static VaultRun quiet() {
@@ -168,7 +173,8 @@ public record VaultRun(
         Map.of(),
         Map.of(),
         Set.of(),
-        Set.of());
+        Set.of(),
+        Map.of());
   }
 
   public boolean failsafeRunning() {
@@ -317,7 +323,7 @@ public record VaultRun(
   }
 
   public VaultRun withHeldUntil(final UUID player, final long tick) {
-    return edited(edit -> edit.heldUntil = held(heldUntil, player, tick));
+    return edited(edit -> edit.heldUntil = with(heldUntil, player, tick));
   }
 
   public VaultRun withoutHold(final UUID player) {
@@ -337,6 +343,7 @@ public record VaultRun(
         edit -> {
           edit.heldUntil = Map.copyOf(kept);
           edit.shownOut = joined(shownOut, ended);
+          ended.forEach(player -> edit.deeds = withoutScouting(edit.deeds, player));
         });
   }
 
@@ -354,6 +361,27 @@ public record VaultRun(
 
   public boolean paidBonus(final UUID owner) {
     return bonusesPaid.contains(owner);
+  }
+
+  public HeistDeeds deedsOf(final UUID player) {
+    return deeds.getOrDefault(player, HeistDeeds.NONE);
+  }
+
+  public VaultRun withDeeds(final UUID player, final UnaryOperator<HeistDeeds> change) {
+    final HeistDeeds before = deedsOf(player);
+    final HeistDeeds after = change.apply(before);
+    return after.equals(before) ? this : edited(edit -> edit.deeds = with(deeds, player, after));
+  }
+
+  public VaultRun withoutScouting(final UUID player) {
+    return edited(edit -> edit.deeds = withoutScouting(deeds, player));
+  }
+
+  private Map<UUID, HeistDeeds> withoutScouting(
+      final Map<UUID, HeistDeeds> kept, final UUID player) {
+    return clocks.containsKey(player) || !kept.containsKey(player)
+        ? kept
+        : with(kept, player, kept.get(player).withoutApproach());
   }
 
   public VaultRun withQuietPrize(final UUID player) {
@@ -402,7 +430,8 @@ public record VaultRun(
       final Map<UUID, Set<UUID>> teams,
       final Map<UUID, HeistClock> times,
       final Set<UUID> out,
-      final Set<UUID> paid) {
+      final Set<UUID> paid,
+      final Map<UUID, HeistDeeds> done) {
     return edited(
         edit -> {
           edit.wardSeconds = seconds;
@@ -410,6 +439,7 @@ public record VaultRun(
           edit.clocks = times;
           edit.shownOut = out;
           edit.bonusesPaid = paid;
+          edit.deeds = done;
         });
   }
 
@@ -439,6 +469,7 @@ public record VaultRun(
           edit.cutBells = Set.of();
           edit.quietPrizes = Set.of();
           edit.bonusesPaid = Set.of();
+          edit.deeds = Map.of();
         });
   }
 
@@ -482,10 +513,9 @@ public record VaultRun(
     return Map.copyOf(grown);
   }
 
-  private static Map<UUID, Long> held(
-      final Map<UUID, Long> holds, final UUID player, final long tick) {
-    final Map<UUID, Long> grown = new HashMap<>(holds);
-    grown.put(player, tick);
+  private static <T> Map<UUID, T> with(final Map<UUID, T> kept, final UUID player, final T value) {
+    final Map<UUID, T> grown = new HashMap<>(kept);
+    grown.put(player, value);
     return Map.copyOf(grown);
   }
 

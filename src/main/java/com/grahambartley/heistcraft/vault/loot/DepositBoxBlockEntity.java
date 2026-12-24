@@ -202,7 +202,7 @@ public final class DepositBoxBlockEntity extends BlockEntity implements PickTarg
     }
   }
 
-  void taken(final PlayerEntity player, final int emeralds) {
+  void taken(final PlayerEntity player, final BoxCount before, final BoxCount after) {
     markDirty();
     final boolean first = !takenBy.remove(player.getUuid());
     takenBy.add(player.getUuid());
@@ -211,7 +211,8 @@ public final class DepositBoxBlockEntity extends BlockEntity implements PickTarg
       if (first) {
         BoxTakings.taken(server, pos, kind, taker);
       }
-      BoxTakings.emeraldsTaken(server, pos, kind, taker, emeralds);
+      BoxTakings.uniquesTaken(server, pos, kind, taker, before.uniquesMissingFrom(after));
+      BoxTakings.emeraldsTaken(server, pos, kind, taker, before.emeralds() - after.emeralds());
     }
   }
 

@@ -7,10 +7,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.grahambartley.heistcraft.crew.Crew;
 import com.grahambartley.heistcraft.vault.site.DimensionKey;
 import com.grahambartley.heistcraft.vault.site.VaultWay;
-import java.util.Map;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtElement;
+import net.minecraft.nbt.NbtList;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.world.World;
 import org.junit.jupiter.api.BeforeEach;
@@ -51,200 +54,115 @@ class PlanRunBookTest {
             visit.walkedOn(Optional.of(VaultWay.MAIN), false).walkedOn(Optional.empty(), false));
   }
 
-  private void leaves(final UUID member, final int emeralds) {
-    enters(member);
-    book.update(BANK, in(CREW, member), visit -> visit.taking(emeralds).left());
+  private void leaves(final UUID member) {
+    book.update(BANK, in(CREW, member), PlanVisit::left);
+  }
+
+  private PlanVisit visitOf(final UUID member) {
+    return book.visit(BANK, in(CREW, member)).orElseThrow();
   }
 
   @Test
-  @DisplayName("a run settles once the whole crew has been in and is out")
-  void settles() {
-    leaves(ADA, 5);
-    leaves(BEN, 0);
+  @DisplayName("a member has not been in until they walk in, and still has after they leave")
+  void notBeenIn() {
+    assertEquals(Set.of(ADA, BEN), book.notBeenIn(BANK, CREW));
 
-    final Map<UUID, PlanVisit> settled = book.settle(BANK, CREW).orElseThrow();
+    goesIn(ADA);
+    leaves(ADA);
+    enters(BEN);
+    assertEquals(Set.of(BEN), book.notBeenIn(BANK, CREW));
 
-    assertEquals(Set.of(ADA, BEN), settled.keySet());
-    assertEquals(5, settled.get(ADA).emeralds());
-    assertFalse(book.holdsTake(BANK, CREW.id()));
-    assertEquals(Optional.empty(), book.settle(BANK, CREW));
-  }
-
-  @Test
-  @DisplayName("a run waits for a member still inside")
-  void waitsForInside() {
-    leaves(ADA, 5);
     goesIn(BEN);
-
-    assertEquals(Optional.empty(), book.settle(BANK, CREW));
-    assertEquals(Set.of(), book.newlyMissing(BANK, CREW));
-    assertEquals(2, book.visitsTo(BANK).size());
+    assertEquals(Set.of(), book.notBeenIn(BANK, CREW));
   }
 
   @Test
-  @DisplayName("a member waiting beside the building has not been in")
-  void waitingBeside() {
-    leaves(ADA, 5);
+  @DisplayName("only visits that went in are judged, and a passer-by is left out")
+  void visitsBeenIn() {
+    goesIn(ADA);
     enters(BEN);
 
-    assertEquals(Set.of(BEN), book.newlyMissing(BANK, CREW));
-    assertEquals(Optional.empty(), book.settle(BANK, CREW));
-
-    goesIn(BEN);
-    book.update(BANK, in(CREW, BEN), PlanVisit::left);
-    assertEquals(Set.of(ADA, BEN), book.settle(BANK, CREW).orElseThrow().keySet());
+    assertEquals(List.of(visitOf(ADA)), book.visitsBeenIn(BANK, CREW.id()));
   }
 
   @Test
-  @DisplayName("a member who only passed by and left the crew is not judged")
-  void passerBy() {
-    leaves(ADA, 5);
-    enters(BEN);
+  @DisplayName("a member who leaves the crew is judged on what they did, but not waited for")
+  void departedMember() {
+    goesIn(ADA);
+    goesIn(BEN);
+    final Crew without = CREW.without(BEN).orElseThrow();
 
-    assertEquals(
-        Set.of(ADA), book.settle(BANK, CREW.without(BEN).orElseThrow()).orElseThrow().keySet());
+    assertEquals(2, book.visitsBeenIn(BANK, without.id()).size());
+    assertEquals(Set.of(ADA, BEN), book.visitors(BANK, without.id()));
+    assertEquals(Set.of(), book.notBeenIn(BANK, without));
   }
 
   @Test
-  @DisplayName("a member logged out inside is not waited for and keeps their way in")
-  void loggedOutInside() {
+  @DisplayName("a member seen inside again without walking out keeps their way in")
+  void neverWalkedOut() {
     goesIn(BEN);
-    book.update(BANK, in(CREW, BEN), PlanVisit::loggedOut);
-    book.settle(BANK, CREW);
-    assertEquals(Optional.of(VaultWay.MAIN), book.visit(BANK, in(CREW, BEN)).orElseThrow().entry());
-
-    leaves(ADA, 5);
-    assertEquals(Set.of(ADA, BEN), book.settle(BANK, CREW).orElseThrow().keySet());
-
     book.enter(BANK, in(CREW, BEN));
-    final PlanVisit back = book.visit(BANK, in(CREW, BEN)).orElseThrow();
-    assertTrue(back.present());
-    assertTrue(back.taking(2).cameOnlyBy(VaultWay.MAIN));
-  }
-
-  @Test
-  @DisplayName("a run waits for a member who has not been in")
-  void waitsForTheRest() {
-    leaves(ADA, 5);
-
-    assertEquals(Optional.empty(), book.settle(BANK, CREW));
-    assertEquals(5, book.visit(BANK, in(CREW, ADA)).orElseThrow().emeralds());
-  }
-
-  @Test
-  @DisplayName("members who have not been in are named once each time the crew comes out")
-  void namesTheMissing() {
-    enters(ADA);
-    book.update(BANK, in(CREW, ADA), visit -> visit.taking(5));
-    assertEquals(Set.of(), book.newlyMissing(BANK, CREW));
-
-    book.update(BANK, in(CREW, ADA), PlanVisit::left);
-    assertEquals(Set.of(BEN), book.newlyMissing(BANK, CREW));
-    assertEquals(Set.of(), book.newlyMissing(BANK, CREW));
-
-    enters(ADA);
-    assertEquals(Set.of(), book.newlyMissing(BANK, CREW));
-    book.update(BANK, in(CREW, ADA), PlanVisit::left);
-    assertEquals(Set.of(BEN), book.newlyMissing(BANK, CREW));
-
-    leaves(BEN, 0);
-    assertEquals(Set.of(), book.newlyMissing(BANK, CREW));
-  }
-
-  @Test
-  @DisplayName("nobody is missing from a trip that took nothing")
-  void nobodyMissingFromScouting() {
-    leaves(ADA, 0);
-
-    assertEquals(Set.of(), book.newlyMissing(BANK, CREW));
+    assertTrue(visitOf(BEN).inside());
+    assertTrue(visitOf(BEN).taking(1).cameOnlyBy(VaultWay.MAIN));
   }
 
   @Test
   @DisplayName("a visit that ended before the clock started is forgotten")
   void casingIsForgotten() {
-    leaves(ADA, 0);
+    goesIn(ADA);
+    leaves(ADA);
     goesIn(BEN);
     book.forgetCasing(BANK, CREW.id());
 
     assertEquals(Set.of(in(CREW, BEN)), book.visitsTo(BANK).keySet());
-    assertTrue(book.visit(BANK, in(CREW, BEN)).orElseThrow().beenIn());
+    assertTrue(visitOf(BEN).beenIn());
   }
 
   @Test
-  @DisplayName("a take is never forgotten as casing")
-  void aTakeIsNotCasing() {
-    leaves(ADA, 5);
-    leaves(BEN, 0);
-    final Map<PlanVisitor, PlanVisit> before = book.visitsTo(BANK);
-    book.forgetCasing(BANK, CREW.id());
-
-    assertEquals(before, book.visitsTo(BANK));
-  }
-
-  @Test
-  @DisplayName("ways used are kept for every later take in the run")
+  @DisplayName("ways used are kept for every later trip in the run")
   void waysAreKept() {
     goesIn(ADA);
-    book.update(BANK, in(CREW, ADA), visit -> visit.taking(5).left());
-    leaves(BEN, 0);
-    book.settle(BANK, CREW).orElseThrow();
+    book.update(BANK, in(CREW, ADA), visit -> visit.taking(1));
+    leaves(ADA);
 
-    book.seenOutside(BANK, in(CREW, ADA));
-    book.enter(BANK, in(CREW, ADA));
+    enters(ADA);
     book.update(
         BANK,
         in(CREW, ADA),
-        visit -> visit.walkedOn(Optional.of(VaultWay.VENT), false).taking(2).left());
+        visit -> visit.walkedOn(Optional.of(VaultWay.VENT), false).taking(1).left());
 
-    final PlanVisit second = book.settle(BANK, CREW).orElseThrow().get(ADA);
-    assertEquals(2, second.emeralds());
-    assertEquals(Set.of(VaultWay.MAIN, VaultWay.VENT), second.ways());
+    assertEquals(Set.of(VaultWay.MAIN, VaultWay.VENT), visitOf(ADA).ways());
   }
 
   @Test
-  @DisplayName("a trip that took nothing settles nothing and keeps its ways")
-  void nothingTaken() {
+  @DisplayName("a crew holds a take until it is paid, and a new plan gives it up")
+  void holdsTake() {
     goesIn(ADA);
-    book.update(BANK, in(CREW, ADA), PlanVisit::left);
+    assertFalse(book.holdsTake(BANK, CREW.id()));
 
-    assertEquals(Optional.empty(), book.settle(BANK, CREW));
-    assertTrue(book.visit(BANK, in(CREW, ADA)).orElseThrow().beenIn());
+    book.update(BANK, in(CREW, ADA), visit -> visit.taking(40));
+    leaves(ADA);
+    assertTrue(book.holdsTake(BANK, CREW.id()));
+    assertFalse(book.holdsTake(BANK, OTHERS.id()));
+
+    book.update(BANK, in(CREW, ADA), PlanVisit::paidOut);
+    assertFalse(book.holdsTake(BANK, CREW.id()));
+
+    book.update(BANK, in(CREW, ADA), visit -> visit.taking(40));
+    book.forget(BANK, CREW.id());
+    goesIn(ADA);
+    assertEquals(0, visitOf(ADA).take());
   }
 
   @Test
-  @DisplayName("a visit made with another crew never counts, and never hides this crew's")
+  @DisplayName("a visit made with another crew never counts for this one")
   void otherCrew() {
-    leaves(ADA, 5);
-    leaves(BEN, 1);
+    goesIn(ADA);
     book.enter(BANK, in(OTHERS, BEN));
 
-    assertEquals(3, book.visitsTo(BANK).size());
-    assertEquals(1, book.settle(BANK, CREW).orElseThrow().get(BEN).emeralds());
+    assertEquals(2, book.visitsTo(BANK).size());
+    assertEquals(Set.of(BEN), book.notBeenIn(BANK, CREW));
     assertEquals(PlanVisit.begun(false), book.visit(BANK, in(OTHERS, BEN)).orElseThrow());
-  }
-
-  @Test
-  @DisplayName("a member who leaves the crew is judged on what they did so far, but not waited for")
-  void departedMember() {
-    leaves(ADA, 5);
-    goesIn(BEN);
-    final Crew without = CREW.without(BEN).orElseThrow();
-
-    final Map<UUID, PlanVisit> settled = book.settle(BANK, without).orElseThrow();
-
-    assertEquals(Set.of(ADA, BEN), settled.keySet());
-    assertEquals(Set.of(in(CREW, ADA)), book.visitsTo(BANK).keySet());
-  }
-
-  @Test
-  @DisplayName("going back in keeps the visit")
-  void goingBackIn() {
-    leaves(ADA, 5);
-    enters(ADA);
-
-    final PlanVisit back = book.visit(BANK, in(CREW, ADA)).orElseThrow();
-    assertTrue(back.inside());
-    assertEquals(5, back.emeralds());
   }
 
   @Test
@@ -253,34 +171,8 @@ class PlanRunBookTest {
     enters(ADA);
     book.enter(BANK, in(CREW, BEN));
 
-    assertEquals(PlanVisit.begun(true), book.visit(BANK, in(CREW, ADA)).orElseThrow());
-    assertEquals(PlanVisit.begun(false), book.visit(BANK, in(CREW, BEN)).orElseThrow());
-  }
-
-  @Test
-  @DisplayName("a crew's take waits until its visits are cleared")
-  void holdsTake() {
-    enters(ADA);
-    assertFalse(book.holdsTake(BANK, CREW.id()));
-
-    leaves(ADA, 5);
-    assertTrue(book.holdsTake(BANK, CREW.id()));
-    assertFalse(book.holdsTake(BANK, OTHERS.id()));
-
-    book.forget(BANK, CREW.id());
-    assertFalse(book.holdsTake(BANK, CREW.id()));
-  }
-
-  @Test
-  @DisplayName("small trips are rounded together until the vault re-arms")
-  void rewards() {
-    assertEquals(1, book.reward(BANK, ADA, 1, 15));
-    assertEquals(0, book.reward(BANK, ADA, 1, 15));
-    assertEquals(1, book.reward(MINT, ADA, 1, 15));
-    assertEquals(2, book.collect(ADA));
-
-    book.forget(BANK);
-    assertEquals(1, book.reward(BANK, ADA, 1, 15));
+    assertEquals(PlanVisit.begun(true), visitOf(ADA));
+    assertEquals(PlanVisit.begun(false), visitOf(BEN));
   }
 
   @Test
@@ -297,22 +189,10 @@ class PlanRunBookTest {
   @Test
   @DisplayName("updating a player with no visit does nothing")
   void updateWithoutAVisit() {
-    book.update(BANK, in(CREW, ADA), visit -> visit.taking(5));
+    book.update(BANK, in(CREW, ADA), visit -> visit.taking(1));
 
     assertTrue(book.sites().isEmpty());
     assertFalse(book.takeChanged());
-  }
-
-  @Test
-  @DisplayName("what is owed adds up and is paid once")
-  void owed() {
-    book.owe(ADA, 3);
-    book.owe(ADA, 4);
-    book.owe(BEN, 0);
-
-    assertEquals(7, book.collect(ADA));
-    assertEquals(0, book.collect(ADA));
-    assertEquals(0, book.collect(BEN));
   }
 
   @Test
@@ -322,31 +202,41 @@ class PlanRunBookTest {
     assertTrue(book.takeChanged());
 
     book.enter(BANK, in(CREW, ADA));
-    book.update(BANK, in(CREW, ADA), visit -> visit.lostTake());
     book.forget(MINT);
-    book.collect(BEN);
     assertFalse(book.takeChanged());
 
     book.forget(BANK, CREW.id());
     assertTrue(book.takeChanged());
   }
 
-  @Test
-  @DisplayName("visits and debts survive a save")
-  void codec() {
-    leaves(ADA, 5);
-    book.owe(BEN, 6);
-    book.reward(MINT, ADA, 1, 15);
+  private NbtElement saved() {
+    return PlanRunBook.CODEC.encodeStart(NbtOps.INSTANCE, book).getOrThrow();
+  }
 
-    final PlanRunBook read =
-        PlanRunBook.CODEC
-            .parse(
-                NbtOps.INSTANCE, PlanRunBook.CODEC.encodeStart(NbtOps.INSTANCE, book).getOrThrow())
-            .getOrThrow();
+  private static PlanRunBook read(final NbtElement saved) {
+    return PlanRunBook.CODEC.parse(NbtOps.INSTANCE, saved).getOrThrow();
+  }
+
+  @Test
+  @DisplayName("visits survive a save and can still be added to")
+  void codec() {
+    goesIn(ADA);
+
+    final PlanRunBook read = read(saved());
 
     assertEquals(book.visitsTo(BANK), read.visitsTo(BANK));
-    assertEquals(6, read.collect(BEN));
     read.enter(BANK, in(CREW, BEN));
     assertEquals(2, read.visitsTo(BANK).size());
+  }
+
+  @Test
+  @DisplayName("a save that still holds old debts and tallies loads its visits")
+  void olderSave() {
+    goesIn(ADA);
+    final NbtCompound older = (NbtCompound) saved();
+    older.put("owed", new NbtCompound());
+    older.put("tallies", new NbtList());
+
+    assertEquals(book.visitsTo(BANK), read(older).visitsTo(BANK));
   }
 }

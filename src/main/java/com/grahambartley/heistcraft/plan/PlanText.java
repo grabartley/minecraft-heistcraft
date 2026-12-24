@@ -47,14 +47,10 @@ public final class PlanText {
         .formatted(Formatting.GRAY);
   }
 
-  public static Text verdict(final PlanVerdict verdict) {
-    return of(verdict.key())
+  public static Text verdict(final PlanVerdict verdict, final List<String> missing) {
+    return of(verdict.key(), String.join(", ", missing))
         .copy()
         .formatted(verdict == PlanVerdict.FOLLOWED ? Formatting.GREEN : Formatting.GRAY);
-  }
-
-  public static Text missing(final List<String> members) {
-    return of("missing", String.join(", ", members)).copy().formatted(Formatting.GRAY);
   }
 
   public static Text bonus(final int emeralds) {

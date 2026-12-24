@@ -3,6 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-12-23
 - **Superseded in part by [ADR 0108](0108-the-heist-clock-judges-the-run.md):** a plan is judged from the visit in which the heist clock started. An alarm or a blown cover comes from the clock, not from the visit.
+- **Superseded in part by [ADR 0110](0110-a-getaway-makes-one-result.md):** a plan is judged at each member's own getaway, not once the whole crew is out. The bonus is paid there and rounded to the nearest emerald, so nothing is owed or saved for later and `PlanTally` is gone. Emeralds taken before a death still count.
 
 ## Context
 

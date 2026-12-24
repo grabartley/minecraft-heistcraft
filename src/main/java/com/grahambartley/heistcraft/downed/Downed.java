@@ -14,6 +14,7 @@ import com.grahambartley.heistcraft.sound.SoundCue;
 import com.grahambartley.heistcraft.sound.SoundPlayer;
 import com.grahambartley.heistcraft.stealth.Garrotting;
 import com.grahambartley.heistcraft.vault.body.BodyCarrying;
+import com.grahambartley.heistcraft.vault.result.HeistRecorder;
 import com.grahambartley.heistcraft.vault.seal.VaultWards;
 import com.grahambartley.heistcraft.vault.site.DimensionKey;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
@@ -97,6 +98,15 @@ public final class Downed {
     return ward.isPresent();
   }
 
+  public static void savedByTotem(final LivingEntity victim) {
+    if (victim instanceof ServerPlayerEntity player
+        && wardOf(player)
+            .filter(ward -> !hasCrewmateStandingIn(ward, player, mate -> true))
+            .isPresent()) {
+      HeistRecorder.wentDown(player);
+    }
+  }
+
   private static boolean spares(final LivingEntity victim, final DamageSource source) {
     return victim instanceof ServerPlayerEntity player
         && !source.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY)
@@ -152,6 +162,7 @@ public final class Downed {
             CrewRoles.perkApplies(player, Role.MUSCLE),
             ward,
             Optional.ofNullable(attacker).map(Entity::getUuid)));
+    HeistRecorder.wentDown(player);
     lieDown(player);
     SoundPlayer.shared()
         .at(

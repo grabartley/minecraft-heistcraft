@@ -26,6 +26,10 @@ public enum DepositBoxKind implements StringIdentifiable {
     return this == ORDINARY || this == TOP || this == BONUS || this == LOCKER;
   }
 
+  public boolean countsTowardAllTheLoot() {
+    return this == ORDINARY || this == TOP;
+  }
+
   public VaultFixture fixture() {
     return switch (this) {
       case RESCUE -> VaultFixture.RESCUE_BOX;

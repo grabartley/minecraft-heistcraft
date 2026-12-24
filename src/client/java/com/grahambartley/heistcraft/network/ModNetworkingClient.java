@@ -7,6 +7,7 @@ import com.grahambartley.heistcraft.client.gui.downed.DownedHud;
 import com.grahambartley.heistcraft.client.gui.heat.VaultHeatHud;
 import com.grahambartley.heistcraft.client.gui.plan.PlanScreen;
 import com.grahambartley.heistcraft.client.gui.wanted.WantedHud;
+import com.grahambartley.heistcraft.client.heist.LatestHeist;
 import com.grahambartley.heistcraft.client.plan.MarkedGuards;
 import com.grahambartley.heistcraft.client.render.siren.VaultSiren;
 import com.grahambartley.heistcraft.client.sound.ClientSoundPlayer;
@@ -50,6 +51,8 @@ public final class ModNetworkingClient {
     ClientPlayNetworking.registerGlobalReceiver(
         CoverPayload.ID, (payload, context) -> VaultHeatHud.receiveCover(payload));
     ClientPlayNetworking.registerGlobalReceiver(
+        HeistResultPayload.ID, (payload, context) -> LatestHeist.receive(payload));
+    ClientPlayNetworking.registerGlobalReceiver(
         WantedLevelPayload.ID, (payload, context) -> WantedHud.receive(payload));
     ClientPlayNetworking.registerGlobalReceiver(
         DownedPayload.ID, (payload, context) -> DownedHud.receive(payload));
@@ -76,6 +79,7 @@ public final class ModNetworkingClient {
           HeistCraftClient.doorLocks().clear();
           HeistCraftClient.camouflage().clear();
           HeistCraftClient.picking().clear();
+          LatestHeist.clear();
         });
   }
 }

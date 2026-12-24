@@ -5,6 +5,7 @@ import com.grahambartley.heistcraft.gunsmith.Gunsmithing;
 import com.grahambartley.heistcraft.gunsmith.Round;
 import com.grahambartley.heistcraft.gunsmith.RoundKind;
 import com.grahambartley.heistcraft.vault.enemy.GuardLures;
+import com.grahambartley.heistcraft.vault.result.HeistRecorder;
 import com.grahambartley.heistcraft.vault.seal.VaultWards;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
 import com.grahambartley.shared.guns.api.GunEvents;
@@ -19,6 +20,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.projectile.PersistentProjectileEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 
@@ -42,6 +44,9 @@ public final class ShotNoise {
     final BlockPos from = shooter.getBlockPos();
     if (VaultSites.of(world).activeAt(from).isEmpty()) {
       return;
+    }
+    if (shooter instanceof ServerPlayerEntity player && !shot.stats().flag(GunStat.SUPPRESSED)) {
+      HeistRecorder.firedLoud(player);
     }
     GuardLures.lure(world, from, shot.heardAt());
     if (Gunsmithing.roundOf(shot.round().getItem())

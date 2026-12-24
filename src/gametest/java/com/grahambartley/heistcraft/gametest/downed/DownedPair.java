@@ -6,6 +6,7 @@ import com.grahambartley.heistcraft.gametest.crew.CrewTestSupport;
 import com.grahambartley.heistcraft.gametest.vault.VaultTestRig;
 import com.grahambartley.heistcraft.lock.LockMetal;
 import com.grahambartley.heistcraft.vault.VaultTypes;
+import com.grahambartley.heistcraft.vault.site.HeistDeeds;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.math.BlockPos;
@@ -48,6 +49,10 @@ record DownedPair(
 
   void assertDead(final String message) {
     context.assertTrue(!Downed.isDown(hurt) && hurt.isDead(), message);
+  }
+
+  HeistDeeds deeds() {
+    return rig.site().run().deedsOf(hurt.getUuid());
   }
 
   void finish() {

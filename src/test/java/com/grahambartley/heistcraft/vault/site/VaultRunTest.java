@@ -409,4 +409,38 @@ class VaultRunTest {
                 JsonOps.INSTANCE, VaultRun.CODEC.encodeStart(JsonOps.INSTANCE, paid).getOrThrow())
             .getOrThrow());
   }
+
+  @Test
+  @DisplayName("what each player did is kept apart, is saved, and is cleared by a re-arm")
+  void keepsDeeds() {
+    final VaultRun run =
+        VaultRun.quiet()
+            .withDeeds(PLAYER, deeds -> deeds.withBox(BELL).withEmeralds(4))
+            .withDeeds(FRIEND, HeistDeeds::withDeath);
+
+    assertEquals(HeistDeeds.NONE.withBox(BELL).withEmeralds(4), run.deedsOf(PLAYER));
+    assertEquals(HeistDeeds.NONE.withDeath(), run.deedsOf(FRIEND));
+    assertEquals(
+        run,
+        VaultRun.CODEC
+            .parse(JsonOps.INSTANCE, VaultRun.CODEC.encodeStart(JsonOps.INSTANCE, run).getOrThrow())
+            .getOrThrow());
+    assertTrue(run.rearmed().deeds().isEmpty());
+    assertSame(run, run.withDeeds(FRIEND, deeds -> deeds));
+  }
+
+  @Test
+  @DisplayName("shots and uniforms from a look around before the clock starts are forgotten")
+  void forgetsScouting() {
+    final VaultRun scouted =
+        VaultRun.quiet().withDeeds(PLAYER, deeds -> deeds.asLoud().asDisguised().withDown());
+
+    assertEquals(HeistDeeds.NONE.withDown(), scouted.withoutScouting(PLAYER).deedsOf(PLAYER));
+    assertEquals(
+        HeistDeeds.NONE.withDown(),
+        scouted.withHeldUntil(PLAYER, 90L).withHoldsExpired(Set.of(), 90L).deedsOf(PLAYER));
+
+    final VaultRun started = scouted.withClocksStarted(CREW, CREW, 5L, 4L);
+    assertEquals(scouted.deedsOf(PLAYER), started.withoutScouting(PLAYER).deedsOf(PLAYER));
+  }
 }

@@ -2,10 +2,7 @@ package com.grahambartley.heistcraft.hearing;
 
 import java.util.List;
 import java.util.Optional;
-import net.minecraft.entity.ai.brain.Brain;
-import net.minecraft.entity.ai.brain.MemoryModuleState;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
-import net.minecraft.entity.ai.brain.WalkTarget;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.passive.BatEntity;
 import net.minecraft.entity.passive.SquidEntity;
@@ -19,9 +16,6 @@ public final class ShotReactions {
 
   public static final int ANSWER_TICKS = 200;
   public static final int BOLT_TICKS = 40;
-  private static final long LOOKS_FOR_TICKS = 600L;
-  private static final float LOOK_SPEED = 1.0f;
-  private static final int LOOK_FROM = 2;
   private static final double ARRIVED_SQUARED = 9.0;
   private static final double SQUID_DASH = 0.5;
 
@@ -66,7 +60,7 @@ public final class ShotReactions {
         yield false;
       }
       case BOLT -> bolts(mob, heard);
-      case COME_TO_LOOK -> comesToLook(mob, heard);
+      case COME_TO_LOOK -> comesToLook(mob);
       case NONE -> false;
     };
   }
@@ -87,18 +81,8 @@ public final class ShotReactions {
     return true;
   }
 
-  private static boolean comesToLook(final MobEntity mob, final HeardNoise heard) {
-    if (mob.getTarget() != null || mob instanceof RaiderEntity raider && raider.hasActiveRaid()) {
-      return false;
-    }
-    final Brain<?> brain = mob.getBrain();
-    if (!brain.isMemoryInState(MemoryModuleType.WALK_TARGET, MemoryModuleState.REGISTERED)) {
-      return true;
-    }
-    brain.remember(
-        MemoryModuleType.WALK_TARGET,
-        new WalkTarget(heard.pos(), LOOK_SPEED, LOOK_FROM),
-        LOOKS_FOR_TICKS);
-    return false;
+  private static boolean comesToLook(final MobEntity mob) {
+    return mob.getTarget() == null
+        && !(mob instanceof RaiderEntity raider && raider.hasActiveRaid());
   }
 }

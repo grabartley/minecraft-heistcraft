@@ -20,7 +20,7 @@ class OncePerTickTest {
   }
 
   private int search(final UUID shooter, final long tick) {
-    return searches.get(shooter, tick, () -> ++searched);
+    return searches.get(shooter, tick, known -> true, () -> ++searched);
   }
 
   @Test
@@ -42,6 +42,14 @@ class OncePerTickTest {
     search(FIRST, 5L);
     assertEquals(2, search(SECOND, 5L));
     assertEquals(1, search(FIRST, 5L));
+  }
+
+  @Test
+  void aSearchThatFellShortIsDoneAgain() {
+    searches.get(FIRST, 5L, known -> true, () -> 16);
+    assertEquals(16, searches.get(FIRST, 5L, reach -> reach >= 8, () -> 8));
+    assertEquals(64, searches.get(FIRST, 5L, reach -> reach >= 64, () -> 64));
+    assertEquals(64, searches.get(FIRST, 5L, reach -> reach >= 16, () -> 16));
   }
 
   @Test

@@ -1,7 +1,7 @@
 package com.grahambartley.heistcraft.hearing;
 
 import java.util.Optional;
-import net.minecraft.entity.ai.NoPenaltyTargeting;
+import net.minecraft.entity.ai.FuzzyTargeting;
 import net.minecraft.entity.ai.brain.Activity;
 import net.minecraft.entity.ai.brain.Brain;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
@@ -15,10 +15,10 @@ import net.minecraft.world.poi.PointOfInterestTypes;
 
 final class VillagerCover {
 
-  private static final int BED_WITHIN = 32;
-  private static final int RUNS_ACROSS = 16;
-  private static final int RUNS_UP = 7;
-  private static final float RUN_SPEED = 0.7f;
+  static final int BED_WITHIN = 32;
+  static final int RUNS_ACROSS = 16;
+  static final int RUNS_UP = 7;
+  static final float RUN_SPEED = 0.7f;
 
   private VillagerCover() {}
 
@@ -60,7 +60,7 @@ final class VillagerCover {
 
   private static Optional<BlockPos> awayFrom(final VillagerEntity villager, final BlockPos shot) {
     return Optional.ofNullable(
-            NoPenaltyTargeting.findFrom(villager, RUNS_ACROSS, RUNS_UP, shot.toCenterPos()))
+            FuzzyTargeting.findFrom(villager, RUNS_ACROSS, RUNS_UP, shot.toCenterPos()))
         .map(BlockPos::ofFloored);
   }
 }

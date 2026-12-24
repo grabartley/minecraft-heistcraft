@@ -50,6 +50,7 @@ public final class Gunfire {
         SEARCHES.get(
             shooter.getUuid(),
             world.getServer().getTicks(),
+            known -> known.reach() >= heardAt,
             () -> search(world, shooter, loudest(shooter, heardAt)));
     final HeardNoise heard = HeardNoise.gunshot(shooter.getBlockPos(), world.getTime());
     ShotReactions.start(world, hearers.mobs().within(heardAt), heard);
@@ -88,10 +89,11 @@ public final class Gunfire {
                     sites.activeAt(listener.who().getBlockPos()).stream()
                         .map(site -> new Listener<>(site.key(), listener.squaredDistance())));
     return new Hearers(
+        reach,
         new Earshot<>(mobs),
         new Earshot<>(
             Stream.concat(guarded, VaultSculkEars.listening(world, from, reach)).toList()));
   }
 
-  private record Hearers(Earshot<MobEntity> mobs, Earshot<Long> sites) {}
+  private record Hearers(double reach, Earshot<MobEntity> mobs, Earshot<Long> sites) {}
 }

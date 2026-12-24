@@ -43,7 +43,7 @@ public final class HeardNoises {
 
   public static void tell(final Collection<? extends MobEntity> mobs, final HeardNoise heard) {
     HEARD.values().removeIf(old -> forgotten(old.tick(), heard.tick()));
-    mobs.forEach(mob -> HEARD.put(mob.getUuid(), heard));
+    mobs.forEach(mob -> HEARD.merge(mob.getUuid(), heard, HeardNoise::orShotAtOnce));
   }
 
   public static void forget(final MobEntity mob) {

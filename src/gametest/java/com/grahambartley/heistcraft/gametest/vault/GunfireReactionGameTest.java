@@ -6,6 +6,7 @@ import static com.grahambartley.heistcraft.gametest.vault.GunfireScene.LISTENER;
 import static com.grahambartley.heistcraft.gametest.vault.GunfireScene.fire;
 import static com.grahambartley.heistcraft.gametest.vault.GunfireScene.goalsOf;
 import static com.grahambartley.heistcraft.gametest.vault.GunfireScene.guardFacingAway;
+import static com.grahambartley.heistcraft.gametest.vault.GunfireScene.heardShot;
 import static com.grahambartley.heistcraft.gametest.vault.GunfireScene.mob;
 import static com.grahambartley.heistcraft.gametest.vault.GunfireScene.ownGoal;
 import static com.grahambartley.heistcraft.gametest.vault.GunfireScene.robber;
@@ -14,6 +15,7 @@ import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
 import com.grahambartley.heistcraft.gunsmith.Firearm;
 import com.grahambartley.heistcraft.hearing.ComeToLookGoal;
 import com.grahambartley.heistcraft.hearing.FaceShotGoal;
+import com.grahambartley.heistcraft.hearing.HeardNoises;
 import com.grahambartley.heistcraft.hearing.ShotReaction;
 import com.grahambartley.heistcraft.hearing.ShotReactions;
 import com.grahambartley.heistcraft.lock.LockMetal;
@@ -41,6 +43,7 @@ import net.minecraft.entity.ai.goal.EscapeDangerGoal;
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.PathAwareEntity;
+import net.minecraft.entity.mob.PiglinEntity;
 import net.minecraft.entity.mob.SlimeEntity;
 import net.minecraft.entity.mob.ZombieEntity;
 import net.minecraft.entity.passive.BatEntity;
@@ -53,6 +56,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.GlobalPos;
 import net.minecraft.util.math.MathHelper;
 
 public final class GunfireReactionGameTest implements FabricGameTest {
@@ -121,6 +125,51 @@ public final class GunfireReactionGameTest implements FabricGameTest {
     context.assertEquals(
         guard.getNavigation().getTargetPos(), shooter.getBlockPos(), "where he runs");
     rig.finish(shooter, nearer);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = "gunfire-turnkey-stuck", tickLimit = LIMIT)
+  public void atAlarmATurnkeyGivesUpOnAShotHeCannotReach(final TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerPlayerEntity shooter = robber(context);
+    final ServerPlayerEntity nearer =
+        ConnectedTestPlayer.join(context)
+            .inSurvival()
+            .standingAt(context, NEARER_THAN_THE_SHOOTER)
+            .player();
+    final MobEntity guard = guardFacingAway(context, rig, LISTENER);
+    guard.setOnGround(true);
+    rig.heatTo(ALARM);
+    final Goal walk = ownGoal(guard, WalkToNoiseGoal.class);
+    fire(shooter, Firearm.SERVICE_PISTOL, ACROSS_THE_PAD);
+    context.assertTrue(walk.canStart(), "He should go to the shot");
+    walk.start();
+    walkEndsShort(guard, walk);
+    context.assertEquals(
+        guard.getNavigation().getTargetPos(), shooter.getBlockPos(), "where he tries again");
+    walkEndsShort(guard, walk);
+    assertHunts(context, guard, walk, nearer);
+    fire(shooter, Firearm.SERVICE_PISTOL, ACROSS_THE_PAD);
+    context.assertTrue(walk.shouldContinue(), "Another shot should turn him round");
+    walk.tick();
+    walkEndsShort(guard, walk);
+    assertHunts(context, guard, walk, nearer);
+    rig.finish(shooter, nearer);
+  }
+
+  private static void walkEndsShort(final MobEntity mob, final Goal walk) {
+    mob.getNavigation().stop();
+    walk.tick();
+  }
+
+  private static void assertHunts(
+      final TestContext context,
+      final MobEntity guard,
+      final Goal walk,
+      final ServerPlayerEntity player) {
+    context.assertTrue(walk.shouldContinue(), "He should still hunt");
+    walk.tick();
+    context.assertEquals(
+        guard.getNavigation().getTargetPos(), player.getBlockPos(), "whom he hunts");
   }
 
   @GameTest(templateName = TEMPLATE, batchId = "gunfire-bellringer", tickLimit = LIMIT)
@@ -223,6 +272,43 @@ public final class GunfireReactionGameTest implements FabricGameTest {
   private static boolean isHiding(final VillagerEntity villager) {
     return villager.getBrain().hasMemoryModule(MemoryModuleType.HEARD_BELL_TIME)
         && villager.getBrain().hasMemoryModule(MemoryModuleType.HIDING_PLACE);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = "gunfire-villager-bed", tickLimit = LIMIT)
+  public void aVillagerWithABedRunsForItAndOneWithoutRunsAway(final TestContext context) {
+    final ServerPlayerEntity player = robber(context);
+    final VillagerEntity homeless = mob(context, EntityType.VILLAGER, LISTENER);
+    final VillagerEntity housed = mob(context, EntityType.VILLAGER, LISTENER.south());
+    homeless.setOnGround(true);
+    homeless.getRandom().setSeed(0L);
+    housed.setOnGround(true);
+    housed
+        .getBrain()
+        .remember(
+            MemoryModuleType.HOME,
+            GlobalPos.create(
+                context.getWorld().getRegistryKey(), context.getAbsolutePos(LISTENER.north())));
+    fire(player, Firearm.SERVICE_PISTOL, ACROSS_THE_PAD);
+    context.assertEquals(
+        hidingPlaceOf(housed), housed.getBlockPos(), "a hiding place that leaves the bed to win");
+    context.assertFalse(
+        housed.getBrain().hasMemoryModule(MemoryModuleType.WALK_TARGET),
+        "The game's own search for a bed should lead him");
+    context.assertTrue(
+        hidingPlaceOf(homeless).getSquaredDistance(player.getBlockPos())
+            > homeless.getBlockPos().getSquaredDistance(player.getBlockPos()),
+        "With no bed he should run further from the shot");
+    context.assertTrue(
+        homeless.getBrain().hasMemoryModule(MemoryModuleType.WALK_TARGET), "He should set off");
+    finish(context, player);
+  }
+
+  private static BlockPos hidingPlaceOf(final VillagerEntity villager) {
+    return villager
+        .getBrain()
+        .getOptionalRegisteredMemory(MemoryModuleType.HIDING_PLACE)
+        .orElseThrow()
+        .pos();
   }
 
   @GameTest(templateName = TEMPLATE, batchId = "gunfire-animal", tickLimit = LIMIT)
@@ -339,6 +425,97 @@ public final class GunfireReactionGameTest implements FabricGameTest {
         ownGoal(hunting, ComeToLookGoal.class).canStart(),
         "A zombie on the hunt should ignore the shot");
     finish(context, player);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = "gunfire-zombie-walk", tickLimit = LIMIT)
+  public void aZombieWalksToTheShotUntilItArrivesOrIsStuck(final TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerPlayerEntity player = robber(context);
+    final ZombieEntity zombie = mob(context, EntityType.ZOMBIE, LISTENER);
+    zombie.setOnGround(true);
+    final Goal look = ownGoal(zombie, ComeToLookGoal.class);
+    setOffForAShot(context, player, look);
+    context.assertEquals(
+        zombie.getNavigation().getTargetPos(), player.getBlockPos(), "where it goes");
+    walkEndsShort(zombie, look);
+    context.assertFalse(look.shouldContinue(), "It should give up when it gets no nearer");
+    setOffForAShot(context, player, look);
+    assertLosesInterestOnArriving(context, player, zombie, look);
+    rig.finish(player);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = "gunfire-piglin-walk", tickLimit = LIMIT)
+  public void aPiglinKeepsWalkingToTheShotUntilItArrivesOrIsStuck(final TestContext context) {
+    final ServerPlayerEntity player = robber(context);
+    final PiglinEntity piglin = mob(context, EntityType.PIGLIN, LISTENER);
+    final Goal look = ownGoal(piglin, ComeToLookGoal.class);
+    setOffForAShot(context, player, look);
+    context.assertTrue(isBoundFor(piglin, player.getBlockPos()), "It should set off");
+    piglin.setPosition(piglin.getPos().add(-2.0, 0.0, 0.0));
+    brainDropsItsWalk(piglin, look);
+    context.assertTrue(isBoundFor(piglin, player.getBlockPos()), "It should walk on");
+    brainDropsItsWalk(piglin, look);
+    context.assertFalse(look.shouldContinue(), "It should give up when it gets no nearer");
+    setOffForAShot(context, player, look);
+    assertLosesInterestOnArriving(context, player, piglin, look);
+    finish(context, player);
+  }
+
+  private static void setOffForAShot(
+      final TestContext context, final ServerPlayerEntity player, final Goal look) {
+    fire(player, Firearm.SERVICE_PISTOL, ACROSS_THE_PAD);
+    context.assertTrue(look.canStart(), "It should come to look");
+    look.start();
+    look.tick();
+  }
+
+  private static void brainDropsItsWalk(final MobEntity mob, final Goal look) {
+    mob.getBrain().forget(MemoryModuleType.WALK_TARGET);
+    look.tick();
+  }
+
+  private static boolean isBoundFor(final MobEntity mob, final BlockPos pos) {
+    return mob.getBrain()
+        .getOptionalRegisteredMemory(MemoryModuleType.WALK_TARGET)
+        .filter(target -> target.getLookTarget().getBlockPos().equals(pos))
+        .isPresent();
+  }
+
+  private static void assertLosesInterestOnArriving(
+      final TestContext context,
+      final ServerPlayerEntity player,
+      final MobEntity mob,
+      final Goal look) {
+    mob.setPosition(player.getPos().add(2.0, 0.0, 0.0));
+    look.tick();
+    context.assertFalse(look.shouldContinue(), "It should lose interest once it is there");
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = "gunfire-every-monster", tickLimit = LIMIT)
+  public void everyMonsterThatShouldComeHasAWayTo(final TestContext context) {
+    final List<String> stuck =
+        Registries.ENTITY_TYPE.stream()
+            .filter(type -> type.getSpawnGroup() == SpawnGroup.MONSTER)
+            .map(type -> (MobEntity) context.spawnEntity(type, LISTENER))
+            .filter(mob -> ShotReaction.of(mob.getClass()) == ShotReaction.COME_TO_LOOK)
+            .filter(mob -> !(mob instanceof SlimeEntity))
+            .filter(mob -> goalsOf(mob).noneMatch(ComeToLookGoal.class::isInstance))
+            .map(mob -> EntityType.getId(mob.getType()).toString())
+            .toList();
+    context.killAllEntities();
+    context.assertEquals(stuck, List.of(), "monsters with no way to come and look");
+    context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = "gunfire-and-noise", tickLimit = LIMIT)
+  public void aNoisemakerAtTheSameMomentDoesNotDrownOutTheShot(final TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerPlayerEntity player = robber(context);
+    final MobEntity guard = guardFacingAway(context, rig, LISTENER);
+    fire(player, Firearm.SERVICE_PISTOL, ACROSS_THE_PAD);
+    HeardNoises.lureGuards(context.getWorld(), guard.getBlockPos());
+    context.assertTrue(heardShot(guard), "He should still answer the shot");
+    rig.finish(player);
   }
 
   @GameTest(templateName = TEMPLATE, batchId = "gunfire-slimes", tickLimit = LIMIT)

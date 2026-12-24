@@ -25,6 +25,7 @@ import com.grahambartley.shared.guns.api.GunStat;
 import com.grahambartley.shared.guns.api.GunStats;
 import java.util.Iterator;
 import java.util.List;
+import java.util.stream.Stream;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.mob.MobEntity;
@@ -76,19 +77,42 @@ public final class GunfireGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = "gunfire-range", tickLimit = 400)
   public void everyGunIsHeardToItsRangeAndNoFurther(final TestContext context) {
-    checkRange(context, List.of(Firearm.values()).iterator());
+    checkRange(context, Stream.of(Firearm.values()).map(FirearmTestSupport::loaded).iterator());
   }
 
-  private static void checkRange(final TestContext context, final Iterator<Firearm> guns) {
+  @GameTest(templateName = TEMPLATE, batchId = "gunfire-breaching-range", tickLimit = LIMIT)
+  public void aBreachingShellCarriesFurtherThanItsGun(final TestContext context) {
+    final ServerPlayerEntity shooter = robber(context);
+    final ItemStack breaching =
+        FirearmTestSupport.loaded(Firearm.PUMP_SHOTGUN, Round.BREACHING_SHELL);
+    context.assertEquals(
+        statsHolding(shooter, FirearmTestSupport.loaded(Firearm.PUMP_SHOTGUN))
+            .get(GunStat.HEARD_AT),
+        64.0,
+        "how far a plain shell is heard");
+    context.assertEquals(
+        statsHolding(shooter, breaching).get(GunStat.HEARD_AT),
+        80.0,
+        "how far a breaching shell is heard");
+    ConnectedTestPlayer.leaveWithoutFinishing(context, shooter);
+    checkRange(context, List.of(breaching).iterator());
+  }
+
+  private static GunStats statsHolding(final ServerPlayerEntity shooter, final ItemStack gun) {
+    shooter.setStackInHand(Hand.MAIN_HAND, gun);
+    return GunInfo.held(shooter, Hand.MAIN_HAND).orElseThrow().stats();
+  }
+
+  private static void checkRange(final TestContext context, final Iterator<ItemStack> guns) {
     if (!guns.hasNext()) {
       context.complete();
       return;
     }
-    final Firearm gun = guns.next();
-    final ItemStack stack = FirearmTestSupport.loaded(gun);
-    final GunStats stats = GunInfo.of(context.getWorld(), stack).orElseThrow().stats();
-    final double range = stats.get(GunStat.HEARD_AT);
+    final ItemStack stack = guns.next();
+    final String gun = stack.getItem().toString();
     final ServerPlayerEntity shooter = robber(context);
+    final GunStats stats = statsHolding(shooter, stack);
+    final double range = stats.get(GunStat.HEARD_AT);
     final MobEntity inside = guardAbove(context, shooter, Math.max(1.0, range - 1.0));
     final MobEntity outside = guardAbove(context, shooter, range + 1.0);
     FirearmTestSupport.drawThenFire(
@@ -100,9 +124,9 @@ public final class GunfireGameTest implements FabricGameTest {
           context.assertEquals(
               heardShot(inside),
               !stats.flag(GunStat.SUPPRESSED),
-              "whether a guard a block inside the range hears the " + gun.id());
+              "whether a guard a block inside the range hears the " + gun);
           context.assertFalse(
-              heardShot(outside), "A guard a block outside the range hears the " + gun.id());
+              heardShot(outside), "A guard a block outside the range hears the " + gun);
           inside.discard();
           outside.discard();
           ConnectedTestPlayer.leaveWithoutFinishing(context, shooter);

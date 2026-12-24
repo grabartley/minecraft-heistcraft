@@ -52,17 +52,25 @@ final class GolemChases {
       final GolemChase chase = chases.next();
       final ServerPlayerEntity player = server.getPlayerManager().getPlayer(chase.player());
       final ServerWorld world = server.getWorld(chase.world());
+      final boolean over = chase.isOver(server.getTicks());
       if (world == null || player == null) {
-        chases.remove();
-      } else if (!player.isAlive()
-          || player.getServerWorld() != world
-          || chase.isOver(server.getTicks(), player.getPos())) {
+        if (over) {
+          chases.remove();
+        }
+      } else if (over || gotAway(world, chase, player)) {
         golemsIn(world, chase).forEach(golem -> VillageGolems.standDown(golem, player));
         chases.remove();
       } else {
         hunt(world, chase, player);
       }
     }
+  }
+
+  private static boolean gotAway(
+      final ServerWorld world, final GolemChase chase, final ServerPlayerEntity player) {
+    return !player.isAlive()
+        || player.getServerWorld() != world
+        || chase.isEscapedBy(player.getPos());
   }
 
   private static void hunt(

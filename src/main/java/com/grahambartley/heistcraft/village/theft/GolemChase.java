@@ -35,8 +35,12 @@ final class GolemChase {
     return world.equals(where) && village.key() == whose.key() && player.equals(whom);
   }
 
-  boolean isOver(final long now, final Position runner) {
-    return now >= ends || village.distanceTo(runner) >= ESCAPED_AT;
+  boolean isOver(final long now) {
+    return now >= ends;
+  }
+
+  boolean isEscapedBy(final Position runner) {
+    return village.distanceTo(runner) >= ESCAPED_AT;
   }
 
   boolean tellOnce() {

@@ -79,4 +79,12 @@ class GrudgeTest {
     assertFalse(of(1).isForgiven());
     assertTrue(of(20).passed(DAY, FADE).isForgiven());
   }
+
+  @Test
+  @DisplayName("time is not counted on a forgiven grudge, so the next theft gets a whole day")
+  void forgivenWaitsForNothing() {
+    final Grudge later = Grudge.NONE.passed(DAY - 1, FADE);
+    assertEquals(Grudge.NONE, later);
+    assertEquals(25, later.plus(25).passed(DAY - 1, FADE).value());
+  }
 }

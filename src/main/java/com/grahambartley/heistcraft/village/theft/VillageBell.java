@@ -13,13 +13,14 @@ import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Position;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.poi.PointOfInterestStorage;
 import net.minecraft.world.poi.PointOfInterestTypes;
 
 final class VillageBell {
 
-  static final double ANSWERS_WITHIN = 48.0;
+  private static final double ANSWERS_WITHIN = 48.0;
 
   private static final int SPAWN_TRIES = 10;
   private static final int SPAWN_ACROSS = 8;
@@ -31,10 +32,8 @@ final class VillageBell {
     final Optional<BlockPos> bell = find(world, village, chest);
     bell.ifPresent(pos -> ring(world, village, pos));
     final BlockPos alarm = bell.orElse(chest);
-    final Vec3d heardAt = Vec3d.ofCenter(alarm);
     final boolean answered =
-        VillageGolems.of(world, village).stream()
-            .anyMatch(golem -> golem.getPos().isInRange(heardAt, ANSWERS_WITHIN));
+        VillageGolems.of(world, village).stream().anyMatch(golem -> answers(golem.getPos(), alarm));
     if (answered || !VillageRecords.of(world).of(village).golemMayCome()) {
       return;
     }
@@ -48,6 +47,10 @@ final class VillageBell {
             SPAWN_UP,
             LargeEntitySpawnHelper.Requirements.IRON_GOLEM)
         .ifPresent(golem -> VillageRecords.of(world).change(village, VillageRecord::golemCame));
+  }
+
+  static boolean answers(final Position golem, final BlockPos alarm) {
+    return Vec3d.ofCenter(alarm).isInRange(golem, ANSWERS_WITHIN);
   }
 
   private static Optional<BlockPos> find(

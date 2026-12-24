@@ -15,7 +15,7 @@ import net.minecraft.util.math.BlockPos;
 
 public final class VillageChests {
 
-  private static final AttachmentType<BlockPos> LOOTED_AT =
+  private static final AttachmentType<BlockPos> FOUND_AT =
       AttachmentRegistry.create(
           Identifier.of(HeistCraft.MOD_ID, "village_chest"),
           builder -> builder.persistent(BlockPos.CODEC));
@@ -25,31 +25,33 @@ public final class VillageChests {
   static void register() {}
 
   public static void lootRolled(final LootableInventory inventory) {
-    if (inventory.getLootTable() != null
-        && inventory instanceof LootableContainerBlockEntity chest
-        && isChest(chest)
-        && chest.getWorld() instanceof ServerWorld world
-        && Village.at(world, chest.getPos()).isPresent()) {
-      chest.setAttached(LOOTED_AT, chest.getPos().toImmutable());
+    if (inventory instanceof LootableContainerBlockEntity chest && isChest(chest)) {
+      rememberWhereItWasFound(chest);
     }
   }
 
-  public static Optional<Village> ownerOf(final LootableContainerBlockEntity chest) {
-    if (!ServerConfigHolder.current().jobs().villageChestsOwned()
-        || !isChest(chest)
-        || !(chest.getWorld() instanceof ServerWorld world)) {
+  static Optional<Village> ownerOf(final LootableContainerBlockEntity chest) {
+    if (!isChest(chest) || !(chest.getWorld() instanceof ServerWorld world)) {
       return Optional.empty();
     }
-    if (chest.getLootTable() == null) {
-      if (!chest.getPos().equals(chest.getAttached(LOOTED_AT))) {
-        return Optional.empty();
-      }
-      if (chest.isEmpty()) {
-        chest.removeAttached(LOOTED_AT);
-        return Optional.empty();
-      }
+    rememberWhereItWasFound(chest);
+    if (!ServerConfigHolder.current().jobs().villageChestsOwned()
+        || !chest.getPos().equals(chest.getAttached(FOUND_AT))) {
+      return Optional.empty();
+    }
+    if (chest.getLootTable() == null && chest.isEmpty()) {
+      chest.removeAttached(FOUND_AT);
+      return Optional.empty();
     }
     return Village.at(world, chest.getPos());
+  }
+
+  private static void rememberWhereItWasFound(final LootableContainerBlockEntity chest) {
+    if (chest.getLootTable() != null
+        && !chest.hasAttached(FOUND_AT)
+        && chest.getWorld() instanceof ServerWorld) {
+      chest.setAttached(FOUND_AT, chest.getPos().toImmutable());
+    }
   }
 
   private static boolean isChest(final LootableContainerBlockEntity container) {

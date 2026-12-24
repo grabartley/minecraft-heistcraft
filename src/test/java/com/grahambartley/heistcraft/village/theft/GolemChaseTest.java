@@ -19,17 +19,23 @@ import org.junit.jupiter.params.provider.CsvSource;
 class GolemChaseTest {
 
   private static final Village VILLAGE = new Village(7L, new BlockBox(0, 60, 0, 99, 79, 49));
-  private static final Vec3d INSIDE = new Vec3d(50, 70, 25);
 
   private static GolemChase chase() {
     return new GolemChase(World.OVERWORLD, VILLAGE, new UUID(0L, 1L), 100L);
   }
 
   @ParameterizedTest
-  @CsvSource({"1299,-63,false", "1300,50,true", "100,-63.9,false", "100,-64,true"})
-  @DisplayName("golems chase for 60 seconds, or until the thief is 64 blocks from the village")
-  void over(final long now, final double x, final boolean over) {
-    assertEquals(over, chase().isOver(now, new Vec3d(x, 70, 25)));
+  @CsvSource({"100,false", "1299,false", "1300,true"})
+  @DisplayName("golems chase for 60 seconds")
+  void over(final long now, final boolean over) {
+    assertEquals(over, chase().isOver(now));
+  }
+
+  @ParameterizedTest
+  @CsvSource({"50,false", "-63.9,false", "-64,true", "163.9,false", "164,true"})
+  @DisplayName("a thief 64 blocks from the village has got away")
+  void escaped(final double x, final boolean escaped) {
+    assertEquals(escaped, chase().isEscapedBy(new Vec3d(x, 70, 25)));
   }
 
   @Test
@@ -37,8 +43,8 @@ class GolemChaseTest {
   void restarted() {
     final GolemChase chase = chase();
     chase.restart(1000L);
-    assertFalse(chase.isOver(2199L, INSIDE));
-    assertTrue(chase.isOver(2200L, INSIDE));
+    assertFalse(chase.isOver(2199L));
+    assertTrue(chase.isOver(2200L));
   }
 
   @Test

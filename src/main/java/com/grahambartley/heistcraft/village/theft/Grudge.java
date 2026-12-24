@@ -26,6 +26,9 @@ public record Grudge(int value, long waited, boolean golemsTold) {
   }
 
   public Grudge passed(final long ticks, final int fadePerDay) {
+    if (isForgiven()) {
+      return NONE;
+    }
     final long total = waited + ticks;
     final long days = total / GameDays.TICKS_PER_DAY;
     if (days == 0L) {

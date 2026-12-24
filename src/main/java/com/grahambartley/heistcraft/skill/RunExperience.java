@@ -28,7 +28,7 @@ public final class RunExperience {
     final VaultRun run = VaultSites.of(world).latest(site).run();
     final UUID id = player.getUuid();
     final boolean died = !player.isAlive();
-    if (VaultWards.isExempt(player) || run.boxesLootedBy(id) == 0) {
+    if (VaultWards.isExempt(player) || !run.deedsOf(id).openedDepositBox()) {
       return;
     }
     if (died || !run.tookTopPrize(id)) {

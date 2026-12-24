@@ -132,6 +132,7 @@ public final class DepositBoxOpening {
     if (kind != DepositBoxKind.RESCUE) {
       HeistClocks.start(player.getServerWorld(), box.getPos(), player);
     }
+    BoxTakings.opened(player.getServerWorld(), box.getPos(), kind, player);
     if (share.isEmpty()) {
       BoxTakings.foundEmpty(player.getServerWorld(), box.getPos(), kind, player);
     }

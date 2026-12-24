@@ -4,6 +4,8 @@ import com.grahambartley.heistcraft.awareness.Crime;
 import com.grahambartley.heistcraft.awareness.HeistWatchers;
 import com.grahambartley.heistcraft.vault.VaultEvents;
 import com.grahambartley.heistcraft.vault.seal.VaultWards;
+import com.grahambartley.heistcraft.vault.site.HeistDeeds;
+import com.grahambartley.heistcraft.vault.site.VaultFixture;
 import com.grahambartley.heistcraft.vault.site.VaultRun;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
@@ -20,6 +22,24 @@ import net.minecraft.util.math.BlockPos;
 public final class BoxTakings {
 
   private BoxTakings() {}
+
+  static void opened(
+      final ServerWorld world,
+      final BlockPos box,
+      final DepositBoxKind kind,
+      final ServerPlayerEntity player) {
+    if (kind.fixture() != VaultFixture.DEPOSIT_BOX || VaultWards.isExempt(player)) {
+      return;
+    }
+    final VaultSites sites = VaultSites.of(world);
+    sites
+        .activeAt(box)
+        .ifPresent(
+            site ->
+                sites.updateRun(
+                    site.key(),
+                    run -> run.withDeeds(player.getUuid(), HeistDeeds::withDepositBoxOpened)));
+  }
 
   static void taken(
       final ServerWorld world,

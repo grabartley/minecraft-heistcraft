@@ -14,8 +14,10 @@ import com.grahambartley.heistcraft.gametest.vault.VaultTestRig;
 import com.grahambartley.heistcraft.lock.LockMetal;
 import com.grahambartley.heistcraft.skill.HeistSkills;
 import com.grahambartley.heistcraft.skill.NotReady;
+import com.grahambartley.heistcraft.skill.PendingNotices;
 import com.grahambartley.heistcraft.skill.SkillNotices;
 import com.grahambartley.heistcraft.vault.VaultEvents;
+import com.grahambartley.heistcraft.vault.VaultOccupants;
 import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.grahambartley.heistcraft.vault.loot.DepositBoxKind;
 import com.grahambartley.shared.skills.api.LearnRefusal;
@@ -44,9 +46,12 @@ public final class SkillTreeGameTest implements FabricGameTest {
   private static final String BATCH = "skills";
   private static final int LIMIT = 200;
   private static final int NOTICE_TICKS = 100;
+  private static final int WAIT_TICKS = 60;
+  private static final int RINGING = 80;
   private static final BlockPos ORDINARY = new BlockPos(6, 1, 7);
   private static final BlockPos TOP = new BlockPos(6, 2, 7);
   private static final BlockPos STANDING = new BlockPos(5, 1, 7);
+  private static final BlockPos ABOVE_THE_SITE = new BlockPos(4, 8, 1);
   private static final Identifier LIGHT_FEET = Identifier.of("heistcraft", "ghost/light_feet");
   private static final Identifier WHISTLE = Identifier.of("heistcraft", "ghost/whistle");
 
@@ -78,6 +83,25 @@ public final class SkillTreeGameTest implements FabricGameTest {
     VaultEvents.LEFT.invoker().onPlayerAtSite(context.getWorld(), rig.site(), player);
   }
 
+  private static ServerPlayerEntity respawned(
+      final TestContext context, final ServerPlayerEntity player) {
+    return context
+        .getWorld()
+        .getServer()
+        .getPlayerManager()
+        .respawnPlayer(player, false, Entity.RemovalReason.KILLED);
+  }
+
+  private static void onceInside(
+      final TestContext context, final ServerPlayerEntity player, final Runnable then) {
+    TestWaits.when(
+        context,
+        WAIT_TICKS,
+        () -> VaultOccupants.siteOf(player).isPresent(),
+        "The robber should be seen inside",
+        then);
+  }
+
   private static void withSkills(final SkillConfig skills, final Runnable body) {
     final ServerConfigService service = ServerConfigHolder.service().orElseThrow();
     final HeistCraftConfig original = service.get();
@@ -106,28 +130,55 @@ public final class SkillTreeGameTest implements FabricGameTest {
     final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.WAYSTATION, LockMetal.GOLD);
     final ServerPlayerEntity player = join(context, profile("quarter")).player();
     loot(context, player, ORDINARY, DepositBoxKind.ORDINARY);
+    onceInside(
+        context,
+        player,
+        () -> {
+          player.kill();
+          context.assertEquals(progress(player).experience(), 50.0, "experience paid on death");
+          final ServerPlayerEntity back = respawned(context, player);
+          back.changeGameMode(GameMode.SURVIVAL);
+          ConnectedTestPlayer.stand(context, back, STANDING);
+          context.assertEquals(progress(back).experience(), 50.0, "experience kept through death");
+          loot(context, back, TOP, DepositBoxKind.TOP);
+          onceInside(context, back, () -> getAwayWithOnePoint(context, rig, back));
+        });
+  }
 
-    player.kill();
-    leave(context, rig, player);
-    leave(context, rig, player);
-    context.assertEquals(progress(player).experience(), 50.0, "experience paid once on death");
+  private static void getAwayWithOnePoint(
+      final TestContext context, final VaultTestRig rig, final ServerPlayerEntity player) {
+    player.setNoGravity(true);
+    ConnectedTestPlayer.stand(context, player, ABOVE_THE_SITE);
+    TestWaits.when(
+        context,
+        WAIT_TICKS,
+        () -> progress(player).earned() == 1,
+        "Getting away should pay the rest of the first point",
+        () -> {
+          context.assertEquals(
+              progress(player).experience(), 0.0, "experience past the first point");
+          rig.finish(player);
+        });
+  }
 
-    final ServerPlayerEntity back =
-        context
-            .getWorld()
-            .getServer()
-            .getPlayerManager()
-            .respawnPlayer(player, false, Entity.RemovalReason.KILLED);
-    back.changeGameMode(GameMode.SURVIVAL);
-    ConnectedTestPlayer.stand(context, back, STANDING);
-    context.assertEquals(progress(back).experience(), 50.0, "experience kept through death");
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void onlyAnOpenedDepositBoxEarnsTheQuarter(TestContext context) {
+    final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.WAYSTATION, LockMetal.GOLD);
+    final ServerPlayerEntity looker = join(context, profile("looker")).player();
+    final ServerPlayerEntity guardThief = join(context, profile("guardthief")).player();
+    VaultLootSupport.place(context, ORDINARY, DepositBoxKind.ORDINARY);
+    VaultLootSupport.use(context, looker, ORDINARY);
+    looker.closeHandledScreen();
+    rig.heatTo(RINGING);
+    loot(context, guardThief, TOP, DepositBoxKind.LOCKER);
 
-    loot(context, back, TOP, DepositBoxKind.TOP);
-    leave(context, rig, back);
-    leave(context, rig, back);
-    context.assertEquals(progress(back).earned(), 1, "points from one Waystation");
-    context.assertEquals(progress(back).experience(), 0.0, "experience past the first point");
-    rig.finish(back);
+    leave(context, rig, looker);
+    leave(context, rig, guardThief);
+    context.assertEquals(
+        progress(looker).experience(), 50.0, "experience for opening a box and taking nothing");
+    context.assertEquals(
+        progress(guardThief).experience(), 0.0, "experience for robbing only a footlocker");
+    rig.finish(looker, guardThief);
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
@@ -137,35 +188,40 @@ public final class SkillTreeGameTest implements FabricGameTest {
     final ServerPlayerEntity player = connected.player();
     PlayerSkills.addExperience(player, HeistSkills.POOL, 150);
     loot(context, player, ORDINARY, DepositBoxKind.ORDINARY);
-    player.kill();
-    leave(context, rig, player);
-
-    context.waitAndRun(
-        NOTICE_TICKS / 2,
+    onceInside(
+        context,
+        player,
         () -> {
-          context.assertFalse(
-              connected.receivedMessageKeys().contains(SkillNotices.EXPERIENCE_TEXT),
-              "Nothing should be told to a player who is still dead");
-          final ServerPlayerEntity back =
-              context
-                  .getWorld()
-                  .getServer()
-                  .getPlayerManager()
-                  .respawnPlayer(player, false, Entity.RemovalReason.KILLED);
-          TestWaits.when(
-              context,
-              NOTICE_TICKS,
-              () -> connected.receivedMessageKeys().contains(SkillNotices.SKILL_KEY),
-              "The new point was never told",
+          player.kill();
+          context.waitAndRun(
+              PendingNotices.RESPAWN_TICKS * 2L,
               () -> {
-                final List<String> keys = connected.receivedMessageKeys();
-                context.assertTrue(
-                    keys.contains(SkillNotices.EXPERIENCE_TEXT)
-                        && keys.indexOf(SkillNotices.EXPERIENCE_TEXT)
-                            < keys.indexOf(SkillNotices.POINT_TEXT),
-                    "The experience should be told before the point, got " + keys);
-                rig.finish(back);
+                context.assertFalse(
+                    connected.receivedMessageKeys().contains(SkillNotices.EXPERIENCE_TEXT),
+                    "Nothing should be told to a player who is still dead");
+                toldInOrder(context, rig, connected, respawned(context, player));
               });
+        });
+  }
+
+  private static void toldInOrder(
+      final TestContext context,
+      final VaultTestRig rig,
+      final ConnectedTestPlayer connected,
+      final ServerPlayerEntity back) {
+    TestWaits.when(
+        context,
+        NOTICE_TICKS,
+        () -> connected.receivedMessageKeys().contains(SkillNotices.SKILL_KEY),
+        "The new point was never told",
+        () -> {
+          final List<String> keys = connected.receivedMessageKeys();
+          context.assertTrue(
+              keys.contains(SkillNotices.EXPERIENCE_TEXT)
+                  && keys.indexOf(SkillNotices.EXPERIENCE_TEXT)
+                      < keys.indexOf(SkillNotices.POINT_TEXT),
+              "The experience should be told before the point, got " + keys);
+          rig.finish(back);
         });
   }
 

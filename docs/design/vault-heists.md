@@ -348,9 +348,11 @@ Quiet runs pay more. Take the top prize with heat under Stirring, on a run where
 
 ### Skills
 
-Robbing teaches the robber. Each player is paid skill experience as they get away: 200 for a Waystation, 300 for a Customs House, 400 for the Mint, 600 for the Bank, 700 for a Deep Reserve and 900 for a Black Treasury. A player who opened a box and then died, or left without the top prize, gets a quarter. If they come back in the same run and succeed, they are paid the rest.
+Robbing teaches the robber. Each player is paid skill experience as they get away: 200 for a Waystation, 300 for a Customs House, 400 for the Mint, 600 for the Bank, 700 for a Deep Reserve and 900 for a Black Treasury. A player who opened a deposit box, even without taking anything, and then died or left without the top prize gets a quarter. Guards' footlockers and crew boxes do not count. If they come back in the same run and succeed, they are paid the rest.
 
 The first skill point costs 200 experience and each one after costs 1% more. Points are spent on three trees of ten skills, Ghost, Con and Loud, and each tree takes 30 points to fill. One Waystation pays the first point, about 14 average heists fill one tree, and about 56 fill all three.
+
+Points can be earned and spent, but no skill has its effect yet. A learned skill changes nothing, and using a power says it is not ready.
 
 The trees are data in `data/heistcraft/gb_skills`. The full tables are in PRD section 5.12, and [ADR 0111](../adr/0111-skills-are-paid-by-the-run.md) records how the pay works.
 

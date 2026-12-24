@@ -40,6 +40,8 @@ final class VaultPlacements {
         object(
             "deposit_boxes",
             4,
+            "skill_experience",
+            200,
             "metals",
             array("gold"),
             "switches",
@@ -89,6 +91,8 @@ final class VaultPlacements {
         object(
             "deposit_boxes",
             6,
+            "skill_experience",
+            300,
             "metals",
             array("copper"),
             "switches",
@@ -143,6 +147,8 @@ final class VaultPlacements {
         object(
             "deposit_boxes",
             7,
+            "skill_experience",
+            400,
             "metals",
             array("iron"),
             "switches",
@@ -197,13 +203,22 @@ final class VaultPlacements {
     data.vaultType(
         "bank",
         object(
-            "deposit_boxes", 17,
-            "metals", array("gold", "iron", "diamond"),
-            "switches", "bank",
-            "survey", object("kit_emeralds", 24, "fence", fence(2, 30)),
-            "seals", object("unless", "deep_reserve"),
-            "failsafe", NAMESPACE + "cistern",
-            "milestones", object("every_metal", "bank_levels_looted")));
+            "deposit_boxes",
+            17,
+            "skill_experience",
+            600,
+            "metals",
+            array("gold", "iron", "diamond"),
+            "switches",
+            "bank",
+            "survey",
+            object("kit_emeralds", 24, "fence", fence(2, 30)),
+            "seals",
+            object("unless", "deep_reserve"),
+            "failsafe",
+            NAMESPACE + "cistern",
+            "milestones",
+            object("every_metal", "bank_levels_looted")));
     for (final String g : List.of("plains", "desert", "savanna")) {
       data.structure(
           "bank_" + g,
@@ -241,14 +256,24 @@ final class VaultPlacements {
     data.vaultType(
         "deep_reserve",
         object(
-            "deposit_boxes", 6,
-            "box_rolls", object("min", 8, "max", 11),
-            "metals", array("diamond"),
-            "switches", "deep_reserve",
-            "survey", object("kit_emeralds", 28, "fence", fence(3, 44)),
-            "seals", object(),
-            "failsafe", NAMESPACE + "moat",
-            "milestones", object("quiet_top_prize", "reserve_robbed_quiet")));
+            "deposit_boxes",
+            6,
+            "skill_experience",
+            700,
+            "box_rolls",
+            object("min", 8, "max", 11),
+            "metals",
+            array("diamond"),
+            "switches",
+            "deep_reserve",
+            "survey",
+            object("kit_emeralds", 28, "fence", fence(3, 44)),
+            "seals",
+            object(),
+            "failsafe",
+            NAMESPACE + "moat",
+            "milestones",
+            object("quiet_top_prize", "reserve_robbed_quiet")));
     data.structure(
         "deep_reserve",
         "deep_reserve",
@@ -302,6 +327,8 @@ final class VaultPlacements {
         object(
             "deposit_boxes",
             6,
+            "skill_experience",
+            900,
             "metals",
             array("netherite"),
             "switches",

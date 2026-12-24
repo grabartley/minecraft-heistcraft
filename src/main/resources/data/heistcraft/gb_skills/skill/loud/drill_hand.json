@@ -1,0 +1,20 @@
+{
+  "branch": "heistcraft:loud",
+  "icon": "heistcraft:textures/gui/skill/loud/drill_hand.png",
+  "column": 2,
+  "row": 2,
+  "requires": [
+    "heistcraft:loud/kick_it_in"
+  ],
+  "ranks": [
+    {
+      "cost": 1
+    },
+    {
+      "cost": 1
+    },
+    {
+      "cost": 2
+    }
+  ]
+}

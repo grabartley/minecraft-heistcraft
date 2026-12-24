@@ -1,5 +1,6 @@
 {
   "deposit_boxes": 6,
+  "skill_experience": 900,
   "metals": [
     "netherite"
   ],

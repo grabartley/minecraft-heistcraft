@@ -111,6 +111,7 @@ Shared engineering standards across all the mods in this family live in [`../sta
 | [0108](0108-the-heist-clock-judges-the-run.md) | The heist clock judges the run |
 | [0109](0109-each-vault-has-its-own-pay.md) | Each vault has its own pay |
 | [0110](0110-a-getaway-makes-one-result.md) | A getaway makes one result |
+| [0111](0111-skills-are-paid-by-the-run.md) | Skills are paid by the run |
 
 ## Writing A New Record
 

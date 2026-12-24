@@ -1,0 +1,22 @@
+{
+  "branch": "heistcraft:ghost",
+  "icon": "heistcraft:textures/gui/skill/ghost/listen.png",
+  "column": 2,
+  "row": 1,
+  "requires": [
+    "heistcraft:ghost/low_profile"
+  ],
+  "ranks": [
+    {
+      "cost": 2
+    }
+  ],
+  "power": {
+    "cooldown_ticks": 900,
+    "effects": [
+      {
+        "type": "heistcraft:not_ready"
+      }
+    ]
+  }
+}

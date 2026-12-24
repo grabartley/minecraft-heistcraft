@@ -1,0 +1,23 @@
+{
+  "branch": "heistcraft:ghost",
+  "icon": "heistcraft:textures/gui/skill/ghost/blind_spot.png",
+  "column": 3,
+  "row": 2,
+  "requires": [
+    "heistcraft:ghost/slip_away",
+    "heistcraft:ghost/dead_weight"
+  ],
+  "ranks": [
+    {
+      "cost": 4
+    }
+  ],
+  "power": {
+    "cooldown_ticks": 6000,
+    "effects": [
+      {
+        "type": "heistcraft:not_ready"
+      }
+    ]
+  }
+}

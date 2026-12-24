@@ -65,6 +65,7 @@ import com.grahambartley.heistcraft.plan.board.PlanCommit;
 import com.grahambartley.heistcraft.plan.follow.PlanRunTicker;
 import com.grahambartley.heistcraft.registry.DoorItemGroup;
 import com.grahambartley.heistcraft.registry.ModDoors;
+import com.grahambartley.heistcraft.skill.HeistSkills;
 import com.grahambartley.heistcraft.sound.ModSounds;
 import com.grahambartley.heistcraft.stealth.StealthWeapons;
 import com.grahambartley.heistcraft.structure.DoorOpenings;
@@ -201,6 +202,7 @@ public class HeistCraft implements ModInitializer {
     BloodTraces.register();
     ShotNoise.register();
     WantedLevels.register();
+    HeistSkills.register();
     HeistCraftCommands.register();
     ConfigEditRequests.register();
     LOGGER.info("HeistCraft initialized");

@@ -24,6 +24,7 @@ import com.grahambartley.heistcraft.config.LootConfig;
 import com.grahambartley.heistcraft.config.MultiBlockConfig;
 import com.grahambartley.heistcraft.config.PickDurations;
 import com.grahambartley.heistcraft.config.PickingConfig;
+import com.grahambartley.heistcraft.config.SkillConfig;
 import com.grahambartley.heistcraft.config.SlidingDoorConfig;
 import com.grahambartley.heistcraft.config.SwitchConfig;
 import com.grahambartley.heistcraft.config.WantedConfig;
@@ -97,7 +98,8 @@ class SyncServerConfigPayloadTest {
                     false))
             .withGuns(new GunConfig(250, false, true))
             .withWanted(new WantedConfig(false, false, 9, 45))
-            .withGore(new GoreConfig(false, false)));
+            .withGore(new GoreConfig(false, false))
+            .withSkills(new SkillConfig(false, 250)));
   }
 
   private static HeistCraftConfig roundTrip(final HeistCraftConfig config) {

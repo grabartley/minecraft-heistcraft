@@ -16,9 +16,12 @@ public record HeistDeeds(
     boolean loud,
     boolean disguised,
     int downs,
-    int deaths) {
+    int deaths,
+    int skillExperience,
+    boolean openedDepositBox) {
 
-  public static final HeistDeeds NONE = new HeistDeeds(Set.of(), Set.of(), 0, false, false, 0, 0);
+  public static final HeistDeeds NONE =
+      new HeistDeeds(Set.of(), Set.of(), 0, false, false, 0, 0, 0, false);
 
   public static final Codec<HeistDeeds> CODEC =
       RecordCodecBuilder.create(
@@ -31,7 +34,13 @@ public record HeistDeeds(
                       Codec.BOOL.fieldOf("loud").forGetter(HeistDeeds::loud),
                       Codec.BOOL.fieldOf("disguised").forGetter(HeistDeeds::disguised),
                       Codec.INT.fieldOf("downs").forGetter(HeistDeeds::downs),
-                      Codec.INT.fieldOf("deaths").forGetter(HeistDeeds::deaths))
+                      Codec.INT.fieldOf("deaths").forGetter(HeistDeeds::deaths),
+                      Codec.INT
+                          .optionalFieldOf("skill_experience", 0)
+                          .forGetter(HeistDeeds::skillExperience),
+                      Codec.BOOL
+                          .optionalFieldOf("opened_deposit_box", false)
+                          .forGetter(HeistDeeds::openedDepositBox))
                   .apply(instance, HeistDeeds::new));
 
   public HeistDeeds {
@@ -51,39 +60,99 @@ public record HeistDeeds(
         loud,
         disguised,
         downs,
-        deaths);
+        deaths,
+        skillExperience,
+        openedDepositBox);
   }
 
   public HeistDeeds withUniques(final Collection<Identifier> found) {
-    return new HeistDeeds(boxes, joined(uniques, found), emeralds, loud, disguised, downs, deaths);
+    return new HeistDeeds(
+        boxes,
+        joined(uniques, found),
+        emeralds,
+        loud,
+        disguised,
+        downs,
+        deaths,
+        skillExperience,
+        openedDepositBox);
   }
 
   public HeistDeeds withEmeralds(final int more) {
-    return new HeistDeeds(boxes, uniques, emeralds + more, loud, disguised, downs, deaths);
+    return new HeistDeeds(
+        boxes,
+        uniques,
+        emeralds + more,
+        loud,
+        disguised,
+        downs,
+        deaths,
+        skillExperience,
+        openedDepositBox);
   }
 
   public HeistDeeds withEmeraldsSettled() {
-    return new HeistDeeds(boxes, uniques, 0, loud, disguised, downs, deaths);
+    return new HeistDeeds(
+        boxes, uniques, 0, loud, disguised, downs, deaths, skillExperience, openedDepositBox);
   }
 
   public HeistDeeds asLoud() {
-    return new HeistDeeds(boxes, uniques, emeralds, true, disguised, downs, deaths);
+    return new HeistDeeds(
+        boxes,
+        uniques,
+        emeralds,
+        true,
+        disguised,
+        downs,
+        deaths,
+        skillExperience,
+        openedDepositBox);
   }
 
   public HeistDeeds asDisguised() {
-    return new HeistDeeds(boxes, uniques, emeralds, loud, true, downs, deaths);
+    return new HeistDeeds(
+        boxes, uniques, emeralds, loud, true, downs, deaths, skillExperience, openedDepositBox);
   }
 
   public HeistDeeds withoutApproach() {
-    return new HeistDeeds(boxes, uniques, emeralds, false, false, downs, deaths);
+    return new HeistDeeds(
+        boxes, uniques, emeralds, false, false, downs, deaths, skillExperience, openedDepositBox);
   }
 
   public HeistDeeds withDown() {
-    return new HeistDeeds(boxes, uniques, emeralds, loud, disguised, downs + 1, deaths);
+    return new HeistDeeds(
+        boxes,
+        uniques,
+        emeralds,
+        loud,
+        disguised,
+        downs + 1,
+        deaths,
+        skillExperience,
+        openedDepositBox);
   }
 
   public HeistDeeds withDeath() {
-    return new HeistDeeds(boxes, uniques, emeralds, loud, disguised, downs, deaths + 1);
+    return new HeistDeeds(
+        boxes,
+        uniques,
+        emeralds,
+        loud,
+        disguised,
+        downs,
+        deaths + 1,
+        skillExperience,
+        openedDepositBox);
+  }
+
+  public HeistDeeds withSkillExperience(final int paid) {
+    return new HeistDeeds(
+        boxes, uniques, emeralds, loud, disguised, downs, deaths, paid, openedDepositBox);
+  }
+
+  public HeistDeeds withDepositBoxOpened() {
+    return new HeistDeeds(
+        boxes, uniques, emeralds, loud, disguised, downs, deaths, skillExperience, true);
   }
 
   private static <T> Set<T> joined(final Set<T> set, final Collection<T> more) {

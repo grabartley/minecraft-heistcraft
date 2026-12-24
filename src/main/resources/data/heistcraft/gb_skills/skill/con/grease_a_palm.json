@@ -1,0 +1,22 @@
+{
+  "branch": "heistcraft:con",
+  "icon": "heistcraft:textures/gui/skill/con/grease_a_palm.png",
+  "column": 2,
+  "row": 2,
+  "requires": [
+    "heistcraft:con/light_fingers"
+  ],
+  "ranks": [
+    {
+      "cost": 2
+    }
+  ],
+  "power": {
+    "cooldown_ticks": 1200,
+    "effects": [
+      {
+        "type": "heistcraft:not_ready"
+      }
+    ]
+  }
+}

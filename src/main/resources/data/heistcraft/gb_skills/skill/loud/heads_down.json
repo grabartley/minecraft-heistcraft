@@ -1,0 +1,22 @@
+{
+  "branch": "heistcraft:loud",
+  "icon": "heistcraft:textures/gui/skill/loud/heads_down.png",
+  "column": 2,
+  "row": 0,
+  "requires": [
+    "heistcraft:loud/fast_hands"
+  ],
+  "ranks": [
+    {
+      "cost": 2
+    }
+  ],
+  "power": {
+    "cooldown_ticks": 1200,
+    "effects": [
+      {
+        "type": "heistcraft:not_ready"
+      }
+    ]
+  }
+}

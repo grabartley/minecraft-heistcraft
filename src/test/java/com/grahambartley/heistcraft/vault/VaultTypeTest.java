@@ -227,4 +227,18 @@ class VaultTypeTest {
                 JsonParser.parseString("{\"metals\": [], \"survey\": {\"kit_emeralds\": 9}}"))
             .isError());
   }
+
+  @ParameterizedTest
+  @CsvSource({
+    "waystation, 200",
+    "customs_house, 300",
+    "mint, 400",
+    "bank, 600",
+    "deep_reserve, 700",
+    "black_treasury, 900"
+  })
+  @DisplayName("each vault pays its own skill experience")
+  void skillExperience(final String name, final int experience) {
+    assertEquals(experience, ShippedVaultTypes.of(VaultTypes.key(name)).skillExperience());
+  }
 }

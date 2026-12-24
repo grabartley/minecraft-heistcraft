@@ -1,0 +1,29 @@
+{
+  "parent": "heistcraft:casing_the_joint",
+  "display": {
+    "icon": {
+      "id": "heistcraft:whisper_pick"
+    },
+    "title": {
+      "translate": "advancements.heistcraft.master_of_the_craft.title"
+    },
+    "description": {
+      "translate": "advancements.heistcraft.master_of_the_craft.description"
+    },
+    "frame": "challenge",
+    "hidden": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "heistcraft:milestone",
+      "conditions": {
+        "milestone": "skill_tree_mastered"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

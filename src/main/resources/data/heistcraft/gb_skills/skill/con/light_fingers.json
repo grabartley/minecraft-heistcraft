@@ -1,0 +1,20 @@
+{
+  "branch": "heistcraft:con",
+  "icon": "heistcraft:textures/gui/skill/con/light_fingers.png",
+  "column": 1,
+  "row": 2,
+  "requires": [
+    "heistcraft:con/straight_face"
+  ],
+  "ranks": [
+    {
+      "cost": 1
+    },
+    {
+      "cost": 1
+    },
+    {
+      "cost": 2
+    }
+  ]
+}

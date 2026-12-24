@@ -23,6 +23,7 @@ import com.grahambartley.heistcraft.config.LootConfig;
 import com.grahambartley.heistcraft.config.MultiBlockConfig;
 import com.grahambartley.heistcraft.config.PickDurations;
 import com.grahambartley.heistcraft.config.PickingConfig;
+import com.grahambartley.heistcraft.config.SkillConfig;
 import com.grahambartley.heistcraft.config.SlidingDoorConfig;
 import com.grahambartley.heistcraft.config.SwitchConfig;
 import com.grahambartley.heistcraft.config.WantedConfig;
@@ -247,6 +248,14 @@ public record SyncServerConfigPayload(HeistCraftConfig config) implements Custom
           GoreConfig::playersCanBeMaimed,
           GoreConfig::new);
 
+  private static final PacketCodec<PacketByteBuf, SkillConfig> SKILLS =
+      PacketCodec.tuple(
+          PacketCodecs.BOOL,
+          SkillConfig::skillsEnabled,
+          PacketCodecs.VAR_INT,
+          SkillConfig::skillXpScale,
+          SkillConfig::new);
+
   private static final PacketCodec<PacketByteBuf, FenceConfig> FENCE =
       PacketCodec.tuple(
           PacketCodecs.BOOL,
@@ -336,7 +345,8 @@ public record SyncServerConfigPayload(HeistCraftConfig config) implements Custom
           new ConfigWireSection<>(HEISTS, HeistCraftConfig::heists, HeistCraftConfig::withHeists),
           new ConfigWireSection<>(GUNS, HeistCraftConfig::guns, HeistCraftConfig::withGuns),
           new ConfigWireSection<>(WANTED, HeistCraftConfig::wanted, HeistCraftConfig::withWanted),
-          new ConfigWireSection<>(GORE, HeistCraftConfig::gore, HeistCraftConfig::withGore));
+          new ConfigWireSection<>(GORE, HeistCraftConfig::gore, HeistCraftConfig::withGore),
+          new ConfigWireSection<>(SKILLS, HeistCraftConfig::skills, HeistCraftConfig::withSkills));
 
   private static final PacketCodec<PacketByteBuf, HeistCraftConfig> CONFIG =
       PacketCodec.ofStatic(

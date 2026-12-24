@@ -23,6 +23,7 @@ import net.minecraft.network.packet.c2s.common.CustomPayloadC2SPacket;
 import net.minecraft.network.packet.c2s.common.SyncedClientOptions;
 import net.minecraft.network.packet.s2c.common.CustomPayloadS2CPacket;
 import net.minecraft.network.packet.s2c.play.GameMessageS2CPacket;
+import net.minecraft.network.packet.s2c.play.PlaySoundS2CPacket;
 import net.minecraft.network.packet.s2c.play.StopSoundS2CPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.PlayerManager;
@@ -162,14 +163,25 @@ public final class ConnectedTestPlayer implements AutoCloseable {
   }
 
   public List<String> receivedMessageKeys() {
-    channel.flushOutbound();
     final List<String> keys = new ArrayList<>();
-    for (final Object message : channel.outboundMessages()) {
-      if (message instanceof GameMessageS2CPacket packet) {
-        collectKeys(packet.content(), keys);
-      }
-    }
+    receivedMessages().forEach(message -> collectKeys(message, keys));
     return keys;
+  }
+
+  public List<Text> receivedMessages() {
+    channel.flushOutbound();
+    return channel.outboundMessages().stream()
+        .filter(GameMessageS2CPacket.class::isInstance)
+        .map(message -> ((GameMessageS2CPacket) message).content())
+        .toList();
+  }
+
+  public List<Identifier> receivedSoundIds() {
+    channel.flushOutbound();
+    return channel.outboundMessages().stream()
+        .filter(PlaySoundS2CPacket.class::isInstance)
+        .map(message -> ((PlaySoundS2CPacket) message).getSound().value().getId())
+        .toList();
   }
 
   private static void collectKeys(final Text text, final List<String> keys) {

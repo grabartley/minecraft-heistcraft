@@ -31,7 +31,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 
-final class VaultLootSupport {
+public final class VaultLootSupport {
 
   private static final int BAGS = 2;
 
@@ -43,7 +43,7 @@ final class VaultLootSupport {
     return bag;
   }
 
-  static DepositBoxBlockEntity place(
+  public static DepositBoxBlockEntity place(
       final TestContext context, final BlockPos relative, final DepositBoxKind kind) {
     context.setBlockState(
         relative, DepositBoxes.block().getDefaultState().with(DepositBoxBlock.KIND, kind));
@@ -55,7 +55,7 @@ final class VaultLootSupport {
         context.getWorld().getBlockEntity(context.getAbsolutePos(relative));
   }
 
-  static void use(
+  public static void use(
       final TestContext context, final ServerPlayerEntity player, final BlockPos relative) {
     final BlockPos pos = context.getAbsolutePos(relative);
     player.interactionManager.interactBlock(
@@ -81,7 +81,7 @@ final class VaultLootSupport {
     return stacks;
   }
 
-  static void takeEverything(final ServerPlayerEntity player) {
+  public static void takeEverything(final ServerPlayerEntity player) {
     carryBags(player);
     final DepositBoxScreenHandler handler = (DepositBoxScreenHandler) player.currentScreenHandler;
     final int slots = handler.getRows() * BoxScreenSize.SLOTS_PER_ROW;

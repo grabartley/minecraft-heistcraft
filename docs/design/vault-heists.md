@@ -346,6 +346,16 @@ Each player gets their own share once per run, so friends never fight over a box
 
 Quiet runs pay more. Take the top prize with heat under Stirring, on a run where heat has not reached Alarm since your heist clock started, and a bonus box opens. It pays the vault's bonus pool on top of its usual loot. A loud run gets the same pool from the first footlocker a player opens at Alarm, so each player gets it once a run either way. Any top prize can roll a rare Deed, which lets you keep that vault.
 
+### Skills
+
+Robbing teaches the robber. Each player is paid skill experience as they get away: 200 for a Waystation, 300 for a Customs House, 400 for the Mint, 600 for the Bank, 700 for a Deep Reserve and 900 for a Black Treasury. A player who opened a deposit box, even without taking anything, and then died or left without the top prize gets a quarter. Guards' footlockers and crew boxes do not count. If they come back in the same run and succeed, they are paid the rest.
+
+The first skill point costs 200 experience and each one after costs 1% more. Points are spent on three trees of ten skills, Ghost, Con and Loud, and each tree takes 30 points to fill. One Waystation pays the first point, about 14 average heists fill one tree, and about 56 fill all three.
+
+Points can be earned and spent, but no skill has its effect yet. A learned skill changes nothing, and using a power says it is not ready.
+
+The trees are data in `data/heistcraft/gb_skills`. The full tables are in PRD section 5.12, and [ADR 0111](../adr/0111-skills-are-paid-by-the-run.md) records how the pay works.
+
 ### The Fence
 
 Vault tiers set the pace of raiding: each tier takes about two raids of the tier below, and prices come from measured payouts per vault. The levels are in PRD section 5.3.
@@ -456,7 +466,7 @@ A bag over 50 weight slows you by 10%. Over 80 it slows you by 25% and stops you
 
 ## Generation
 
-Each structure is a normal data pack: `worldgen/structure`, `structure_set`, `template_pool`, `processor_list` and `tags/worldgen/biome/has_structure` under `data/heistcraft`, with templates in `structure/vault`. A data pack can change or replace any of it. Each vault's own facts, its lock metals, survey prices, Seals, failsafe and advancements, are one file in `heistcraft/vault_type`, so a new vault is data only. See ADR 0086. Biome groups are separate structures in one set, as villages are, so the Waystation has plains, taiga and meadow builds. `#heistcraft:waystation` and the like name the whole set for `/locate`. Each pool holds two variants.
+Each structure is a normal data pack: `worldgen/structure`, `structure_set`, `template_pool`, `processor_list` and `tags/worldgen/biome/has_structure` under `data/heistcraft`, with templates in `structure/vault`. A data pack can change or replace any of it. Each vault's own facts, its lock metals, survey prices, Seals, skill experience, failsafe and advancements, are one file in `heistcraft/vault_type`, so a new vault is data only. See ADR 0086. Biome groups are separate structures in one set, as villages are, so the Waystation has plains, taiga and meadow builds. `#heistcraft:waystation` and the like name the whole set for `/locate`. Each pool holds two variants.
 
 **Rolled interiors.** Some pieces are room sockets: a pool at `vault_rooms/<vault>/<socket>` whose rooms share one doorway, one size and the same outside face. The structure is first assembled as usual, then each socket's room is rolled from a seed made of the world seed, the site and its run count, so one run always builds the same blocks and a re-arm builds a new layout. Each socket group holds the vault room in exactly one place, which also sets the way its door faces. Boxes are kept within two of the vault type's `deposit_boxes`, never fewer than two, and six in ten guard posts are filled, rounded up. Each patrol keeps one of its routes. A `heistcraft:rolled_spots` processor turns the spots the roll dropped to air, so the template stays whole for data packs. The top box's prize comes from `heistcraft:gameplay/vault_prize/<vault>`, rolled once a run from the run's seed and the box's place, so every share in a run sees the same prize and each top box in the Bank pays its own.
 

@@ -1,0 +1,17 @@
+{
+  "branch": "heistcraft:ghost",
+  "icon": "heistcraft:textures/gui/skill/ghost/dead_weight.png",
+  "column": 2,
+  "row": 3,
+  "requires": [
+    "heistcraft:ghost/whistle"
+  ],
+  "ranks": [
+    {
+      "cost": 1
+    },
+    {
+      "cost": 2
+    }
+  ]
+}

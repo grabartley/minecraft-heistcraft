@@ -18,7 +18,7 @@ class HeistDeedsTest {
   private static final Identifier CROWN = Identifier.of("heistcraft", "vault_crown");
   private static final Identifier KEY = Identifier.of("heistcraft", "skeleton_key");
   private static final HeistDeeds BUSY =
-      new HeistDeeds(Set.of(NEAR), Set.of(CROWN), 7, true, true, 2, 1);
+      new HeistDeeds(Set.of(NEAR), Set.of(CROWN), 7, true, true, 2, 1, 50, true);
 
   @Test
   @DisplayName("each thing a player does adds to its own count and leaves the rest alone")
@@ -34,7 +34,9 @@ class HeistDeedsTest {
             .asDisguised()
             .withDown()
             .withDown()
-            .withDeath());
+            .withDeath()
+            .withSkillExperience(50)
+            .withDepositBoxOpened());
   }
 
   @Test
@@ -57,10 +59,11 @@ class HeistDeedsTest {
   @DisplayName("settling clears only the emeralds, and dropping the approach only the approach")
   void clears() {
     assertEquals(
-        new HeistDeeds(Set.of(NEAR), Set.of(CROWN), 0, true, true, 2, 1),
+        new HeistDeeds(Set.of(NEAR), Set.of(CROWN), 0, true, true, 2, 1, 50, true),
         BUSY.withEmeraldsSettled());
     assertEquals(
-        new HeistDeeds(Set.of(NEAR), Set.of(CROWN), 7, false, false, 2, 1), BUSY.withoutApproach());
+        new HeistDeeds(Set.of(NEAR), Set.of(CROWN), 7, false, false, 2, 1, 50, true),
+        BUSY.withoutApproach());
   }
 
   @Test

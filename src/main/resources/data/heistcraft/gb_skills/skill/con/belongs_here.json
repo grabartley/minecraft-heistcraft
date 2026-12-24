@@ -1,0 +1,17 @@
+{
+  "branch": "heistcraft:con",
+  "icon": "heistcraft:textures/gui/skill/con/belongs_here.png",
+  "column": 2,
+  "row": 0,
+  "requires": [
+    "heistcraft:con/easy_stride"
+  ],
+  "ranks": [
+    {
+      "cost": 2
+    },
+    {
+      "cost": 2
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "branch": "heistcraft:loud",
+  "icon": "heistcraft:textures/gui/skill/loud/fast_hands.png",
+  "column": 1,
+  "row": 0,
+  "requires": [
+    "heistcraft:loud/grit"
+  ],
+  "ranks": [
+    {
+      "cost": 1
+    },
+    {
+      "cost": 1
+    },
+    {
+      "cost": 2
+    }
+  ]
+}

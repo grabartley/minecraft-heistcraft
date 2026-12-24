@@ -22,9 +22,13 @@ public record VaultType(
     Milestones milestones,
     boolean furnacesMaskFootsteps,
     int depositBoxes,
-    Optional<BoxRolls> boxRolls) {
+    Optional<BoxRolls> boxRolls,
+    int skillExperience) {
+
+  public static final int DEFAULT_SKILL_EXPERIENCE = 200;
 
   private static final int DEFAULT_RARITY_PERCENT = 100;
+  private static final int MOST_SKILL_EXPERIENCE = 100_000;
   private static final int MOST_DEPOSIT_BOXES = 64;
 
   public static final Codec<VaultType> CODEC =
@@ -53,7 +57,10 @@ public record VaultType(
                       Codec.intRange(0, MOST_DEPOSIT_BOXES)
                           .optionalFieldOf("deposit_boxes", 0)
                           .forGetter(VaultType::depositBoxes),
-                      BoxRolls.CODEC.optionalFieldOf("box_rolls").forGetter(VaultType::boxRolls))
+                      BoxRolls.CODEC.optionalFieldOf("box_rolls").forGetter(VaultType::boxRolls),
+                      Codec.intRange(0, MOST_SKILL_EXPERIENCE)
+                          .optionalFieldOf("skill_experience", DEFAULT_SKILL_EXPERIENCE)
+                          .forGetter(VaultType::skillExperience))
                   .apply(instance, VaultType::new));
 
   public LockMetal topMetal() {

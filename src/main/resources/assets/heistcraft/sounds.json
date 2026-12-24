@@ -1133,5 +1133,11 @@
         "pitch": 0.55
       }
     ]
+  },
+  "skill_point": {
+    "subtitle": "heistcraft.subtitles.skill_point",
+    "sounds": [
+      "heistcraft:skill_point"
+    ]
   }
 }

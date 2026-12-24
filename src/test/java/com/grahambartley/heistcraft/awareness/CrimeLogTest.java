@@ -11,12 +11,14 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import net.minecraft.util.math.BlockPos;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 class CrimeLogTest {
 
   private static final long SITE = 42L;
+  private static final BlockPos CHEST = new BlockPos(3, 64, 5);
   private static final UUID ANNA = UUID.fromString("00000000-0000-0000-0000-00000000000a");
   private static final UUID BEN = UUID.fromString("00000000-0000-0000-0000-00000000000b");
   private static final Watcher GUARD =
@@ -41,10 +43,10 @@ class CrimeLogTest {
   void drawsNoticeForThreeSeconds() {
     final CrimeLog log = new CrimeLog();
     log.commit(ANNA, act(Crime.FIGHTING, 100));
-    assertTrue(log.drawsNotice(ANNA, 100));
-    assertTrue(log.drawsNotice(ANNA, 100 + CrimeLog.NOTICE_TICKS));
-    assertFalse(log.drawsNotice(ANNA, 101 + CrimeLog.NOTICE_TICKS));
-    assertFalse(log.drawsNotice(BEN, 100));
+    assertTrue(log.drawsNotice(ANNA, Onlookers.ORDER, 100));
+    assertTrue(log.drawsNotice(ANNA, Onlookers.ORDER, 100 + CrimeLog.NOTICE_TICKS));
+    assertFalse(log.drawsNotice(ANNA, Onlookers.ORDER, 101 + CrimeLog.NOTICE_TICKS));
+    assertFalse(log.drawsNotice(BEN, Onlookers.ORDER, 100));
   }
 
   @Test
@@ -53,9 +55,11 @@ class CrimeLogTest {
     final CrimeLog log = new CrimeLog();
     log.commit(ANNA, act(Crime.EXTRA_BOX, 100));
     log.commit(ANNA, act(Crime.EXTRA_BOX, 110));
-    assertEquals(List.of(Crime.EXTRA_BOX, Crime.EXTRA_BOX), crimes(log.witness(GUARD, ANNA, 120)));
-    assertEquals(List.of(), log.witness(GUARD, ANNA, 121));
-    assertEquals(List.of(), log.witness(OTHER_GUARD, ANNA, 121));
+    assertEquals(
+        List.of(Crime.EXTRA_BOX, Crime.EXTRA_BOX),
+        crimes(log.witness(GUARD, Onlookers.ORDER, ANNA, 120)));
+    assertEquals(List.of(), log.witness(GUARD, Onlookers.ORDER, ANNA, 121));
+    assertEquals(List.of(), log.witness(OTHER_GUARD, Onlookers.ORDER, ANNA, 121));
   }
 
   @Test
@@ -63,12 +67,13 @@ class CrimeLogTest {
   void ongoingCrimeIsSeenOncePerAlert() {
     final CrimeLog log = new CrimeLog();
     log.commit(ANNA, act(Crime.TRESPASS, 100));
-    assertEquals(List.of(Crime.TRESPASS), crimes(log.witness(GUARD, ANNA, 100)));
+    assertEquals(List.of(Crime.TRESPASS), crimes(log.witness(GUARD, Onlookers.ORDER, ANNA, 100)));
     log.commit(ANNA, act(Crime.TRESPASS, 102));
-    assertEquals(List.of(), log.witness(GUARD, ANNA, 102));
-    assertEquals(List.of(Crime.TRESPASS), crimes(log.witness(OTHER_GUARD, ANNA, 102)));
+    assertEquals(List.of(), log.witness(GUARD, Onlookers.ORDER, ANNA, 102));
+    assertEquals(
+        List.of(Crime.TRESPASS), crimes(log.witness(OTHER_GUARD, Onlookers.ORDER, ANNA, 102)));
     log.newAlert(GUARD, ANNA);
-    assertEquals(List.of(Crime.TRESPASS), crimes(log.witness(GUARD, ANNA, 104)));
+    assertEquals(List.of(Crime.TRESPASS), crimes(log.witness(GUARD, Onlookers.ORDER, ANNA, 104)));
   }
 
   @Test
@@ -77,8 +82,8 @@ class CrimeLogTest {
     final CrimeLog log = new CrimeLog();
     log.commit(ANNA, act(Crime.PICKING, 100));
     log.commit(ANNA, act(Crime.PICKING, 150));
-    assertEquals(1, log.witness(GUARD, ANNA, 200).size());
-    assertTrue(log.drawsNotice(ANNA, 150 + CrimeLog.NOTICE_TICKS));
+    assertEquals(1, log.witness(GUARD, Onlookers.ORDER, ANNA, 200).size());
+    assertTrue(log.drawsNotice(ANNA, Onlookers.ORDER, 150 + CrimeLog.NOTICE_TICKS));
   }
 
   @Test
@@ -86,7 +91,7 @@ class CrimeLogTest {
   void staleActsAreNotSeen() {
     final CrimeLog log = new CrimeLog();
     log.commit(ANNA, act(Crime.SNAPPED_PICK, 100));
-    assertEquals(List.of(), log.witness(GUARD, ANNA, 161));
+    assertEquals(List.of(), log.witness(GUARD, Onlookers.ORDER, ANNA, 161));
   }
 
   @Test
@@ -95,7 +100,7 @@ class CrimeLogTest {
     final CrimeLog log = new CrimeLog();
     log.commit(ANNA, act(Crime.FIGHTING, 100));
     log.commit(BEN, act(Crime.FIGHTING, 10));
-    assertEquals(Set.of(ANNA), log.players(100));
+    assertEquals(Set.of(ANNA), log.players(Onlookers.ORDER, 100));
   }
 
   @Test
@@ -105,9 +110,9 @@ class CrimeLogTest {
     log.commit(ANNA, act(Crime.FIGHTING, 0));
     log.commit(BEN, act(Crime.FIGHTING, 100));
     log.prune(100);
-    assertEquals(Set.of(BEN), log.players(0));
+    assertEquals(Set.of(BEN), log.players(Onlookers.ORDER, 0));
     log.clear();
-    assertEquals(Set.of(), log.players(100));
+    assertEquals(Set.of(), log.players(Onlookers.ORDER, 100));
   }
 
   @Test
@@ -115,9 +120,9 @@ class CrimeLogTest {
   void forgettingAWatcherResetsItsAlert() {
     final CrimeLog log = new CrimeLog();
     log.commit(ANNA, act(Crime.TRESPASS, 100));
-    log.witness(GUARD, ANNA, 100);
+    log.witness(GUARD, Onlookers.ORDER, ANNA, 100);
     log.forget(GUARD);
-    assertEquals(List.of(Crime.TRESPASS), crimes(log.witness(GUARD, ANNA, 100)));
+    assertEquals(List.of(Crime.TRESPASS), crimes(log.witness(GUARD, Onlookers.ORDER, ANNA, 100)));
   }
 
   @Test
@@ -125,11 +130,11 @@ class CrimeLogTest {
   void forgettingAPlayerDropsTheirActsAndAlerts() {
     final CrimeLog log = new CrimeLog();
     log.commit(ANNA, act(Crime.TRESPASS, 100));
-    log.witness(GUARD, ANNA, 100);
+    log.witness(GUARD, Onlookers.ORDER, ANNA, 100);
     log.forgetPlayer(ANNA);
-    assertEquals(Set.of(), log.players(100));
+    assertEquals(Set.of(), log.players(Onlookers.ORDER, 100));
     log.commit(ANNA, act(Crime.TRESPASS, 101));
-    assertEquals(List.of(Crime.TRESPASS), crimes(log.witness(GUARD, ANNA, 101)));
+    assertEquals(List.of(Crime.TRESPASS), crimes(log.witness(GUARD, Onlookers.ORDER, ANNA, 101)));
   }
 
   @Test
@@ -139,12 +144,13 @@ class CrimeLogTest {
     log.commit(ANNA, maskedAct(Crime.TRESPASS, 100));
     assertEquals(
         List.of(new Witnessed(maskedAct(Crime.TRESPASS, 100), true)),
-        log.witness(GUARD, ANNA, 100));
+        log.witness(GUARD, Onlookers.ORDER, ANNA, 100));
     log.commit(ANNA, act(Crime.TRESPASS, 102));
     assertEquals(
-        List.of(new Witnessed(act(Crime.TRESPASS, 102), false)), log.witness(GUARD, ANNA, 102));
+        List.of(new Witnessed(act(Crime.TRESPASS, 102), false)),
+        log.witness(GUARD, Onlookers.ORDER, ANNA, 102));
     log.commit(ANNA, maskedAct(Crime.TRESPASS, 104));
-    assertEquals(List.of(), log.witness(GUARD, ANNA, 104));
+    assertEquals(List.of(), log.witness(GUARD, Onlookers.ORDER, ANNA, 104));
   }
 
   @Test
@@ -154,7 +160,26 @@ class CrimeLogTest {
     log.commit(ANNA, act(Crime.PICKING, 100));
     log.commit(ANNA, new Act(Crime.PICKING, Optional.empty(), 100, false));
     log.commit(ANNA, new Act(Crime.FIGHTING, Optional.empty(), 100, false));
-    assertTrue(log.drawsNotice(ANNA, 100));
-    assertEquals(List.of(Crime.PICKING, Crime.FIGHTING), crimes(log.witness(GUARD, ANNA, 100)));
+    assertTrue(log.drawsNotice(ANNA, Onlookers.ORDER, 100));
+    assertEquals(
+        List.of(Crime.PICKING, Crime.FIGHTING),
+        crimes(log.witness(GUARD, Onlookers.ORDER, ANNA, 100)));
+  }
+
+  @Test
+  @DisplayName("each group notices, and is shown, only the crimes it minds")
+  void onlyTheCrimesAGroupMinds() {
+    final CrimeLog log = new CrimeLog();
+    log.commit(ANNA, act(Crime.EXTRA_BOX, 100));
+    log.commit(BEN, Act.theftFrom(CHEST, 100, false));
+
+    assertEquals(Set.of(ANNA), log.players(Onlookers.ORDER, 100));
+    assertEquals(Set.of(BEN), log.players(Onlookers.VILLAGE, 100));
+    assertFalse(log.drawsNotice(BEN, Onlookers.ORDER, 100));
+    assertTrue(log.drawsNotice(BEN, Onlookers.VILLAGE, 100));
+    assertEquals(List.of(), log.witness(GUARD, Onlookers.ORDER, BEN, 100));
+    final List<Witnessed> seen = log.witness(GUARD, Onlookers.VILLAGE, BEN, 100);
+    assertEquals(List.of(Crime.VILLAGE_THEFT), crimes(seen));
+    assertEquals(Optional.of(CHEST), seen.getFirst().act().chest());
   }
 }

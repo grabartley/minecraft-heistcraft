@@ -69,6 +69,13 @@
 		"VaultPostedMobMixin",
 		"VaultSculkSensorMixin",
 		"VaultTripwireMixin",
+		"DoubleInventoryAccessor",
+		"VillageChestBlastMixin",
+		"VillageChestBreakMixin",
+		"VillageChestClickMixin",
+		"VillageGolemMixin",
+		"VillageGrudgeMixin",
+		"VillageLootMixin",
 		"WardFluidMixin"
 	],
 	"injectors": {

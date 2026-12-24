@@ -35,6 +35,9 @@ public final class ConfigJsonSections {
   static final String KEY_GORE = "gore";
   static final String KEY_DISMEMBERMENT_ENABLED = "dismembermentEnabled";
   static final String KEY_PLAYERS_CAN_BE_MAIMED = "playersCanBeMaimed";
+  static final String KEY_JOBS = "jobs";
+  static final String KEY_VILLAGE_CHESTS_OWNED = "villageChestsOwned";
+  static final String KEY_GRUDGE_FADE_PER_DAY = "grudgeFadePerDay";
   static final String KEY_SKILLS = "skills";
   static final String KEY_SKILLS_ENABLED = "skillsEnabled";
   static final String KEY_SKILL_XP_SCALE = "skillXpScale";
@@ -225,6 +228,14 @@ public final class ConfigJsonSections {
           HeistCraftConfig::withGore,
           ConfigJsonSections::goreJson,
           ConfigJsonSections::readGore);
+
+  public static final ConfigJsonSection<JobConfig> JOBS =
+      new ConfigJsonSection<>(
+          KEY_JOBS,
+          HeistCraftConfig::jobs,
+          HeistCraftConfig::withJobs,
+          ConfigJsonSections::jobsJson,
+          ConfigJsonSections::readJobs);
 
   public static final ConfigJsonSection<SkillConfig> SKILLS =
       new ConfigJsonSection<>(
@@ -501,6 +512,19 @@ public final class ConfigJsonSections {
     return new SkillConfig(
         readBoolean(object, KEY_SKILLS_ENABLED, SkillConfig.DEFAULT_SKILLS_ENABLED),
         readInt(object, KEY_SKILL_XP_SCALE, SkillConfig.DEFAULT_SKILL_XP_SCALE));
+  }
+
+  private static JsonObject jobsJson(final JobConfig config) {
+    final JsonObject section = new JsonObject();
+    section.addProperty(KEY_VILLAGE_CHESTS_OWNED, config.villageChestsOwned());
+    section.addProperty(KEY_GRUDGE_FADE_PER_DAY, config.grudgeFadePerDay());
+    return section;
+  }
+
+  private static JobConfig readJobs(final JsonObject object) {
+    return new JobConfig(
+        readBoolean(object, KEY_VILLAGE_CHESTS_OWNED, JobConfig.DEFAULT_VILLAGE_CHESTS_OWNED),
+        readInt(object, KEY_GRUDGE_FADE_PER_DAY, JobConfig.DEFAULT_GRUDGE_FADE_PER_DAY));
   }
 
   private static JsonObject wantedJson(final WantedConfig config) {

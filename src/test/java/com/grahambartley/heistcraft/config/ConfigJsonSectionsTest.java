@@ -91,6 +91,8 @@ class ConfigJsonSectionsTest {
             ConfigJsonSections.GORE,
             HeistCraftConfig.DEFAULT.withGore(new GoreConfig(false, false))),
         Arguments.of(
+            ConfigJsonSections.JOBS, HeistCraftConfig.DEFAULT.withJobs(new JobConfig(false, 35))),
+        Arguments.of(
             ConfigJsonSections.SKILLS,
             HeistCraftConfig.DEFAULT.withSkills(new SkillConfig(false, 250))));
   }

@@ -160,7 +160,8 @@
       "com.grahambartley.heistcraft.gametest.downed.DownedGameTest",
       "com.grahambartley.heistcraft.gametest.downed.DownedLimitsGameTest",
       "com.grahambartley.heistcraft.gametest.wanted.BountyPartyGameTest",
-      "com.grahambartley.heistcraft.gametest.wanted.WantedGameTest"
+      "com.grahambartley.heistcraft.gametest.wanted.WantedGameTest",
+      "com.grahambartley.heistcraft.gametest.village.VillageTheftGameTest"
     ]
   },
   "mixins": [

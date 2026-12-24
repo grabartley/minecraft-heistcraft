@@ -4,16 +4,11 @@ import net.minecraft.util.math.BlockPos;
 
 final class WantedFade {
 
-  static final long TICKS_PER_DAY = 24000L;
   static final double FAR_AWAY = 1000.0;
 
   private static final int WHEN_LYING_LOW = 2;
 
   private WantedFade() {}
-
-  static long passed(final long worldTicks, final long dayTicks) {
-    return Math.max(0L, Math.max(worldTicks, dayTicks));
-  }
 
   static long faded(final long passed, final boolean lyingLow) {
     return lyingLow ? passed * WHEN_LYING_LOW : passed;

@@ -2,8 +2,9 @@ package com.grahambartley.heistcraft.wanted;
 
 import com.grahambartley.heistcraft.HeistCraft;
 import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.time.GameDays;
+import com.grahambartley.heistcraft.time.WorldStopwatch;
 import java.util.HashSet;
-import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -22,7 +23,7 @@ public final class WantedClock {
       TagKey.of(RegistryKeys.BLOCK, Identifier.of(HeistCraft.MOD_ID, "safe_house_beds"));
 
   private static final Set<UUID> RESTED = new HashSet<>();
-  private static Optional<Sample> last = Optional.empty();
+  private static final WorldStopwatch STOPWATCH = new WorldStopwatch();
 
   private WantedClock() {}
 
@@ -30,14 +31,12 @@ public final class WantedClock {
     ServerLifecycleEvents.SERVER_STOPPED.register(
         server -> {
           RESTED.clear();
-          last = Optional.empty();
+          STOPWATCH.reset();
         });
   }
 
   public static void second(final MinecraftServer server, final boolean counts) {
-    final Sample now = Sample.of(server.getOverworld());
-    final long passed = last.map(now::since).orElse(0L);
-    last = Optional.of(now);
+    final long passed = STOPWATCH.lap(server.getOverworld());
     if (counts) {
       pass(server, passed);
     }
@@ -45,7 +44,7 @@ public final class WantedClock {
 
   public static void pass(final MinecraftServer server, final long ticks) {
     final long perLevel =
-        ServerConfigHolder.current().wanted().wantedDecayDays() * WantedFade.TICKS_PER_DAY;
+        ServerConfigHolder.current().wanted().wantedDecayDays() * GameDays.TICKS_PER_DAY;
     final WantedRecords records = WantedRecords.of(server);
     for (final UUID id : records.wanted()) {
       final ServerPlayerEntity player = server.getPlayerManager().getPlayer(id);
@@ -81,16 +80,5 @@ public final class WantedClock {
             there.getDimension().coordinateScale(),
             player.getBlockPos(),
             player.getServerWorld().getDimension().coordinateScale());
-  }
-
-  private record Sample(long time, long timeOfDay) {
-
-    static Sample of(final ServerWorld world) {
-      return new Sample(world.getTime(), world.getTimeOfDay());
-    }
-
-    long since(final Sample before) {
-      return WantedFade.passed(time - before.time, timeOfDay - before.timeOfDay);
-    }
   }
 }

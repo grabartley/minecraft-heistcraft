@@ -16,6 +16,7 @@ import com.grahambartley.heistcraft.config.GunConfig;
 import com.grahambartley.heistcraft.config.HatchConfig;
 import com.grahambartley.heistcraft.config.HeistConfig;
 import com.grahambartley.heistcraft.config.HeistCraftConfig;
+import com.grahambartley.heistcraft.config.JobConfig;
 import com.grahambartley.heistcraft.config.KnockConfig;
 import com.grahambartley.heistcraft.config.KnockingConfig;
 import com.grahambartley.heistcraft.config.LockConfig;
@@ -99,6 +100,7 @@ class SyncServerConfigPayloadTest {
             .withGuns(new GunConfig(250, false, true))
             .withWanted(new WantedConfig(false, false, 9, 45))
             .withGore(new GoreConfig(false, false))
+            .withJobs(new JobConfig(false, 35))
             .withSkills(new SkillConfig(false, 250)));
   }
 

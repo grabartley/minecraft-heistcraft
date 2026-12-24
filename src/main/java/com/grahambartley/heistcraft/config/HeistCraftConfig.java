@@ -22,6 +22,7 @@ public record HeistCraftConfig(
     GunConfig guns,
     WantedConfig wanted,
     GoreConfig gore,
+    JobConfig jobs,
     SkillConfig skills) {
 
   public static final HeistCraftConfig DEFAULT = new Edit().finished();
@@ -48,6 +49,10 @@ public record HeistCraftConfig(
 
   public HeistCraftConfig withGore(final GoreConfig updated) {
     return edited(edit -> edit.gore = updated);
+  }
+
+  public HeistCraftConfig withJobs(final JobConfig updated) {
+    return edited(edit -> edit.jobs = updated);
   }
 
   public HeistCraftConfig withSkills(final SkillConfig updated) {
@@ -133,6 +138,7 @@ public record HeistCraftConfig(
     private GunConfig guns = GunConfig.DEFAULT;
     private WantedConfig wanted = WantedConfig.DEFAULT;
     private GoreConfig gore = GoreConfig.DEFAULT;
+    private JobConfig jobs = JobConfig.DEFAULT;
     private SkillConfig skills = SkillConfig.DEFAULT;
 
     private Edit() {}
@@ -157,6 +163,7 @@ public record HeistCraftConfig(
       guns = config.guns;
       wanted = config.wanted;
       gore = config.gore;
+      jobs = config.jobs;
       skills = config.skills;
     }
 
@@ -181,6 +188,7 @@ public record HeistCraftConfig(
           guns,
           wanted,
           gore,
+          jobs,
           skills);
     }
   }

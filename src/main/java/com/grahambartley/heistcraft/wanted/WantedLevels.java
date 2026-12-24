@@ -4,6 +4,7 @@ import com.grahambartley.heistcraft.awareness.CrimeSeen;
 import com.grahambartley.heistcraft.awareness.HeistMasks;
 import com.grahambartley.heistcraft.awareness.HeistWatchers;
 import com.grahambartley.heistcraft.awareness.KnownFaces;
+import com.grahambartley.heistcraft.awareness.Onlookers;
 import com.grahambartley.heistcraft.config.ServerConfigHolder;
 import com.grahambartley.heistcraft.fence.Fences;
 import com.grahambartley.heistcraft.sound.DoorSoundEvents;
@@ -36,7 +37,7 @@ public final class WantedLevels {
   public static void register() {
     CrimeSeen.EVENT.register(
         (world, witness, player, act) -> {
-          if (!act.masked()) {
+          if (!act.masked() && act.crime().mindedBy() == Onlookers.ORDER) {
             identify(
                 player,
                 record -> record.seen(act.crime().isGrave(), WantedLook.of(player), at(player)));

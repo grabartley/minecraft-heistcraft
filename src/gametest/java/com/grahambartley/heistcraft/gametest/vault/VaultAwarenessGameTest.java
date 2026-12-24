@@ -225,7 +225,7 @@ public final class VaultAwarenessGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
-  public void aVillagerNoticesACrimeOnlyWhenAsked(TestContext context) {
+  public void aVillagerNoticesOnlyATheftFromAVillage(TestContext context) {
     final VaultTestRig rig = rig(context);
     final ServerPlayerEntity player = player(context);
     final LivingEntity villager = local(context, EntityType.VILLAGER);
@@ -233,7 +233,13 @@ public final class VaultAwarenessGameTest implements FabricGameTest {
     AwarenessScan.watch(context.getWorld(), player, Onlookers.ORDER);
     context.assertTrue(awareness(villager, player) == 0.0, "The Order's watch leaves him out");
     AwarenessScan.watch(context.getWorld(), player, Onlookers.VILLAGE);
-    context.assertTrue(awareness(villager, player) > 0.0, "The village's watch asks him");
+    context.assertTrue(
+        awareness(villager, player) == 0.0, "He does not mind who robs the Order either");
+    HeistWatchers.stoleFrom(player, player.getBlockPos());
+    AwarenessScan.watch(context.getWorld(), player, Onlookers.ORDER);
+    context.assertTrue(awareness(villager, player) == 0.0, "The Order's watch still skips him");
+    AwarenessScan.watch(context.getWorld(), player, Onlookers.VILLAGE);
+    context.assertTrue(awareness(villager, player) > 0.0, "He minds a theft from a village");
     rig.finish(player);
   }
 
@@ -450,15 +456,17 @@ public final class VaultAwarenessGameTest implements FabricGameTest {
     CrimeLog.shared()
         .commit(thief, new CrimeLog.Act(Crime.TRESPASS, Optional.of(rig.site().key()), now, false));
     context.assertEquals(
-        1, CrimeLog.shared().witness(key, thief, now).size(), "The villager sees the trespass");
+        1,
+        CrimeLog.shared().witness(key, Onlookers.ORDER, thief, now).size(),
+        "The villager sees the trespass");
     context.assertEquals(
         0,
-        CrimeLog.shared().witness(key, thief, now).size(),
+        CrimeLog.shared().witness(key, Onlookers.ORDER, thief, now).size(),
         "It sees an ongoing crime once per alert");
     villager.discard();
     context.assertEquals(
         1,
-        CrimeLog.shared().witness(key, thief, now).size(),
+        CrimeLog.shared().witness(key, Onlookers.ORDER, thief, now).size(),
         "Once the villager is gone, nothing of what it saw is kept");
     context.complete();
   }

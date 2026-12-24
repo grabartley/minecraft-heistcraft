@@ -1,6 +1,6 @@
 # Feature Designs
 
-These are the designs behind [PRD sections 5.14 to 5.19, 5.29, 5.31 and 5.35](../prd.md). The images are blockouts. The requirements are in the PRD, and they win if the two disagree.
+These are the designs behind [PRD sections 5.11, 5.14 to 5.19, 5.29, 5.31 and 5.35](../prd.md). The images are blockouts. The requirements are in the PRD, and they win if the two disagree.
 
 ## Settings and loot
 
@@ -24,6 +24,7 @@ One section per feature, as in Dogs Unleashed: a typed record, a /heistcraft bra
 | heists | Crew size, how fast suspicion rises, the bonus for following a plan |
 | skills | On or off, how much experience robbing pays |
 | guns | How hard HeistCraft's guns hit, and what grenades and sticky bombs break in and out of a vault |
+| jobs | Whether villages own their chests, how fast a grudge fades |
 
 One thing is deliberately not a setting: nothing makes a vault shell breakable.
 
@@ -66,6 +67,22 @@ A new profession. Any unemployed villager near a Locksmith's Bench takes the job
 **Selling keys:** a key only means something with its lock, so a bought lock comes with its key, using the same rule as crafting. Every purchase gets a fresh id, so two buyers never share a lock.
 
 **Spare keys:** bring your key and an emerald, and get a copy of that same key. The locksmith never sells netherite locks.
+
+## Village chests
+
+### Stealing from a village
+
+The loot chests and barrels in a village's houses belong to the village until they have been emptied. Looking inside costs nothing. Taking an item, breaking the chest or blowing it up is theft. A chest a player placed is never the village's.
+
+**Getting caught:** villagers who are awake and iron golems notice a thief the way a guard does, with the same markers and wedges. Nobody who saw nothing knows anything, even once the loot is missed. Being caught adds 25 to the village's grudge against that player. Everything taken from one chest is one theft, until a minute passes with nothing taken from it.
+
+**The grudge:** a number from 0 to 200 for each player in each village, taken off the player's reputation with every villager there. Prices rise with it, and at 100 the village's golems attack. It falls by 20 each in-game day, near the village or not, and a village that forgives a player tells them so.
+
+**Masked:** a thief in a heist mask is not recognised, so there is no grudge. The nearest villager rings the bell instead, and the village's golems chase the thief for 60 seconds or until they are 64 blocks away from the village. If no golem is within 48 blocks of the bell, one comes, at most once a day.
+
+**What the player sees:** a line above the hotbar when they are caught, when golems turn on them and when they are forgiven, each with its own sound. Angry particles rise over whoever saw.
+
+**Settings:** `villageChestsOwned` turns the rule off for new thefts, and `grudgeFadePerDay` sets how fast a village forgives.
 
 ## Keyhole switch and alarm lock
 

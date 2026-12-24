@@ -1,4 +1,4 @@
-package com.grahambartley.heistcraft.vault.site;
+package com.grahambartley.heistcraft.time;
 
 import net.minecraft.world.World;
 

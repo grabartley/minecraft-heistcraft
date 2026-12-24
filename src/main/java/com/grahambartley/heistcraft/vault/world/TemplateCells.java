@@ -13,6 +13,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -65,8 +66,10 @@ final class TemplateCells implements RoomFill.Cells {
   }
 
   private void read(final StructureTemplate.StructureBlockInfo info) {
-    final BlockState state = placed(info);
-    final BlockPos pos = info.pos().toImmutable();
+    placed(info).ifPresent(state -> put(info.pos().toImmutable(), state));
+  }
+
+  private void put(final BlockPos pos, final BlockState state) {
     states.put(pos, state);
     if (state.getBlock() instanceof SealedDoorSeedBlock) {
       final Direction facing = state.get(SealedDoorSeedBlock.FACING);
@@ -77,7 +80,7 @@ final class TemplateCells implements RoomFill.Cells {
           state.get(SealedDoorSeedBlock.HEIGHT));
       insides.add(pos.offset(facing));
     } else if (state.getBlock() instanceof SideDoorSeedBlock) {
-      doorway(pos, state.get(SideDoorSeedBlock.FACING), 1, SIDE_DOOR_HEIGHT);
+      doorway(pos, state.get(SideDoorSeedBlock.FACING).rotateYClockwise(), 1, SIDE_DOOR_HEIGHT);
     } else if (state.getBlock() instanceof VaultMarkerBlock
         && state.get(VaultMarkerBlock.KIND) == VaultFixture.BARRACKS) {
       insides.add(pos);
@@ -93,18 +96,21 @@ final class TemplateCells implements RoomFill.Cells {
     }
   }
 
-  private static BlockState placed(final StructureTemplate.StructureBlockInfo info) {
+  private static Optional<BlockState> placed(final StructureTemplate.StructureBlockInfo info) {
     if (!(info.state().getBlock() instanceof JigsawBlock) || info.nbt() == null) {
-      return info.state();
+      return Optional.of(info.state());
     }
     try {
-      return BlockArgumentParser.block(
-              Registries.BLOCK.getReadOnlyWrapper(),
-              info.nbt().getString(JigsawBlockEntity.FINAL_STATE_KEY),
-              true)
-          .blockState();
+      return Optional.of(
+          BlockArgumentParser.block(
+                  Registries.BLOCK.getReadOnlyWrapper(),
+                  info.nbt().getString(JigsawBlockEntity.FINAL_STATE_KEY),
+                  true)
+              .blockState());
     } catch (final CommandSyntaxException broken) {
-      throw new IllegalStateException("A jigsaw at " + info.pos() + " names no block", broken);
+      HeistCraft.LOGGER.warn(
+          "The jigsaw at {} in a vault piece names no block: {}", info.pos(), broken.getMessage());
+      return Optional.empty();
     }
   }
 

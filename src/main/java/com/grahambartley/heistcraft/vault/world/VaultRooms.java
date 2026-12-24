@@ -24,6 +24,10 @@ public final class VaultRooms {
     CHECKED.clear();
   }
 
+  static void checkAgain(final ServerWorld world, final VaultSite site) {
+    CHECKED.remove(DimensionKey.of(world, site));
+  }
+
   public static VaultSite of(final ServerWorld world, final VaultSite site) {
     final DimensionKey key = DimensionKey.of(world, site);
     if ((!site.rooms().isEmpty() && !site.staffRooms().isEmpty()) || CHECKED.contains(key)) {

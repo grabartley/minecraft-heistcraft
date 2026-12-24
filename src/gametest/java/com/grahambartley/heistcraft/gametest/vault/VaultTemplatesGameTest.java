@@ -12,6 +12,7 @@ import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Block;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
+import net.minecraft.nbt.NbtInt;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.nbt.NbtSizeTracker;
@@ -19,6 +20,7 @@ import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.resource.Resource;
 import net.minecraft.state.property.Property;
+import net.minecraft.structure.StructureTemplate;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.BlockRotation;
@@ -136,6 +138,62 @@ public final class VaultTemplatesGameTest implements FabricGameTest {
               }
             });
     context.assertTrue(rooms[0] >= LEAST_ROOMS, "Only found " + rooms[0] + " staff rooms");
+    context.complete();
+  }
+
+  private static NbtCompound state(final String block) {
+    final NbtCompound state = new NbtCompound();
+    state.putString("Name", block);
+    return state;
+  }
+
+  private static List<StaffRoom> roomWithAJigsaw(final String finalState) {
+    final NbtList palette = new NbtList();
+    palette.add(state("minecraft:stone"));
+    palette.add(state("minecraft:jigsaw"));
+    final NbtCompound marker = state(MARKER);
+    final NbtCompound kind = new NbtCompound();
+    kind.putString("kind", "barracks");
+    marker.put("Properties", kind);
+    palette.add(marker);
+    final NbtList blocks = new NbtList();
+    for (final BlockPos pos : BlockPos.iterate(0, 0, 0, 2, 2, 2)) {
+      final boolean jigsaw = pos.equals(new BlockPos(1, 1, 0));
+      final NbtCompound block = new NbtCompound();
+      block.put("pos", ints(pos.getX(), pos.getY(), pos.getZ()));
+      block.putInt("state", jigsaw ? 1 : pos.equals(new BlockPos(1, 1, 1)) ? 2 : 0);
+      if (jigsaw) {
+        final NbtCompound nbt = new NbtCompound();
+        nbt.putString("final_state", finalState);
+        block.put("nbt", nbt);
+      }
+      blocks.add(block);
+    }
+    final NbtCompound piece = new NbtCompound();
+    piece.put("size", ints(3, 3, 3));
+    piece.put("palette", palette);
+    piece.put("blocks", blocks);
+    final StructureTemplate template = new StructureTemplate();
+    template.readNbt(Registries.BLOCK.getReadOnlyWrapper(), piece);
+    return StaffRooms.placed(template, BlockPos.ORIGIN, BlockRotation.NONE);
+  }
+
+  private static NbtList ints(final int... values) {
+    final NbtList list = new NbtList();
+    for (final int value : values) {
+      list.add(NbtInt.of(value));
+    }
+    return list;
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 20)
+  public void aJigsawThatNamesNoBlockLeavesItsRoomOut(TestContext context) {
+    context.assertTrue(
+        roomWithAJigsaw("minecraft:stone").size() == 1, "A good jigsaw shuts the room");
+    context.assertTrue(
+        roomWithAJigsaw("minecraft:no_such_block").isEmpty(),
+        "A broken jigsaw leaves a gap, so the room does not close off");
+    context.assertTrue(roomWithAJigsaw("").isEmpty(), "So does an empty one");
     context.complete();
   }
 

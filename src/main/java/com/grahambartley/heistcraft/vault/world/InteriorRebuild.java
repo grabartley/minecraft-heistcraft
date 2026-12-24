@@ -61,6 +61,7 @@ public final class InteriorRebuild {
       return site;
     }
     final List<VaultSocket> sockets = rolledSockets(world, site);
+    VaultRooms.checkAgain(world, site);
     return VaultSites.of(world)
         .update(
             site.key(),

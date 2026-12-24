@@ -47,7 +47,23 @@ final class StaffRoomProof {
             front ->
                 context.assertTrue(
                     site.staffOnly(front), name + "boxes are open to all from " + front));
+    for (final StaffRoom room : site.staffRooms()) {
+      context.assertTrue(
+          hasAReason(world, site, room), name + "no barracks or vault door in " + room.box());
+    }
     site.staffRooms().forEach(room -> noWalkCrosses(context, name, site, room));
+  }
+
+  private static boolean hasAReason(
+      final ServerWorld world, final VaultSite site, final StaffRoom room) {
+    return site.fixtures(VaultFixture.BARRACKS).stream().anyMatch(room::contains)
+        || site.fixtures(VaultFixture.SEALED_DOOR).stream()
+            .map(origin -> DoorStructures.at(world, origin).orElseThrow())
+            .anyMatch(
+                door ->
+                    Stream.of(door.facing(), door.facing().getOpposite())
+                        .map(door.origin()::offset)
+                        .anyMatch(side -> site.warded(side) && room.contains(side)));
   }
 
   private static void doorwayParts(
@@ -63,6 +79,9 @@ final class StaffRoomProof {
       context.assertTrue(
           site.staffOnly(one) != site.staffOnly(other),
           name + "one side of the vault door should be inside and one outside at " + cell);
+      context.assertTrue(
+          site.staffOnly(one) == site.warded(one),
+          name + "the inside of the vault door should be the warded side at " + cell);
       inside += site.staffOnly(one) ? 1 : -1;
     }
     context.assertTrue(

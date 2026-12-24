@@ -343,7 +343,7 @@ public final class VaultRerollGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = RETIRED_BATCH, tickLimit = RerolledVault.LIMIT)
   public void aVaultRetiredBeforeItsReArmStaysRetired(final TestContext context) {
     final ServerWorld world = context.getWorld();
-    final RerolledVault rolled = RerolledVault.armedForAMove(world, 380);
+    final RerolledVault rolled = RerolledVault.armedForAMove(world, 220);
     VaultRestoration.rearm(world, rolled.site());
     VaultRetirement.abandon(world, rolled.site());
     RerolledVault.afterRestore(
@@ -379,9 +379,10 @@ public final class VaultRerollGameTest implements FabricGameTest {
     final VaultSites sites = VaultSites.of(world);
     final Set<StaffRoom> rooms =
         Set.copyOf(InteriorRebuild.reroll(world, rolled.site()).staffRooms());
+    VaultRooms.forget();
+    VaultRooms.of(world, rolled.site().withStaffRooms(List.of()));
     sites.put(rolled.site().withStaffRooms(List.of()));
     InteriorRebuild.reroll(world, sites.latest(rolled.site()));
-    VaultRooms.forget();
     final VaultSite visited = VaultRooms.of(world, sites.latest(rolled.site()));
     context.assertTrue(
         Set.copyOf(visited.staffRooms()).equals(rooms),

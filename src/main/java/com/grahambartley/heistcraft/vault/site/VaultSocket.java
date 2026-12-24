@@ -50,6 +50,11 @@ public record VaultSocket(
     return new VaultSocket(pool, variant, pos, rotation, box, pivot, liquids, spotsCleared);
   }
 
+  public boolean encloses(final BlockBox other) {
+    return box.contains(other.getMinX(), other.getMinY(), other.getMinZ())
+        && box.contains(other.getMaxX(), other.getMaxY(), other.getMaxZ());
+  }
+
   public boolean holdsVaultRoom() {
     return InteriorPlans.isVaultRoom(template.getPath());
   }

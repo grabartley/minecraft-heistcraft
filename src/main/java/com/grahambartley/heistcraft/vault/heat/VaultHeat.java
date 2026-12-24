@@ -48,7 +48,7 @@ public final class VaultHeat {
     setHeat(
         world,
         site,
-        Math.max(site.run().heat(), HeatBand.floorOf(band, config)),
+        Math.max(VaultSites.of(world).latest(site).run().heat(), HeatBand.floorOf(band, config)),
         Optional.of(source));
   }
 

@@ -18,13 +18,17 @@ import com.grahambartley.heistcraft.vault.loot.DepositBoxKind;
 import com.grahambartley.heistcraft.vault.roll.InteriorPlans;
 import com.grahambartley.heistcraft.vault.roll.RoomSpots;
 import com.grahambartley.heistcraft.vault.seal.SealedDoors;
+import com.grahambartley.heistcraft.vault.site.StaffRoom;
 import com.grahambartley.heistcraft.vault.site.VaultFixture;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
 import com.grahambartley.heistcraft.vault.site.VaultSocket;
+import com.grahambartley.heistcraft.vault.world.InteriorRebuild;
+import com.grahambartley.heistcraft.vault.world.VaultRooms;
 import com.grahambartley.heistcraft.vault.world.VaultStructure;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.BlockState;
 import net.minecraft.registry.RegistryKeys;
@@ -55,6 +59,7 @@ public final class VaultRerollGameTest implements FabricGameTest {
   private static final String DOOR_BATCH = "vault-reroll-door";
   private static final String POST_BATCH = "vault-reroll-post";
   private static final String GONE_BATCH = "vault-reroll-gone";
+  private static final String OLD_SAVE_BATCH = "vault-reroll-old-save";
   private static final String POST_SUFFIX = "_post";
   private static final int WAITED = 60;
   private static HeistCraftConfig original;
@@ -338,7 +343,7 @@ public final class VaultRerollGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = RETIRED_BATCH, tickLimit = RerolledVault.LIMIT)
   public void aVaultRetiredBeforeItsReArmStaysRetired(final TestContext context) {
     final ServerWorld world = context.getWorld();
-    final RerolledVault rolled = RerolledVault.armedForAMove(world, 220);
+    final RerolledVault rolled = RerolledVault.armedForAMove(world, 380);
     VaultRestoration.rearm(world, rolled.site());
     VaultRetirement.abandon(world, rolled.site());
     RerolledVault.afterRestore(
@@ -365,5 +370,23 @@ public final class VaultRerollGameTest implements FabricGameTest {
         site ->
             context.assertTrue(
                 site.sockets().equals(rolled.site().sockets()), "The layout should stay"));
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = OLD_SAVE_BATCH, tickLimit = RerolledVault.LIMIT)
+  public void anOlderSaveThatReArmsUnvisitedFindsAllItsStaffRooms(final TestContext context) {
+    final ServerWorld world = context.getWorld();
+    final RerolledVault rolled = RerolledVault.armedForAMove(world, 380);
+    final VaultSites sites = VaultSites.of(world);
+    final Set<StaffRoom> rooms =
+        Set.copyOf(InteriorRebuild.reroll(world, rolled.site()).staffRooms());
+    sites.put(rolled.site().withStaffRooms(List.of()));
+    InteriorRebuild.reroll(world, sites.latest(rolled.site()));
+    VaultRooms.forget();
+    final VaultSite visited = VaultRooms.of(world, sites.latest(rolled.site()));
+    context.assertTrue(
+        Set.copyOf(visited.staffRooms()).equals(rooms),
+        "The first visit should find every staff room, in the rolled rooms and out of them");
+    rolled.rig().remove();
+    context.complete();
   }
 }

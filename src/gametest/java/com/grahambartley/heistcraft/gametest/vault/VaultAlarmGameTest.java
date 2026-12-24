@@ -113,6 +113,41 @@ public final class VaultAlarmGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void belowAlarmEverySourceAddsItsOwnHeat(TestContext context) {
+    final VaultTestRig rig = rig(context);
+    for (final int start : List.of(0, 30)) {
+      for (final HeatSource source : HeatSource.values()) {
+        if (source.heat() > 0) {
+          rig.heatTo(start);
+          VaultHeat.add(context.getWorld(), rig.site(), source);
+          context.assertTrue(
+              rig.site().run().heat() == start + source.heat(),
+              source + " added the wrong heat from " + start);
+        }
+      }
+    }
+    rig.finish();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void atFailsafeOnlyATripwireAndSeenLootingAddHeat(TestContext context) {
+    final VaultTestRig rig = rig(context);
+    for (final HeatSource source : HeatSource.values()) {
+      rig.heatTo(90);
+      VaultHeat.add(context.getWorld(), rig.site(), source);
+      final int expected =
+          switch (source) {
+            case TRIPWIRE -> 100;
+            case EXTRA_BOX -> 98;
+            default -> 90;
+          };
+      context.assertTrue(
+          rig.site().run().heat() == expected, source + " added the wrong heat at failsafe");
+    }
+    rig.finish();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void alarmRingsBellsExceptCutOnesAndDropsShutters(TestContext context) {
     final VaultTestRig rig = rig(context);
     final BlockPos cut = context.getAbsolutePos(CUT_BELL);

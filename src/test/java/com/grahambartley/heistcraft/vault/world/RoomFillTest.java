@@ -9,11 +9,14 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class RoomFillTest {
 
   private static final char WALL = '#';
   private static final char DOOR = 'D';
+  private static final char SCREEN = 'S';
   private static final char THIN_EAST_WALL = ']';
 
   private record Plan(String... rows) implements RoomFill.Cells {
@@ -33,8 +36,13 @@ class RoomFillTest {
     }
 
     @Override
-    public boolean isBarrier(final BlockPos pos) {
+    public boolean isDoorway(final BlockPos pos) {
       return at(pos) == DOOR;
+    }
+
+    @Override
+    public boolean isScreen(final BlockPos pos) {
+      return at(pos) == SCREEN;
     }
 
     @Override
@@ -81,6 +89,34 @@ class RoomFillTest {
     final Plan plan = new Plan("#####", "# ] #", "#####");
     assertEquals(Optional.of("...../.oo../...../"), plan.filledFrom(1, 1));
     assertEquals(Optional.of("...../...o./...../"), plan.filledFrom(3, 1));
+  }
+
+  @Test
+  @DisplayName("a screen with only the room around it is part of the room")
+  void takesInItsOwnScreens() {
+    final Plan plan = new Plan("######", "# SS #", "#    #", "######");
+    assertEquals(Optional.of("....../.oooo./.oooo./....../"), plan.filledFrom(1, 1));
+  }
+
+  @Test
+  @DisplayName("a screen beside a door is part of the room and the door is not")
+  void takesInAScreenBesideADoor() {
+    final Plan plan = new Plan("######", "# SD #", "######");
+    assertEquals(Optional.of("....../.oo.../....../"), plan.filledFrom(1, 1));
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"# S  #", "# SS #"})
+  @DisplayName("a screen that leads somewhere else is not inside, however deep it is")
+  void leavesOutAScreenToElsewhere(final String row) {
+    assertEquals(
+        Optional.of("....../.o..../....../"), new Plan("######", row, "######").filledFrom(1, 1));
+  }
+
+  @Test
+  @DisplayName("a screen on the edge of the plan is not inside")
+  void leavesOutAScreenOnTheEdge() {
+    assertEquals(Optional.of(".../.o./.../"), new Plan("###", "# S", "###").filledFrom(1, 1));
   }
 
   @Test

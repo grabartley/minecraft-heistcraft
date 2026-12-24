@@ -155,7 +155,7 @@ public final class InteriorRebuild {
   static List<BlockBox> wards(final VaultSite site, final List<VaultSocket> sockets) {
     final List<BlockBox> wards = new ArrayList<>();
     for (final BlockBox ward : site.wards()) {
-      if (sockets.stream().noneMatch(socket -> encloses(socket.box(), ward))) {
+      if (sockets.stream().noneMatch(socket -> socket.encloses(ward))) {
         wards.add(ward);
       }
     }
@@ -165,11 +165,6 @@ public final class InteriorRebuild {
       }
     }
     return wards;
-  }
-
-  static boolean encloses(final BlockBox outer, final BlockBox inner) {
-    return outer.contains(inner.getMinX(), inner.getMinY(), inner.getMinZ())
-        && outer.contains(inner.getMaxX(), inner.getMaxY(), inner.getMaxZ());
   }
 
   static List<VaultRoom> rooms(final VaultSite site, final List<VaultSocket> sockets) {

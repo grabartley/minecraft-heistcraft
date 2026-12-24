@@ -16,16 +16,17 @@ import com.grahambartley.heistcraft.vault.site.VaultSite;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
+import net.minecraft.block.PaneBlock;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 
 final class StaffRoomProof {
 
   private static final int AROUND = 4;
-  private static final List<String> SHUT_IN_A_DOORWAY =
-      List.of("_door", "_trapdoor", "_fence_gate", "_shutter");
+  private static final List<String> DOORS = List.of("_door", "_shutter");
   private static final GameCells CELLS = new GameCells();
 
   private StaffRoomProof() {}
@@ -70,35 +71,56 @@ final class StaffRoomProof {
 
   private static void noWalkCrosses(
       final TestContext context, final String name, final VaultSite site, final StaffRoom room) {
-    final AuditGrid grid = withDoorsShut(context.getWorld(), room.box().expand(AROUND));
-    final Walker walker = new Walker(grid, Body.PLAYER, Stride.WALK);
+    final BlockPos corner =
+        new BlockPos(room.box().getMinX(), room.box().getMinY(), room.box().getMinZ());
+    final BlockBox around =
+        room.box().offset(-corner.getX(), -corner.getY(), -corner.getZ()).expand(AROUND);
+    final Walker walker =
+        new Walker(withDoorsShut(context.getWorld(), corner, around), Body.PLAYER, Stride.WALK);
     final List<int[]> inside = new ArrayList<>();
     final List<int[]> outside = new ArrayList<>();
-    BlockPos.stream(room.box().expand(AROUND - 1))
-        .filter(pos -> walker.canStandAt(pos.getX(), pos.getY(), pos.getZ()))
+    BlockPos.stream(around.expand(-1))
+        .filter(pos -> walker.standsIn(pos.getX(), pos.getY(), pos.getZ()))
         .forEach(
             pos ->
-                (site.staffOnly(pos) ? inside : outside)
+                (site.staffOnly(pos.add(corner)) ? inside : outside)
                     .add(new int[] {pos.getX(), pos.getY(), pos.getZ()}));
-    context.assertFalse(inside.isEmpty(), name + "nobody can stand in the room at " + room.box());
-    context.assertFalse(outside.isEmpty(), name + "nothing was checked around " + room.box());
     final WalkMap fromInside = walker.from(inside);
     final WalkMap fromOutside = walker.from(outside);
-    for (final BlockPos pos :
-        BlockPos.stream(room.box().expand(AROUND)).map(BlockPos::toImmutable).toList()) {
-      if (site.staffOnly(pos)) {
+    int walkedInside = 0;
+    int walkedOutside = 0;
+    for (final BlockPos pos : BlockPos.stream(around).map(BlockPos::toImmutable).toList()) {
+      final boolean reachedInside = fromInside.reaches(pos.getX(), pos.getY(), pos.getZ());
+      final boolean reachedOutside = fromOutside.reaches(pos.getX(), pos.getY(), pos.getZ());
+      if (site.staffOnly(pos.add(corner))) {
         context.assertFalse(
-            fromOutside.reaches(pos.getX(), pos.getY(), pos.getZ()),
-            name + "a player outside with the doors shut counts as inside at " + pos);
+            reachedOutside,
+            name + "a player outside with the doors shut counts as inside at " + pos.add(corner));
+        walkedInside += reachedInside ? 1 : 0;
       } else {
         context.assertFalse(
-            fromInside.reaches(pos.getX(), pos.getY(), pos.getZ()),
-            name + "a player shut in the room counts as outside at " + pos);
+            reachedInside && !windowBetween(context.getWorld(), site, pos.add(corner)),
+            name + "a player shut in the room counts as outside at " + pos.add(corner));
+        walkedOutside += reachedOutside ? 1 : 0;
       }
     }
+    context.assertTrue(walkedInside > 0, name + "nobody walked in the room at " + room.box());
+    context.assertTrue(walkedOutside > 0, name + "nobody walked around " + room.box());
   }
 
-  private static AuditGrid withDoorsShut(final ServerWorld world, final BlockBox box) {
+  private static boolean windowBetween(
+      final ServerWorld world, final VaultSite site, final BlockPos pos) {
+    return world.getBlockState(pos).getBlock() instanceof PaneBlock
+        && Stream.of(Direction.EAST, Direction.SOUTH)
+            .anyMatch(
+                way ->
+                    site.staffOnly(pos.offset(way)) != site.staffOnly(pos.offset(way, -1))
+                        && world.isAir(pos.offset(way))
+                        && world.isAir(pos.offset(way, -1)));
+  }
+
+  private static AuditGrid withDoorsShut(
+      final ServerWorld world, final BlockPos corner, final BlockBox box) {
     final AuditGrid grid =
         new AuditGrid(
             box.getMinX(),
@@ -110,8 +132,8 @@ final class StaffRoomProof {
     BlockPos.stream(box)
         .forEach(
             pos -> {
-              final AuditCell cell = CELLS.of(world.getBlockState(pos));
-              final boolean doorway = SHUT_IN_A_DOORWAY.stream().anyMatch(cell::named);
+              final AuditCell cell = CELLS.of(world.getBlockState(pos.add(corner)));
+              final boolean doorway = DOORS.stream().anyMatch(cell::named);
               grid.put(pos.getX(), pos.getY(), pos.getZ(), doorway ? AuditCell.WALL : cell);
             });
     return grid;

@@ -27,6 +27,11 @@ public record StaffRoom(BlockBox box, BitSet cells) {
     cells = (BitSet) cells.clone();
   }
 
+  @Override
+  public BitSet cells() {
+    return (BitSet) cells.clone();
+  }
+
   public static StaffRoom of(final Collection<BlockPos> space) {
     final BlockBox box =
         BlockBox.encompassPositions(space)

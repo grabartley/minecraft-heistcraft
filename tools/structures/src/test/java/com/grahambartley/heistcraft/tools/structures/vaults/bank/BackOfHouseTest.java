@@ -36,4 +36,15 @@ class BackOfHouseTest {
     BackOfHouse.build(t, BankPalette.BIOMES.get("desert"), variant);
     assertEquals(block, t.get(7, 3, 5));
   }
+
+  @Test
+  void theKitchenIsWalledOffAndHoldsTheFootlockers() {
+    final Template t = new Template("x", 35, 26, 31);
+    BackOfHouse.build(t, BankPalette.BIOMES.get("plains"), "a");
+    for (int y = 3; y <= 7; y++) {
+      assertEquals("minecraft:spruce_planks", t.get(8, y, 5));
+    }
+    assertEquals("heistcraft:deposit_box[facing=east,kind=locker]", t.get(5, 3, 7));
+    assertEquals("heistcraft:deposit_box[facing=east,kind=locker]", t.get(5, 3, 10));
+  }
 }

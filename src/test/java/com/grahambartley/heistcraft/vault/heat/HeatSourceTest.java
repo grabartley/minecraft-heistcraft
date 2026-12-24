@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.heistcraft.EnglishText;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -28,7 +30,9 @@ class HeatSourceTest {
         HeatSourceTest.class
             .getDeclaredMethod("heats", HeatSource.class, int.class)
             .getAnnotation(CsvSource.class);
-    assertEquals(HeatSource.values().length, table.value().length);
+    assertEquals(
+        Stream.of(HeatSource.values()).map(HeatSource::name).collect(Collectors.toSet()),
+        Stream.of(table.value()).map(row -> row.split(",")[0]).collect(Collectors.toSet()));
   }
 
   @ParameterizedTest

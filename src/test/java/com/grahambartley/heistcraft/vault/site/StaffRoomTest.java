@@ -46,6 +46,14 @@ class StaffRoomTest {
   }
 
   @Test
+  @DisplayName("nothing outside a room can change its cells")
+  void keepsItsCells() {
+    final StaffRoom room = StaffRoom.of(L_SHAPE);
+    room.cells().clear();
+    assertEquals(StaffRoom.of(L_SHAPE), room);
+  }
+
+  @Test
   @DisplayName("a room needs some space")
   void needsSpace() {
     assertThrows(IllegalArgumentException.class, () -> StaffRoom.of(List.of()));

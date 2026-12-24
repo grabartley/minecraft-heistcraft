@@ -48,10 +48,12 @@ public final class StaffRooms {
       final StructureTemplateManager templates,
       final VaultSite site,
       final List<VaultSocket> sockets) {
+    if (site.staffRooms().isEmpty()) {
+      return List.of();
+    }
     final List<StaffRoom> rooms = new ArrayList<>();
     for (final StaffRoom room : site.staffRooms()) {
-      if (sockets.stream()
-          .noneMatch(socket -> InteriorRebuild.encloses(socket.box(), room.box()))) {
+      if (sockets.stream().noneMatch(socket -> socket.encloses(room.box()))) {
         rooms.add(room);
       }
     }
@@ -59,7 +61,7 @@ public final class StaffRooms {
     return rooms;
   }
 
-  static List<StaffRoom> placed(
+  public static List<StaffRoom> placed(
       final StructureTemplate template, final BlockPos origin, final BlockRotation rotation) {
     return IN_TEMPLATE.computeIfAbsent(template, TemplateCells::staffRooms).stream()
         .map(

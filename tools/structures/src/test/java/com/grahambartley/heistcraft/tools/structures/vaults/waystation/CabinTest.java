@@ -96,4 +96,15 @@ class CabinTest {
     final List<Fixture> fixtures = Cabin.build("plains", "b").fixtures();
     assertTrue(fixtures.contains(Fixture.at(kind, new Pos(x, y, z))));
   }
+
+  @ParameterizedTest
+  @CsvSource({"a", "b"})
+  void theBunkRoomHasItsOwnCeiling(final String variant) {
+    final Template t = Cabin.build("plains", variant);
+    for (int x = 17; x <= 19; x++) {
+      for (int z = 14; z <= 16; z++) {
+        assertEquals("minecraft:oak_planks", t.get(x, 6, z));
+      }
+    }
+  }
 }

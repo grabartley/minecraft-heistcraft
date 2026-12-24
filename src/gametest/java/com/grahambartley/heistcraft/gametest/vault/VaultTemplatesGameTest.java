@@ -1,8 +1,12 @@
 package com.grahambartley.heistcraft.gametest.vault;
 
 import com.grahambartley.heistcraft.HeistCraft;
+import com.grahambartley.heistcraft.vault.site.StaffRoom;
+import com.grahambartley.heistcraft.vault.world.StaffRooms;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Block;
@@ -17,7 +21,10 @@ import net.minecraft.resource.Resource;
 import net.minecraft.state.property.Property;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
+import net.minecraft.util.BlockRotation;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 
 public final class VaultTemplatesGameTest implements FabricGameTest {
 
@@ -25,6 +32,9 @@ public final class VaultTemplatesGameTest implements FabricGameTest {
   private static final String TEMPLATE = VaultTestRig.TEMPLATE;
   private static final String FOLDER = "structure/vault";
   private static final int LEAST_TEMPLATES = 80;
+  private static final int LEAST_ROOMS = 12;
+  private static final String MARKER = "heistcraft:vault_marker";
+  private static final String SEALED_DOOR = "heistcraft:sealed_door_seed";
   private static final String NO_POOL = "minecraft:empty";
 
   private static NbtCompound read(final Resource resource) throws IOException {
@@ -77,16 +87,71 @@ public final class VaultTemplatesGameTest implements FabricGameTest {
     }
   }
 
+  private static Map<Identifier, Resource> shipped(final TestContext context) {
+    return context
+        .getWorld()
+        .getServer()
+        .getResourceManager()
+        .findResources(
+            FOLDER,
+            id -> id.getNamespace().equals(HeistCraft.MOD_ID) && id.getPath().endsWith(".nbt"));
+  }
+
+  private static List<BlockPos> startsOfStaffRooms(final NbtCompound template) {
+    final NbtList palette = template.getList("palette", NbtElement.COMPOUND_TYPE);
+    final List<BlockPos> starts = new ArrayList<>();
+    for (final NbtElement element : template.getList("blocks", NbtElement.COMPOUND_TYPE)) {
+      final NbtCompound block = (NbtCompound) element;
+      final NbtCompound state = palette.getCompound(block.getInt("state"));
+      final NbtCompound properties = state.getCompound("Properties");
+      final NbtList at = block.getList("pos", NbtElement.INT_TYPE);
+      final BlockPos pos = new BlockPos(at.getInt(0), at.getInt(1), at.getInt(2));
+      if (state.getString("Name").equals(MARKER)
+          && properties.getString("kind").equals("barracks")) {
+        starts.add(pos);
+      } else if (state.getString("Name").equals(SEALED_DOOR)) {
+        starts.add(pos.offset(Direction.byName(properties.getString("facing"))));
+      }
+    }
+    return starts;
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 20)
+  public void everyBarracksAndVaultRoomClosesOff(TestContext context) {
+    final int[] rooms = {0};
+    shipped(context)
+        .forEach(
+            (id, resource) -> {
+              try {
+                final List<BlockPos> starts = startsOfStaffRooms(read(resource));
+                rooms[0] += starts.size();
+                final List<StaffRoom> closed = starts.isEmpty() ? List.of() : closed(context, id);
+                for (final BlockPos start : starts) {
+                  context.assertTrue(
+                      closed.stream().anyMatch(room -> room.contains(start)),
+                      id + " has a room that does not close off at " + start.toShortString());
+                }
+              } catch (final IOException failure) {
+                throw new IllegalStateException("Cannot read " + id, failure);
+              }
+            });
+    context.assertTrue(rooms[0] >= LEAST_ROOMS, "Only found " + rooms[0] + " staff rooms");
+    context.complete();
+  }
+
+  private static List<StaffRoom> closed(final TestContext context, final Identifier id) {
+    final String path = id.getPath();
+    final Identifier name =
+        id.withPath(path.substring("structure/".length(), path.length() - ".nbt".length()));
+    return StaffRooms.placed(
+        context.getWorld().getStructureTemplateManager().getTemplateOrBlank(name),
+        BlockPos.ORIGIN,
+        BlockRotation.NONE);
+  }
+
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 20)
   public void everyTemplateUsesRealBlocksAndPools(TestContext context) {
-    final Map<Identifier, Resource> found =
-        context
-            .getWorld()
-            .getServer()
-            .getResourceManager()
-            .findResources(
-                FOLDER,
-                id -> id.getNamespace().equals(HeistCraft.MOD_ID) && id.getPath().endsWith(".nbt"));
+    final Map<Identifier, Resource> found = shipped(context);
     context.assertTrue(found.size() >= LEAST_TEMPLATES, "Only found " + found.size());
     found.forEach(
         (id, resource) -> {

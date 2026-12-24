@@ -114,8 +114,21 @@ final class TemplateCells implements RoomFill.Cells {
   }
 
   @Override
-  public boolean isBarrier(final BlockPos pos) {
-    return doorways.contains(pos) || closesOff(at(pos).getBlock());
+  public boolean isDoorway(final BlockPos pos) {
+    final Block block = at(pos).getBlock();
+    return doorways.contains(pos)
+        || block instanceof DoorBlock
+        || block instanceof VaultShutterBlock;
+  }
+
+  @Override
+  public boolean isScreen(final BlockPos pos) {
+    final Block block = at(pos).getBlock();
+    return block instanceof TrapdoorBlock
+        || block instanceof FenceGateBlock
+        || block instanceof FenceBlock
+        || block instanceof WallBlock
+        || block instanceof PaneBlock;
   }
 
   @Override
@@ -125,15 +138,5 @@ final class TemplateCells implements RoomFill.Cells {
 
   private BlockState at(final BlockPos pos) {
     return states.getOrDefault(pos, Blocks.AIR.getDefaultState());
-  }
-
-  private static boolean closesOff(final Block block) {
-    return block instanceof DoorBlock
-        || block instanceof TrapdoorBlock
-        || block instanceof FenceGateBlock
-        || block instanceof FenceBlock
-        || block instanceof WallBlock
-        || block instanceof PaneBlock
-        || block instanceof VaultShutterBlock;
   }
 }

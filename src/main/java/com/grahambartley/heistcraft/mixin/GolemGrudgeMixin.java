@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.mixin;
 
 import com.grahambartley.heistcraft.awareness.GolemGrudgeGoal;
+import com.grahambartley.heistcraft.hearing.FaceShotGoal;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.passive.IronGolemEntity;
@@ -19,6 +20,7 @@ abstract class GolemGrudgeMixin extends MobEntity {
 
   @Inject(method = "initGoals", at = @At("TAIL"))
   private void heistCraft$holdGrudges(final CallbackInfo info) {
+    goalSelector.add(1, new FaceShotGoal(this, () -> true, ready -> {}));
     targetSelector.add(2, new GolemGrudgeGoal((IronGolemEntity) (Object) this));
   }
 }

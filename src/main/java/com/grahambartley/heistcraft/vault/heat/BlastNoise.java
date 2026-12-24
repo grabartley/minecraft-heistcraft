@@ -1,6 +1,6 @@
 package com.grahambartley.heistcraft.vault.heat;
 
-import com.grahambartley.heistcraft.vault.enemy.GuardLures;
+import com.grahambartley.heistcraft.hearing.HeardNoises;
 import com.grahambartley.heistcraft.vault.kit.gear.BreachingChargeEntity;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
 import net.minecraft.entity.Entity;
@@ -18,7 +18,7 @@ public final class BlastNoise {
   public static void burst(final ServerWorld world, final Vec3d at, @Nullable final Entity source) {
     final BlockPos from = BlockPos.ofFloored(at);
     if (VaultSites.of(world).activeAt(from).isPresent()) {
-      GuardLures.lure(world, from, HEARD_AT);
+      HeardNoises.lureGuards(world, from, HEARD_AT);
       VaultHeat.raiseToBandAt(world, from, HeatBand.ALARM, sourceOf(source));
     }
   }

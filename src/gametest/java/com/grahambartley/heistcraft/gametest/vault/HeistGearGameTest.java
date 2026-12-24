@@ -3,9 +3,9 @@ package com.grahambartley.heistcraft.gametest.vault;
 import com.grahambartley.heistcraft.HeistCraft;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
 import com.grahambartley.heistcraft.gametest.TestWaits;
+import com.grahambartley.heistcraft.hearing.HeardNoises;
 import com.grahambartley.heistcraft.lock.LockMetal;
 import com.grahambartley.heistcraft.vault.VaultTypes;
-import com.grahambartley.heistcraft.vault.enemy.GuardLures;
 import com.grahambartley.heistcraft.vault.enemy.TurnkeyEntity;
 import com.grahambartley.heistcraft.vault.enemy.VaultEnemies;
 import com.grahambartley.heistcraft.vault.enemy.WalkToNoiseGoal;
@@ -101,7 +101,7 @@ public final class HeistGearGameTest implements FabricGameTest {
     TestWaits.when(
         context,
         30,
-        () -> GuardLures.of(guard).isPresent(),
+        () -> HeardNoises.of(guard).isPresent(),
         "The guard should hear the noisemaker once it lands",
         () -> {
           context.assertTrue(
@@ -115,8 +115,8 @@ public final class HeistGearGameTest implements FabricGameTest {
   public void aNoisemakerFartherThan16BlocksGoesUnheard(final TestContext context) {
     final VaultTestRig rig = rig(context);
     final TurnkeyEntity guard = calmGuard(context, rig);
-    GuardLures.lure(context.getWorld(), context.getAbsolutePos(LEFT).west(20));
-    context.assertTrue(GuardLures.of(guard).isEmpty(), "A guard 20 blocks away hears nothing");
+    HeardNoises.lureGuards(context.getWorld(), context.getAbsolutePos(LEFT).west(20));
+    context.assertTrue(HeardNoises.of(guard).isEmpty(), "A guard 20 blocks away hears nothing");
     context.assertFalse(new WalkToNoiseGoal(guard).canStart(), "The calm guard stays put");
     rig.finish();
   }
@@ -300,11 +300,11 @@ public final class HeistGearGameTest implements FabricGameTest {
   public void aGuardForgetsTheNoisemakerOnceHeReachesIt(final TestContext context) {
     final VaultTestRig rig = rig(context);
     final TurnkeyEntity guard = calmGuard(context, rig);
-    GuardLures.lure(context.getWorld(), guard.getBlockPos());
-    context.assertTrue(GuardLures.of(guard).isPresent(), "The guard should hear the noisemaker");
+    HeardNoises.lureGuards(context.getWorld(), guard.getBlockPos());
+    context.assertTrue(HeardNoises.of(guard).isPresent(), "The guard should hear the noisemaker");
     context.assertFalse(
         new WalkToNoiseGoal(guard).canStart(), "A guard standing on the spot has nothing to check");
-    context.assertTrue(GuardLures.of(guard).isEmpty(), "The guard should forget the noisemaker");
+    context.assertTrue(HeardNoises.of(guard).isEmpty(), "The guard should forget the noisemaker");
     rig.finish();
   }
 

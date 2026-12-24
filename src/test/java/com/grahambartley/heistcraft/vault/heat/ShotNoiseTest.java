@@ -42,4 +42,16 @@ class ShotNoiseTest {
   void pistolShotsAddHeatOnceASecond(final long last, final long now, final boolean loud) {
     assertEquals(loud, ShotNoise.rested(last, now));
   }
+
+  @ParameterizedTest
+  @CsvSource({
+    "true, false, STIRRING",
+    "false, false, STIRRING",
+    "true, true, ALARM",
+    "false, true, STIRRING"
+  })
+  void aHeardShotStirsAndOnlyABreachingShellInsideRaisesTheAlarm(
+      final boolean firedHere, final boolean breaching, final HeatBand expected) {
+    assertEquals(expected, ShotNoise.raisesTo(firedHere, breaching));
+  }
 }

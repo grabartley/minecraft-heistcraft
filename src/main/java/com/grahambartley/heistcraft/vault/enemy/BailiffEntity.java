@@ -1,6 +1,8 @@
 package com.grahambartley.heistcraft.vault.enemy;
 
+import com.grahambartley.heistcraft.hearing.FaceShotGoal;
 import com.grahambartley.heistcraft.sound.EnemySoundEvents;
+import com.grahambartley.heistcraft.vault.heat.HeatBand;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
@@ -52,6 +54,7 @@ public final class BailiffEntity extends CountingOrderEntity {
   @Override
   protected void initGoals() {
     super.initGoals();
+    goalSelector.add(2, new FaceShotGoal(this, this::isCalm, this::readyHimself));
     goalSelector.add(3, new BailiffPursuitGoal(this));
     goalSelector.add(4, searchGoal());
     targetSelector.add(1, new RevengeGoal(this));
@@ -70,6 +73,15 @@ public final class BailiffEntity extends CountingOrderEntity {
 
   public boolean challenges(final LivingEntity target) {
     return !huntsSomeoneElse(target) && inHisVault(target);
+  }
+
+  private boolean isCalm() {
+    return site().filter(site -> site.run().band().atLeast(HeatBand.ALARM)).isEmpty();
+  }
+
+  private void readyHimself(final boolean ready) {
+    setWindingUp(ready);
+    setAttacking(ready);
   }
 
   public boolean inHisVault(final LivingEntity target) {

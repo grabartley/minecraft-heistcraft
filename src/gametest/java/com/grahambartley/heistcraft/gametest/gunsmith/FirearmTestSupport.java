@@ -1,5 +1,7 @@
 package com.grahambartley.heistcraft.gametest.gunsmith;
 
+import com.grahambartley.heistcraft.explosive.Explosives;
+import com.grahambartley.heistcraft.explosive.Grenade;
 import com.grahambartley.heistcraft.gametest.TestWaits;
 import com.grahambartley.heistcraft.gunsmith.Firearm;
 import com.grahambartley.heistcraft.gunsmith.Gunsmithing;
@@ -11,6 +13,7 @@ import com.grahambartley.shared.guns.api.GunStat;
 import java.util.List;
 import java.util.function.Supplier;
 import net.minecraft.command.argument.EntityAnchorArgumentType;
+import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttributes;
@@ -19,6 +22,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.test.TestContext;
+import net.minecraft.text.Text;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -36,6 +40,8 @@ public final class FirearmTestSupport {
   public static final double BODY = 0.5;
   public static final double HEAD = 0.9;
 
+  private static final String SUPPRESSED = "suppressed";
+
   private static boolean steady;
   private static boolean previousPvp = true;
 
@@ -48,6 +54,11 @@ public final class FirearmTestSupport {
                     .with(GunStat.HIP_SPREAD, 0.0)
                     .with(GunStat.MOVING_SPREAD, 0.0)
                     .with(GunStat.CONE, 0.0)
+                : stats);
+    GunEvents.STATS.register(
+        (holder, gun, stats) ->
+            gun.getName().getString().equals(SUPPRESSED)
+                ? stats.with(GunStat.SUPPRESSED, 1.0)
                 : stats);
   }
 
@@ -71,13 +82,25 @@ public final class FirearmTestSupport {
   }
 
   public static ItemStack loaded(final Firearm gun) {
-    return loaded(
-        gun, Round.of(gun.rounds()).stream().filter(Round::standard).findFirst().orElseThrow());
+    return Round.of(gun.rounds()).stream()
+        .findFirst()
+        .map(round -> loaded(gun, round))
+        .orElseGet(() -> loaded(gun, new ItemStack(Explosives.grenade(Grenade.SLEEP_GAS))));
   }
 
   public static ItemStack loaded(final Firearm gun, final Round round) {
+    return loaded(gun, new ItemStack(Gunsmithing.round(round)));
+  }
+
+  private static ItemStack loaded(final Firearm gun, final ItemStack round) {
     final ItemStack stack = new ItemStack(Gunsmithing.gun(gun));
-    GunContents.loaded(new ItemStack(Gunsmithing.round(round)), List.of()).putIn(stack);
+    GunContents.loaded(round, List.of()).putIn(stack);
+    return stack;
+  }
+
+  public static ItemStack suppressed(final Firearm gun) {
+    final ItemStack stack = loaded(gun);
+    stack.set(DataComponentTypes.CUSTOM_NAME, Text.literal(SUPPRESSED));
     return stack;
   }
 

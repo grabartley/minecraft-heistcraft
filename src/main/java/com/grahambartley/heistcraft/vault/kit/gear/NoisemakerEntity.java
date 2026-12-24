@@ -1,9 +1,9 @@
 package com.grahambartley.heistcraft.vault.kit.gear;
 
+import com.grahambartley.heistcraft.hearing.HeardNoises;
 import com.grahambartley.heistcraft.sound.SoundCue;
 import com.grahambartley.heistcraft.sound.SoundPlayer;
 import com.grahambartley.heistcraft.thrown.ThrownPropEntity;
-import com.grahambartley.heistcraft.vault.enemy.GuardLures;
 import java.util.Optional;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
@@ -93,8 +93,8 @@ public class NoisemakerEntity extends ThrownPropEntity {
                   SoundCategory.PLAYERS,
                   1.0f,
                   NoisemakerRing.highNoteAt(ringingFor) ? HIGH_PITCH : LOW_PITCH,
-                  (int) GuardLures.HEARD_WITHIN));
-      GuardLures.lure(world, getBlockPos());
+                  (int) HeardNoises.LURED_WITHIN));
+      HeardNoises.lureGuards(world, getBlockPos());
     }
     ringingFor++;
     if (NoisemakerRing.doneAt(ringingFor)) {

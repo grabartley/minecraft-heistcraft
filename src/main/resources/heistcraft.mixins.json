@@ -26,6 +26,8 @@
 		"LeavingPlayerMixin",
 		"LockBenchQuickMoveMixin",
 		"GolemGrudgeMixin",
+		"GunfireBoltMixin",
+		"GunfireLookMixin",
 		"HeavyPickupMixin",
 		"HeldPlayerMixin",
 		"HiddenHandsDropMixin",

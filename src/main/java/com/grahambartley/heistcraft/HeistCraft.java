@@ -34,6 +34,7 @@ import com.grahambartley.heistcraft.gunsmith.Gunsmithing;
 import com.grahambartley.heistcraft.hatch.HatchFalls;
 import com.grahambartley.heistcraft.hatch.ModHatches;
 import com.grahambartley.heistcraft.hatch.RegisteredHatch;
+import com.grahambartley.heistcraft.hearing.Gunfire;
 import com.grahambartley.heistcraft.jam.RedstoneJams;
 import com.grahambartley.heistcraft.keyhole.KeyholeCredits;
 import com.grahambartley.heistcraft.keyhole.KeyholeSwitches;
@@ -205,6 +206,7 @@ public class HeistCraft implements ModInitializer {
     LedgerGun.register();
     BloodTraces.register();
     ShotNoise.register();
+    Gunfire.register();
     WantedLevels.register();
     HeistSkills.register();
     HeistCraftCommands.register();

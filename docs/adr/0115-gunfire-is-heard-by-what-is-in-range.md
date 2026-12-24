@@ -1,0 +1,33 @@
+# ADR 0115: Gunfire is heard by what is in range
+
+- **Status:** Accepted
+- **Date:** 2026-12-24
+
+## Context
+
+[Issue #425](https://github.com/grabartley/minecraft-heistcraft/issues/425) asks for a gunshot to matter only to what can hear it. Before this, any loud shot fired in a vault added heat even in an empty hall, only Turnkeys walked to it, a suppressed shot still drew guards, and nothing outside a vault noticed gunfire at all.
+
+## Decision
+
+**One listener, one search.** `Gunfire` listens to the shared `guns` module's fired event, so any gun built on that module is covered, from this mod or another. It looks for hearers once per shooter per tick, and later shots in that tick reuse the answer. A player can fire a gun from each hand in one tick, so the search reaches as far as the louder of the two, and each shot then keeps only those inside its own range.
+
+**Whether a shot is suppressed comes from the gun's stats at the moment it fired.** A worn suppressor stops setting that stat, so its shots are loud without a special case here.
+
+**A vault hears through its guards or its sculk.** The search gives a list of sites that heard the shot: each site with a guard in range inside it, and each Deep Reserve with a sculk sensor in range. The heat rules only see that list and do not care which it was. The sensors are asked directly, not through the game's own vibrations, because those stop at 8 or 16 blocks and a rifle carries 80.
+
+**A breaching shell raises the alarm only in the vault it was fired in.** Heard from outside it stirs a vault like any other shot. An alarm for a shell fired somewhere down the road would let one player set off every vault nearby.
+
+**Mobs react through what they already do.** Animals run with their own panic goal, which is told they are in danger for two seconds. Villagers use the same memory a raid bell sets. Goats, frogs and others that think with a brain get its panic memory. Nothing is faked as damage, because hurting a villager also angers golems and lowers prices.
+
+**Guards stop at the edge of their vault.** A shot from outside sends a Turnkey to the nearest place inside. Guards are pulled back when they leave, so sending them past the edge would have them walk back and forth across it.
+
+**This stays in the mod.** How far a shot carries and whether it is suppressed are the shared module's. Who answers it, and how, is a rule of this game, so it is not shared.
+
+## Consequences
+
+- A shot in an empty part of a vault adds no heat. Clearing the guards first is now a way to be loud.
+- One loud shot takes a quiet vault to Stirring and adds its own heat on top, so the first shot costs more than it used to.
+- A guard in an unloaded chunk hears nothing, and neither does sculk in one.
+- Villagers with no bed nearby get a hiding place set for them. Without one the game would leave them hiding forever.
+- A new kind of mob from another mod is sorted by what it extends: monsters come to look, mobs that hold a grudge do nothing, and anything else bolts.
+- The game's own goals are changed in two places, so an update to the game has to be checked against both.

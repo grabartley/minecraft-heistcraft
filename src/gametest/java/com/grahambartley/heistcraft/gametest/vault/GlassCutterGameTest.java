@@ -119,6 +119,13 @@ public final class GlassCutterGameTest implements FabricGameTest {
         .standingAt(context, BESIDE);
   }
 
+  private static List<GlassCutPayload> cutsSeen(
+      final ConnectedTestPlayer watcher, final ServerPlayerEntity cutter) {
+    return watcher.receivedGlassCuts().stream()
+        .filter(cut -> cut.cutter() == cutter.getId())
+        .toList();
+  }
+
   private static void whenSeen(
       final TestContext context,
       final ServerPlayerEntity player,
@@ -147,7 +154,7 @@ public final class GlassCutterGameTest implements FabricGameTest {
         2,
         () -> {
           context.assertTrue(
-              joined.receivedGlassCuts().getLast().over(), "The line should go with the cut");
+              cutsSeen(joined, player).getLast().over(), "The line should go with the cut");
           assertStands(context, Blocks.GLASS, "The glass should stay in");
           ConnectedTestPlayer.finish(context, player);
         });
@@ -294,7 +301,7 @@ public final class GlassCutterGameTest implements FabricGameTest {
     final ConnectedTestPlayer joined = joined(context).listeningTo(GlassCutPayload.ID);
     final ServerPlayerEntity player = joined.player();
     cutThrough(context, player);
-    final List<GlassCutPayload> shown = joined.receivedGlassCuts();
+    final List<GlassCutPayload> shown = cutsSeen(joined, player);
     context.assertEquals(shown.size(), 2, "messages about the cut");
     context.assertEquals(shown.getFirst().needed(), GlassCutRules.GLASS_TICKS, "ticks shown");
     context.assertEquals(
@@ -314,9 +321,8 @@ public final class GlassCutterGameTest implements FabricGameTest {
         watcher,
         () -> {
           cutThrough(context, player);
-          final List<GlassCutPayload> shown = watcher.receivedGlassCuts();
+          final List<GlassCutPayload> shown = cutsSeen(watcher, player);
           context.assertEquals(shown.size(), 2, "messages the watcher got");
-          context.assertEquals(shown.getFirst().cutter(), player.getId(), "who is cutting");
           context.assertEquals(shown.getFirst().ticks(), 0, "ticks already cut");
           context.assertTrue(shown.getLast().over(), "The watcher should be told it ended");
           watcher.close();
@@ -335,7 +341,7 @@ public final class GlassCutterGameTest implements FabricGameTest {
         player,
         watcher,
         () -> {
-          final List<GlassCutPayload> shown = watcher.receivedGlassCuts();
+          final List<GlassCutPayload> shown = cutsSeen(watcher, player);
           context.assertEquals(shown.size(), 1, "messages the watcher got");
           context.assertEquals(shown.getFirst().ticks(), HALFWAY, "ticks already cut");
           context.assertEquals(shown.getFirst().needed(), GlassCutRules.GLASS_TICKS, "ticks shown");

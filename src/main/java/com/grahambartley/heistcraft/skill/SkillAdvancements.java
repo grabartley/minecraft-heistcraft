@@ -23,8 +23,7 @@ public final class SkillAdvancements {
     }
     ModCriteria.MILESTONE.trigger(player, DoorMilestone.SKILL_LEARNED);
     final PoolProgress learned = PlayerSkills.progress(player, HeistSkills.POOL);
-    if (TreeMastery.mastered(
-        SkillData.of(player.getWorld()), attempt.branch().tree(), learned::rank)) {
+    if (SkillData.of(player.getWorld()).isTreeComplete(attempt.branch().tree(), learned)) {
       ModCriteria.MILESTONE.trigger(player, DoorMilestone.SKILL_TREE_MASTERED);
     }
   }

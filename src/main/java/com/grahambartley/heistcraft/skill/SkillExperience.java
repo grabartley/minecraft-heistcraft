@@ -2,9 +2,6 @@ package com.grahambartley.heistcraft.skill;
 
 import com.grahambartley.heistcraft.config.SkillConfig;
 import com.grahambartley.shared.skills.api.PlayerSkills;
-import com.grahambartley.shared.skills.api.PointCurve;
-import com.grahambartley.shared.skills.api.PoolProgress;
-import java.util.stream.IntStream;
 import net.minecraft.server.network.ServerPlayerEntity;
 
 public final class SkillExperience {
@@ -18,14 +15,6 @@ public final class SkillExperience {
   static int payRest(final ServerPlayerEntity player, final int before, final int after) {
     final SkillConfig settings = SkillSwitch.server();
     final int due = settings.scaled(after) - settings.scaled(before);
-    final PoolProgress held = PlayerSkills.progress(player, HeistSkills.POOL);
-    PlayerSkills.addExperience(player, HeistSkills.POOL, due);
-    return banked(HeistSkills.CURVE, held, PlayerSkills.progress(player, HeistSkills.POOL));
-  }
-
-  static int banked(final PointCurve curve, final PoolProgress before, final PoolProgress after) {
-    final double turnedIntoPoints =
-        IntStream.range(before.earned(), after.earned()).mapToDouble(curve::cost).sum();
-    return (int) Math.round(turnedIntoPoints + after.experience() - before.experience());
+    return (int) Math.round(PlayerSkills.gainExperience(player, HeistSkills.POOL, due).kept());
   }
 }

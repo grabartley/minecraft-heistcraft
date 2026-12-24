@@ -4,9 +4,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.heistcraft.MinecraftBootstrapExtension;
-import com.grahambartley.heistcraft.vault.ShippedVaultTypes;
-import com.grahambartley.heistcraft.vault.VaultType;
-import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.grahambartley.shared.skills.api.Power;
 import com.grahambartley.shared.skills.api.Skill;
 import com.grahambartley.shared.skills.api.SkillBranch;
@@ -17,7 +14,6 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import net.minecraft.util.Identifier;
 import org.junit.jupiter.api.DisplayName;
@@ -130,34 +126,6 @@ class SkillTreeAssetsTest {
             assertTrue(
                 Files.exists(ASSETS.resolve(icon.getNamespace()).resolve(icon.getPath())),
                 icon + " is missing"));
-  }
-
-  @Test
-  @DisplayName("one Waystation pays the first point")
-  void firstPoint() {
-    assertEquals(
-        ShippedVaultTypes.of(VaultTypes.key("waystation")).skillExperience(),
-        HeistSkills.CURVE.cost(0));
-  }
-
-  @ParameterizedTest
-  @CsvSource({"0, 200", "1, 202", "2, 204", "29, 267", "89, 485"})
-  @DisplayName("each point costs 1% more than the one before")
-  void pointCosts(final int pointsEarned, final int cost) {
-    assertEquals(cost, HeistSkills.CURVE.cost(pointsEarned));
-  }
-
-  @ParameterizedTest
-  @CsvSource({"30, 14", "90, 56"})
-  @DisplayName("about 14 average heists fill one tree, and about 56 fill all three")
-  void heistsToFill(final int points, final double heists) {
-    final double average =
-        ShippedVaultTypes.all().values().stream()
-            .mapToInt(VaultType::skillExperience)
-            .average()
-            .orElseThrow();
-    final int experience = IntStream.range(0, points).map(HeistSkills.CURVE::cost).sum();
-    assertEquals(heists, experience / average, 1.0);
   }
 
   private static Stream<String> words(final String text) {

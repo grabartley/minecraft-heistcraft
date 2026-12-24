@@ -20,6 +20,7 @@ import com.grahambartley.heistcraft.vault.VaultEvents;
 import com.grahambartley.heistcraft.vault.VaultOccupants;
 import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.grahambartley.heistcraft.vault.loot.DepositBoxKind;
+import com.grahambartley.heistcraft.vault.loot.GetawayCelebration;
 import com.grahambartley.shared.skills.api.LearnRefusal;
 import com.grahambartley.shared.skills.api.PlayerPowers;
 import com.grahambartley.shared.skills.api.PlayerSkills;
@@ -144,24 +145,59 @@ public final class SkillTreeGameTest implements FabricGameTest {
           ConnectedTestPlayer.stand(context, back, STANDING);
           context.assertEquals(progress(back).experience(), 50.0, "experience kept through death");
           loot(context, back, TOP, DepositBoxKind.TOP);
-          onceInside(context, back, () -> getAwayWithOnePoint(context, rig, back));
+          onceInside(
+              context,
+              back,
+              () ->
+                  getAwayWithOnePoint(
+                      context,
+                      back,
+                      () -> {
+                        context.assertEquals(
+                            progress(back).experience(), 0.0, "experience past the first point");
+                        rig.finish(back);
+                      }));
         });
   }
 
   private static void getAwayWithOnePoint(
-      final TestContext context, final VaultTestRig rig, final ServerPlayerEntity player) {
+      final TestContext context, final ServerPlayerEntity player, final Runnable then) {
     player.setNoGravity(true);
     ConnectedTestPlayer.stand(context, player, ABOVE_THE_SITE);
     TestWaits.when(
         context,
         WAIT_TICKS,
         () -> progress(player).earned() == 1,
-        "Getting away should pay the rest of the first point",
-        () -> {
-          context.assertEquals(
-              progress(player).experience(), 0.0, "experience past the first point");
-          rig.finish(player);
-        });
+        "Getting away should pay the first point",
+        then);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aNewPointWaitsForTheGetawayMessageToBeRead(TestContext context) {
+    final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.WAYSTATION, LockMetal.GOLD);
+    final ConnectedTestPlayer connected = join(context, profile("escapee"));
+    final ServerPlayerEntity player = connected.player();
+    loot(context, player, TOP, DepositBoxKind.TOP);
+    onceInside(
+        context,
+        player,
+        () ->
+            getAwayWithOnePoint(
+                context,
+                player,
+                () ->
+                    context.waitAndRun(
+                        PendingNotices.READING_TICKS / 2,
+                        () -> {
+                          final List<String> keys = connected.receivedMessageKeys();
+                          context.assertTrue(
+                              keys.contains(GetawayCelebration.MESSAGE_KEY),
+                              "The getaway should be told at once, got " + keys);
+                          context.assertFalse(
+                              keys.contains(SkillNotices.POINT_TEXT),
+                              "The new point should wait its turn, got " + keys);
+                          rig.finish(player);
+                        })));
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)

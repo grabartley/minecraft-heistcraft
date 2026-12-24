@@ -489,7 +489,9 @@ the keys, the `%s` and `%%` placeholders and the line breaks as they are.
 
 [docs/prd.md](docs/prd.md) says what the mod does and does not do. HeistCraft is released under the
 [MIT License](LICENSE). Most sounds are vanilla, a few are real recordings listed below, and the knocks, the
-doorbell chime and the skill point chime were made for this mod.
+doorbell chime and the skill point chime were made for this mod. The getaway tunes and the sounds of the
+prize chest, the vault door's boom, the coin count and a first find were made for it too, from the recorded
+instruments and effects listed below.
 
 <details>
 <summary><b>Sounds</b></summary>
@@ -498,6 +500,8 @@ doorbell chime and the skill point chime were made for this mod.
 - Lockpicking Sound, Tegurd, [link](https://opengameart.org/content/lockpicking-sound), CC0
 - Impact Sounds, Kenney, [link](https://kenney.nl/assets/impact-sounds), CC0
 - RPG Audio, Kenney, [link](https://kenney.nl/assets/rpg-audio), CC0
+- Casino Audio, Kenney, [link](https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips), CC0
+- VSCO 2 Community Edition, Versilian Studios, [link](https://versilian-studios.com/vsco-community/), CC0
 
 </details>
 

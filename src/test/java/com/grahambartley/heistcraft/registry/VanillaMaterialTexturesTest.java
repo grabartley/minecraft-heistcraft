@@ -1,5 +1,7 @@
 package com.grahambartley.heistcraft.registry;
 
+import static com.grahambartley.heistcraft.registry.ModelFiles.elementsOf;
+import static com.grahambartley.heistcraft.registry.ModelFiles.modelAt;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -98,6 +100,9 @@ class VanillaMaterialTexturesTest {
           "keyhole_switch_iron",
           "keyhole_switch_netherite",
           "pet_door_flap",
+          "prize_light_unique",
+          "prize_ring_ordinary",
+          "prize_ring_unique",
           "screen_door_mesh",
           "shoji_door_paper",
           "stained_glass_door_lead",
@@ -230,10 +235,6 @@ class VanillaMaterialTexturesTest {
     return models.stream();
   }
 
-  static JsonObject modelAt(final Path file) throws IOException {
-    return new Gson().fromJson(Files.readString(file), JsonObject.class);
-  }
-
   private static boolean drawsABorderedTexture(final JsonObject model, final JsonObject face) {
     final String reference = face.get("texture").getAsString();
     if (DYED_GLASS_SLOT.equals(reference)) {
@@ -260,11 +261,6 @@ class VanillaMaterialTexturesTest {
       uv.get(2).getAsDouble(),
       uv.get(3).getAsDouble()
     };
-  }
-
-  static Stream<JsonElement> elementsOf(final JsonObject model) {
-    final JsonArray elements = model.getAsJsonArray("elements");
-    return elements == null ? Stream.empty() : elements.asList().stream();
   }
 
   private static DoorStyleResources resourcesOf(final String style) {

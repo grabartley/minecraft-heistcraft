@@ -33,6 +33,9 @@ final class VaultRoom {
     ThroneOfLedgers.build(t);
     boxes(t);
     Furnishing.lockers(t, 2, 10, D - 2, W - 3, 13, D - 2, "north");
+    t.air(15, 10, D - 2, 15, 11, D - 2);
+    t.air(17, 10, D - 2, 17, 11, D - 2);
+    t.set(16, 11, D - 2, AIR);
     BossHall.walls(t, W, H);
     VaultFixtures.crewBox(t, 2, 9, 16, "east");
     BossHall.auditBenches(t);

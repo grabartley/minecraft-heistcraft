@@ -6,16 +6,22 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.heistcraft.tools.structures.files.GeneratedSync;
 import com.grahambartley.heistcraft.tools.structures.nbt.NbtFiles;
+import com.grahambartley.heistcraft.tools.structures.template.BlockState;
+import com.grahambartley.heistcraft.tools.structures.template.Pos;
+import com.grahambartley.heistcraft.tools.structures.template.Template;
+import com.grahambartley.heistcraft.tools.structures.vaults.Vault;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.attribute.FileTime;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class StructureGeneratorTest {
@@ -111,5 +117,24 @@ class StructureGeneratorTest {
     Files.writeString(out.resolve("structure/leftover.nbt"), "");
     StructureGenerator.check(DATA, LANG, out);
     assertTrue(Files.notExists(out.resolve("structure/leftover.nbt")));
+  }
+
+  static Stream<Vault> vaults() {
+    return StructureGenerator.VAULTS.stream();
+  }
+
+  @ParameterizedTest
+  @MethodSource("vaults")
+  void leavesEveryTopBoxRoomToOpen(final Vault vault) {
+    int boxes = 0;
+    for (final Template template : vault.build().templates()) {
+      for (final Map.Entry<Pos, String> cell : template.cells().entrySet()) {
+        if (cell.getValue().contains("deposit_box[") && cell.getValue().contains("kind=top")) {
+          assertEquals(BlockState.AIR, template.cells().get(cell.getKey().offset(0, 1, 0)));
+          boxes++;
+        }
+      }
+    }
+    assertTrue(boxes > 0);
   }
 }

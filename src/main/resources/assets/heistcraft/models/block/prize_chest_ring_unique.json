@@ -1,0 +1,7 @@
+{
+  "parent": "heistcraft:block/prize_chest_ring",
+  "textures": {
+    "particle": "heistcraft:block/prize_ring_unique",
+    "light": "heistcraft:block/prize_ring_unique"
+  }
+}

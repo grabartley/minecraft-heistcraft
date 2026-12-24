@@ -38,6 +38,7 @@ final class MintVaultRoom {
     Furnishing.lockers(t, 2, 3, 1, W - 3, 6, 1, "south");
     Furnishing.lockers(t, 2, 3, D - 2, W - 3, 6, D - 2, "north");
     Furnishing.lockers(t, W - 2, 3, 2, W - 2, 6, D - 3, "west");
+    t.set(23, 3, 9, AIR);
     counters(t);
     t.jigsaw(
         0,

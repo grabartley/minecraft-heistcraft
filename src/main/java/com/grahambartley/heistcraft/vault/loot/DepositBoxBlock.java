@@ -41,7 +41,10 @@ public final class DepositBoxBlock extends BlockWithEntity implements VaultFixtu
   public static final BooleanProperty OPEN = Properties.OPEN;
   public static final EnumProperty<BoxLock> LOCK = EnumProperty.of("lock", BoxLock.class);
 
-  private static final VoxelShape SHAPE = Block.createCuboidShape(1.0, 0.0, 1.0, 15.0, 11.0, 15.0);
+  private static final VoxelShape SHAPE =
+      Block.createCuboidShape(0.25, 0.0, 0.25, 15.75, 11.25, 15.75);
+  private static final VoxelShape PRIZE_CHEST_SHAPE =
+      Block.createCuboidShape(0.25, 0.0, 0.25, 15.75, 12.6, 15.75);
 
   public DepositBoxBlock(final Settings settings) {
     super(settings);
@@ -119,7 +122,7 @@ public final class DepositBoxBlock extends BlockWithEntity implements VaultFixtu
       final BlockView world,
       final BlockPos pos,
       final ShapeContext context) {
-    return SHAPE;
+    return state.get(KIND) == DepositBoxKind.TOP ? PRIZE_CHEST_SHAPE : SHAPE;
   }
 
   @Override

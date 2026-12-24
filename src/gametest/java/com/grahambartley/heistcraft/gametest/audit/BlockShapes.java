@@ -50,7 +50,6 @@ final class BlockShapes {
           Map.entry("minecraft:stonecutter", new double[] {0, 0, 0, U, 9, U}),
           Map.entry("minecraft:sculk_sensor", new double[] {0, 0, 0, U, 8, U}),
           Map.entry("minecraft:sculk_shrieker", new double[] {0, 0, 0, U, 8, U}),
-          Map.entry("heistcraft:deposit_box", new double[] {1, 0, 1, 15, 11, 15}),
           Map.entry("heistcraft:fence_ledger", new double[] {0, 0, 0, U, 13, U}),
           Map.entry("minecraft:decorated_pot", new double[] {1, 0, 1, 15, U, 15}),
           Map.entry(
@@ -186,6 +185,9 @@ final class BlockShapes {
           BlockShape.ofBoxes(
               0, 0, 0, U, (Integer.parseInt(properties.getOrDefault("layers", "1")) - 1) * 2.0, U);
       case "heistcraft:vault_shutter" -> shutter(properties);
+      case "heistcraft:deposit_box" ->
+          BlockShape.ofBoxes(
+              0.25, 0, 0.25, 15.75, "top".equals(properties.get("kind")) ? 12.6 : 11.25, 15.75);
       case "heistcraft:locksmith_bench" -> bench(properties.getOrDefault("facing", "north"));
       default -> BlockShape.FULL;
     };

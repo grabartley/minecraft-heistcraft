@@ -180,10 +180,10 @@ vault steel.
 3. Craft a lockpick and look for a Waystation Strongroom by a road.
 
 HeistCraft works in singleplayer and on servers, on Minecraft `1.21.1`. A server needs it installed and so does every
-player. With a gun in your main hand, R reloads it, O uses what you are looking at, such as a door or a villager, and Y
-hits with the gun. K opens your skills, and R, G, V, B and N are for the powers on your power bar, which do nothing
-yet. R only reloads while your gun is not full. If another mod adds a power bar of its own, full stop switches between
-them. You can change all of these in the controls screen.
+player. With a gun in your main hand, O uses what you are looking at, such as a door or a villager, and Y hits with the
+gun. K opens your skills, and R, G, V, B and N are for the powers on your power bar, which do nothing yet. While the gun
+in your hand is not full, R reloads it. Otherwise R uses your first power. If another mod adds a power bar of its own,
+full stop switches between them. You can change all of these in the controls screen.
 
 ## Settings
 

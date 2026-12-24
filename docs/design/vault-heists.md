@@ -400,7 +400,7 @@ The pictures and sounds for the reward moments (PRD REWARD-3, REWARD-4, REWARD-6
 
 The result's name goes on the `reward/banner` sprite, 22 high, which stretches to fit it and overlaps the lower edge of the emblem. The banner is then 78 pixels high at most, inside the top third of the smallest screen the game scales to, 240 high.
 
-**Tunes.** There is one for each approach and result, `reward.<approach>.<result>`. All twelve are at -16 LUFS, measured with the EBU R128 meter in ffmpeg. Every tune reaches its first held chord at 2 seconds. In The Perfect Job the full ending chord comes at 4.5 seconds. Start each part of the banner at these times so that it lands with the music:
+**Tunes.** There is one for each approach and result, `reward.<approach>.<result>`. All twelve are at -16 LUFS, measured with the EBU R128 meter in ffmpeg. Every tune reaches its first held chord at 2 seconds. In The Perfect Job the full ending chord comes at 4.5 seconds. Start each part of the banner at these times. The emblem is then whole on the held chord, Loud's three flashes fall on the drum hits at 0.5, 1 and 1.5 seconds, and Con's stamp presses down on the beat at 1.5:
 
 | Part | Got Away | Cleaned Out | Not A Scratch | The Perfect Job |
 |---|---|---|---|---|
@@ -409,6 +409,8 @@ The result's name goes on the `reward/banner` sprite, 22 high, which stretches t
 | Ring | | | 2.1 | 3.4 |
 | Sparks | | | | 4.5 |
 | End | 3 | 4 | 4 | 6 |
+
+A unique found in the run adds one second (REWARD-3). The tune does not get longer: its last chord has faded by then, and the banner holds its last frames for that second with the unique's picture beside the emblem.
 
 **Other moments.**
 
@@ -419,7 +421,9 @@ The result's name goes on the `reward/banner` sprite, 22 high, which stretches t
 | The prize chest opens | The opening clips | `block.prize_chest.open` or `block.prize_chest.open_unique`, as long as their clips |
 | The loot screen | `reward/loot_frame` round each item, with `loot_rays` or `loot_rays_unique` turning behind it | |
 | The total counts up | `coin`, 6 frames of a turning coin, on the `reward/tally` sprite | `reward.coin_count`, 2 seconds, then `reward.coin_total` |
-| The first find of a unique | `reward/notice` unrolls between two `reward/notice_roll` ends | `reward.first_find`, 4 seconds |
+| The first find of a unique | `reward/notice` unrolls between two `reward/notice_roll` ends. It is up for 5 seconds and rolls back up in the last one, after the sound ends | `reward.first_find`, 4 seconds |
+
+The sizes, in pixels: `coin` 16 a frame, `loot_frame` 64 by 64, `loot_rays` and `loot_rays_unique` 96 by 96, `notice` 48 by 34, `notice_roll` 10 by 40, `tally` 48 by 24, `vault_dust` 8 by 8 and `banner` 22 high. `banner`, `loot_frame`, `notice` and `tally` stretch without bending their corners.
 
 ### Skills
 

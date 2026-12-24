@@ -17,7 +17,8 @@ final class ThroneOfLedgers {
       t.set(x, 13, 30, "gilded_blackstone");
     }
     for (final int x : new int[] {15, 17}) {
-      t.fill(x, 10, 30, x, 12, 31, CHISELED);
+      t.fill(x, 10, 30, x, 12, 30, CHISELED);
+      t.set(x, 12, 31, CHISELED);
     }
     for (final int x : new int[] {14, 18}) {
       t.fill(x, 10, 29, x, 11, 31, CHISELED);
@@ -26,7 +27,7 @@ final class ThroneOfLedgers {
       }
     }
     t.set(16, 12, 30, of("polished_blackstone_stairs", "facing", "south", "half", "bottom"));
-    t.fill(16, 11, 31, 16, 16, 31, "gilded_blackstone");
+    t.fill(16, 12, 31, 16, 16, 31, "gilded_blackstone");
     t.fill(15, 13, 31, 15, 15, 31, CHISELED);
     t.fill(17, 13, 31, 17, 15, 31, CHISELED);
     t.fill(15, 16, 31, 17, 16, 31, "gilded_blackstone");

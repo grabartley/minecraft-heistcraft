@@ -1,7 +1,0 @@
-{
-  "parent": "heistcraft:block/prize_chest_light",
-  "textures": {
-    "particle": "heistcraft:block/prize_light_unique",
-    "light": "heistcraft:block/prize_light_unique"
-  }
-}

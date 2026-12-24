@@ -3,8 +3,8 @@
   "credit": "Made with Blockbench",
   "parent": "minecraft:block/block",
   "textures": {
-    "particle": "heistcraft:block/prize_light_ordinary",
-    "light": "heistcraft:block/prize_light_ordinary"
+    "particle": "heistcraft:block/prize_light_unique",
+    "light": "heistcraft:block/prize_light_unique"
   },
   "elements": [
     {

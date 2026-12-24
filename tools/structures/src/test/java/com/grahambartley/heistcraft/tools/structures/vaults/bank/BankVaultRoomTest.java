@@ -35,6 +35,11 @@ class BankVaultRoomTest {
     assertEquals("heistcraft:vault/bank/cistern", t.jigsaws().get(0).pool());
   }
 
+  @Test
+  void leavesTheTopBoxRoomToOpen() {
+    assertEquals("minecraft:air", BankVaultRoom.build("diamond", "a", 5, 5).get(11, 3, 17));
+  }
+
   @ParameterizedTest
   @ValueSource(strings = {"a", "b"})
   void holdsOneCrewBoxAndItsTwoKeyholes(final String variant) {

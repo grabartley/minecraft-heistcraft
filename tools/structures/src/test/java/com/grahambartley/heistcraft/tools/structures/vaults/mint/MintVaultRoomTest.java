@@ -33,6 +33,11 @@ class MintVaultRoomTest {
     assertTrue(MintVaultRoom.build("a").get(2, 4, 1).startsWith("minecraft:iron_trapdoor["));
   }
 
+  @Test
+  void leavesTheTopBoxRoomToOpen() {
+    assertEquals("minecraft:air", MintVaultRoom.build("a").get(23, 3, 9));
+  }
+
   @ParameterizedTest
   @ValueSource(strings = {"a", "b"})
   void holdsOneCrewBoxAndItsTwoKeyholes(final String variant) {

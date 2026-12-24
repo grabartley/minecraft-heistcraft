@@ -10,17 +10,24 @@ import com.google.gson.JsonParser;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class PrizeChestClipAssetsTest {
 
   private static final Path CLIPS =
       Path.of("src/main/resources/assets/heistcraft/animation/prize_chest.animation.json");
+  private static final Path PROJECT = Path.of("tools/models/prize_chest_clips.bbmodel");
+  private static final Path MODELS = Path.of("src/main/resources/assets/heistcraft/models/block");
   private static final double FULL_TURN = 360;
   private static final double CLOSE = 1.0e-6;
 
@@ -60,6 +67,93 @@ class PrizeChestClipAssetsTest {
     return turned;
   }
 
+  @ParameterizedTest(name = "at {0} seconds")
+  @ValueSource(doubles = {0.1, 0.45, 0.8, 1.1})
+  @DisplayName("the lid of a unique's chest is shut until each rattle in its sound, then jumps")
+  void lidJumpsAtEachRattle(final double rattle) throws IOException {
+    final JsonObject keys = lid("open_unique").getAsJsonObject("rotation");
+    final List<Double> times =
+        keys.keySet().stream().map(PrizeChestClipAssetsTest::seconds).sorted().toList();
+    final int at = times.indexOf(rattle);
+    assertEquals(0, value(keys.get(Double.toString(times.get(at - 1)))).get(0).getAsDouble());
+    assertEquals(0, value(keys.get(Double.toString(rattle))).get(0).getAsDouble());
+    assertTrue(value(keys.get(Double.toString(times.get(at + 1)))).get(0).getAsDouble() < 0);
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @ValueSource(strings = {"open", "open_unique", "ring", "ring_unique"})
+  @DisplayName("each clip has the keys of its Blockbench project")
+  void clipsMatchTheirProject(final String name) throws IOException {
+    final JsonObject bones = clip(name).getAsJsonObject("bones");
+    int keys = 0;
+    for (final JsonElement animator : animators(name)) {
+      final JsonObject bone = animator.getAsJsonObject();
+      for (final JsonElement element : bone.getAsJsonArray("keyframes")) {
+        final JsonObject key = element.getAsJsonObject();
+        final String channel = key.get("channel").getAsString();
+        final JsonArray shipped =
+            value(
+                bones
+                    .getAsJsonObject(bone.get("name").getAsString())
+                    .getAsJsonObject(channel)
+                    .get(Double.toString(key.get("time").getAsDouble())));
+        final JsonObject point = key.getAsJsonArray("data_points").get(0).getAsJsonObject();
+        final int mirrorX = "scale".equals(channel) ? 1 : -1;
+        final int mirrorY = "rotation".equals(channel) ? -1 : 1;
+        assertEquals(mirrorX * number(point, "x"), shipped.get(0).getAsDouble(), CLOSE);
+        assertEquals(mirrorY * number(point, "y"), shipped.get(1).getAsDouble(), CLOSE);
+        assertEquals(number(point, "z"), shipped.get(2).getAsDouble(), CLOSE);
+        keys++;
+      }
+    }
+    assertEquals(shippedKeys(bones), keys);
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @ValueSource(
+      strings = {"prize_chest", "prize_chest_lid", "prize_chest_ring", "prize_chest_light"})
+  @DisplayName("the clips move the same cubes the models are made of")
+  void projectHoldsTheModels(final String model) throws IOException {
+    final Set<String> cubes = new HashSet<>();
+    for (final JsonElement cube : read(PROJECT).getAsJsonArray("elements")) {
+      cubes.add(corners(cube.getAsJsonObject()));
+    }
+    for (final JsonElement cube :
+        read(MODELS.resolve(model + ".json")).getAsJsonArray("elements")) {
+      assertTrue(cubes.contains(corners(cube.getAsJsonObject())), cube::toString);
+    }
+  }
+
+  private static String corners(final JsonObject cube) {
+    return Stream.of("from", "to")
+        .flatMap(corner -> cube.getAsJsonArray(corner).asList().stream())
+        .map(JsonElement::getAsDouble)
+        .toList()
+        .toString();
+  }
+
+  private static double number(final JsonObject point, final String axis) {
+    return Double.parseDouble(point.get(axis).getAsString());
+  }
+
+  private static int shippedKeys(final JsonObject bones) {
+    return bones.asMap().values().stream()
+        .flatMap(bone -> bone.getAsJsonObject().asMap().values().stream())
+        .mapToInt(channel -> channel.getAsJsonObject().size())
+        .sum();
+  }
+
+  private static Collection<JsonElement> animators(final String name) throws IOException {
+    return read(PROJECT).getAsJsonArray("animations").asList().stream()
+        .map(JsonElement::getAsJsonObject)
+        .filter(animation -> name.equals(animation.get("name").getAsString()))
+        .findFirst()
+        .orElseThrow()
+        .getAsJsonObject("animators")
+        .asMap()
+        .values();
+  }
+
   @Test
   @DisplayName("both openings leave the lid at the same angle, so the open model fits after either")
   void bothOpeningsEndAlike() throws IOException {
@@ -95,9 +189,10 @@ class PrizeChestClipAssetsTest {
   }
 
   private static JsonObject clip(final String name) throws IOException {
-    return JsonParser.parseString(Files.readString(CLIPS))
-        .getAsJsonObject()
-        .getAsJsonObject("animations")
-        .getAsJsonObject(name);
+    return read(CLIPS).getAsJsonObject("animations").getAsJsonObject(name);
+  }
+
+  private static JsonObject read(final Path file) throws IOException {
+    return JsonParser.parseString(Files.readString(file)).getAsJsonObject();
   }
 }

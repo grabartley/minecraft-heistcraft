@@ -55,6 +55,9 @@ final class BankVaultRoom {
     Furnishing.lockers(t, 1, 3, 2, 1, 7, D - 3, "east");
     Furnishing.lockers(t, W - 2, 3, 2, W - 2, 7, D - 3, "west");
     Furnishing.lockers(t, 3, 2, D - 2, W - 4, 6, D - 2, "north");
+    if (metal.equals("diamond")) {
+      t.set(11, 3, 17, AIR);
+    }
     t.jigsaw(
         11,
         1,

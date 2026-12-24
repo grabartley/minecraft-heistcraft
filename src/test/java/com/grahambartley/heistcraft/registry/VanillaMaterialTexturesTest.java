@@ -98,7 +98,6 @@ class VanillaMaterialTexturesTest {
           "keyhole_switch_iron",
           "keyhole_switch_netherite",
           "pet_door_flap",
-          "prize_light_ordinary",
           "prize_light_unique",
           "prize_ring_ordinary",
           "prize_ring_unique",

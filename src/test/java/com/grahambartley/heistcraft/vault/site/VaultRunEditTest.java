@@ -20,6 +20,7 @@ class VaultRunEditTest {
   private static final UUID WARDED = new UUID(0L, 6L);
   private static final HeistClock CLOCK = new HeistClock(11L, 12L, false, true, false, true);
   private static final HeistDeeds DEEDS = HeistDeeds.NONE.withEmeralds(13).withDown();
+  private static final PickedPocket POCKET = new PickedPocket(Set.of(SHARE), true);
   private static final BlockPos BELL = new BlockPos(1, 2, 3);
 
   private static VaultRun distinctRun() {
@@ -45,7 +46,8 @@ class VaultRunEditTest {
         Map.of(PRIZE, CLOCK),
         Set.of(HELD),
         Set.of(BOX),
-        Map.of(BOX, DEEDS));
+        Map.of(BOX, DEEDS),
+        Map.of(QUIET, POCKET));
   }
 
   @Test
@@ -75,6 +77,7 @@ class VaultRunEditTest {
     assertEquals(Set.of(HELD), run.shownOut());
     assertEquals(Set.of(BOX), run.bonusesPaid());
     assertEquals(Map.of(BOX, DEEDS), run.deeds());
+    assertEquals(Map.of(QUIET, POCKET), run.pockets());
   }
 
   @Test

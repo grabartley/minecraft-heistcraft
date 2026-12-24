@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.locksmith;
 
+import com.grahambartley.heistcraft.lock.KeyCopyingRecipe;
 import com.grahambartley.heistcraft.lock.KeyItem;
 import com.grahambartley.heistcraft.lock.LockIdentity;
 import com.grahambartley.heistcraft.lock.MatchingKey;
@@ -31,7 +32,7 @@ public final class KeyCutting {
     final TradedItem price = offer.getFirstBuyItem();
     return price.matches(payment)
         && payment.getCount() >= offer.getDisplayedFirstBuyItem().getCount()
-        && isCut(key);
+        && KeyCopyingRecipe.isCopyable(key);
   }
 
   public static boolean spend(
@@ -44,8 +45,8 @@ public final class KeyCutting {
   }
 
   public static ItemStack copyOf(final ItemStack first, final ItemStack second) {
-    final ItemStack original = isCut(first) ? first : second;
-    if (!isCut(original) || !(original.getItem() instanceof KeyItem key)) {
+    final ItemStack original = KeyCopyingRecipe.isCopyable(first) ? first : second;
+    if (!KeyCopyingRecipe.isCopyable(original) || !(original.getItem() instanceof KeyItem key)) {
       return ItemStack.EMPTY;
     }
     return LockIdentity.of(original)
@@ -58,15 +59,11 @@ public final class KeyCutting {
       return;
     }
     for (final Slot slot : playerSlots) {
-      if (isCut(slot.getStack())) {
+      if (KeyCopyingRecipe.isCopyable(slot.getStack())) {
         trade.setStack(KEY_SLOT, slot.getStack());
         slot.setStack(ItemStack.EMPTY);
         return;
       }
     }
-  }
-
-  private static boolean isCut(final ItemStack stack) {
-    return stack.getItem() instanceof KeyItem && LockIdentity.of(stack).isPresent();
   }
 }

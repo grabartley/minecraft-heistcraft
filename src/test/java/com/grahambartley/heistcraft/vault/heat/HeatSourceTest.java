@@ -25,6 +25,7 @@ class HeatSourceTest {
   @CsvSource({
     "TRESPASS,15",
     "PICKING_SEEN,15",
+    "PICKPOCKETING_SEEN,15",
     "FIGHTING,15",
     "TRIPWIRE,12",
     "LOUD_MOVEMENT,1",

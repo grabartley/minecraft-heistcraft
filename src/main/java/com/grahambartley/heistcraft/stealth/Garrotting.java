@@ -3,6 +3,7 @@ package com.grahambartley.heistcraft.stealth;
 import com.grahambartley.heistcraft.HeistCraft;
 import com.grahambartley.heistcraft.awareness.HeistWatchers;
 import com.grahambartley.heistcraft.awareness.Provocations;
+import com.grahambartley.heistcraft.hold.Reach;
 import com.grahambartley.heistcraft.movement.SpeedModifiers;
 import com.grahambartley.heistcraft.protection.AfterProtection;
 import com.grahambartley.heistcraft.sound.SoundCue;
@@ -105,7 +106,7 @@ public final class Garrotting {
   private static boolean inReach(final ServerPlayerEntity attacker, final LivingEntity victim) {
     return !attacker.hasVehicle()
         && !victim.hasVehicle()
-        && Struggle.gap(attacker.getBoundingBox(), victim.getBoundingBox()) <= Struggle.REACH;
+        && Reach.gap(attacker.getBoundingBox(), victim.getBoundingBox()) <= Struggle.REACH;
   }
 
   private static void carryOn(final Struggle struggle) {

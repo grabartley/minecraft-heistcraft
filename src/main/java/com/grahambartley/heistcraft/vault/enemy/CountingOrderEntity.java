@@ -57,7 +57,11 @@ public abstract class CountingOrderEntity extends IllagerEntity {
   private static final TrackedData<Integer> CARRIER =
       DataTracker.registerData(CountingOrderEntity.class, TrackedDataHandlerRegistry.INTEGER);
 
+  private static final TrackedData<Boolean> POCKET_PICKED =
+      DataTracker.registerData(CountingOrderEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
+
   static final int NOBODY = -1;
+  private static final int FEELS_POCKET_TICKS = 20;
   private static final int FALL_TICKS = 20;
   private static final float LYING_HEIGHT = 0.5f;
   private static final float LYING_WIDTH = 0.9f;
@@ -72,6 +76,7 @@ public abstract class CountingOrderEntity extends IllagerEntity {
   private UUID bountyParty;
   private UUID quarry;
   private int fallen;
+  private int feelsPocketFor;
 
   protected CountingOrderEntity(
       final EntityType<? extends CountingOrderEntity> type, final World world) {
@@ -98,6 +103,7 @@ public abstract class CountingOrderEntity extends IllagerEntity {
     builder.add(WINDING_UP, false);
     builder.add(BODY, BodyState.UP.ordinal());
     builder.add(CARRIER, NOBODY);
+    builder.add(POCKET_PICKED, false);
   }
 
   public final boolean isWindingUp() {
@@ -134,6 +140,23 @@ public abstract class CountingOrderEntity extends IllagerEntity {
 
   final void setCarrierId(final int id) {
     dataTracker.set(CARRIER, id);
+  }
+
+  public boolean canBePickpocketed() {
+    return true;
+  }
+
+  public final void feelPocketPicked() {
+    if (!isLying()) {
+      feelsPocketFor = FEELS_POCKET_TICKS;
+      dataTracker.set(POCKET_PICKED, true);
+    }
+  }
+
+  private void tickPocket() {
+    if (feelsPocketFor > 0 && --feelsPocketFor == 0) {
+      dataTracker.set(POCKET_PICKED, false);
+    }
   }
 
   final Stream<PrioritizedGoal> goals() {
@@ -268,6 +291,7 @@ public abstract class CountingOrderEntity extends IllagerEntity {
       }
     } else if (getWorld() instanceof ServerWorld world) {
       body.tick(world);
+      tickPocket();
       if (isLying()) {
         standDownWhenDue();
       }
@@ -292,6 +316,7 @@ public abstract class CountingOrderEntity extends IllagerEntity {
         cuesWindUp(),
         cuesAction(),
         cuesReact(),
+        dataTracker.get(POCKET_PICKED),
         cuesRun(),
         limbAnimator.getSpeed() > MOVING_LIMB_SPEED);
   }

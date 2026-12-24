@@ -41,6 +41,7 @@
       "com.grahambartley.heistcraft.gametest.vault.VaultGarrisonGameTest",
       "com.grahambartley.heistcraft.gametest.vault.BodyCarryingGameTest",
       "com.grahambartley.heistcraft.gametest.vault.GuardBodyGameTest",
+      "com.grahambartley.heistcraft.gametest.vault.PickpocketingGameTest",
       "com.grahambartley.heistcraft.gametest.vault.VaultLootGameTest",
       "com.grahambartley.heistcraft.gametest.vault.VaultUniqueGameTest",
       "com.grahambartley.heistcraft.gametest.vault.CrewShareGameTest",

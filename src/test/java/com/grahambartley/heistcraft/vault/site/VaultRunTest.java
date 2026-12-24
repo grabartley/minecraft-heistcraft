@@ -23,6 +23,7 @@ class VaultRunTest {
   private static final UUID PLAYER = UUID.fromString("11111111-2222-3333-4444-555555555555");
   private static final UUID FRIEND = UUID.randomUUID();
   private static final Set<UUID> CREW = Set.of(PLAYER, FRIEND);
+  private static final UUID GUARD = new UUID(0L, 305L);
   private static final BlockPos BELL = new BlockPos(1, 2, 3);
 
   @Test
@@ -442,5 +443,25 @@ class VaultRunTest {
 
     final VaultRun started = scouted.withClocksStarted(CREW, CREW, 5L, 4L);
     assertEquals(scouted.deedsOf(PLAYER), started.withoutScouting(PLAYER).deedsOf(PLAYER));
+  }
+
+  @Test
+  @DisplayName("who robbed whom is saved, and is cleared by a re-arm")
+  void keepsPickedPockets() {
+    final VaultRun run =
+        VaultRun.quiet()
+            .withPocketPicked(GUARD, PLAYER, true)
+            .withPocketPicked(GUARD, FRIEND, false);
+
+    assertTrue(run.pocketOf(GUARD).robbedBy(PLAYER));
+    assertTrue(run.pocketOf(GUARD).robbedBy(FRIEND));
+    assertTrue(run.pocketOf(GUARD).keyGone());
+    assertEquals(PickedPocket.UNTOUCHED, run.pocketOf(PLAYER));
+    assertEquals(
+        run,
+        VaultRun.CODEC
+            .parse(JsonOps.INSTANCE, VaultRun.CODEC.encodeStart(JsonOps.INSTANCE, run).getOrThrow())
+            .getOrThrow());
+    assertEquals(PickedPocket.UNTOUCHED, run.rearmed().pocketOf(GUARD));
   }
 }

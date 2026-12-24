@@ -26,6 +26,7 @@ class CrimeTest {
     assertEquals(Optional.of(HeatSource.EXPLOSIVE), Crime.EXPLOSIVE.heat());
     assertEquals(Optional.of(HeatSource.SNAPPED_PICK), Crime.SNAPPED_PICK.heat());
     assertEquals(Optional.of(HeatSource.GAVE_UP), Crime.GAVE_UP.heat());
+    assertEquals(Optional.of(HeatSource.PICKPOCKETING_SEEN), Crime.PICKPOCKETING.heat());
     assertEquals(Optional.empty(), Crime.LOOTED.heat());
   }
 
@@ -38,11 +39,12 @@ class CrimeTest {
   }
 
   @Test
-  @DisplayName("only trespassing and picking a lock go on")
+  @DisplayName("only trespassing, picking a lock and pickpocketing go on")
   void onlySomeGoOn() {
     assertTrue(Crime.TRESPASS.goesOn());
     assertTrue(Crime.PICKING.goesOn());
-    assertEquals(2, Arrays.stream(Crime.values()).filter(Crime::goesOn).count());
+    assertTrue(Crime.PICKPOCKETING.goesOn());
+    assertEquals(3, Arrays.stream(Crime.values()).filter(Crime::goesOn).count());
   }
 
   @Test

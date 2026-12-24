@@ -26,6 +26,10 @@ public class KeyItem extends Item {
     return metal;
   }
 
+  public boolean canBeCopied() {
+    return true;
+  }
+
   @Override
   public void appendTooltip(
       final ItemStack stack,

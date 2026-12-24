@@ -53,6 +53,7 @@ public final class VaultEnemyGameTest implements FabricGameTest {
   private static final int LIMIT = 300;
   private static final int PAST_THE_NOTICE_WINDOW = (int) CrimeLog.NOTICE_TICKS + 2;
   private static final float FACING_THE_MIDDLE = 90.0f;
+  private static final float FACING_LEFT = 90.0f;
   private static final BlockPos LEFT = new BlockPos(1, 1, 2);
   private static final BlockPos MIDDLE = new BlockPos(4, 1, 2);
   private static final BlockPos RIGHT = new BlockPos(7, 1, 2);
@@ -417,11 +418,12 @@ public final class VaultEnemyGameTest implements FabricGameTest {
     final VaultTestRig rig = rig(context);
     final ServerPlayerEntity player = survivor(context, LEFT);
     final ClerkEntity clerk = stationed(context, rig, VaultEnemies.CLERK, MIDDLE);
+    clerk.setHeadYaw(FACING_LEFT);
     when(
         context,
         20,
         clerk::isHiding,
-        "The Clerk should hide from a nearby player",
+        "The Clerk should hide from a nearby player he sees",
         () -> {
           context.assertTrue(rig.site().run().heat() == 0, "A nearby Clerk adds no heat");
           rig.finish(player);

@@ -3,12 +3,13 @@ package com.grahambartley.heistcraft.vault.loot;
 import com.grahambartley.heistcraft.HeistCraft;
 import com.grahambartley.heistcraft.lock.pick.LockpickItem;
 import com.grahambartley.heistcraft.vault.deed.DeedItem;
-import com.grahambartley.heistcraft.vault.deed.DeedRecord;
+import com.grahambartley.heistcraft.vault.pocket.StaffKeyItem;
 import com.grahambartley.heistcraft.vault.relic.SealItem;
 import com.grahambartley.heistcraft.vault.relic.SkeletonKeyItem;
 import com.grahambartley.heistcraft.vault.relic.SovereignKeyItem;
 import com.grahambartley.heistcraft.vault.relic.VaultCrownItem;
 import com.grahambartley.heistcraft.vault.relic.WhisperPickItem;
+import com.grahambartley.heistcraft.vault.site.SiteRecord;
 import java.util.List;
 import net.minecraft.component.ComponentType;
 import net.minecraft.entity.player.PlayerEntity;
@@ -30,11 +31,12 @@ public final class VaultItems {
   private static final int SEAL_STACK_SIZE = 16;
 
   private static ComponentType<Unit> stolen;
-  private static ComponentType<DeedRecord> deedRecord;
+  private static ComponentType<SiteRecord> siteRecord;
   private static DeedItem deed;
   private static SealItem seal;
   private static SovereignKeyItem sovereignKey;
   private static SkeletonKeyItem skeletonKey;
+  private static StaffKeyItem staffKey;
   private static WhisperPickItem whisperPick;
   private static VaultCrownItem vaultCrown;
 
@@ -52,13 +54,13 @@ public final class VaultItems {
                 .codec(Unit.CODEC)
                 .packetCodec(PacketCodec.unit(Unit.INSTANCE))
                 .build());
-    deedRecord =
+    siteRecord =
         Registry.register(
             Registries.DATA_COMPONENT_TYPE,
             id("deed_record"),
-            ComponentType.<DeedRecord>builder()
-                .codec(DeedRecord.CODEC)
-                .packetCodec(DeedRecord.PACKET_CODEC)
+            ComponentType.<SiteRecord>builder()
+                .codec(SiteRecord.CODEC)
+                .packetCodec(SiteRecord.PACKET_CODEC)
                 .build());
     deed =
         item("deed", new DeedItem(new Item.Settings().maxCount(1).rarity(Rarity.RARE).fireproof()));
@@ -75,6 +77,7 @@ public final class VaultItems {
         item(
             "skeleton_key",
             new SkeletonKeyItem(new Item.Settings().maxCount(1).rarity(Rarity.EPIC).fireproof()));
+    staffKey = item("staff_key", new StaffKeyItem(new Item.Settings().maxCount(1)));
     whisperPick =
         item(
             "whisper_pick",
@@ -97,8 +100,8 @@ public final class VaultItems {
     return require(stolen);
   }
 
-  public static ComponentType<DeedRecord> deedRecord() {
-    return require(deedRecord);
+  public static ComponentType<SiteRecord> siteRecord() {
+    return require(siteRecord);
   }
 
   public static DeedItem deed() {
@@ -117,6 +120,10 @@ public final class VaultItems {
     return require(skeletonKey);
   }
 
+  public static StaffKeyItem staffKey() {
+    return require(staffKey);
+  }
+
   public static LockpickItem whisperPick() {
     return require(whisperPick);
   }
@@ -126,7 +133,8 @@ public final class VaultItems {
   }
 
   public static List<Item> all() {
-    return List.of(deed(), seal(), sovereignKey(), skeletonKey(), whisperPick(), vaultCrown());
+    return List.of(
+        deed(), seal(), sovereignKey(), skeletonKey(), staffKey(), whisperPick(), vaultCrown());
   }
 
   public static int stolenCount(final PlayerEntity player) {

@@ -8,11 +8,11 @@ import com.grahambartley.heistcraft.lock.LockMetal;
 import com.grahambartley.heistcraft.vault.VaultEvents;
 import com.grahambartley.heistcraft.vault.VaultType;
 import com.grahambartley.heistcraft.vault.VaultTypes;
-import com.grahambartley.heistcraft.vault.deed.DeedRecord;
 import com.grahambartley.heistcraft.vault.enemy.AuditorEntity;
 import com.grahambartley.heistcraft.vault.enemy.VaultEnemies;
 import com.grahambartley.heistcraft.vault.loot.DepositBoxKind;
 import com.grahambartley.heistcraft.vault.loot.VaultItems;
+import com.grahambartley.heistcraft.vault.site.SiteRecord;
 import com.grahambartley.heistcraft.vault.site.VaultFixture;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
@@ -289,13 +289,7 @@ public final class VaultAdvancementGameTest implements FabricGameTest {
     final VaultSite site = rig.site();
     final ServerPlayerEntity player = survivor(context, DOOR_STAND);
     final ItemStack deed = new ItemStack(VaultItems.deed());
-    deed.set(
-        VaultItems.deedRecord(),
-        new DeedRecord(
-            site.key(),
-            site.type(),
-            context.getWorld().getRegistryKey().getValue(),
-            site.entrance()));
+    deed.set(VaultItems.siteRecord(), SiteRecord.of(context.getWorld(), site));
     player.setStackInHand(Hand.MAIN_HAND, deed);
 
     rig.use(player);

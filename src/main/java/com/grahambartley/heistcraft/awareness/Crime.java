@@ -6,6 +6,7 @@ import java.util.Optional;
 public enum Crime {
   TRESPASS(HeatSource.TRESPASS, false, true),
   PICKING(HeatSource.PICKING_SEEN, false, true),
+  PICKPOCKETING(HeatSource.PICKPOCKETING_SEEN, false, true),
   FIGHTING(HeatSource.FIGHTING, false, false),
   KILLING(HeatSource.FIGHTING, false, false),
   FIRED_GUN(HeatSource.FIGHTING, false, false),

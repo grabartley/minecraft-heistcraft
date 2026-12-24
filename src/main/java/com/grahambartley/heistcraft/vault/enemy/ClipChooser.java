@@ -33,6 +33,9 @@ public final class ClipChooser {
     if (cues.reacting()) {
       playing.add(EnemyClip.REACT);
     }
+    if (cues.pocketPicked()) {
+      playing.add(EnemyClip.PICKPOCKETED);
+    }
     if (cues.hurt()) {
       playing.add(EnemyClip.HIT);
     }

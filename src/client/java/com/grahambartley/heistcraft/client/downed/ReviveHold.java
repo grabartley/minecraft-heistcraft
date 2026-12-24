@@ -1,13 +1,12 @@
 package com.grahambartley.heistcraft.client.downed;
 
-import com.grahambartley.heistcraft.client.body.InteractHeld;
+import com.grahambartley.heistcraft.client.body.HeldUse;
 import com.grahambartley.heistcraft.client.body.UsePress;
 import com.grahambartley.heistcraft.client.crew.CrewClient;
 import com.grahambartley.heistcraft.downed.Downed;
 import com.grahambartley.heistcraft.downed.DownedLimits;
 import com.grahambartley.heistcraft.network.ReviveHoldPayload;
 import com.grahambartley.heistcraft.vault.body.BodyCarrying;
-import com.grahambartley.shared.guns.api.GunItem;
 import com.grahambartley.shared.guns.api.GunKeyNames;
 import java.util.Optional;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -43,7 +42,7 @@ public final class ReviveHold {
   }
 
   public static boolean takesUse(final MinecraftClient client) {
-    if (client.player == null || holdsGun(client.player)) {
+    if (client.player == null || HeldUse.holdsGun(client.player)) {
       return false;
     }
     USE.observe(false, client.options.useKey.isPressed());
@@ -55,7 +54,7 @@ public final class ReviveHold {
   }
 
   public static String key(final PlayerEntity player) {
-    return holdsGun(player) ? GunKeyNames.INTERACT : GunKeyNames.USE;
+    return HeldUse.holdsGun(player) ? GunKeyNames.INTERACT : GunKeyNames.USE;
   }
 
   private static boolean canRevive(final PlayerEntity player, final Entity entity) {
@@ -74,21 +73,11 @@ public final class ReviveHold {
     }
     USE.observe(false, client.options.useKey.isPressed());
     final int target =
-        held(client, player)
+        HeldUse.now(client, player)
             ? aimedAt(client).map(Entity::getId).orElse(ReviveHoldPayload.NOBODY)
             : ReviveHoldPayload.NOBODY;
     if (REPORTS.due(target) && ClientPlayNetworking.canSend(ReviveHoldPayload.ID)) {
       ClientPlayNetworking.send(new ReviveHoldPayload(target));
     }
-  }
-
-  private static boolean held(final MinecraftClient client, final ClientPlayerEntity player) {
-    final boolean using =
-        client.currentScreen == null && client.options.useKey.isPressed() && !holdsGun(player);
-    return using || InteractHeld.now(client);
-  }
-
-  private static boolean holdsGun(final PlayerEntity player) {
-    return player.getMainHandStack().getItem() instanceof GunItem;
   }
 }

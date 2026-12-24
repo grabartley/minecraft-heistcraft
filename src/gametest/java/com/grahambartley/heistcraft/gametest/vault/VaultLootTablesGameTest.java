@@ -5,13 +5,13 @@ import com.grahambartley.heistcraft.lock.LockItems;
 import com.grahambartley.heistcraft.lock.LockMetal;
 import com.grahambartley.heistcraft.vault.VaultType;
 import com.grahambartley.heistcraft.vault.VaultTypes;
-import com.grahambartley.heistcraft.vault.deed.DeedRecord;
 import com.grahambartley.heistcraft.vault.loot.DepositBoxBlock;
 import com.grahambartley.heistcraft.vault.loot.DepositBoxBlockEntity;
 import com.grahambartley.heistcraft.vault.loot.DepositBoxKind;
 import com.grahambartley.heistcraft.vault.loot.PrizeRoll;
 import com.grahambartley.heistcraft.vault.loot.VaultItems;
 import com.grahambartley.heistcraft.vault.loot.VaultLootRoll;
+import com.grahambartley.heistcraft.vault.site.SiteRecord;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.unique.UniqueItems;
 import java.util.ArrayList;
@@ -177,7 +177,7 @@ public final class VaultLootTablesGameTest implements FabricGameTest {
                   .filter(stack -> stack.isOf(VaultItems.deed()))
                   .findFirst()
                   .orElseThrow();
-          final DeedRecord record = deed.get(VaultItems.deedRecord());
+          final SiteRecord record = deed.get(VaultItems.siteRecord());
           context.assertTrue(
               record != null && record.site() == rig.site().key(), "A Deed names its site");
         });

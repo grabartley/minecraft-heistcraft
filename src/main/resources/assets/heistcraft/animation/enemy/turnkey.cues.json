@@ -39,5 +39,10 @@
     "1.5": [
       "key_jingle"
     ]
+  },
+  "pickpocketed": {
+    "0.15": [
+      "key_jingle"
+    ]
   }
 }

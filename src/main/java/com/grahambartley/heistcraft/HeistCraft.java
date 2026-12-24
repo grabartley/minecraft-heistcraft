@@ -82,6 +82,7 @@ import com.grahambartley.heistcraft.vault.kit.VaultKit;
 import com.grahambartley.heistcraft.vault.kit.gear.HeistGear;
 import com.grahambartley.heistcraft.vault.loot.LedgerGun;
 import com.grahambartley.heistcraft.vault.loot.VaultItems;
+import com.grahambartley.heistcraft.vault.pocket.Pickpocketing;
 import com.grahambartley.heistcraft.vault.unique.UniqueItems;
 import com.grahambartley.heistcraft.wanted.WantedLevels;
 import java.util.List;
@@ -195,6 +196,7 @@ public class HeistCraft implements ModInitializer {
     PlanRunTicker.register();
     PlanCommit.register();
     HeistWatchers.register();
+    Pickpocketing.register();
     BodyCarrying.register();
     Downed.register();
     EffectRounds.register();

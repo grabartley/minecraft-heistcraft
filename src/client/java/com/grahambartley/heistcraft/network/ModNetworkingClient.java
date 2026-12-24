@@ -9,6 +9,7 @@ import com.grahambartley.heistcraft.client.gui.plan.PlanScreen;
 import com.grahambartley.heistcraft.client.gui.wanted.WantedHud;
 import com.grahambartley.heistcraft.client.heist.LatestHeist;
 import com.grahambartley.heistcraft.client.plan.MarkedGuards;
+import com.grahambartley.heistcraft.client.pocket.PocketHold;
 import com.grahambartley.heistcraft.client.render.siren.VaultSiren;
 import com.grahambartley.heistcraft.client.sound.ClientSoundPlayer;
 import com.grahambartley.heistcraft.menu.LockpickingScreenHandler;
@@ -56,6 +57,8 @@ public final class ModNetworkingClient {
         WantedLevelPayload.ID, (payload, context) -> WantedHud.receive(payload));
     ClientPlayNetworking.registerGlobalReceiver(
         DownedPayload.ID, (payload, context) -> DownedHud.receive(payload));
+    ClientPlayNetworking.registerGlobalReceiver(
+        PocketProgressPayload.ID, (payload, context) -> PocketHold.receive(payload));
     ClientPlayNetworking.registerGlobalReceiver(
         CrewSyncPayload.ID, (payload, context) -> CrewClient.receive(payload));
     ClientPlayNetworking.registerGlobalReceiver(

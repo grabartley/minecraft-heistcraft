@@ -30,6 +30,7 @@ final class VaultRunEdit {
   Set<UUID> shownOut;
   Set<UUID> bonusesPaid;
   Map<UUID, HeistDeeds> deeds;
+  Map<UUID, PickedPocket> pockets;
 
   VaultRunEdit(final VaultRun run) {
     this.heat = run.heat();
@@ -54,6 +55,7 @@ final class VaultRunEdit {
     this.shownOut = run.shownOut();
     this.bonusesPaid = run.bonusesPaid();
     this.deeds = run.deeds();
+    this.pockets = run.pockets();
   }
 
   VaultRun toRun() {
@@ -79,6 +81,7 @@ final class VaultRunEdit {
         clocks,
         shownOut,
         bonusesPaid,
-        deeds);
+        deeds,
+        pockets);
   }
 }

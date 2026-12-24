@@ -963,6 +963,28 @@
       }
     ]
   },
+  "player.pickpocket.reach": {
+    "subtitle": "heistcraft.subtitles.player.pickpocket.reach",
+    "sounds": [
+      {
+        "name": "minecraft:item.bundle.insert",
+        "type": "event",
+        "volume": 0.8,
+        "pitch": 0.8
+      }
+    ]
+  },
+  "player.pickpocket.lift": {
+    "subtitle": "heistcraft.subtitles.player.pickpocket.lift",
+    "sounds": [
+      {
+        "name": "minecraft:item.bundle.remove_one",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 1.1
+      }
+    ]
+  },
   "item.redstone_jammer.shot": {
     "subtitle": "heistcraft.subtitles.redstone_jammer.shot",
     "sounds": [

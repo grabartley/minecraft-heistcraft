@@ -10,7 +10,6 @@ import com.grahambartley.heistcraft.lock.LockMetal;
 import com.grahambartley.heistcraft.registry.ModDoors;
 import com.grahambartley.heistcraft.vault.VaultEvents;
 import com.grahambartley.heistcraft.vault.VaultTypes;
-import com.grahambartley.heistcraft.vault.deed.DeedRecord;
 import com.grahambartley.heistcraft.vault.deed.VaultRetirement;
 import com.grahambartley.heistcraft.vault.deed.VaultRetirements;
 import com.grahambartley.heistcraft.vault.failsafe.VaultFailsafes;
@@ -24,6 +23,7 @@ import com.grahambartley.heistcraft.vault.loot.RescueBoxes;
 import com.grahambartley.heistcraft.vault.loot.VaultItems;
 import com.grahambartley.heistcraft.vault.seal.SealedDoors;
 import com.grahambartley.heistcraft.vault.seal.VaultBlocks;
+import com.grahambartley.heistcraft.vault.site.SiteRecord;
 import com.grahambartley.heistcraft.vault.site.VaultFixture;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
@@ -74,13 +74,7 @@ public final class VaultDeedGameTest implements FabricGameTest {
 
   private static ItemStack deedFor(final TestContext context, final VaultSite site) {
     final ItemStack deed = new ItemStack(VaultItems.deed());
-    deed.set(
-        VaultItems.deedRecord(),
-        new DeedRecord(
-            site.key(),
-            site.type(),
-            context.getWorld().getRegistryKey().getValue(),
-            site.entrance()));
+    deed.set(VaultItems.siteRecord(), SiteRecord.of(context.getWorld(), site));
     return deed;
   }
 
@@ -176,8 +170,8 @@ public final class VaultDeedGameTest implements FabricGameTest {
     final VaultTestRig rig = rig(context);
     final ItemStack foreign = new ItemStack(VaultItems.deed());
     foreign.set(
-        VaultItems.deedRecord(),
-        new DeedRecord(
+        VaultItems.siteRecord(),
+        new SiteRecord(
             rig.site().key() + 1L,
             rig.site().type(),
             context.getWorld().getRegistryKey().getValue(),

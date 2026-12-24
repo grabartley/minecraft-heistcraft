@@ -9,5 +9,6 @@ public record EnemyCues(
     boolean windingUp,
     boolean acting,
     boolean reacting,
+    boolean pocketPicked,
     boolean running,
     boolean moving) {}

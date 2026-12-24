@@ -5,7 +5,6 @@ import java.util.List;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.LookAroundGoal;
-import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.ai.goal.RevengeGoal;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
@@ -44,7 +43,7 @@ public final class TurnkeyEntity extends CountingOrderEntity {
     goalSelector.add(5, new WalkToNoiseGoal(this));
     goalSelector.add(6, new CheckOpenDoorGoal(this));
     goalSelector.add(7, new WalkRouteGoal(this));
-    goalSelector.add(8, new LookAtEntityGoal(this, PlayerEntity.class, 8.0f));
+    goalSelector.add(8, new LookAtSeenPlayerGoal(this));
     goalSelector.add(9, new LookAroundGoal(this));
     targetSelector.add(1, new RevengeGoal(this));
     targetSelector.add(

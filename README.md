@@ -45,14 +45,14 @@ is mended at an anvil. Throw frag, flash, smoke and sleep gas grenades, and set 
 detonator.
 - **Go quietly.** Come up behind someone who has not noticed you. A cosh knocks them out, a fibre wire kills without a
 sound, and a throwing knife hits twice as hard and can be picked back up. A tranquilliser pistol puts them to sleep
-from across the room.
+from across the room. Or leave them standing, and lift a staff key, some emeralds or a lockpick from their pocket.
 - **Pack a gadget.** Jam the redstone around a dart to put out lamps and stop shutters and tripwires, or pin a guard
 under a net. A harpoon gun reels in people and loot, or strings a zipline between two walls. Light up a dark hall with a
 flare, mark guards for your crew with paint, and lob sleep gas across a room. Beat the Auditor and his golden revolver
 is yours.
 - **Keep the heat down.** Nobody minds you walking around. Guards, villagers and iron golems take a moment to
 notice you, and a marker over their heads shows how close they are. Heat rises when one of them catches you
-trespassing, picking a lock, fighting or looting more than one box, and when you make noise, a gunshot most of all.
+trespassing, picking a lock or a pocket, fighting or looting more than one box, and when you make noise, a gunshot most of all.
 Guards who find a body or fresh blood raise it too, so carry the fallen out of sight. As heat climbs a bell
 rings, the guards come out, and in the end the vault's own trap starts, such as a flood or lava. Throw a noisemaker
 to draw guards off their posts, scatter caltrops to slow whoever follows, and wear a heist mask to hide your name
@@ -119,9 +119,9 @@ there are and where the guards stand.
 <img src="https://raw.githubusercontent.com/grabartley/minecraft-heistcraft/main/docs/images/counting-order.png" alt="The Turnkey, the Bellringer, the Clerk, the Bailiff with his tall shield, and the Auditor with his scales" width="800">
 </p>
 
-- **Turnkeys** patrol the halls, and check the doors you left open.
+- **Turnkeys** patrol the halls, and check the doors you left open. Some of them carry a staff key.
 - **The Bellringer** runs for the nearest bell. Cut the bell rope first and it stays quiet.
-- **Clerks** hide from you, and call out when they see a crime.
+- **Clerks** hide once they see you, and call out when they see a crime.
 - **The Bailiff** never runs. He keeps walking after you, and his bash winds up slowly, so you can dodge it.
 - **The Auditor** is the boss of the Black Treasury. He reads what you have stolen, and fights harder the more you
 carry.

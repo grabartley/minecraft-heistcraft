@@ -24,6 +24,8 @@ class PlayerClipAssetsTest {
     "glass, cut, 2.0, true",
     "glass, lift, 0.6, false",
     "glass, smash, 0.5, false",
+    "grappling_hook, fire, 0.25, false",
+    "grappling_hook, ride, 1.0, true",
     "winch, turn, 1.0, true",
     "winch, jam, 2.0, true"
   })

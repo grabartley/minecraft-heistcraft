@@ -47,10 +47,12 @@ loom {
 }
 
 dependencies {
-	['guns', 'controls', 'awareness', 'config', 'chunks', 'gore', 'animation', 'menus', 'skills', 'hud'].each { module ->
+	['guns', 'controls', 'awareness', 'config', 'chunks', 'gore', 'animation', 'menus', 'skills', 'hud', 'grapple'].each { module ->
 		modImplementation "com.grahambartley.shared:${module}:${project.shared_version}"
 		include "com.grahambartley.shared:${module}:${project.shared_version}"
 	}
+
+	modGametestImplementation "com.grahambartley.shared:gametest:${project.shared_version}"
 
 	modCompileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
 	modLocalRuntime "com.terraformersmc:modmenu:${project.modmenu_version}"

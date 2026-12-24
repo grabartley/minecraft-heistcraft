@@ -24,6 +24,7 @@ public final class VaultItemHints {
           "gilding_kit",
           "crowbar",
           "glass_cutter",
+          "grappling_hook",
           "breaching_charge",
           "caltrops",
           "loot_bag",

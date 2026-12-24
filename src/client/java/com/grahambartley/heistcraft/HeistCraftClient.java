@@ -20,6 +20,7 @@ import com.grahambartley.heistcraft.client.gui.downed.DownedHud;
 import com.grahambartley.heistcraft.client.gui.gunsmith.GunsmithScreen;
 import com.grahambartley.heistcraft.client.gui.heat.VaultHeatHud;
 import com.grahambartley.heistcraft.client.gui.wanted.WantedHud;
+import com.grahambartley.heistcraft.client.hook.GrapplingHookView;
 import com.grahambartley.heistcraft.client.lock.ClientDoorLocks;
 import com.grahambartley.heistcraft.client.lock.ClientLockUse;
 import com.grahambartley.heistcraft.client.lock.ClientPicking;
@@ -135,6 +136,7 @@ public class HeistCraftClient implements ClientModInitializer {
     ReviveHold.register();
     PocketHold.register();
     GlassCutView.register();
+    GrapplingHookView.register();
     MarkedGuards.register();
     BlueprintViewer.install(
         hand -> MinecraftClient.getInstance().setScreen(new BlueprintScreen(hand)));

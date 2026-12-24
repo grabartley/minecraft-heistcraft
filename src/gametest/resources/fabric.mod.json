@@ -27,6 +27,7 @@
       "com.grahambartley.heistcraft.gametest.vault.FenceGameTest",
       "com.grahambartley.heistcraft.gametest.vault.HeistGearGameTest",
       "com.grahambartley.heistcraft.gametest.vault.GlassCutterGameTest",
+      "com.grahambartley.heistcraft.gametest.vault.GrapplingHookGameTest",
       "com.grahambartley.heistcraft.gametest.vault.VaultFootingGameTest",
       "com.grahambartley.heistcraft.gametest.vault.VaultSitingGameTest",
       "com.grahambartley.heistcraft.gametest.vault.VaultStepsGameTest",

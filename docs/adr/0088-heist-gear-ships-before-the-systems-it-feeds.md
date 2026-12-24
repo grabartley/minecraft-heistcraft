@@ -27,7 +27,7 @@ Three items overlap with our other mods. Volley has a grapple that pulls a playe
 
 - The waiting issues can start. Each fills a tag or reads an item rather than editing gear code.
 - Until then the crowbar and breaching charge do little in survival, and the wax tablet, wire kit and uniform do nothing beyond being worn or carried. The in-game text says which tags a data pack can fill, and the README only claims what works today.
-- KIT-5, KIT-8 and KIT-9 stay open until the shared grapple and store exist, in [#328](https://github.com/grabartley/minecraft-heistcraft/issues/328).
+- KIT-5 was built on the shared grapple in [#328](https://github.com/grabartley/minecraft-heistcraft/issues/328), as [ADR 0117](0117-the-grappling-hook-rides-on-the-shared-grapple.md) records. KIT-8 and KIT-9 stay open until the shared store exists, in [#451](https://github.com/grabartley/minecraft-heistcraft/issues/451) and [#452](https://github.com/grabartley/minecraft-heistcraft/issues/452).
 - The knock-out uniform drop in KIT-2 lands with knock-outs, in [#329](https://github.com/grabartley/minecraft-heistcraft/issues/329).
 - The mask and uniform sprites are placeholders until [#283](https://github.com/grabartley/minecraft-heistcraft/issues/283) replaces them. The worn uniform and mask textures are final. Every other piece of gear is a 3D model, as [ADR 0094](0094-wielded-items-are-3d-models-of-vanilla-textures-and-arms-tiles.md) records.
 - All gear uses vanilla sounds, played through `SoundPlayer` as [ADR 0032](0032-every-sound-goes-through-one-player-that-decides-who-hears-it.md) requires. The noisemaker reaches 16 blocks, the same as the guards who hear it.

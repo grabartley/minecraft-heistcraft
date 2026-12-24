@@ -29,11 +29,14 @@ public final class BagBurden {
     return SpeedModifiers.has(entity, DRAGGED);
   }
 
-  public static void weigh(final ServerPlayerEntity player) {
+  public static Burden of(final ServerPlayerEntity player) {
     final RegistryWrapper.WrapperLookup registries = player.getRegistryManager();
-    final Burden burden =
-        Burden.of(
-            LootBags.carriedBy(player).mapToInt(bag -> LootWeights.inBag(registries, bag)).sum());
+    return Burden.of(
+        LootBags.carriedBy(player).mapToInt(bag -> LootWeights.inBag(registries, bag)).sum());
+  }
+
+  public static void weigh(final ServerPlayerEntity player) {
+    final Burden burden = of(player);
     show(player, SLOWED, Burden.SLOWED, burden);
     show(player, DRAGGED, Burden.DRAGGED, burden);
     if (burden == Burden.DRAGGED && player.isSprinting()) {

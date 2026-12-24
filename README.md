@@ -36,9 +36,10 @@ underground and the Black Treasury in the Nether.
 its boxes, guard posts, bells and tripwires. Watch a guard through a spyglass to mark him for your whole crew and put
 his route on the map. Pin the Blueprint on a Plan Board to choose your approach, your way in and out, and who
 does what. Stick to the plan and each of you earns a bonus as you get away.
-- **Get in.** Take a window out whole with a glass cutter, and no guard hears it. The vault room cannot be mined or
-blown open. Pick the lock on its door, or mount a thermal drill on it and hold the room until it cuts through. The
-Black Treasury opens only to a Sovereign Key, forged from Seals found in the Deep Reserve.
+- **Get in.** Take a window out whole with a glass cutter, and no guard hears it, or fire a grappling hook at a ledge up
+to 24 blocks away and be on the roof in under a second. The vault room cannot be mined or blown open. Pick the lock on
+its door, or mount a thermal drill on it and hold the room until it cuts through. The Black Treasury opens only to a
+Sovereign Key, forged from Seals found in the Deep Reserve.
 - **Arm yourself.** Build guns from parts at the Gunsmith's Bench and make your own rounds and shells to feed them,
 from hollow points to tracers. A shot to the head hits harder, a bad wound can cost an arm or a leg, and a worn gun
 is mended at an anvil. Throw frag, flash, smoke and sleep gas grenades, and set off sticky bombs from afar with a

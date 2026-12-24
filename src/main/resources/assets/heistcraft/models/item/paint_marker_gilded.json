@@ -1,0 +1,8 @@
+{
+  "parent": "heistcraft:item/paint_marker",
+  "textures": {
+    "1": "heistcraft:item/arms/gilded_gunmetal",
+    "7": "heistcraft:item/arms/gilded_bright_steel",
+    "9": "heistcraft:item/arms/gold"
+  }
+}

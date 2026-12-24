@@ -9,8 +9,11 @@ import com.grahambartley.heistcraft.gunsmith.menu.GunsmithScreenHandler;
 import com.grahambartley.heistcraft.lock.LockIdentity;
 import com.grahambartley.heistcraft.lock.LockItems;
 import com.grahambartley.heistcraft.lock.LockMetal;
+import com.grahambartley.heistcraft.vault.unique.UniqueItems;
 import com.grahambartley.shared.guns.api.FittedMods;
 import com.grahambartley.shared.guns.api.GunContents;
+import com.grahambartley.shared.guns.api.GunInfo;
+import com.grahambartley.shared.guns.api.GunStats;
 import java.util.List;
 import java.util.UUID;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
@@ -27,6 +30,7 @@ import net.minecraft.screen.slot.SlotActionType;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
+import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -298,6 +302,41 @@ public final class GunsmithBenchGameTest implements FabricGameTest {
         "Only the magazine should still be listed");
     context.assertTrue(
         FittedMods.list(slot(handler, GRID + 4)).size() == 1, "The gun keeps only the magazine");
+    context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH)
+  public void aGildingKitFitsEveryGunChangesNoStatAndComesBack(final TestContext context) {
+    final ServerPlayerEntity player = player(context);
+    for (final Firearm firearm : Firearm.values()) {
+      player.getInventory().clear();
+      final GunsmithScreenHandler handler = bench(context, player);
+      final ItemStack plain = new ItemStack(Gunsmithing.gun(firearm));
+      GunContents.of(plain).putIn(plain);
+      player.setStackInHand(Hand.MAIN_HAND, plain.copy());
+      final GunStats before = GunInfo.held(player, Hand.MAIN_HAND).orElseThrow().stats();
+      final int held = handler.slots.size() - PlayerInventory.getHotbarSize();
+      handler.setCursorStack(new ItemStack(UniqueItems.gildingKit()));
+      handler.onSlotClick(held, 0, SlotActionType.PICKUP, player);
+      context.assertTrue(
+          handler.getCursorStack().isEmpty(), "Dropping a Gilding Kit on " + firearm + " fits it");
+      final ItemStack gilded = player.getMainHandStack();
+      context.assertTrue(
+          FittedMods.list(gilded).values().stream()
+              .anyMatch(mod -> mod.isOf(UniqueItems.gildingKit())),
+          firearm + " should hold the kit");
+      context.assertEquals(
+          GunInfo.held(player, Hand.MAIN_HAND).orElseThrow().stats(),
+          before,
+          "stats of a gilded " + firearm);
+      put(handler, GRID + 4, gilded.copy());
+      player.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
+      context.assertTrue(handler.onButtonClick(player, handler.button(0)), "The kit comes off");
+      context.assertEquals(carried(player, UniqueItems.gildingKit()), 1, "kits given back");
+      context.assertTrue(
+          ItemStack.areItemsAndComponentsEqual(slot(handler, GRID + 4), plain),
+          firearm + " should be as it was");
+    }
     context.complete();
   }
 

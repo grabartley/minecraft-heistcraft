@@ -43,7 +43,8 @@
     "sparks": 0
   },
   "mod_slots": {
-    "finish": []
+    "finish": [],
+    "gilding": ["heistcraft:gilding_kit"]
   },
   "sounds": {
     "shot": "heistcraft:item.tranquilliser_pistol.shot",

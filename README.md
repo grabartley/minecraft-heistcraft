@@ -67,10 +67,12 @@ crewmate is still standing inside, and can crawl and fire a one-handed gun until
 left standing, everyone who is down dies. Two of you turning a pair of keyholes at the same moment opens the crew box,
 which pays each of your crew inside.
 - **Take your share.** Every player rolls their own loot from each deposit box, so a crew never fights over one, and
-each share shrinks as the crew grows, down to just under half for five or more. Gold blocks, top prizes and relics are
+each share shrinks as the crew grows, down to just under half for five or more. Gold blocks and top prizes are
 heavy, so bring a loot bag. A full one slows you down, and you can throw it to a crewmate. Take the top prize and get
 out alive to be paid once more, and the harder the vault, the more it pays. Take from every box with nobody in the crew
 hurt and it pays more still. If you die first, go back in and walk out.
+- **Hunt for uniques.** A top prize can also hold an item found in no other kind of vault, such as a coat, a mask or a kit that
+plates a gun in gold. Each empty-handed prize makes the next one from that kind of vault more likely to have one.
 - **Stay quiet for more.** Take the top prize while the vault is calm, and never set off the alarm, and a bonus box
 opens for you. Raise the alarm, and the guards' barracks footlockers open instead, with the same bonus in the first one
 you open.
@@ -268,7 +270,7 @@ straight away with no restart.
 | `sealsRequired` | 3 | Seals needed to forge a Sovereign Key, from 1 to 9 |
 | `deedsEnabled` | On | Off stops top prizes rolling Deeds |
 | `deedChance` | 5 | The chance of a Deed, from 0 to 100% |
-| `skeletonKeyEnabled` | On | Off stops a Skeleton Key opening sealed vault doors |
+| `skeletonKeyEnabled` | On | Off stops a Skeleton Key opening sealed vault doors, and the Black Treasury gives its other uniques instead |
 | `fenceEnabled` | On | Off means no Fences or new hideouts, stolen goods spend anywhere, and a master locksmith sells the heist gear |
 | `hideoutChance` | 33 | Percent of new villages with a hideout, from 0 to 100 |
 | `fencePriceScale` | 100 | How much a Fence charges, from 25 to 400% |

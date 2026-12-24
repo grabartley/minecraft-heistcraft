@@ -5,6 +5,7 @@ import com.grahambartley.heistcraft.config.VaultConfig;
 import com.grahambartley.heistcraft.fence.FencePlan;
 import com.grahambartley.heistcraft.lock.LockMetal;
 import com.grahambartley.heistcraft.vault.failsafe.VaultFailsafes;
+import com.grahambartley.heistcraft.vault.unique.VaultUniques;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -23,6 +24,7 @@ public record VaultType(
     boolean furnacesMaskFootsteps,
     int depositBoxes,
     Optional<BoxRolls> boxRolls,
+    Optional<VaultUniques> uniques,
     int skillExperience) {
 
   public static final int DEFAULT_SKILL_EXPERIENCE = 200;
@@ -58,6 +60,7 @@ public record VaultType(
                           .optionalFieldOf("deposit_boxes", 0)
                           .forGetter(VaultType::depositBoxes),
                       BoxRolls.CODEC.optionalFieldOf("box_rolls").forGetter(VaultType::boxRolls),
+                      VaultUniques.CODEC.optionalFieldOf("uniques").forGetter(VaultType::uniques),
                       Codec.intRange(0, MOST_SKILL_EXPERIENCE)
                           .optionalFieldOf("skill_experience", DEFAULT_SKILL_EXPERIENCE)
                           .forGetter(VaultType::skillExperience))

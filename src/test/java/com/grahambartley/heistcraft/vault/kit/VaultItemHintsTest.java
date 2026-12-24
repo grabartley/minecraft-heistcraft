@@ -26,6 +26,8 @@ class VaultItemHintsTest {
         "seal",
         "noisemaker",
         "heist_mask",
+        "reserve_mask",
+        "gilding_kit",
         "crowbar",
         "breaching_charge",
         "caltrops",

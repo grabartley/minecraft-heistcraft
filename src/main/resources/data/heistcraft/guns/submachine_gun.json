@@ -55,6 +55,7 @@
     "underbarrel": [],
     "magazine": [],
     "stock": [],
-    "finish": []
+    "finish": [],
+    "gilding": ["heistcraft:gilding_kit"]
   }
 }

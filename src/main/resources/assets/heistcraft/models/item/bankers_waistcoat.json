@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "heistcraft:item/bankers_waistcoat",
+    "layer1": "heistcraft:item/bankers_waistcoat_overlay"
+  }
+}

@@ -41,7 +41,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 class FirearmTest {
 
   private static final Set<String> MOD_SLOTS =
-      Set.of("muzzle", "optic", "underbarrel", "magazine", "barrel", "stock", "finish");
+      Set.of("muzzle", "optic", "underbarrel", "magazine", "barrel", "stock", "finish", "gilding");
 
   private static final Path GUNS = Path.of("src/main/resources/data/heistcraft/guns");
   private static final Path MODELS = Path.of("src/main/resources/assets/heistcraft/models/item");
@@ -331,20 +331,20 @@ class FirearmTest {
 
   @ParameterizedTest
   @CsvSource({
-    "SERVICE_PISTOL, muzzle optic underbarrel magazine stock finish",
-    "POCKET_PISTOL, finish",
-    "REVOLVER, optic barrel finish",
-    "PUMP_SHOTGUN, muzzle optic underbarrel barrel stock finish",
-    "SUBMACHINE_GUN, muzzle optic underbarrel magazine stock finish",
-    "CARBINE, muzzle optic underbarrel magazine barrel stock finish",
-    "MARKSMAN_RIFLE, muzzle optic magazine barrel stock finish",
-    "LEDGER_GUN, optic barrel finish",
-    "REDSTONE_JAMMER, finish",
-    "NET_LAUNCHER, finish",
-    "HARPOON_GUN, finish",
-    "PAINT_MARKER, finish",
-    "FLARE_GUN, finish",
-    "GAS_LAUNCHER, finish"
+    "SERVICE_PISTOL, muzzle optic underbarrel magazine stock finish gilding",
+    "POCKET_PISTOL, finish gilding",
+    "REVOLVER, optic barrel finish gilding",
+    "PUMP_SHOTGUN, muzzle optic underbarrel barrel stock finish gilding",
+    "SUBMACHINE_GUN, muzzle optic underbarrel magazine stock finish gilding",
+    "CARBINE, muzzle optic underbarrel magazine barrel stock finish gilding",
+    "MARKSMAN_RIFLE, muzzle optic magazine barrel stock finish gilding",
+    "LEDGER_GUN, optic barrel finish gilding",
+    "REDSTONE_JAMMER, finish gilding",
+    "NET_LAUNCHER, finish gilding",
+    "HARPOON_GUN, finish gilding",
+    "PAINT_MARKER, finish gilding",
+    "FLARE_GUN, finish gilding",
+    "GAS_LAUNCHER, finish gilding"
   })
   @DisplayName("each gun has the mod slots of the mods that fit it in the PRD table")
   void modSlotsMatchThePrd(final Firearm gun, final String slots) throws IOException {
@@ -353,10 +353,11 @@ class FirearmTest {
 
   @ParameterizedTest
   @EnumSource(Firearm.class)
-  @DisplayName("every mod slot a gun lists is one the PRD names, and every gun takes a finish")
+  @DisplayName(
+      "every mod slot a gun lists is one the PRD names, and every gun takes a finish and a gilding")
   void modSlotsAreKnown(final Firearm gun) throws IOException {
     assertTrue(MOD_SLOTS.containsAll(info(gun).modSlots()));
-    assertTrue(info(gun).modSlots().contains("finish"));
+    assertTrue(info(gun).modSlots().containsAll(Set.of("finish", "gilding")));
   }
 
   @ParameterizedTest(name = "{0}")

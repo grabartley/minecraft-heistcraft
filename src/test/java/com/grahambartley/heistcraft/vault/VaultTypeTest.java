@@ -7,6 +7,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.google.gson.JsonParser;
 import com.grahambartley.heistcraft.config.VaultConfig;
 import com.grahambartley.heistcraft.lock.LockMetal;
+import com.grahambartley.heistcraft.vault.unique.UniqueRarity;
+import com.grahambartley.heistcraft.vault.unique.VaultUniques;
 import com.mojang.serialization.JsonOps;
 import java.util.List;
 import java.util.Optional;
@@ -112,6 +114,24 @@ class VaultTypeTest {
   @DisplayName("a Seal comes from a Reserve, or from the Bank when Reserves are off")
   void seals(final String name, final boolean reserves, final boolean due) {
     assertEquals(due, shipped(name).dropsSeals(ON.withDeepReserveEnabled(reserves)));
+  }
+
+  @Test
+  @DisplayName("every shipped vault has three uniques, one of each rarity")
+  void uniques() {
+    for (final VaultType type : ShippedVaultTypes.all().values()) {
+      assertEquals(
+          List.of(UniqueRarity.values()),
+          type.uniques().orElseThrow().finds().stream().map(VaultUniques.Find::rarity).toList());
+    }
+  }
+
+  @Test
+  @DisplayName("a vault that names no uniques has none")
+  void noUniques() {
+    assertEquals(
+        Optional.empty(),
+        parsed("{\"metals\": [\"iron\"], \"survey\": {\"kit_emeralds\": 9}}").uniques());
   }
 
   @Test

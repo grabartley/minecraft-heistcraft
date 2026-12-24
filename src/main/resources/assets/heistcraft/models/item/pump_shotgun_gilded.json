@@ -1,0 +1,9 @@
+{
+  "parent": "heistcraft:item/pump_shotgun",
+  "textures": {
+    "0": "heistcraft:item/arms/gilded_gunmetal",
+    "4": "heistcraft:item/arms/gilded_bright_steel",
+    "27": "heistcraft:item/arms/gilded_steel",
+    "particle": "heistcraft:item/arms/gilded_gunmetal"
+  }
+}

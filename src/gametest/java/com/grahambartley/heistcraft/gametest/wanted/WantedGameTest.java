@@ -20,6 +20,7 @@ import com.grahambartley.heistcraft.vault.enemy.VaultEnemies;
 import com.grahambartley.heistcraft.vault.failsafe.FailsafeClock;
 import com.grahambartley.heistcraft.vault.kit.gear.HeistGear;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
+import com.grahambartley.heistcraft.vault.unique.UniqueItems;
 import com.grahambartley.heistcraft.wanted.WantedClock;
 import com.grahambartley.heistcraft.wanted.WantedLevels;
 import com.grahambartley.heistcraft.wanted.WantedPrices;
@@ -40,6 +41,7 @@ import net.minecraft.entity.passive.IronGolemEntity;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.entity.projectile.thrown.SnowballEntity;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.server.MinecraftServer;
@@ -143,8 +145,17 @@ public final class WantedGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 40)
   public void aHeistMaskHidesWhoDidIt(final TestContext context) {
+    hidesWhoDidIt(context, HeistGear.heistMask());
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 40)
+  public void aReserveMaskHidesWhoDidIt(final TestContext context) {
+    hidesWhoDidIt(context, UniqueItems.reserveMask());
+  }
+
+  private static void hidesWhoDidIt(final TestContext context, final Item mask) {
     final ServerPlayerEntity player = player(context);
-    player.equipStack(EquipmentSlot.HEAD, new ItemStack(HeistGear.heistMask()));
+    player.equipStack(EquipmentSlot.HEAD, new ItemStack(mask));
     sees(villager(context), player, Crime.KILLING);
     context.assertEquals(WantedRecord.NONE, WantedLevels.of(player), "Nobody saw a face");
     ConnectedTestPlayer.finish(context, player);

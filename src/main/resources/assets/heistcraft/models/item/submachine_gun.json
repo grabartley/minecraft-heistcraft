@@ -1770,5 +1770,13 @@
         0.443
       ]
     }
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "heistcraft:gilded": 1
+      },
+      "model": "heistcraft:item/submachine_gun_gilded"
+    }
+  ]
 }

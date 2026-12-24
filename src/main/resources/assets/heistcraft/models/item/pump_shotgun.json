@@ -1287,5 +1287,13 @@
         0.347
       ]
     }
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "heistcraft:gilded": 1
+      },
+      "model": "heistcraft:item/pump_shotgun_gilded"
+    }
+  ]
 }

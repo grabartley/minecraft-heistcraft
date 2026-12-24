@@ -1,5 +1,10 @@
 {
   "values": [
+    "heistcraft:toll_keepers_cap",
+    "heistcraft:harbour_masters_coat",
+    "heistcraft:bankers_waistcoat",
+    "heistcraft:reserve_mask",
+    "heistcraft:gilding_kit",
     "heistcraft:whisper_pick",
     "heistcraft:vault_crown",
     "heistcraft:skeleton_key"

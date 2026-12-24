@@ -58,7 +58,11 @@ class VanillaMaterialTexturesTest {
           "doorbell",
           "counting_order_uniform",
           "heist_mask",
-          "soft_boots");
+          "soft_boots",
+          "toll_keepers_cap",
+          "harbour_masters_coat",
+          "bankers_waistcoat",
+          "reserve_mask");
   private static final String DYED_GLASS_SLOT = "#glass";
   private static final int WINDOW_LOW = 4;
   private static final int WINDOW_HIGH = 12;

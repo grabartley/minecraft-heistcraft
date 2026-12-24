@@ -5,6 +5,24 @@
     "netherite"
   ],
   "switches": "black_treasury",
+  "uniques": {
+    "chance": 50,
+    "finds": [
+      {
+        "item": "heistcraft:skeleton_key",
+        "rarity": "common",
+        "setting": "skeleton_key"
+      },
+      {
+        "item": "heistcraft:whisper_pick",
+        "rarity": "uncommon"
+      },
+      {
+        "item": "heistcraft:vault_crown",
+        "rarity": "rare"
+      }
+    ]
+  },
   "survey": {
     "kit_emeralds": 32,
     "fence": {

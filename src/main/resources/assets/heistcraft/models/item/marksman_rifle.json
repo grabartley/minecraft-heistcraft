@@ -1780,5 +1780,13 @@
         0.322
       ]
     }
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "heistcraft:gilded": 1
+      },
+      "model": "heistcraft:item/marksman_rifle_gilded"
+    }
+  ]
 }

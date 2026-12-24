@@ -1254,5 +1254,13 @@
         0.841
       ]
     }
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "heistcraft:gilded": 1
+      },
+      "model": "heistcraft:item/pocket_pistol_gilded"
+    }
+  ]
 }

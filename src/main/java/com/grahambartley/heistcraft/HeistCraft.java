@@ -82,6 +82,7 @@ import com.grahambartley.heistcraft.vault.kit.VaultKit;
 import com.grahambartley.heistcraft.vault.kit.gear.HeistGear;
 import com.grahambartley.heistcraft.vault.loot.LedgerGun;
 import com.grahambartley.heistcraft.vault.loot.VaultItems;
+import com.grahambartley.heistcraft.vault.unique.UniqueItems;
 import com.grahambartley.heistcraft.wanted.WantedLevels;
 import java.util.List;
 import java.util.stream.Stream;
@@ -174,6 +175,7 @@ public class HeistCraft implements ModInitializer {
                     List.<Item>of(Doorbells.item(), GateLevers.item(), Locksmiths.benchItem()),
                     KeyholeSwitches.items(),
                     VaultItems.all(),
+                    UniqueItems.all(),
                     VaultKit.all(),
                     HeistGear.all(),
                     List.<Item>of(LootBags.item()),

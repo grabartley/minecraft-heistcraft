@@ -33,6 +33,8 @@ import com.grahambartley.heistcraft.vault.seal.SealedDoorExits;
 import com.grahambartley.heistcraft.vault.seal.SealedDoorKeeper;
 import com.grahambartley.heistcraft.vault.seal.VaultBlocks;
 import com.grahambartley.heistcraft.vault.twin.TwinKeyholes;
+import com.grahambartley.heistcraft.vault.unique.UniqueItems;
+import com.grahambartley.heistcraft.vault.unique.UniqueLuck;
 import com.grahambartley.heistcraft.vault.world.PendingRoomRescues;
 import com.grahambartley.heistcraft.vault.world.VaultAdoption;
 import com.grahambartley.heistcraft.vault.world.VaultWorldgen;
@@ -54,6 +56,7 @@ public final class Vaults {
     VaultLootTypes.register();
     VaultKit.register();
     HeistGear.register();
+    UniqueItems.register();
     LootBags.register();
     Blueprints.register();
   }
@@ -80,6 +83,7 @@ public final class Vaults {
     VaultRetirement.register();
     GetawayReward.register();
     HeistRecorder.register();
+    UniqueLuck.register();
     HeistResultSync.register();
     StolenGoods.install(VaultItems::stolenCount);
     ItemRescues.install(RescueBoxes::deposit);

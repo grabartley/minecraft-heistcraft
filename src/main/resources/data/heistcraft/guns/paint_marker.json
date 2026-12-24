@@ -58,7 +58,8 @@
     "empty_reload_ticks": 40
   },
   "mod_slots": {
-    "finish": []
+    "finish": [],
+    "gilding": ["heistcraft:gilding_kit"]
   },
   "sounds": {
     "shot": "heistcraft:item.paint_marker.shot",

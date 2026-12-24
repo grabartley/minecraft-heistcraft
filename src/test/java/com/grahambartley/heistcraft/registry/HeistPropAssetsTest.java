@@ -1,7 +1,7 @@
 package com.grahambartley.heistcraft.registry;
 
-import static com.grahambartley.heistcraft.registry.VanillaMaterialTexturesTest.elementsOf;
-import static com.grahambartley.heistcraft.registry.VanillaMaterialTexturesTest.modelAt;
+import static com.grahambartley.heistcraft.registry.ModelFiles.elementsOf;
+import static com.grahambartley.heistcraft.registry.ModelFiles.modelAt;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;

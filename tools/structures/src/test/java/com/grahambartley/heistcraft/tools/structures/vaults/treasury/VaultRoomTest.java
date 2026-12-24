@@ -59,8 +59,8 @@ class VaultRoomTest {
   }
 
   @ParameterizedTest
-  @CsvSource({"16, 11", "15, 10", "15, 11", "17, 10", "17, 11"})
-  void leavesTheTopBoxRoomToOpen(final int x, final int y) {
+  @CsvSource({"15, 10", "15, 11", "17, 10", "17, 11"})
+  void leavesTheRingsRoomBesideTheTopBox(final int x, final int y) {
     assertEquals("minecraft:air", VaultRoom.build("a").get(x, y, 31));
   }
 

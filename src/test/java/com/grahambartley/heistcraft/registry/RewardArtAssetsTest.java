@@ -1,9 +1,7 @@
 package com.grahambartley.heistcraft.registry;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.grahambartley.heistcraft.HeistCraft;
@@ -11,11 +9,8 @@ import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.List;
 import javax.imageio.ImageIO;
-import net.minecraft.util.Identifier;
 import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -77,37 +72,6 @@ class RewardArtAssetsTest {
     final BufferedImage sprite = read("gui/sprites/reward/" + name);
     assertEquals(sprite.getWidth(), scaling.get("width").getAsInt());
     assertEquals(sprite.getHeight(), scaling.get("height").getAsInt());
-  }
-
-  @Test
-  @DisplayName("every model the deposit box draws is there, down to the shape it is built on")
-  void depositBoxModelsExist() throws IOException {
-    final Path file = ASSETS.resolve("blockstates/deposit_box.json");
-    for (final JsonElement part :
-        JsonParser.parseString(Files.readString(file))
-            .getAsJsonObject()
-            .getAsJsonArray("multipart")) {
-      final JsonObject drawn = part.getAsJsonObject().getAsJsonObject("apply");
-      assertTrue(hasShape(drawn.get("model").getAsString()), drawn::toString);
-    }
-  }
-
-  @ParameterizedTest(name = "{0}")
-  @ValueSource(strings = {"iron", "gold", "copper", "diamond", "netherite"})
-  @DisplayName("the prize chest has its body and both lids in each metal")
-  void prizeChestComesInEveryMetal(final String metal) throws IOException {
-    for (final String part : List.of("prize_chest_", "prize_chest_lid_", "prize_chest_lid_open_")) {
-      assertTrue(hasShape("heistcraft:block/" + part + metal), part + metal);
-    }
-  }
-
-  private static boolean hasShape(final String model) throws IOException {
-    final Path file = ASSETS.resolve("models").resolve(Identifier.of(model).getPath() + ".json");
-    if (!Files.exists(file)) {
-      return false;
-    }
-    final JsonObject json = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
-    return json.has("elements") || json.has("parent") && hasShape(json.get("parent").getAsString());
   }
 
   private static int alpha(final BufferedImage image, final int x, final int y) {

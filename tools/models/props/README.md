@@ -66,16 +66,18 @@ The chest is drawn in five metals. `prize_chest`, `prize_chest_lid` and `prize_c
 | `prize_chest_ring`, `prize_chest_ring_unique` | While the lock is open and the chest is not | A ring of radius 12.5 about 8, 6, 8. White for an ordinary prize, purple for a unique |
 | `prize_chest_light` | While a unique's chest opens | Purple light spilling out of the chest, scaled about 8, 7, 8 |
 
-Draw both at full brightness, on a translucent layer.
+Draw both at full brightness, on a translucent layer. The rings reach 4.8 past the block on each side. Most prize chests stand against a wall, so the back of the rings is hidden inside it.
 
 The clips are in `animation/prize_chest.animation.json`. Their project is `tools/models/prize_chest_clips.bbmodel`, which holds the whole chest as one rig. It sits outside this folder because it exports clips and not a model.
 
 The clips use the Bedrock format, which mirrors some signs. For the true motion, flip the sign of a rotation about x or y and of a position along x, and leave the rest as they are. So the lid's -90 about x in the file is a turn of +90 that lifts its front edge. `MotionClip`, which plays the door clips, reads one bone on one channel. These clips move up to four bones, so whatever draws the chest has to read each bone by name.
 
+The `lid`, `light` and `item` bones are children of `chest`, whose pivot is 8, 0, 8. The clip file does not record that. Apply the chest's motion to all three first, then their own, or they stay behind when the chest hops and rocks.
+
 | Clip | Length | Motion |
 |---|---|---|
 | `open` | 1.5 seconds | The lid turns 90 degrees about its hinge at 8, 8, 14.5 and the chest gives a small hop |
-| `open_unique` | 3 seconds | The lid jumps at 0.1, 0.45, 0.8 and 1.1 seconds, with each rattle in the sound, and is thrown open at 1.45. The light grows with it. The `item` bone, which starts at 8, 5, 8 inside the chest, rises 13.5 and turns once |
+| `open_unique` | 3 seconds | The lid jumps at 0.1, 0.45, 0.8 and 1.1 seconds, with each rattle in the sound, and is thrown open at 1.45. The chest rocks a little with each jump. The light grows with it. The `item` bone, which starts at 8, 5, 8 inside the chest, rises 13.5 and turns once |
 | `ring` | 4 seconds, loops | One turn of the ring |
 | `ring_unique` | 1.5 seconds, loops | Two rings, tilted 24 degrees each way about the z axis, each turning once in opposite directions |
 

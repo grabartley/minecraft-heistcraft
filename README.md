@@ -490,7 +490,7 @@ the keys, the `%s` and `%%` placeholders and the line breaks as they are.
 [docs/prd.md](docs/prd.md) says what the mod does and does not do. HeistCraft is released under the
 [MIT License](LICENSE). Most sounds are vanilla, a few are real recordings listed below, and the knocks, the
 doorbell chime and the skill point chime were made for this mod. The getaway tunes and the sounds of the
-prize chest, the vault door's dust, the coin count and a first find were made for it too, from the recorded
+prize chest, the vault door's boom, the coin count and a first find were made for it too, from the recorded
 instruments and effects listed below.
 
 <details>

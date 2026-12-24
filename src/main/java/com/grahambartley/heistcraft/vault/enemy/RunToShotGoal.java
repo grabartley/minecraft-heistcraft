@@ -10,7 +10,7 @@ import net.minecraft.util.math.Vec3d;
 public final class RunToShotGoal extends GuardErrandGoal {
 
   private static final double RUN_TIMES_WALK = 1.3;
-  static final double SPEED = WalkToNoiseGoal.SPEED * RUN_TIMES_WALK;
+  static final double SPEED = WalkToNoiseGoal.SPEED * Math.sqrt(RUN_TIMES_WALK);
 
   private final WalkToNoiseGoal noises;
   private final Approach approach = new Approach();

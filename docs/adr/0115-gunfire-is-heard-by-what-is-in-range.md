@@ -21,7 +21,7 @@
 
 **Nobody keeps walking at a shot they cannot reach.** When a guard or a monster stops short twice without getting a block nearer, it gives up. Slimes hop and have no path that ends, so they are checked every five seconds instead. Without this a shot from a ledge would hold a Turnkey against a wall while the robber walked off.
 
-**A shot a Turnkey heard comes before a search, and any other noise comes after.** Running to a shot and walking to a noise are two goals, with the search between them. Only a Turnkey in range of the shot runs. The rest walk to it as the last noise in a stirred vault.
+**A shot a Turnkey heard comes before a search, and any other noise comes after.** Running to a shot and walking to a noise are two goals, with the search between them. Only a Turnkey in range of the shot runs. The rest walk to it as the last noise in a stirred vault. The run covers 1.3 times the ground his walk does. The game moves a mob by the square of the speed its path is given, so the run is set to the square root of 1.3 times the walk.
 
 **Guards forget a shot after 30 seconds and everything else after two minutes.** Monsters can hear a rifle from 80 blocks, and a zombie needs longer than 30 seconds to walk that far.
 

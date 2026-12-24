@@ -1521,7 +1521,7 @@
   "heistcraft.info.gilding_kit": "Lege es auf eine Waffe, um ihr Metall zu vergolden. Es belegt keinen Platz für Umbauten und ändert nur das Aussehen. Lege die Waffe allein in eine Büchsenmacherbank, um es abzunehmen.",
   "heistcraft.info.gilding_kit.source": "Nur in der Preiskiste dieses Ortes zu finden: Alte Münze.",
   "heistcraft.hint.reserve_mask": "Verbirgt dein Namensschild vor Spielern außerhalb deiner Crew",
-  "heistcraft.hint.gilding_kit": "Lege es auf eine Waffe, um sie zu vergolden",
+  "heistcraft.hint.gilding_kit": "Lege es auf eine Waffe, um sie zu vergolden. Das Gold verdeckt jedes Finish",
   "item.heistcraft.suppressor": "Schalldämpfer",
   "item.heistcraft.heavy_suppressor": "Schwerer Schalldämpfer",
   "item.heistcraft.worn_suppressor": "Verschlissener Schalldämpfer",

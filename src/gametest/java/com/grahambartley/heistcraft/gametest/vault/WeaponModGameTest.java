@@ -1,7 +1,10 @@
 package com.grahambartley.heistcraft.gametest.vault;
 
 import static com.grahambartley.heistcraft.gametest.TestWaits.when;
+import static com.grahambartley.heistcraft.gametest.vault.GunfireScene.ACROSS_THE_PAD;
+import static com.grahambartley.heistcraft.gametest.vault.GunfireScene.fire;
 import static com.grahambartley.heistcraft.gametest.vault.GunfireScene.guardAbove;
+import static com.grahambartley.heistcraft.gametest.vault.GunfireScene.guardFacingAway;
 import static com.grahambartley.heistcraft.gametest.vault.GunfireScene.heardShot;
 import static com.grahambartley.heistcraft.gametest.vault.GunfireScene.robber;
 import static com.grahambartley.heistcraft.gametest.vault.WatcherScene.awareness;
@@ -15,6 +18,8 @@ import com.grahambartley.heistcraft.gunsmith.Gunsmithing;
 import com.grahambartley.heistcraft.stun.Stuns;
 import com.grahambartley.heistcraft.vault.disguise.ConcealedGuns;
 import com.grahambartley.heistcraft.vault.enemy.VaultEnemies;
+import com.grahambartley.heistcraft.vault.enemy.VaultNoise;
+import com.grahambartley.heistcraft.vault.heat.HeatBand;
 import com.grahambartley.shared.guns.api.FittedMods;
 import com.grahambartley.shared.guns.api.GunEvents;
 import com.grahambartley.shared.guns.api.GunLight;
@@ -148,6 +153,28 @@ public final class WeaponModGameTest implements FabricGameTest {
         });
   }
 
+  @GameTest(templateName = TEMPLATE, batchId = "weapon-mod-vault-noise", tickLimit = LIMIT)
+  public void aVaultHeatsUpAtAShotWithNoFlashButCannotPlaceIt(final TestContext context) {
+    final VaultTestRig rig = WatcherScene.rig(context);
+    guardFacingAway(context, rig, WatcherScene.MIDDLE);
+    final ServerPlayerEntity player =
+        ConnectedTestPlayer.join(context)
+            .inSurvival()
+            .standingAt(context, WatcherScene.LEFT)
+            .player();
+    fire(player, with(player, Firearm.CARBINE, GunMod.FLASH_HIDER), ACROSS_THE_PAD);
+    context.assertTrue(
+        rig.site().run().band().atLeast(HeatBand.STIRRING), "The vault should hear the shot");
+    context.assertTrue(
+        VaultNoise.last(context.getWorld(), rig.site()).isEmpty(),
+        "The guards should not know where a shot with no flash came from");
+    fire(player, FirearmTestSupport.loaded(Firearm.CARBINE), ACROSS_THE_PAD);
+    context.assertTrue(
+        VaultNoise.last(context.getWorld(), rig.site()).isPresent(),
+        "The guards should know where a shot with a flash came from");
+    rig.finish(player);
+  }
+
   @GameTest(templateName = TEMPLATE, batchId = "weapon-mod-suppressor", tickLimit = LIMIT)
   public void aSuppressorWearsOutOnItsLastShot(final TestContext context) {
     final ServerPlayerEntity player = robber(context);
@@ -177,7 +204,7 @@ public final class WeaponModGameTest implements FabricGameTest {
     context.assertFalse(
         ConcealedGuns.hides(player, FirearmTestSupport.loaded(Firearm.SERVICE_PISTOL)),
         "A gun with nothing fitted is never hidden");
-    GunfireScene.fire(player, Firearm.SERVICE_PISTOL, 1.0);
+    GunfireScene.fire(player, folded, 1.0);
     context.assertFalse(ConcealedGuns.hides(player, folded), "Firing shows the gun");
     player.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
     when(

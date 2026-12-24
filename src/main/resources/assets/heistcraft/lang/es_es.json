@@ -1521,7 +1521,7 @@
   "heistcraft.info.gilding_kit": "Suéltalo sobre un arma para bañar su metal en oro. No ocupa ranura de mejora y solo cambia el aspecto. Pon el arma sola en un Banco de armero para quitarlo.",
   "heistcraft.info.gilding_kit.source": "Solo se halla en el cofre del premio de este lugar: Vieja Casa de la Moneda.",
   "heistcraft.hint.reserve_mask": "Oculta tu nombre a los jugadores que no son de tu banda",
-  "heistcraft.hint.gilding_kit": "Suéltalo sobre un arma para bañarla en oro",
+  "heistcraft.hint.gilding_kit": "Suéltalo sobre un arma para bañarla en oro. El oro tapa cualquier acabado",
   "item.heistcraft.suppressor": "Silenciador",
   "item.heistcraft.heavy_suppressor": "Silenciador pesado",
   "item.heistcraft.worn_suppressor": "Silenciador gastado",

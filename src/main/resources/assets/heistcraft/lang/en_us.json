@@ -1521,7 +1521,7 @@
   "heistcraft.info.gilding_kit": "Drop it on a gun to plate its metal in gold. It takes no mod slot and changes nothing but the look. Put the gun in a Gunsmith's Bench alone to take it off.",
   "heistcraft.info.gilding_kit.source": "Found only in the prize chest of the Old Mint.",
   "heistcraft.hint.reserve_mask": "Hides your name tag from players outside your crew",
-  "heistcraft.hint.gilding_kit": "Drop it on a gun to plate it in gold",
+  "heistcraft.hint.gilding_kit": "Drop it on a gun to plate it in gold. The gold covers any finish",
   "item.heistcraft.suppressor": "Suppressor",
   "item.heistcraft.heavy_suppressor": "Heavy Suppressor",
   "item.heistcraft.worn_suppressor": "Worn Suppressor",

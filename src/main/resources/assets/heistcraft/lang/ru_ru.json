@@ -1521,7 +1521,7 @@
   "heistcraft.info.gilding_kit": "Положите его на оружие, чтобы покрыть металл золотом. Он не занимает места для модификаций и меняет только вид. Чтобы снять его, положите оружие одно на Верстак оружейника.",
   "heistcraft.info.gilding_kit.source": "Встречается только в призовом сундуке этого места: Старый монетный двор.",
   "heistcraft.hint.reserve_mask": "Скрывает ваше имя от игроков не из вашей банды",
-  "heistcraft.hint.gilding_kit": "Положите на оружие, чтобы позолотить его",
+  "heistcraft.hint.gilding_kit": "Положите на оружие, чтобы позолотить его. Золото скрывает любую отделку",
   "item.heistcraft.suppressor": "Глушитель",
   "item.heistcraft.heavy_suppressor": "Тяжёлый глушитель",
   "item.heistcraft.worn_suppressor": "Изношенный глушитель",

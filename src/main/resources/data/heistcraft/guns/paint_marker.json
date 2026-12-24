@@ -58,6 +58,7 @@
     "empty_reload_ticks": 40
   },
   "mod_slots": {
+    "optic": ["heistcraft:red_dot"],
     "finish": [
       "heistcraft:netherite_finish",
       "heistcraft:camo_finish",

@@ -1521,7 +1521,7 @@
   "heistcraft.info.gilding_kit": "Déposez-le sur une arme pour plaquer son métal d'or. Il ne prend aucun emplacement de modification et ne change que l'apparence. Mettez l'arme seule dans un Établi d'armurier pour le retirer.",
   "heistcraft.info.gilding_kit.source": "Se trouve uniquement dans le coffre du butin de ce lieu : Vieille Monnaie.",
   "heistcraft.hint.reserve_mask": "Cache votre nom aux joueurs hors de votre équipe",
-  "heistcraft.hint.gilding_kit": "Déposez-le sur une arme pour la plaquer d'or",
+  "heistcraft.hint.gilding_kit": "Déposez-le sur une arme pour la plaquer d'or. L'or recouvre toute finition",
   "item.heistcraft.suppressor": "Silencieux",
   "item.heistcraft.heavy_suppressor": "Silencieux lourd",
   "item.heistcraft.worn_suppressor": "Silencieux usé",

@@ -1,6 +1,5 @@
 package com.grahambartley.heistcraft.hearing;
 
-import com.grahambartley.heistcraft.awareness.HeistWatchers;
 import com.grahambartley.heistcraft.hearing.Earshot.Listener;
 import com.grahambartley.heistcraft.stun.Stuns;
 import com.grahambartley.heistcraft.vault.enemy.CountingOrderEntity;
@@ -9,6 +8,7 @@ import com.grahambartley.heistcraft.vault.heat.VaultSculkEars;
 import com.grahambartley.heistcraft.vault.result.HeistRecorder;
 import com.grahambartley.heistcraft.vault.seal.VaultWards;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
+import com.grahambartley.shared.awareness.api.SightRange;
 import com.grahambartley.shared.guns.api.GunEvents;
 import com.grahambartley.shared.guns.api.GunInfo;
 import com.grahambartley.shared.guns.api.GunStat;
@@ -26,7 +26,7 @@ import net.minecraft.util.math.Vec3d;
 
 public final class Gunfire {
 
-  private static final double PLACED_WITHOUT_FLASH_WITHIN = 16.0;
+  private static final double PLACED_WITHOUT_FLASH_WITHIN = SightRange.FULL;
   private static final OncePerTick<Hearers> SEARCHES = new OncePerTick<>();
 
   private Gunfire() {}
@@ -68,10 +68,7 @@ public final class Gunfire {
 
   private static boolean canPlaceWithoutFlash(final MobEntity mob, final LivingEntity shooter) {
     return !(mob instanceof CountingOrderEntity)
-        || mob.isInRange(shooter, PLACED_WITHOUT_FLASH_WITHIN)
-        || (shooter instanceof ServerPlayerEntity player
-            ? HeistWatchers.sighting(mob, player).isPresent()
-            : mob.canSee(shooter));
+        || mob.isInRange(shooter, PLACED_WITHOUT_FLASH_WITHIN);
   }
 
   private static double loudest(final LivingEntity shooter, final double heardAt) {

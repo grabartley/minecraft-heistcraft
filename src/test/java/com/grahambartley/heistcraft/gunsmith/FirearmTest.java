@@ -343,12 +343,12 @@ class FirearmTest {
     "CARBINE, muzzle optic underbarrel magazine barrel stock finish gilding",
     "MARKSMAN_RIFLE, muzzle optic magazine barrel stock finish gilding",
     "LEDGER_GUN, optic barrel finish gilding",
-    "REDSTONE_JAMMER, finish gilding",
-    "NET_LAUNCHER, finish gilding",
-    "HARPOON_GUN, finish gilding",
-    "PAINT_MARKER, finish gilding",
-    "FLARE_GUN, finish gilding",
-    "GAS_LAUNCHER, finish gilding"
+    "REDSTONE_JAMMER, optic finish gilding",
+    "NET_LAUNCHER, optic finish gilding",
+    "HARPOON_GUN, optic finish gilding",
+    "PAINT_MARKER, optic finish gilding",
+    "FLARE_GUN, optic finish gilding",
+    "GAS_LAUNCHER, optic finish gilding"
   })
   @DisplayName("each gun has the mod slots of the mods that fit it in the PRD table")
   void modSlotsMatchThePrd(final Firearm gun, final String slots) throws IOException {

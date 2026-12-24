@@ -91,7 +91,7 @@ class GunModTest {
     "COMPENSATOR, muzzle, SERVICE_PISTOL PUMP_SHOTGUN SUBMACHINE_GUN CARBINE",
     "FLASH_HIDER, muzzle, CARBINE MARKSMAN_RIFLE",
     "CHOKE, muzzle, PUMP_SHOTGUN",
-    "RED_DOT, optic, SERVICE_PISTOL REVOLVER LEDGER_GUN PUMP_SHOTGUN SUBMACHINE_GUN CARBINE MARKSMAN_RIFLE",
+    "RED_DOT, optic, SERVICE_PISTOL REVOLVER LEDGER_GUN PUMP_SHOTGUN SUBMACHINE_GUN CARBINE MARKSMAN_RIFLE TRANQUILLISER_PISTOL REDSTONE_JAMMER NET_LAUNCHER HARPOON_GUN PAINT_MARKER FLARE_GUN GAS_LAUNCHER",
     "SCOPE_4X, optic, REVOLVER LEDGER_GUN CARBINE MARKSMAN_RIFLE",
     "SCOPE_8X, optic, MARKSMAN_RIFLE",
     "SCULK_LENS, optic, CARBINE MARKSMAN_RIFLE",
@@ -224,13 +224,14 @@ class GunModTest {
   }
 
   @ParameterizedTest
-  @EnumSource(GunMod.class)
-  @DisplayName("every mod is drawn on the guns it fits, with models and textures that ship")
+  @EnumSource(
+      value = GunMod.class,
+      mode = EnumSource.Mode.EXCLUDE,
+      names = {"NETHERITE_FINISH", "CAMO_FINISH", "ENGRAVED_FINISH"})
+  @DisplayName(
+      "every mod with a shape is drawn on the guns it fits, with models and textures that ship")
   void drawn(final GunMod mod) throws IOException {
     final JsonObject drawing = json(ASSETS.resolve("gun_mod_models/" + mod.id() + ".json"));
-    if (drawing.has("textures")) {
-      return;
-    }
     final JsonObject onGuns =
         drawing.has("on_guns") ? drawing.getAsJsonObject("on_guns") : new JsonObject();
     for (final Firearm gun : takers(mod)) {

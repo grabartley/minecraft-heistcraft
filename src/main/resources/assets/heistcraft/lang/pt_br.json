@@ -1521,7 +1521,7 @@
   "heistcraft.info.gilding_kit": "Solte-o sobre uma arma para banhar o metal em ouro. Não ocupa espaço de modificação e só muda a aparência. Ponha a arma sozinha em uma Bancada de armeiro para tirá-lo.",
   "heistcraft.info.gilding_kit.source": "Só é achado no baú do prêmio deste lugar: Velha Casa da Moeda.",
   "heistcraft.hint.reserve_mask": "Esconde seu nome dos jogadores de fora da sua equipe",
-  "heistcraft.hint.gilding_kit": "Solte-o sobre uma arma para banhá-la em ouro",
+  "heistcraft.hint.gilding_kit": "Solte-o sobre uma arma para banhá-la em ouro. O ouro cobre qualquer acabamento",
   "item.heistcraft.suppressor": "Silenciador",
   "item.heistcraft.heavy_suppressor": "Silenciador pesado",
   "item.heistcraft.worn_suppressor": "Silenciador gasto",

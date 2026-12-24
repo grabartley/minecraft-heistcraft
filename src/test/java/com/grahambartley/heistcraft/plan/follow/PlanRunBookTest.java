@@ -101,11 +101,8 @@ class PlanRunBookTest {
   @DisplayName("a member logged out inside keeps their way in")
   void loggedOutInside() {
     goesIn(BEN);
-    book.update(BANK, in(CREW, BEN), PlanVisit::loggedOut);
-    assertEquals(Optional.of(VaultWay.MAIN), visitOf(BEN).entry());
-
     book.enter(BANK, in(CREW, BEN));
-    assertTrue(visitOf(BEN).present());
+    assertTrue(visitOf(BEN).inside());
     assertTrue(visitOf(BEN).taking(1).cameOnlyBy(VaultWay.MAIN));
   }
 

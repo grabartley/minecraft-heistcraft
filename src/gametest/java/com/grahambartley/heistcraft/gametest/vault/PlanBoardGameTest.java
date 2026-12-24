@@ -668,6 +668,42 @@ public final class PlanBoardGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aSecondGetawayNeverPaysForTheSameEmeraldsTwice(final TestContext context) {
+    final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.BANK, LockMetal.IRON);
+    final ConnectedTestPlayer joined =
+        planner(context, "plan-twice").listeningTo(HeistResultPayload.ID);
+    final ServerPlayerEntity player = joined.player();
+    CrewTestSupport.crewOf(player);
+    commitTo(rig, player, Approach.LOUD);
+    joined.standingAt(context, BY_THE_DOOR);
+    whenSeenAtTheDoor(
+        context,
+        rig,
+        player,
+        () -> {
+          takeWithThePrize(rig, player, 100);
+          VaultEvents.LEFT.invoker().onPlayerAtSite(context.getWorld(), rig.site(), player);
+          final int before = VaultItems.stolenCount(player);
+          context.assertEquals(before, 15, "the first bonus");
+
+          take(rig, player, 20);
+          VaultSites.of(context.getWorld())
+              .updateRun(rig.site().key(), run -> run.withGetawayOwed(player.getUuid()));
+          VaultEvents.LEFT.invoker().onPlayerAtSite(context.getWorld(), rig.site(), player);
+
+          final HeistResult second = joined.receivedHeistResults().getLast();
+          final int bonus = second.bonus(BonusKind.PLAN).orElseThrow().emeralds();
+          final int payout = VaultItems.stolenCount(player) - before - bonus;
+          context.assertEquals(joined.receivedHeistResults().size(), 2, "results sent");
+          context.assertEquals(second.emeralds(), 20 + payout, "emeralds since the first getaway");
+          context.assertTrue(
+              Math.abs(bonus * 100 - second.emeralds() * 15) <= 50,
+              bonus + " is not 15% of " + second.emeralds());
+          end(context, rig, player);
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void onlyTheLeaderCommitsAndOnlyWhileTheCrewIsOut(final TestContext context) {
     final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.BANK, LockMetal.IRON);
     context.setBlockState(BOARD, PlanBoards.block());

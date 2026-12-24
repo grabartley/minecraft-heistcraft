@@ -37,6 +37,7 @@ public final class HeistResultGameTest implements FabricGameTest {
   private static final String BATCH = "heist-result";
   private static final int LIMIT = 160;
   private static final int WAIT_TICKS = 60;
+  private static final int RINGING = 80;
   private static final double HEARD_AT = 16.0;
   private static final BlockPos ORDINARY = new BlockPos(6, 1, 7);
   private static final BlockPos PRIZE = new BlockPos(6, 2, 7);
@@ -159,6 +160,23 @@ public final class HeistResultGameTest implements FabricGameTest {
           CrewTestSupport.disband(context.getWorld().getServer(), inside, away.player());
           rig.finish(inside, away.player());
         });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void walkingInOnARingingAlarmIsLoud(final TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ConnectedTestPlayer late =
+        robber(context, "result-late").standingAt(context, ABOVE_THE_SITE);
+    final ServerPlayerEntity player = late.player();
+    rig.heatTo(RINGING);
+    context.assertFalse(deeds(rig, player).loud(), "Nobody outside was loud");
+    late.standingAt(context, BY_THE_BOXES);
+    TestWaits.when(
+        context,
+        WAIT_TICKS,
+        () -> deeds(rig, player).loud(),
+        "Robbing a vault with its alarm ringing should be loud",
+        () -> rig.finish(player));
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)

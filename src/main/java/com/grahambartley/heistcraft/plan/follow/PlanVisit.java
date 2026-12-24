@@ -10,7 +10,6 @@ import java.util.Set;
 
 public record PlanVisit(
     boolean inside,
-    boolean away,
     boolean outdoors,
     Optional<VaultWay> entry,
     Optional<VaultWay> wentInBy,
@@ -24,7 +23,6 @@ public record PlanVisit(
               instance
                   .group(
                       Codec.BOOL.fieldOf("inside").forGetter(PlanVisit::inside),
-                      Codec.BOOL.fieldOf("away").forGetter(PlanVisit::away),
                       Codec.BOOL.fieldOf("outdoors").forGetter(PlanVisit::outdoors),
                       VaultWay.CODEC.optionalFieldOf("entry").forGetter(PlanVisit::entry),
                       VaultWay.CODEC.optionalFieldOf("went_in_by").forGetter(PlanVisit::wentInBy),
@@ -42,20 +40,15 @@ public record PlanVisit(
   }
 
   public static PlanVisit begun(final boolean fromOutside) {
-    return begun(true, false, fromOutside, Optional.empty(), Optional.empty());
+    return begun(true, fromOutside, Optional.empty(), Optional.empty());
   }
 
   private static PlanVisit begun(
       final boolean inside,
-      final boolean away,
       final boolean outdoors,
       final Optional<VaultWay> entry,
       final Optional<VaultWay> wentInBy) {
-    return new PlanVisit(inside, away, outdoors, entry, wentInBy, Set.of(), false, 0);
-  }
-
-  public boolean present() {
-    return inside && !away;
+    return new PlanVisit(inside, outdoors, entry, wentInBy, Set.of(), false, 0);
   }
 
   public boolean beenIn() {
@@ -74,7 +67,6 @@ public record PlanVisit(
     final Optional<VaultWay> by = crossing ? beside.or(() -> entry) : entry;
     return new PlanVisit(
         inside,
-        away,
         outOfDoors || crossing && beside.isEmpty(),
         by,
         crossing || beside.isPresent() ? wentInBy : by.or(() -> wentInBy),
@@ -86,8 +78,7 @@ public record PlanVisit(
   public PlanVisit reachedTheVault() {
     final Set<VaultWay> used = new HashSet<>(ways);
     entry.ifPresent(used::add);
-    return new PlanVisit(
-        inside, away, outdoors, entry, wentInBy, used, strayed || entry.isEmpty(), take);
+    return new PlanVisit(inside, outdoors, entry, wentInBy, used, strayed || entry.isEmpty(), take);
   }
 
   public PlanVisit taking(final int emeralds) {
@@ -100,27 +91,22 @@ public record PlanVisit(
   }
 
   private PlanVisit withTake(final int emeralds) {
-    return new PlanVisit(inside, away, outdoors, entry, wentInBy, ways, strayed, emeralds);
+    return new PlanVisit(inside, outdoors, entry, wentInBy, ways, strayed, emeralds);
   }
 
   public PlanVisit cameBack() {
-    return placed(true, false, outdoors);
-  }
-
-  public PlanVisit loggedOut() {
-    return placed(inside, true, outdoors);
+    return placed(true, outdoors);
   }
 
   public PlanVisit left() {
-    return placed(false, false, true);
+    return placed(false, true);
   }
 
   public PlanVisit onlyCasedSoFar() {
-    return outdoors ? begun(inside, away, true, entry, Optional.empty()) : this;
+    return outdoors ? begun(inside, true, entry, Optional.empty()) : this;
   }
 
-  private PlanVisit placed(
-      final boolean nowInside, final boolean nowAway, final boolean nowOutdoors) {
-    return new PlanVisit(nowInside, nowAway, nowOutdoors, entry, wentInBy, ways, strayed, take);
+  private PlanVisit placed(final boolean nowInside, final boolean nowOutdoors) {
+    return new PlanVisit(nowInside, nowOutdoors, entry, wentInBy, ways, strayed, take);
   }
 }

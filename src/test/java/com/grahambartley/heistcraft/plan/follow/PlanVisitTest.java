@@ -23,7 +23,7 @@ class PlanVisitTest {
   @Test
   @DisplayName("a visit begins inside with nothing seen")
   void begun() {
-    assertEquals(new PlanVisit(true, false, true, NOWHERE, NOWHERE, Set.of(), false, 0), WALKED_IN);
+    assertEquals(new PlanVisit(true, true, NOWHERE, NOWHERE, Set.of(), false, 0), WALKED_IN);
     assertFalse(WALKED_IN.beenIn());
   }
 
@@ -126,15 +126,12 @@ class PlanVisitTest {
   }
 
   @Test
-  @DisplayName("logging out inside is not walking out, so the way in stays as it was")
-  void loggedOut() {
-    final PlanVisit offline =
-        passing(WALKED_IN, VaultWay.ROOF_HATCH).reachedTheVault().taking(1).loggedOut();
-    assertFalse(offline.present());
-    assertTrue(offline.inside());
+  @DisplayName("coming back without walking out keeps the way in as it was")
+  void neverLeft() {
+    final PlanVisit robbing = passing(WALKED_IN, VaultWay.ROOF_HATCH).taking(1);
 
-    final PlanVisit back = passing(offline.cameBack(), VaultWay.MAIN).reachedTheVault();
-    assertTrue(back.present());
+    final PlanVisit back = passing(robbing.cameBack(), VaultWay.MAIN).reachedTheVault();
+    assertTrue(back.inside());
     assertTrue(back.cameOnlyBy(VaultWay.ROOF_HATCH));
   }
 
@@ -157,7 +154,7 @@ class PlanVisitTest {
     final PlanVisit twice = WALKED_IN.taking(30).left().taking(12).cameBack().taking(5);
 
     assertEquals(47, twice.take());
-    assertEquals(47, twice.loggedOut().walkedOn(NOWHERE, false).reachedTheVault().take());
+    assertEquals(47, twice.walkedOn(NOWHERE, false).reachedTheVault().take());
     assertEquals(0, twice.paidOut().take());
     assertEquals(twice.ways(), twice.paidOut().ways());
   }

@@ -18,7 +18,7 @@ public final class StolenStamp {
     stack.set(VaultItems.stolen(), Unit.INSTANCE);
   }
 
-  public static void stampLoot(final ItemStack stack) {
+  static void stampLoot(final ItemStack stack) {
     if (stack.isOf(Items.EMERALD)) {
       stamp(stack);
     }

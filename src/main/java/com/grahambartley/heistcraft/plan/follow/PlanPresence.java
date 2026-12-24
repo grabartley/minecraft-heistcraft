@@ -36,12 +36,8 @@ public final class PlanPresence {
 
   static PlanVisit whereNow(
       final ServerWorld world, final VaultSite site, final UUID member, final PlanVisit visit) {
-    if (!visit.inside() || inside(world, site, member)) {
-      return visit;
-    }
-    return world.getServer().getPlayerManager().getPlayer(member) == null
-        ? visit.loggedOut()
-        : visit.left();
+    final boolean online = world.getServer().getPlayerManager().getPlayer(member) != null;
+    return visit.inside() && online && !inside(world, site, member) ? visit.left() : visit;
   }
 
   static Optional<VaultWay> wayBeside(

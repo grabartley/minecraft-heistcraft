@@ -9,6 +9,7 @@ public final class GrapplingHookRules {
   public static final int USES = 64;
   public static final int COOLDOWN_TICKS = 40;
   static final int TICKS_BETWEEN_CLANKS = 10;
+  private static final int ROOM_TO_THE_EAR = 2;
   private static final double TOP_SPEED = 2.0;
   private static final double ACCELERATION = 0.5;
 
@@ -24,6 +25,14 @@ public final class GrapplingHookRules {
 
   static boolean costsAUse(final GrappleEnding ending) {
     return ending != GrappleEnding.BLOCKED && ending != GrappleEnding.OUT_OF_TIME;
+  }
+
+  static boolean isSpent(final int damage, final int uses) {
+    return damage >= uses;
+  }
+
+  static int heardWithin(final double range) {
+    return (int) Math.ceil(range) + ROOM_TO_THE_EAR;
   }
 
   static boolean clanksAgain(final int lastTick, final int tick) {

@@ -1,6 +1,5 @@
 package com.grahambartley.heistcraft.vault.kit.hook;
 
-import com.grahambartley.heistcraft.downed.HiddenHands;
 import com.grahambartley.shared.grapple.api.GrappleLedge;
 import java.util.Optional;
 import net.minecraft.entity.player.PlayerEntity;
@@ -20,26 +19,25 @@ public final class GrapplingHookItem extends Item {
     this.range = range;
   }
 
+  double range() {
+    return range;
+  }
+
   public Optional<GrappleLedge> inReachOf(final PlayerEntity player) {
-    return mayFire(player) ? GrappleLedge.lookedAt(player, range) : Optional.empty();
+    return GrapplingHooks.mayBePulled(player) && !player.hasVehicle()
+        ? GrappleLedge.lookedAt(player, range)
+        : Optional.empty();
   }
 
   @Override
   public TypedActionResult<ItemStack> use(
       final World world, final PlayerEntity user, final Hand hand) {
     final ItemStack stack = user.getStackInHand(hand);
-    if (!mayFire(user)) {
-      return TypedActionResult.fail(stack);
-    }
-    final Optional<GrappleLedge> ledge = inReachOf(user);
-    if (user instanceof ServerPlayerEntity player
-        && !ledge
-            .filter(found -> GrapplingHooks.fire(player, hand, stack, found, range))
-            .isPresent()) {
-      GrapplingHooks.clank(player);
-      return TypedActionResult.fail(stack);
-    }
-    return ledge.isPresent() ? TypedActionResult.consume(stack) : TypedActionResult.fail(stack);
+    final boolean fires =
+        user instanceof ServerPlayerEntity player
+            ? GrapplingHooks.use(player, hand, stack, this)
+            : inReachOf(user).isPresent();
+    return fires ? TypedActionResult.consume(stack) : TypedActionResult.fail(stack);
   }
 
   @Override
@@ -49,9 +47,5 @@ public final class GrapplingHookItem extends Item {
       final ItemStack oldStack,
       final ItemStack newStack) {
     return false;
-  }
-
-  private static boolean mayFire(final PlayerEntity player) {
-    return !player.isSpectator() && !HiddenHands.areTaken(player);
   }
 }

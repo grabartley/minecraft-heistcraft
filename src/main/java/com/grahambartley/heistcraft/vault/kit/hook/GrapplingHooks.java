@@ -1,9 +1,12 @@
 package com.grahambartley.heistcraft.vault.kit.hook;
 
 import com.grahambartley.heistcraft.HeistCraft;
+import com.grahambartley.heistcraft.downed.HiddenHands;
 import com.grahambartley.heistcraft.sound.KitSoundEvents;
 import com.grahambartley.heistcraft.sound.SoundCue;
 import com.grahambartley.heistcraft.sound.SoundPlayer;
+import com.grahambartley.heistcraft.stealth.Garrotting;
+import com.grahambartley.heistcraft.stun.Pins;
 import com.grahambartley.heistcraft.vault.bag.BagBurden;
 import com.grahambartley.heistcraft.vault.bag.Burden;
 import com.grahambartley.shared.animation.api.ClipChannel;
@@ -14,18 +17,24 @@ import com.grahambartley.shared.grapple.api.GrappleLedge;
 import com.grahambartley.shared.grapple.api.GrapplePull;
 import com.grahambartley.shared.grapple.api.Grapples;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.Vec3d;
 
 public final class GrapplingHooks {
 
@@ -41,6 +50,7 @@ public final class GrapplingHooks {
 
   public static void register() {
     GrappleEvents.ENDED.register(GrapplingHooks::ended);
+    ServerTickEvents.END_SERVER_TICK.register(GrapplingHooks::letGoOfHeldPlayers);
     ServerPlayConnectionEvents.DISCONNECT.register(
         (handler, server) -> LAST_CLANK.remove(handler.getPlayer().getUuid()));
     ServerLifecycleEvents.SERVER_STOPPED.register(
@@ -50,7 +60,36 @@ public final class GrapplingHooks {
         });
   }
 
-  static boolean fire(
+  static boolean mayBePulled(final PlayerEntity player) {
+    return !player.isSpectator()
+        && !HiddenHands.areTaken(player)
+        && !Pins.isHeldStill(player)
+        && !Garrotting.isHeldStill(player);
+  }
+
+  static boolean use(
+      final ServerPlayerEntity player,
+      final Hand hand,
+      final ItemStack stack,
+      final GrapplingHookItem hook) {
+    if (!mayBePulled(player) || isPulled(player)) {
+      return false;
+    }
+    if (isSpent(stack)) {
+      wearOut(player, hand, stack);
+      return false;
+    }
+    final boolean fired =
+        hook.inReachOf(player)
+            .filter(ledge -> fire(player, hand, stack, ledge, hook.range()))
+            .isPresent();
+    if (!fired) {
+      clank(player);
+    }
+    return fired;
+  }
+
+  private static boolean fire(
       final ServerPlayerEntity player,
       final Hand hand,
       final ItemStack stack,
@@ -68,19 +107,24 @@ public final class GrapplingHooks {
     if (!Grapples.start(player, pull)) {
       return false;
     }
-    FIRED.put(player.getUuid(), new Fired(stack, hand));
+    final boolean paid = !player.isInCreativeMode();
+    if (paid) {
+      stack.setDamage(stack.getDamage() + 1);
+    }
+    FIRED.put(player.getUuid(), new Fired(stack, stack.getItem(), hand, paid));
     player.getItemCooldownManager().set(stack.getItem(), GrapplingHookRules.COOLDOWN_TICKS);
     player.incrementStat(Stats.USED.getOrCreateStat(stack.getItem()));
     PlayerClips.start(player, GrapplingHookClips.riding(hand));
     PlayerClips.start(player, GrapplingHookClips.firing(hand));
     final ServerWorld world = player.getServerWorld();
+    final int heardWithin = GrapplingHookRules.heardWithin(range);
     SoundPlayer.shared().at(world, player.getPos(), SHOT);
-    SoundPlayer.shared().at(world, player.getPos(), REEL);
-    SoundPlayer.shared().at(world, ledge.edge(), CATCH);
+    SoundPlayer.shared().at(world, player.getPos(), REEL.reaching(heardWithin));
+    SoundPlayer.shared().at(world, ledge.edge(), CATCH.reaching(heardWithin));
     return true;
   }
 
-  static void clank(final ServerPlayerEntity player) {
+  private static void clank(final ServerPlayerEntity player) {
     final int tick = player.getServer().getTicks();
     final Integer last = LAST_CLANK.get(player.getUuid());
     if (last == null || GrapplingHookRules.clanksAgain(last, tick)) {
@@ -101,16 +145,45 @@ public final class GrapplingHooks {
     if (fired == null) {
       return;
     }
-    if (GrapplingHookRules.costsAUse(ending)) {
-      fired.stack().damage(1, player, LivingEntity.getSlotForHand(fired.hand()));
-    } else {
-      player.getItemCooldownManager().remove(fired.stack().getItem());
+    if (!GrapplingHookRules.costsAUse(ending)) {
+      player.getItemCooldownManager().remove(fired.hook());
+      if (fired.paid()) {
+        fired.stack().setDamage(fired.stack().getDamage() - 1);
+      }
+    } else if (isSpent(fired.stack())) {
+      wearOut(player, fired.hand(), fired.stack());
     }
+  }
+
+  private static void letGoOfHeldPlayers(final MinecraftServer server) {
+    List.copyOf(FIRED.keySet()).stream()
+        .map(server.getPlayerManager()::getPlayer)
+        .filter(player -> player != null && !mayBePulled(player))
+        .filter(player -> Grapples.stop(player, PULL))
+        .forEach(
+            player -> {
+              player.setVelocity(Vec3d.ZERO);
+              player.velocityModified = true;
+            });
+  }
+
+  private static boolean isPulled(final ServerPlayerEntity player) {
+    return Grapples.current(player).filter(pull -> pull.id().equals(PULL)).isPresent();
+  }
+
+  private static boolean isSpent(final ItemStack stack) {
+    return stack.isDamageable()
+        && GrapplingHookRules.isSpent(stack.getDamage(), stack.getMaxDamage());
+  }
+
+  private static void wearOut(
+      final ServerPlayerEntity player, final Hand hand, final ItemStack stack) {
+    stack.damage(1, player, LivingEntity.getSlotForHand(hand));
   }
 
   private static SoundCue cue(final SoundCue cue) {
     return cue.in(SoundCategory.PLAYERS);
   }
 
-  private record Fired(ItemStack stack, Hand hand) {}
+  private record Fired(ItemStack stack, Item hook, Hand hand, boolean paid) {}
 }

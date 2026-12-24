@@ -51,6 +51,20 @@ class GrapplingHookRulesTest {
     assertTrue(GrapplingHookRules.costsAUse(ending));
   }
 
+  @ParameterizedTest(name = "{0} of {1} uses: spent {2}")
+  @CsvSource({"0, 64, false", "63, 64, false", "64, 64, true"})
+  @DisplayName("a hook is spent once every use is gone")
+  void spent(final int damage, final int uses, final boolean spent) {
+    assertEquals(spent, GrapplingHookRules.isSpent(damage, uses));
+  }
+
+  @ParameterizedTest(name = "a hook that reaches {0} is heard within {1}")
+  @CsvSource({"24.0, 26", "32.0, 34"})
+  @DisplayName("the player who fires hears the hook catch at any range")
+  void heardByTheShooter(final double range, final int blocks) {
+    assertEquals(blocks, GrapplingHookRules.heardWithin(range));
+  }
+
   @Test
   @DisplayName("holding use with nothing in reach clanks twice a second at most")
   void clanksAreSpaced() {

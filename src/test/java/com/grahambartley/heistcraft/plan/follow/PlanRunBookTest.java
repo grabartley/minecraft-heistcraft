@@ -98,8 +98,8 @@ class PlanRunBookTest {
   }
 
   @Test
-  @DisplayName("a member logged out inside keeps their way in")
-  void loggedOutInside() {
+  @DisplayName("a member seen inside again without walking out keeps their way in")
+  void neverWalkedOut() {
     goesIn(BEN);
     book.enter(BANK, in(CREW, BEN));
     assertTrue(visitOf(BEN).inside());

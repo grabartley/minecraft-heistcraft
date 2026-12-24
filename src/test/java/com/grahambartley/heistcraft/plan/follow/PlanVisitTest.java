@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.grahambartley.heistcraft.vault.site.VaultWay;
 import java.util.Optional;
 import java.util.Set;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtOps;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -171,5 +172,17 @@ class PlanVisitTest {
             .parse(
                 NbtOps.INSTANCE, PlanVisit.CODEC.encodeStart(NbtOps.INSTANCE, visit).getOrThrow())
             .getOrThrow());
+  }
+
+  @Test
+  @DisplayName("a visit saved with whether the player was logged out still loads")
+  void olderSave() {
+    final PlanVisit visit = passing(WALKED_IN, VaultWay.VENT).reachedTheVault();
+    final NbtCompound older =
+        (NbtCompound) PlanVisit.CODEC.encodeStart(NbtOps.INSTANCE, visit).getOrThrow();
+    older.putBoolean("away", true);
+    older.remove("take");
+
+    assertEquals(visit, PlanVisit.CODEC.parse(NbtOps.INSTANCE, older).getOrThrow());
   }
 }

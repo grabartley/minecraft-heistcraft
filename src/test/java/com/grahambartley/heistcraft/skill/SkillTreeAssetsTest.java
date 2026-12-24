@@ -141,6 +141,13 @@ class SkillTreeAssetsTest {
   }
 
   @ParameterizedTest
+  @CsvSource({"0, 200", "1, 202", "2, 204", "29, 267", "89, 485"})
+  @DisplayName("each point costs 1% more than the one before")
+  void pointCosts(final int pointsEarned, final int cost) {
+    assertEquals(cost, HeistSkills.CURVE.cost(pointsEarned));
+  }
+
+  @ParameterizedTest
   @CsvSource({"30, 14", "90, 56"})
   @DisplayName("about 14 average heists fill one tree, and about 56 fill all three")
   void heistsToFill(final int points, final double heists) {

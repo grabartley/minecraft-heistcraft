@@ -26,6 +26,7 @@ import com.grahambartley.shared.skills.api.PlayerSkills;
 import com.grahambartley.shared.skills.api.PoolProgress;
 import com.grahambartley.shared.skills.api.Skill;
 import com.grahambartley.shared.skills.api.SkillData;
+import com.grahambartley.shared.skills.api.SkillKeyNames;
 import com.mojang.authlib.GameProfile;
 import java.util.List;
 import java.util.Optional;
@@ -36,6 +37,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
+import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.GameMode;
@@ -52,6 +54,7 @@ public final class SkillTreeGameTest implements FabricGameTest {
   private static final BlockPos TOP = new BlockPos(6, 2, 7);
   private static final BlockPos STANDING = new BlockPos(5, 1, 7);
   private static final BlockPos ABOVE_THE_SITE = new BlockPos(4, 8, 1);
+  private static final Identifier CHIME = Identifier.of("heistcraft", "skill_point");
   private static final Identifier LIGHT_FEET = Identifier.of("heistcraft", "ghost/light_feet");
   private static final Identifier WHISTLE = Identifier.of("heistcraft", "ghost/whistle");
 
@@ -212,7 +215,7 @@ public final class SkillTreeGameTest implements FabricGameTest {
     TestWaits.when(
         context,
         NOTICE_TICKS,
-        () -> connected.receivedMessageKeys().contains(SkillNotices.SKILL_KEY),
+        () -> connected.receivedMessageKeys().contains(SkillKeyNames.SCREEN),
         "The new point was never told",
         () -> {
           final List<String> keys = connected.receivedMessageKeys();
@@ -221,6 +224,15 @@ public final class SkillTreeGameTest implements FabricGameTest {
                   && keys.indexOf(SkillNotices.EXPERIENCE_TEXT)
                       < keys.indexOf(SkillNotices.POINT_TEXT),
               "The experience should be told before the point, got " + keys);
+          context.assertTrue(
+              connected
+                  .receivedMessages()
+                  .contains(Text.translatable(SkillNotices.EXPERIENCE_TEXT, 50)),
+              "The message should give the 50 that was paid");
+          context.assertEquals(
+              connected.receivedSoundIds().stream().filter(CHIME::equals).count(),
+              1L,
+              "chimes for one point");
           rig.finish(back);
         });
   }

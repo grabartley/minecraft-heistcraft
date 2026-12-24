@@ -3,6 +3,7 @@ package com.grahambartley.heistcraft.skill;
 import com.grahambartley.heistcraft.HeistCraft;
 import com.grahambartley.heistcraft.sound.ModSounds;
 import com.grahambartley.shared.skills.api.SkillEvents;
+import com.grahambartley.shared.skills.api.SkillKeyNames;
 import java.util.function.UnaryOperator;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -14,7 +15,6 @@ import net.minecraft.util.Identifier;
 
 public final class SkillNotices {
 
-  public static final String SKILL_KEY = "key.gb_skills.screen";
   public static final String EXPERIENCE_TEXT = "heistcraft.skill.experience";
   public static final String POINT_TEXT = "heistcraft.skill.point";
 
@@ -56,7 +56,7 @@ public final class SkillNotices {
       player.sendMessage(Text.translatable(EXPERIENCE_TEXT, pending.experience()), true);
       change(player, PendingNotices::experienceShown);
     } else {
-      player.sendMessage(Text.translatable(POINT_TEXT, Text.keybind(SKILL_KEY)), true);
+      player.sendMessage(Text.translatable(POINT_TEXT, Text.keybind(SkillKeyNames.SCREEN)), true);
       player.playSoundToPlayer(ModSounds.skillPoint(), SoundCategory.PLAYERS, 1.0F, 1.0F);
       player.removeAttached(PENDING);
     }

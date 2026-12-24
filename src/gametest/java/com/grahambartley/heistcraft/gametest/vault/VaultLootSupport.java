@@ -37,7 +37,7 @@ public final class VaultLootSupport {
 
   private VaultLootSupport() {}
 
-  public static ItemStack bagOf(final ItemStack... loot) {
+  static ItemStack bagOf(final ItemStack... loot) {
     final ItemStack bag = new ItemStack(LootBags.item());
     bag.set(DataComponentTypes.BUNDLE_CONTENTS, new BundleContentsComponent(List.of(loot)));
     return bag;
@@ -50,7 +50,7 @@ public final class VaultLootSupport {
     return box(context, relative);
   }
 
-  public static DepositBoxBlockEntity box(final TestContext context, final BlockPos relative) {
+  static DepositBoxBlockEntity box(final TestContext context, final BlockPos relative) {
     return (DepositBoxBlockEntity)
         context.getWorld().getBlockEntity(context.getAbsolutePos(relative));
   }
@@ -66,11 +66,11 @@ public final class VaultLootSupport {
         new BlockHitResult(Vec3d.ofCenter(pos), Direction.UP, pos, false));
   }
 
-  public static boolean isViewing(final ServerPlayerEntity player) {
+  static boolean isViewing(final ServerPlayerEntity player) {
     return player.currentScreenHandler instanceof DepositBoxScreenHandler;
   }
 
-  public static List<ItemStack> shown(final ServerPlayerEntity player) {
+  static List<ItemStack> shown(final ServerPlayerEntity player) {
     final DepositBoxScreenHandler handler = (DepositBoxScreenHandler) player.currentScreenHandler;
     final List<ItemStack> stacks = new ArrayList<>();
     for (int slot = 0; slot < handler.getRows() * BoxScreenSize.SLOTS_PER_ROW; slot++) {
@@ -94,7 +94,7 @@ public final class VaultLootSupport {
     } while (carried(player) > before);
   }
 
-  public static void click(final ServerPlayerEntity player, final int slot) {
+  static void click(final ServerPlayerEntity player, final int slot) {
     player.currentScreenHandler.onSlotClick(slot, 0, SlotActionType.QUICK_MOVE, player);
   }
 
@@ -107,16 +107,16 @@ public final class VaultLootSupport {
     }
   }
 
-  public static void takeOne(final ServerPlayerEntity player) {
+  static void takeOne(final ServerPlayerEntity player) {
     carryBags(player);
     click(player, 0);
   }
 
-  public static int total(final List<ItemStack> stacks) {
+  static int total(final List<ItemStack> stacks) {
     return stacks.stream().mapToInt(ItemStack::getCount).sum();
   }
 
-  public static int carried(final ServerPlayerEntity player) {
+  static int carried(final ServerPlayerEntity player) {
     int count = 0;
     for (int slot = 0; slot < player.getInventory().size(); slot++) {
       final ItemStack stack = player.getInventory().getStack(slot);
@@ -125,7 +125,7 @@ public final class VaultLootSupport {
     return count;
   }
 
-  public static void withVaults(final UnaryOperator<VaultConfig> change, final Runnable body) {
+  static void withVaults(final UnaryOperator<VaultConfig> change, final Runnable body) {
     final ServerConfigService service = ServerConfigHolder.service().orElseThrow();
     final HeistCraftConfig original = service.get();
     service.update(original.withVaults(change.apply(original.vaults())));
@@ -136,8 +136,7 @@ public final class VaultLootSupport {
     }
   }
 
-  public static void withVaultsAndNoFence(
-      final UnaryOperator<VaultConfig> change, final Runnable body) {
+  static void withVaultsAndNoFence(final UnaryOperator<VaultConfig> change, final Runnable body) {
     final ServerConfigService service = ServerConfigHolder.service().orElseThrow();
     final HeistCraftConfig original = service.get();
     service.update(original.withFence(original.fence().withFenceEnabled(false)));
@@ -148,8 +147,7 @@ public final class VaultLootSupport {
     }
   }
 
-  public static VaultSite inRun(
-      final VaultSite site, final RegistryKey<VaultType> type, final int run) {
+  static VaultSite inRun(final VaultSite site, final RegistryKey<VaultType> type, final int run) {
     return new VaultSite(
         site.key(),
         type,

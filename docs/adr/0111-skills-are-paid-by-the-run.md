@@ -26,6 +26,5 @@
 ## Consequences
 
 - Points can be spent on skills whose effects are not built yet. `/heistcraft skills reset` gives them back.
-- Logging out inside a vault is not leaving it, so it pays nothing until the player comes back and leaves or dies.
+- Logging out inside a vault is not leaving it, so it pays nothing until the player comes back and leaves or dies. A player who was away so long that they return outside has to go back in first, as they do for the getaway reward.
 - A new vault type that sets no amount pays 200, the same as a Waystation.
-- The key named in the message is the shared module's key, held here as text because the server has no key bindings. A test fails if the shared module no longer has a key by that name.

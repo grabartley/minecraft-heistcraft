@@ -40,6 +40,7 @@ public final class DepositBoxBlockEntity extends BlockEntity implements PickTarg
 
   private static final String KEY_SHARES = "shares";
   private static final String KEY_PRIZES = "prizes";
+  private static final String KEY_PRIZES_TAKEN = "prizes_taken";
   private static final String KEY_ROLL = "roll";
   private static final String KEY_OWNER = "owner";
   private static final String KEY_ITEMS = "items";
@@ -51,6 +52,7 @@ public final class DepositBoxBlockEntity extends BlockEntity implements PickTarg
 
   private final Map<UUID, BoxShare> shares = new HashMap<>();
   private final Map<UUID, PrizeRoll> prizes = new HashMap<>();
+  private final Set<UUID> prizesTaken = new HashSet<>();
   private final LinkedHashSet<UUID> takenBy = new LinkedHashSet<>();
   private final Set<UUID> unlockedBy = new HashSet<>();
   private boolean teamRolled;
@@ -134,8 +136,12 @@ public final class DepositBoxBlockEntity extends BlockEntity implements PickTarg
     return Optional.ofNullable(prizes.get(owner));
   }
 
-  public Optional<PrizeRoll> prizeShownTo(final UUID player) {
-    return prize(player).or(() -> prize(SHARED_SHARE));
+  Optional<PrizeRoll> claimPrize(final UUID owner) {
+    final Optional<PrizeRoll> prize = prize(owner).filter(roll -> prizesTaken.add(owner));
+    if (prize.isPresent()) {
+      markDirty();
+    }
+    return prize;
   }
 
   PrizeRoll holdPrize(final UUID owner, final PrizeRoll rolled) {
@@ -185,6 +191,7 @@ public final class DepositBoxBlockEntity extends BlockEntity implements PickTarg
   public void empty() {
     shares.clear();
     prizes.clear();
+    prizesTaken.clear();
     takenBy.clear();
     unlockedBy.clear();
     teamRolled = false;
@@ -230,7 +237,18 @@ public final class DepositBoxBlockEntity extends BlockEntity implements PickTarg
     }
   }
 
-  void taken(final PlayerEntity player, final BoxCount before, final BoxCount after) {
+  private Optional<UUID> ownerOf(final BoxShare share) {
+    return shares.entrySet().stream()
+        .filter(held -> held.getValue() == share)
+        .map(Map.Entry::getKey)
+        .findFirst();
+  }
+
+  void taken(
+      final PlayerEntity player,
+      final BoxShare share,
+      final BoxCount before,
+      final BoxCount after) {
     markDirty();
     final boolean first = !takenBy.remove(player.getUuid());
     takenBy.add(player.getUuid());
@@ -239,6 +257,7 @@ public final class DepositBoxBlockEntity extends BlockEntity implements PickTarg
       if (first) {
         BoxTakings.taken(server, pos, kind, taker);
       }
+      ownerOf(share).ifPresent(owner -> BoxTakings.prizeTaken(server, this, owner, taker));
       BoxTakings.uniquesTaken(server, pos, kind, taker, before.uniquesMissingFrom(after));
       BoxTakings.emeraldsTaken(server, pos, kind, taker, before.emeralds() - after.emeralds());
     }
@@ -258,6 +277,7 @@ public final class DepositBoxBlockEntity extends BlockEntity implements PickTarg
     }
     nbt.put(KEY_SHARES, saved);
     nbt.put(KEY_PRIZES, prizesToNbt(registries));
+    nbt.put(KEY_PRIZES_TAKEN, playersToNbt(prizesTaken));
     nbt.put(KEY_TAKEN, playersToNbt(takenBy));
     nbt.put(KEY_UNLOCKED_BY, playersToNbt(unlockedBy));
     nbt.putBoolean(KEY_TEAM_ROLLED, teamRolled);
@@ -267,6 +287,7 @@ public final class DepositBoxBlockEntity extends BlockEntity implements PickTarg
   protected void readNbt(final NbtCompound nbt, final RegistryWrapper.WrapperLookup registries) {
     super.readNbt(nbt, registries);
     shares.clear();
+    prizesTaken.clear();
     takenBy.clear();
     unlockedBy.clear();
     for (final NbtElement saved : nbt.getList(KEY_SHARES, NbtElement.COMPOUND_TYPE)) {
@@ -278,6 +299,7 @@ public final class DepositBoxBlockEntity extends BlockEntity implements PickTarg
       shares.put(entry.getUuid(KEY_OWNER), BoxShare.of(items));
     }
     readPrizes(nbt, registries);
+    readPlayers(nbt, KEY_PRIZES_TAKEN, prizesTaken);
     readPlayers(nbt, KEY_TAKEN, takenBy);
     readPlayers(nbt, KEY_UNLOCKED_BY, unlockedBy);
     teamRolled = nbt.getBoolean(KEY_TEAM_ROLLED);

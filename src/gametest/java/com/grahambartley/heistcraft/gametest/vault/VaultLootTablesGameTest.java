@@ -73,7 +73,7 @@ public final class VaultLootTablesGameTest implements FabricGameTest {
     final BlockPos box = context.getAbsolutePos(BOX);
     final DepositBoxKind kind = context.getBlockState(BOX).get(DepositBoxBlock.KIND);
     for (int roll = 0; roll < times; roll++) {
-      final UUID owner = UUID.randomUUID();
+      final UUID owner = new UUID(415L, roll);
       all.addAll(VaultLootRoll.roll(context.getWorld(), site, box, kind, player, owner, 100));
       if (kind == DepositBoxKind.TOP) {
         all.addAll(PrizeRoll.of(context.getWorld(), site, box, player, owner).stacks());
@@ -215,7 +215,7 @@ public final class VaultLootTablesGameTest implements FabricGameTest {
                         rig.site(),
                         context.getAbsolutePos(BOX),
                         player,
-                        UUID.randomUUID())
+                        new UUID(415L, roll))
                     .ordinary()
                     .isEmpty(),
                 "A low scale should keep the ordinary prize");

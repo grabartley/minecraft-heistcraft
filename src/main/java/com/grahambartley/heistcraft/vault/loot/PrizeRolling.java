@@ -34,7 +34,7 @@ public final class PrizeRolling {
           && world.isChunkLoaded(pos)
           && world.getBlockEntity(pos) instanceof DepositBoxBlockEntity box
           && box.isUnlockedPrize()) {
-        reached.forEach(player -> hold(world, site, box, player));
+        reached.forEach(player -> readyFor(world, site, box, player));
       }
     }
   }
@@ -46,7 +46,19 @@ public final class PrizeRolling {
   static void unlocked(
       final ServerWorld world, final DepositBoxBlockEntity box, final ServerPlayerEntity picker) {
     if (box.isUnlockedPrize() && !VaultWards.isExempt(picker)) {
-      VaultSites.of(world).activeAt(box.getPos()).ifPresent(site -> hold(world, site, box, picker));
+      VaultSites.of(world)
+          .activeAt(box.getPos())
+          .ifPresent(site -> readyFor(world, site, box, picker));
+    }
+  }
+
+  private static void readyFor(
+      final ServerWorld world,
+      final VaultSite site,
+      final DepositBoxBlockEntity box,
+      final ServerPlayerEntity player) {
+    if (box.share(ownerFor(player)).isEmpty()) {
+      hold(world, site, box, player);
     }
   }
 

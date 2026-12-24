@@ -787,7 +787,7 @@
   "heistcraft.config.option.vaults.deedChance": "Urkunden-Chance",
   "heistcraft.config.option.vaults.deedChance.description": "Chance in Prozent, dass ein Hauptpreis eine Urkunde enthält.",
   "heistcraft.config.option.vaults.skeletonKeyEnabled": "Nachschlüssel",
-  "heistcraft.config.option.vaults.skeletonKeyEnabled.description": "Ob ein Nachschlüssel eine versiegelte Tresortür öffnen kann.",
+  "heistcraft.config.option.vaults.skeletonKeyEnabled.description": "Ob ein Nachschlüssel eine versiegelte Tresortür öffnen kann. Wenn aus, liegt in der Schwarzen Schatzkammer keiner, und sie gibt stattdessen ihre anderen seltenen Funde.",
   "entity.heistcraft.turnkey": "Schließer",
   "heistcraft.subtitles.turnkey.ambient": "Schließer murmelt",
   "heistcraft.subtitles.turnkey.hurt": "Schließer nimmt Schaden",
@@ -1376,6 +1376,5 @@
   "heistcraft.info.gilding_kit": "Lege es auf eine Waffe, um ihr Metall zu vergolden. Es belegt keinen Platz für Umbauten und ändert nur das Aussehen. Lege die Waffe allein in eine Büchsenmacherbank, um es abzunehmen.",
   "heistcraft.info.gilding_kit.source": "Nur in der Preiskiste dieses Ortes zu finden: Alte Münze.",
   "heistcraft.hint.reserve_mask": "Verbirgt dein Namensschild vor Spielern außerhalb deiner Crew",
-  "heistcraft.hint.gilding_kit": "Lege es auf eine Waffe, um sie zu vergolden",
-  "item.gb_guns.slot.gilding": "Vergoldung"
+  "heistcraft.hint.gilding_kit": "Lege es auf eine Waffe, um sie zu vergolden"
 }

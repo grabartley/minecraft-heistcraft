@@ -787,7 +787,7 @@
   "heistcraft.config.option.vaults.deedChance": "Chance de Escritura",
   "heistcraft.config.option.vaults.deedChance.description": "Chance em porcentagem de um grande prêmio conter uma Escritura.",
   "heistcraft.config.option.vaults.skeletonKeyEnabled": "Chave mestra",
-  "heistcraft.config.option.vaults.skeletonKeyEnabled.description": "Se uma Chave mestra pode abrir uma porta de cofre lacrada.",
+  "heistcraft.config.option.vaults.skeletonKeyEnabled.description": "Se uma Chave mestra pode abrir uma porta de cofre lacrada. Se desativado, a Tesouraria Negra não tem nenhuma e dá seus outros achados raros no lugar.",
   "entity.heistcraft.turnkey": "Carcereiro",
   "heistcraft.subtitles.turnkey.ambient": "Carcereiro resmunga",
   "heistcraft.subtitles.turnkey.hurt": "Carcereiro se fere",
@@ -1376,6 +1376,5 @@
   "heistcraft.info.gilding_kit": "Solte-o sobre uma arma para banhar o metal em ouro. Não ocupa espaço de modificação e só muda a aparência. Ponha a arma sozinha em uma Bancada de armeiro para tirá-lo.",
   "heistcraft.info.gilding_kit.source": "Só é achado no baú do prêmio deste lugar: Velha Casa da Moeda.",
   "heistcraft.hint.reserve_mask": "Esconde seu nome dos jogadores de fora da sua equipe",
-  "heistcraft.hint.gilding_kit": "Solte-o sobre uma arma para banhá-la em ouro",
-  "item.gb_guns.slot.gilding": "Douração"
+  "heistcraft.hint.gilding_kit": "Solte-o sobre uma arma para banhá-la em ouro"
 }

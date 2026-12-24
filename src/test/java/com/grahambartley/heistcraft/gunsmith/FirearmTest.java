@@ -461,4 +461,26 @@ class FirearmTest {
         Files.readString(MODELS.resolve(gun.id() + ".json"), StandardCharsets.UTF_8);
     return JsonParser.parseString(json).getAsJsonObject();
   }
+
+  @ParameterizedTest
+  @EnumSource(Firearm.class)
+  @DisplayName("every gun has a gilded model and swaps to it when it is gilded")
+  void gildedModel(final Firearm gun) throws IOException {
+    final String gilded = gun.id() + "_gilded";
+    assertTrue(Files.exists(MODELS.resolve(gilded + ".json")));
+    final JsonArray overrides =
+        JsonParser.parseString(Files.readString(MODELS.resolve(gun.id() + ".json")))
+            .getAsJsonObject()
+            .getAsJsonArray("overrides");
+    assertTrue(
+        overrides.asList().stream()
+            .map(JsonElement::getAsJsonObject)
+            .anyMatch(
+                override ->
+                    override.getAsJsonObject("predicate").has("heistcraft:gilded")
+                        && override
+                            .get("model")
+                            .getAsString()
+                            .equals("heistcraft:item/" + gilded)));
+  }
 }

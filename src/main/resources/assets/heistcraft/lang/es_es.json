@@ -787,7 +787,7 @@
   "heistcraft.config.option.vaults.deedChance": "Probabilidad de Escritura",
   "heistcraft.config.option.vaults.deedChance.description": "Probabilidad en porcentaje de que un premio gordo contenga una Escritura.",
   "heistcraft.config.option.vaults.skeletonKeyEnabled": "Llave maestra",
-  "heistcraft.config.option.vaults.skeletonKeyEnabled.description": "Si una Llave maestra puede abrir una puerta acorazada sellada.",
+  "heistcraft.config.option.vaults.skeletonKeyEnabled.description": "Si una Llave maestra puede abrir una puerta acorazada sellada. Si está desactivado, la Tesorería Negra no tiene ninguna y da en su lugar sus otros hallazgos raros.",
   "entity.heistcraft.turnkey": "Carcelero",
   "heistcraft.subtitles.turnkey.ambient": "Carcelero masculla",
   "heistcraft.subtitles.turnkey.hurt": "Carcelero herido",
@@ -1376,6 +1376,5 @@
   "heistcraft.info.gilding_kit": "Suéltalo sobre un arma para bañar su metal en oro. No ocupa ranura de mejora y solo cambia el aspecto. Pon el arma sola en un Banco de armero para quitarlo.",
   "heistcraft.info.gilding_kit.source": "Solo se halla en el cofre del premio de este lugar: Vieja Casa de la Moneda.",
   "heistcraft.hint.reserve_mask": "Oculta tu nombre a los jugadores que no son de tu banda",
-  "heistcraft.hint.gilding_kit": "Suéltalo sobre un arma para bañarla en oro",
-  "item.gb_guns.slot.gilding": "Dorado"
+  "heistcraft.hint.gilding_kit": "Suéltalo sobre un arma para bañarla en oro"
 }

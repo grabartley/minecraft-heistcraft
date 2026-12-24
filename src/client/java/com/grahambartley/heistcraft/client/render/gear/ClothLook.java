@@ -30,12 +30,15 @@ public final class ClothLook implements ArmorRenderer {
   }
 
   public static void register(final Item item, final int undyed) {
-    final ClothLook look = new ClothLook(undyed);
-    ArmorRenderer.register(look, item);
-    ColorProviderRegistry.ITEM.register(look::tint, item);
+    ArmorRenderer.register(new ClothLook(undyed), item);
+    tintIcon(item, undyed);
   }
 
-  private int tint(final ItemStack stack, final int layer) {
+  static void tintIcon(final Item item, final int undyed) {
+    ColorProviderRegistry.ITEM.register((stack, layer) -> tint(stack, layer, undyed), item);
+  }
+
+  private static int tint(final ItemStack stack, final int layer, final int undyed) {
     return layer == DYED_LAYER ? DyedColorComponent.getColor(stack, undyed) : UNTINTED;
   }
 
@@ -77,7 +80,7 @@ public final class ClothLook implements ArmorRenderer {
           vertexConsumers.getBuffer(RenderLayer.getArmorCutoutNoCull(layer.getTexture(false))),
           light,
           OverlayTexture.DEFAULT_UV,
-          layer.isDyeable() ? tint(stack, DYED_LAYER) : UNTINTED);
+          layer.isDyeable() ? tint(stack, DYED_LAYER, undyed) : UNTINTED);
     }
     if (stack.hasGlint()) {
       worn.render(

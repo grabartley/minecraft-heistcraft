@@ -82,7 +82,7 @@ public final class DepositBoxScreenHandler extends GenericContainerScreenHandler
     final BoxCount after = share.count();
     if (after.items() < before.items()) {
       share.refill();
-      box.taken(player, before, after);
+      box.taken(player, share, before, after);
     }
   }
 

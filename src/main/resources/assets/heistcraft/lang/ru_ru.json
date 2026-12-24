@@ -787,7 +787,7 @@
   "heistcraft.config.option.vaults.deedChance": "Шанс Купчей",
   "heistcraft.config.option.vaults.deedChance.description": "Шанс в процентах, что в главном призе будет Купчая.",
   "heistcraft.config.option.vaults.skeletonKeyEnabled": "Универсальный ключ",
-  "heistcraft.config.option.vaults.skeletonKeyEnabled.description": "Может ли Универсальный ключ открыть опечатанную дверь хранилища.",
+  "heistcraft.config.option.vaults.skeletonKeyEnabled.description": "Может ли Универсальный ключ открыть опечатанную дверь хранилища. Если выключено, в Чёрной казне его нет, и вместо него выпадают другие её редкие находки.",
   "entity.heistcraft.turnkey": "Ключник",
   "heistcraft.subtitles.turnkey.ambient": "Ключник бормочет",
   "heistcraft.subtitles.turnkey.hurt": "Ключник ранен",
@@ -1376,6 +1376,5 @@
   "heistcraft.info.gilding_kit": "Положите его на оружие, чтобы покрыть металл золотом. Он не занимает места для модификаций и меняет только вид. Чтобы снять его, положите оружие одно на Верстак оружейника.",
   "heistcraft.info.gilding_kit.source": "Встречается только в призовом сундуке этого места: Старый монетный двор.",
   "heistcraft.hint.reserve_mask": "Скрывает ваше имя от игроков не из вашей банды",
-  "heistcraft.hint.gilding_kit": "Положите на оружие, чтобы позолотить его",
-  "item.gb_guns.slot.gilding": "Золочение"
+  "heistcraft.hint.gilding_kit": "Положите на оружие, чтобы позолотить его"
 }

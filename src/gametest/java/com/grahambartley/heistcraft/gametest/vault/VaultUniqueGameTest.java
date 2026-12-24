@@ -189,6 +189,42 @@ public final class VaultUniqueGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aSharedPrizeCountsOnceForThePlayerWhoTakesIt(final TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerPlayerEntity first = robber(context, "unique-shared-one", BESIDE);
+    final ServerPlayerEntity second = robber(context, "unique-shared-two", BESIDE);
+    VaultLootSupport.withVaults(
+        vaults -> vaults.withPerPlayerLoot(false),
+        () -> {
+          int run = 0;
+          while (UniqueLuck.extraPoints(first, VaultTypes.WAYSTATION) == 0 && run < RUNS) {
+            takePrize(context, rig, first, run++);
+            VaultLootSupport.takeOne(first);
+            first.closeHandledScreen();
+            VaultLootSupport.use(context, second, BOX);
+            context.assertFalse(
+                VaultLootSupport.shown(second).isEmpty(), "The second player should find the rest");
+            VaultLootSupport.takeEverything(second);
+            second.closeHandledScreen();
+            context.assertEquals(
+                UniqueLuck.extraPoints(second, VaultTypes.WAYSTATION),
+                0,
+                "points for the player who came second");
+          }
+          context.assertEquals(
+              UniqueLuck.extraPoints(first, VaultTypes.WAYSTATION),
+              ExtraChances.POINTS_PER_PRIZE,
+              "points for the player who took the prize");
+        });
+    final DepositBoxBlockEntity box = VaultLootSupport.box(context, BOX);
+    final var registries = context.getWorld().getRegistryManager();
+    context.assertTrue(
+        box.createNbt(registries).equals(reloaded(context, box).createNbt(registries)),
+        "The chest should remember after a restart that its prize was taken");
+    rig.finish(first, second);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void theExtraChanceSurvivesDeath(final TestContext context) {
     final VaultTestRig rig = rig(context);
     final ServerPlayerEntity player = robber(context, "unique-death", BESIDE);

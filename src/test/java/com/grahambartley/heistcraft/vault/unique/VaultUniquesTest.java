@@ -68,35 +68,26 @@ class VaultUniquesTest {
     "deep_reserve, 30, reserve_mask, padded_haul_bag, drill_muffler",
     "black_treasury, 50, skeleton_key, whisper_pick, vault_crown"
   })
-  @DisplayName("over 20,000 prizes each vault gives its chance, split 60, 30 and 10")
+  @DisplayName("each vault gives its chance over 20,000 prizes, and 60, 30 and 10 of its uniques")
   void chanceAndSplit(
       final String vault,
       final int chance,
       final String common,
       final String uncommon,
       final String rare) {
-    final Map<Identifier, Integer> found = found(shipped(vault), VaultConfig.DEFAULT, List.of());
-    final int all = total(found);
-    assertEquals(chance, percent(all, PRIZES), ONE_POINT);
-    assertEquals(3, found.size());
-    assertEquals(60 * chance / 100.0, share(found, common), ONE_POINT);
-    assertEquals(30 * chance / 100.0, share(found, uncommon), ONE_POINT);
-    assertEquals(10 * chance / 100.0, share(found, rare), ONE_POINT);
+    final VaultUniques uniques = shipped(vault);
+    assertEquals(
+        chance, percent(total(found(uniques, VaultConfig.DEFAULT, List.of())), PRIZES), ONE_POINT);
+    final Map<Identifier, Integer> certain =
+        found(new VaultUniques(100, uniques.finds()), VaultConfig.DEFAULT, List.of());
+    assertEquals(PRIZES, total(certain));
+    assertEquals(60, share(certain, common), ONE_POINT);
+    assertEquals(30, share(certain, uncommon), ONE_POINT);
+    assertEquals(10, share(certain, rare), ONE_POINT);
   }
 
   private static double share(final Map<Identifier, Integer> found, final String item) {
     return percent(found.get(Identifier.of("heistcraft", item)), PRIZES);
-  }
-
-  @Test
-  @DisplayName("over 20,000 uniques the split is 60, 30 and 10 within one point")
-  void splitOfUniques() {
-    final Map<Identifier, Integer> found =
-        found(three(100, Optional.empty()), VaultConfig.DEFAULT, List.of());
-    assertEquals(PRIZES, total(found));
-    assertEquals(60, percent(found.get(FIRST), PRIZES), ONE_POINT);
-    assertEquals(30, percent(found.get(SECOND), PRIZES), ONE_POINT);
-    assertEquals(10, percent(found.get(THIRD), PRIZES), ONE_POINT);
   }
 
   @Test

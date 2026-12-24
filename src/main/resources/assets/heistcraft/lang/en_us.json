@@ -787,7 +787,7 @@
   "heistcraft.config.option.vaults.deedChance": "Deed chance",
   "heistcraft.config.option.vaults.deedChance.description": "Percent chance that a top prize holds a Deed.",
   "heistcraft.config.option.vaults.skeletonKeyEnabled": "Skeleton Key",
-  "heistcraft.config.option.vaults.skeletonKeyEnabled.description": "Whether a Skeleton Key can open a sealed vault door.",
+  "heistcraft.config.option.vaults.skeletonKeyEnabled.description": "Whether a Skeleton Key can open a sealed vault door. When off, the Black Treasury holds none and gives its other rare finds instead.",
   "entity.heistcraft.turnkey": "Turnkey",
   "heistcraft.subtitles.turnkey.ambient": "Turnkey mutters",
   "heistcraft.subtitles.turnkey.hurt": "Turnkey hurts",
@@ -1376,6 +1376,5 @@
   "heistcraft.info.gilding_kit": "Drop it on a gun to plate its metal in gold. It takes no mod slot and changes nothing but the look. Put the gun in a Gunsmith's Bench alone to take it off.",
   "heistcraft.info.gilding_kit.source": "Found only in the prize chest of the Old Mint.",
   "heistcraft.hint.reserve_mask": "Hides your name tag from players outside your crew",
-  "heistcraft.hint.gilding_kit": "Drop it on a gun to plate it in gold",
-  "item.gb_guns.slot.gilding": "Gilding"
+  "heistcraft.hint.gilding_kit": "Drop it on a gun to plate it in gold"
 }

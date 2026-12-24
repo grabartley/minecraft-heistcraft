@@ -97,7 +97,7 @@ Loot tracks picking difficulty. The sweet spot narrows from 21 degrees to 5, so 
 | **The Old Mint** | Iron, 7° | Inside mountains | 96 / 30 | Foundry crews, heavies | Lava pours from the crucibles | Diamonds, enchanted books |
 | **The Bank** | Gold, iron, diamond | Plains, desert, savanna | 120 / 36 | Full garrison | Shaft cage, then cistern | All three tiers in one run |
 | **The Deep Reserve** | Diamond, 5° | Deep dark level | 120 / 36 | Sculk, then a warden | Moat lava rises | Netherite scrap, a Seal |
-| **The Black Treasury** | Netherite, no pick | Nether lava seas | 108 / 36 | The Auditor boss | Floors drop into lava | Unique relics |
+| **The Black Treasury** | Netherite, no pick | Nether lava seas | 108 / 36 | The Auditor boss | Floors drop into lava | Its own uniques |
 
 Rarity is the random spread, spacing over separation. For scale, read from the Minecraft 1.21.1 data: ancient cities 24 / 8, trial chambers 34 / 12, woodland mansions 80 / 20. So the rarest vaults sit half again as far apart as mansions, and the biome limits thin them out further.
 
@@ -228,7 +228,7 @@ The gatehouse holds a garrison room, an audit hall with clerks' desks and chains
 5. **Dropping floors.** Sections fall away into lava as the fight goes on.
 6. **The chains.** The fight's last phase cuts them one by one.
 
-**The payoff:** a long arc from one gold lock to this door, and the relics inside exist nowhere else. It fits your existing rule that netherite can never be picked. The rule becomes the hook that makes this the last door.
+**The payoff:** a long arc from one gold lock to this door, and the uniques inside exist nowhere else. It fits your existing rule that netherite can never be picked. The rule becomes the hook that makes this the last door.
 
 ## Enemies, tools and rewards
 
@@ -514,7 +514,7 @@ Every vault room piece has a one block jacket of ordinary blocks round its shell
 
 **Slice 3: Customs and Mint.** Flood and lava failsafes.
 
-**Slice 4: Reserve and Treasury.** Noise as heat, the Auditor, Seals, relics.
+**Slice 4: Reserve and Treasury.** Noise as heat, the Auditor, Seals, uniques.
 
 Models and animation are made in Blockbench, reviewed by render outside the game first. Each slice ends with a real playtest in-game. Renders here are blockouts to show layout, not final builds.
 

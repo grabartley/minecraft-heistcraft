@@ -71,8 +71,9 @@ each share shrinks as the crew grows, down to just under half for five or more. 
 heavy, so bring a loot bag. A full one slows you down, and you can throw it to a crewmate. Take the top prize and get
 out alive to be paid once more, and the harder the vault, the more it pays. Take from every box with nobody in the crew
 hurt and it pays more still. If you die first, go back in and walk out.
-- **Hunt for uniques.** A top prize can also hold an item found in no other kind of vault, such as a coat, a mask or a kit that
-plates a gun in gold. Each empty-handed prize makes the next one from that kind of vault more likely to have one.
+- **Hunt for uniques.** A top prize can also hold an item found in no other kind of vault, such as a coat, a mask or a
+kit that plates a gun in gold. Each prize with no unique in it makes the next one from that kind of vault more likely
+to have one.
 - **Stay quiet for more.** Take the top prize while the vault is calm, and never set off the alarm, and a bonus box
 opens for you. Raise the alarm, and the guards' barracks footlockers open instead, with the same bonus in the first one
 you open.

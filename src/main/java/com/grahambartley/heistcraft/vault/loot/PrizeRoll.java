@@ -38,7 +38,8 @@ public record PrizeRoll(List<ItemStack> ordinary, Optional<ItemStack> unique) {
                   .apply(instance, PrizeRoll::new));
 
   public PrizeRoll {
-    ordinary = List.copyOf(ordinary);
+    ordinary = ordinary.stream().filter(stack -> !stack.isEmpty()).toList();
+    unique = unique.filter(stack -> !stack.isEmpty());
   }
 
   public static PrizeRoll of(

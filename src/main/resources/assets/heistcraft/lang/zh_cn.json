@@ -787,7 +787,7 @@
   "heistcraft.config.option.vaults.deedChance": "契据概率",
   "heistcraft.config.option.vaults.deedChance.description": "头奖中含有契据的百分比概率。",
   "heistcraft.config.option.vaults.skeletonKeyEnabled": "万能钥匙",
-  "heistcraft.config.option.vaults.skeletonKeyEnabled.description": "万能钥匙能否打开封存的金库门。",
+  "heistcraft.config.option.vaults.skeletonKeyEnabled.description": "万能钥匙能否打开封存的金库门。关闭后，黑国库中不会有万能钥匙，而是给出它的其他稀有物品。",
   "entity.heistcraft.turnkey": "狱卒",
   "heistcraft.subtitles.turnkey.ambient": "狱卒嘟囔",
   "heistcraft.subtitles.turnkey.hurt": "狱卒受伤",
@@ -1376,6 +1376,5 @@
   "heistcraft.info.gilding_kit": "把它放到枪上，给金属部分镀金。它不占改装槽位，只改变外观。把枪单独放进枪匠工作台即可取下。",
   "heistcraft.info.gilding_kit.source": "只能在旧铸币厂的大奖箱中找到。",
   "heistcraft.hint.reserve_mask": "对你团伙以外的玩家隐藏你的名字",
-  "heistcraft.hint.gilding_kit": "放到枪上，给它镀金",
-  "item.gb_guns.slot.gilding": "镀金"
+  "heistcraft.hint.gilding_kit": "放到枪上，给它镀金"
 }

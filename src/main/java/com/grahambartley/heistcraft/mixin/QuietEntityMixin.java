@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.mixin;
 
 import com.grahambartley.heistcraft.stealth.Hush;
+import com.grahambartley.heistcraft.vault.kit.glass.GlassCutterItem;
 import net.minecraft.entity.Entity;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.sound.SoundEvent;
@@ -32,7 +33,8 @@ public class QuietEntityMixin {
       cancellable = true)
   private void heistcraft$flyUnheard(
       final RegistryEntry<GameEvent> event, final Entity entity, final CallbackInfo ci) {
-    if (Hush.shakesNothing((Entity) (Object) this)) {
+    final Entity self = (Entity) (Object) this;
+    if (Hush.shakesNothing(self) || GlassCutterItem.worksUnheard(self, event)) {
       ci.cancel();
     }
   }

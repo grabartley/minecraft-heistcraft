@@ -1161,5 +1161,59 @@
     "sounds": [
       "heistcraft:skill_point"
     ]
+  },
+  "item.glass_cutter.score": {
+    "subtitle": "heistcraft.subtitles.glass_cutter.score",
+    "sounds": [
+      {
+        "name": "minecraft:item.brush.brushing.generic",
+        "type": "event",
+        "volume": 0.6,
+        "pitch": 1.7
+      }
+    ]
+  },
+  "item.glass_cutter.pop": {
+    "subtitle": "heistcraft.subtitles.glass_cutter.pop",
+    "sounds": [
+      {
+        "name": "minecraft:random/pop",
+        "volume": 0.8,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:random/pop",
+        "volume": 0.8,
+        "pitch": 0.66
+      }
+    ]
+  },
+  "block.portcullis_winch.ratchet": {
+    "subtitle": "heistcraft.subtitles.portcullis_winch.ratchet",
+    "sounds": [
+      "heistcraft:block/portcullis_winch/ratchet1",
+      "heistcraft:block/portcullis_winch/ratchet2",
+      "heistcraft:block/portcullis_winch/ratchet3"
+    ]
+  },
+  "block.portcullis_winch.drop": {
+    "subtitle": "heistcraft.subtitles.portcullis_winch.drop",
+    "sounds": [
+      {
+        "name": "heistcraft:block/portcullis/slam1",
+        "volume": 0.7,
+        "pitch": 1.4
+      },
+      {
+        "name": "heistcraft:block/portcullis/slam2",
+        "volume": 0.7,
+        "pitch": 1.4
+      },
+      {
+        "name": "heistcraft:block/portcullis/slam3",
+        "volume": 0.7,
+        "pitch": 1.4
+      }
+    ]
   }
 }

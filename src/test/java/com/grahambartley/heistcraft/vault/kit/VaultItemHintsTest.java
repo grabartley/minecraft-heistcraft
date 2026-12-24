@@ -29,6 +29,7 @@ class VaultItemHintsTest {
         "reserve_mask",
         "gilding_kit",
         "crowbar",
+        "glass_cutter",
         "breaching_charge",
         "caltrops",
         "cosh",

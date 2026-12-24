@@ -21,7 +21,7 @@ public final class Reviving {
 
   public static final int TICKS = 60;
   private static final double REACH_MARGIN = 1.0;
-  private static final TargetHolds HOLDS = new TargetHolds();
+  private static final TargetHolds<UUID> HOLDS = new TargetHolds<>();
 
   private Reviving() {}
 
@@ -71,7 +71,7 @@ public final class Reviving {
   }
 
   static void stopAllOn(final ServerPlayerEntity target) {
-    for (final TargetHolds.Hold hold : HOLDS.all()) {
+    for (final TargetHolds.Hold<UUID> hold : HOLDS.all()) {
       if (hold.target().equals(target.getUuid())) {
         HOLDS.stop(hold.holder());
         final ServerPlayerEntity reviver = online(target.getServer(), hold.holder());
@@ -85,7 +85,7 @@ public final class Reviving {
   static DownedPayload view(final ServerPlayerEntity viewer) {
     final MinecraftServer server = viewer.getServer();
     final Optional<BleedOut> bleed = Downed.bleeding(viewer);
-    final Optional<TargetHolds.Hold> hold =
+    final Optional<TargetHolds.Hold<UUID>> hold =
         bleed.isPresent() ? HOLDS.furthestOn(viewer.getUuid()) : HOLDS.by(viewer.getUuid());
     final ServerPlayerEntity other =
         hold.map(held -> online(server, bleed.isPresent() ? held.holder() : held.target()))
@@ -98,7 +98,7 @@ public final class Reviving {
   }
 
   static void tick(final MinecraftServer server, final Predicate<ServerPlayerEntity> canHelp) {
-    for (final TargetHolds.Hold hold : HOLDS.all()) {
+    for (final TargetHolds.Hold<UUID> hold : HOLDS.all()) {
       final ServerPlayerEntity reviver = online(server, hold.holder());
       final ServerPlayerEntity target = online(server, hold.target());
       if (reviver == null) {

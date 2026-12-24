@@ -28,7 +28,22 @@ These export to `models/block/`. A project ending in `_item` exports to `models/
 | Safe House Bed | `safe_house_bed_head`, `safe_house_bed_foot` | The head block is north of the foot block |
 | Museum relic case | `relic_case_bottom`, `relic_case_top`, `relic_case_top_open` | The top needs the cutout render layer for its glass. The relic lies on the gold plate, at y 1.9 of the top block. In `relic_case_top_open` the door is ajar and the empty plate has sunk to y 1.5 |
 | Combination safe | `combination_safe`, `combination_safe_door`, `combination_safe_dial`, `combination_safe_handle` | See below |
+| Portcullis winch | `portcullis_winch`, `portcullis_winch_crank`, `portcullis_winch_item` | See below |
 | Ledger Eye | `ledger_eye`, `ledger_eye_yoke`, `ledger_eye_head`, `ledger_eye_head_off` | The bracket hangs on the wall to its south. The yoke and the head sweep together about the y axis through 8, 8, 8, up to 45 degrees each way. Only the head tilts, about the x axis through the same point, up to 30 degrees each way |
+
+### Portcullis Winch
+
+The board hangs on the wall to its south. `portcullis_winch` stands still. `portcullis_winch_crank` is the axle, the drum with its chain, the ratchet wheel and the crank. It sits in the same space as the board and spins about the x axis through 8, 8, 8. A positive turn in Blockbench winds the chain in and raises the gate.
+
+Its motion clips are in `animation/door/`, with their projects in `tools/models/doors/`.
+
+| Clip | Motion |
+|---|---|
+| `portcullis_winch_turn` | One full turn in 1 second, repeated while the winch is worked |
+| `portcullis_winch_held` | The load drags the drum back 6 degrees. Play it forwards, then backwards, while a wire kit jams the winch |
+| `portcullis_winch_drop` | Two turns the other way in 0.8 seconds, as the gate falls |
+
+The player's part is in `animations/winch.animation.json`: `turn` for working the crank and `jam` for the wire kit, both loops, each with a first person copy.
 
 ### Combination Safe
 

@@ -30,6 +30,7 @@ public final class GearInfo {
                 Text.translatable(KEY_PREFIX + "loot_bag.carry"))),
         page("wax_tablet", HeistGear.waxTablet()),
         page("wire_kit", HeistGear.wireKit()),
+        page("glass_cutter", HeistGear.glassCutter()),
         page("blueprint", Blueprints.blueprint()),
         page("plan_board", PlanBoards.item()));
   }

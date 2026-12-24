@@ -1,6 +1,9 @@
 package com.grahambartley.heistcraft.vault.kit.gear;
 
 import com.grahambartley.heistcraft.HeistCraft;
+import com.grahambartley.heistcraft.vault.kit.glass.GlassCutRules;
+import com.grahambartley.heistcraft.vault.kit.glass.GlassCutterItem;
+import com.grahambartley.heistcraft.vault.kit.glass.GlassCutting;
 import java.util.List;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
@@ -37,6 +40,7 @@ public final class HeistGear {
   private static Item caltrops;
   private static Item waxTablet;
   private static Item wireKit;
+  private static Item glassCutter;
   private static EntityType<NoisemakerEntity> noisemakerEntity;
   private static EntityType<ThrownCaltropsEntity> thrownCaltropsEntity;
   private static EntityType<CaltropsEntity> caltropsEntity;
@@ -96,6 +100,9 @@ public final class HeistGear {
     caltrops = item("caltrops", new ThrownGearItem(new Item.Settings(), ThrownCaltropsEntity::new));
     waxTablet = item("wax_tablet", new Item(new Item.Settings().maxCount(16)));
     wireKit = item("wire_kit", new Item(new Item.Settings().maxDamage(WIRE_KIT_USES)));
+    glassCutter =
+        item(
+            "glass_cutter", new GlassCutterItem(new Item.Settings().maxDamage(GlassCutRules.USES)));
     heistMaskRecipe =
         Registry.register(
             Registries.RECIPE_SERIALIZER,
@@ -105,6 +112,7 @@ public final class HeistGear {
 
   public static void registerBehaviour() {
     CrowbarItem.register();
+    GlassCutting.register();
   }
 
   public static List<Item> all() {
@@ -116,7 +124,8 @@ public final class HeistGear {
         breachingCharge(),
         caltrops(),
         waxTablet(),
-        wireKit());
+        wireKit(),
+        glassCutter());
   }
 
   private static <T extends Entity> EntityType<T> thrown(
@@ -172,6 +181,10 @@ public final class HeistGear {
 
   public static Item wireKit() {
     return require(wireKit);
+  }
+
+  public static Item glassCutter() {
+    return require(glassCutter);
   }
 
   public static EntityType<NoisemakerEntity> noisemakerEntity() {

@@ -116,6 +116,7 @@ Shared engineering standards across all the mods in this family live in [`../sta
 | [0113](0113-a-pocket-is-settled-by-the-run.md) | A pocket is settled by the run |
 | [0114](0114-staff-rooms-are-read-from-the-template.md) | Staff rooms are read from the template |
 | [0115](0115-gunfire-is-heard-by-what-is-in-range.md) | Gunfire is heard by what is in range |
+| [0116](0116-the-server-times-a-glass-cut.md) | The server times a glass cut |
 
 ## Writing A New Record
 

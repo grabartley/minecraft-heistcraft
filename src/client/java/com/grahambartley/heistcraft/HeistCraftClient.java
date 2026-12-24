@@ -13,6 +13,7 @@ import com.grahambartley.heistcraft.client.config.SettingsHint;
 import com.grahambartley.heistcraft.client.config.SyncedServerConfig;
 import com.grahambartley.heistcraft.client.crew.CrewClient;
 import com.grahambartley.heistcraft.client.downed.ReviveHold;
+import com.grahambartley.heistcraft.client.glass.GlassCutView;
 import com.grahambartley.heistcraft.client.gui.LockpickingScreen;
 import com.grahambartley.heistcraft.client.gui.blueprint.BlueprintScreen;
 import com.grahambartley.heistcraft.client.gui.downed.DownedHud;
@@ -133,6 +134,7 @@ public class HeistCraftClient implements ClientModInitializer {
     BodyHandling.register();
     ReviveHold.register();
     PocketHold.register();
+    GlassCutView.register();
     MarkedGuards.register();
     BlueprintViewer.install(
         hand -> MinecraftClient.getInstance().setScreen(new BlueprintScreen(hand)));

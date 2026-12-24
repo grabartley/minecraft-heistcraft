@@ -7,7 +7,8 @@
   "entrypoints": {
     "main": [
       "com.grahambartley.heistcraft.gametest.gunsmith.TestPistol",
-      "com.grahambartley.heistcraft.gametest.gunsmith.TestCutters"
+      "com.grahambartley.heistcraft.gametest.gunsmith.TestCutters",
+      "com.grahambartley.heistcraft.gametest.vault.TestGlassCase"
     ],
     "fabric-gametest": [
       "com.grahambartley.heistcraft.gametest.crew.CrewGameTest",
@@ -25,6 +26,7 @@
       "com.grahambartley.heistcraft.gametest.vault.PlanBoardGameTest",
       "com.grahambartley.heistcraft.gametest.vault.FenceGameTest",
       "com.grahambartley.heistcraft.gametest.vault.HeistGearGameTest",
+      "com.grahambartley.heistcraft.gametest.vault.GlassCutterGameTest",
       "com.grahambartley.heistcraft.gametest.vault.VaultFootingGameTest",
       "com.grahambartley.heistcraft.gametest.vault.VaultSitingGameTest",
       "com.grahambartley.heistcraft.gametest.vault.VaultStepsGameTest",

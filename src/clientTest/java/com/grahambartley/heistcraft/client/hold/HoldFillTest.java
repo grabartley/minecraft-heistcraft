@@ -1,4 +1,4 @@
-package com.grahambartley.heistcraft.client.pocket;
+package com.grahambartley.heistcraft.client.hold;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -7,11 +7,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-class PocketFillTest {
+class HoldFillTest {
 
   private static final float CLOSE = 0.0001f;
 
-  private final PocketFill fill = new PocketFill();
+  private final HoldFill fill = new HoldFill();
 
   @Test
   @DisplayName("the ring shows only while a hold runs")
@@ -47,5 +47,14 @@ class PocketFillTest {
     fill.tick();
     fill.start(40);
     assertEquals(0.0f, fill.progress(0.0f), CLOSE);
+  }
+
+  @Test
+  @DisplayName("a hold joined part way starts the ring as far on as it is, and never past full")
+  void startsPartWay() {
+    fill.start(40, 30);
+    assertEquals(0.75f, fill.progress(0.0f), CLOSE);
+    fill.start(40, 50);
+    assertEquals(1.0f, fill.progress(0.0f), CLOSE);
   }
 }

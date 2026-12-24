@@ -99,6 +99,13 @@ public record VaultSite(
     return bounds.contains(pos);
   }
 
+  public BlockPos nearestInside(final BlockPos pos) {
+    return new BlockPos(
+        Math.clamp(pos.getX(), bounds.getMinX(), bounds.getMaxX()),
+        Math.clamp(pos.getY(), bounds.getMinY(), bounds.getMaxY()),
+        Math.clamp(pos.getZ(), bounds.getMinZ(), bounds.getMaxZ()));
+  }
+
   public boolean nearby(final BlockPos pos) {
     return bounds.expand(NEARBY).contains(pos);
   }

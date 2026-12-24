@@ -6,7 +6,6 @@ import static com.grahambartley.heistcraft.gametest.gadget.GadgetTestSupport.fir
 import static com.grahambartley.heistcraft.gametest.gadget.GadgetTestSupport.flying;
 import static com.grahambartley.heistcraft.gametest.gadget.GadgetTestSupport.survivor;
 
-import com.grahambartley.heistcraft.explosive.Explosives;
 import com.grahambartley.heistcraft.explosive.Grenade;
 import com.grahambartley.heistcraft.explosive.GrenadeEntity;
 import com.grahambartley.heistcraft.gadget.FlareEntity;
@@ -17,14 +16,12 @@ import com.grahambartley.heistcraft.gametest.TestWaits;
 import com.grahambartley.heistcraft.gametest.WaterTank;
 import com.grahambartley.heistcraft.gametest.gunsmith.FirearmTestSupport;
 import com.grahambartley.heistcraft.gunsmith.Firearm;
-import com.grahambartley.heistcraft.gunsmith.Gunsmithing;
 import com.grahambartley.heistcraft.network.GuardMarksPayload;
 import com.grahambartley.heistcraft.plan.GuardMarking;
 import com.grahambartley.heistcraft.sound.GadgetSoundEvents;
 import com.grahambartley.heistcraft.stun.Pins;
 import com.grahambartley.heistcraft.stun.Stuns;
 import com.grahambartley.heistcraft.vault.enemy.VaultEnemies;
-import com.grahambartley.shared.guns.api.GunContents;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -351,8 +348,7 @@ public final class UtilityGunsGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 40)
   public void aGasLauncherLobsASleepGasGrenade(final TestContext context) {
     final ServerPlayerEntity shooter = survivor(context);
-    final ItemStack gun = new ItemStack(Gunsmithing.gun(Firearm.GAS_LAUNCHER));
-    GunContents.loaded(new ItemStack(Explosives.grenade(Grenade.SLEEP_GAS)), List.of()).putIn(gun);
+    final ItemStack gun = FirearmTestSupport.loaded(Firearm.GAS_LAUNCHER);
     FirearmTestSupport.drawThenFire(
         context,
         shooter,

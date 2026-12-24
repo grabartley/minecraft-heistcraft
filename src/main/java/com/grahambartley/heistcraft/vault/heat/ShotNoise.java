@@ -4,25 +4,22 @@ import com.grahambartley.heistcraft.gunsmith.Firearm;
 import com.grahambartley.heistcraft.gunsmith.Gunsmithing;
 import com.grahambartley.heistcraft.gunsmith.Round;
 import com.grahambartley.heistcraft.gunsmith.RoundKind;
-import com.grahambartley.heistcraft.vault.enemy.GuardLures;
-import com.grahambartley.heistcraft.vault.result.HeistRecorder;
-import com.grahambartley.heistcraft.vault.seal.VaultWards;
+import com.grahambartley.heistcraft.hearing.HeardNoise;
+import com.grahambartley.heistcraft.vault.VaultEvents;
+import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
 import com.grahambartley.shared.guns.api.GunEvents;
 import com.grahambartley.shared.guns.api.GunInfo;
-import com.grahambartley.shared.guns.api.GunStat;
 import com.grahambartley.shared.guns.api.Hands;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
-import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.projectile.PersistentProjectileEntity;
 import net.minecraft.item.ItemStack;
-import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.math.BlockPos;
 
 public final class ShotNoise {
 
@@ -32,46 +29,58 @@ public final class ShotNoise {
   private ShotNoise() {}
 
   public static void register() {
-    GunEvents.FIRED.register(ShotNoise::fired);
     ServerLifecycleEvents.SERVER_STOPPED.register(server -> LAST_PISTOL_SHOT.clear());
   }
 
-  private static void fired(final GunEvents.Shot shot) {
-    final LivingEntity shooter = shot.shooter();
-    if (!(shooter.getWorld() instanceof ServerWorld world) || VaultWards.isExempt(shooter)) {
-      return;
-    }
-    final BlockPos from = shooter.getBlockPos();
-    if (VaultSites.of(world).activeAt(from).isEmpty()) {
-      return;
-    }
-    if (shooter instanceof ServerPlayerEntity player && !shot.stats().flag(GunStat.SUPPRESSED)) {
-      HeistRecorder.firedLoud(player);
-    }
-    GuardLures.lure(world, from, shot.heardAt());
-    if (Gunsmithing.roundOf(shot.round().getItem())
-        .filter(Round.BREACHING_SHELL::equals)
-        .isPresent()) {
-      VaultHeat.raiseToBandAt(world, from, HeatBand.ALARM, HeatSource.EXPLOSIVE);
-    } else if (!shot.stats().flag(GunStat.SUPPRESSED)) {
-      loud(world, shooter, from, sourceOf(world, shot));
+  public static void heard(
+      final ServerWorld world,
+      final GunEvents.Shot shot,
+      final HeardNoise noise,
+      final Collection<Long> heardIn) {
+    for (final long key : heardIn) {
+      VaultSites.of(world)
+          .activeByKey(key)
+          .ifPresent(site -> heardInside(world, site, shot, noise));
     }
   }
 
-  private static void loud(
+  private static void heardInside(
       final ServerWorld world,
-      final LivingEntity shooter,
-      final BlockPos from,
-      final HeatSource source) {
-    if (source == HeatSource.PISTOL_SHOT) {
-      final long now = world.getTime();
-      if (!rested(LAST_PISTOL_SHOT.get(shooter.getUuid()), now)) {
-        return;
-      }
-      LAST_PISTOL_SHOT.values().removeIf(last -> rested(last, now));
-      LAST_PISTOL_SHOT.put(shooter.getUuid(), now);
+      final VaultSite site,
+      final GunEvents.Shot shot,
+      final HeardNoise noise) {
+    final boolean breaching =
+        Gunsmithing.roundOf(shot.round().getItem())
+            .filter(Round.BREACHING_SHELL::equals)
+            .isPresent();
+    final HeatBand atLeast = raisesTo(breaching);
+    final HeatSource source =
+        atLeast == HeatBand.ALARM ? HeatSource.EXPLOSIVE : sourceOf(world, shot);
+    VaultEvents.NOISE.invoker().onNoise(world, site, noise);
+    VaultHeat.raiseToBand(world, site, atLeast, source);
+    if (!site.contains(noise.pos()) || !countsNow(shot.shooter().getUuid(), source, noise.tick())) {
+      return;
     }
-    VaultHeat.add(world, from, source);
+    if (!breaching) {
+      VaultHeat.add(world, site, source);
+    }
+    VaultSculkCreep.grow(world, noise.pos());
+  }
+
+  static HeatBand raisesTo(final boolean breaching) {
+    return breaching ? HeatBand.ALARM : HeatBand.STIRRING;
+  }
+
+  private static boolean countsNow(final UUID shooter, final HeatSource source, final long now) {
+    if (source != HeatSource.PISTOL_SHOT) {
+      return true;
+    }
+    if (!rested(LAST_PISTOL_SHOT.get(shooter), now)) {
+      return false;
+    }
+    LAST_PISTOL_SHOT.values().removeIf(last -> rested(last, now));
+    LAST_PISTOL_SHOT.put(shooter, now);
+    return true;
   }
 
   static boolean rested(final Long lastShot, final long now) {

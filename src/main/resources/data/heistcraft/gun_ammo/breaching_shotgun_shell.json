@@ -1,0 +1,8 @@
+{
+  "items": "heistcraft:breaching_shotgun_shell",
+  "changes": {
+    "heard_at": {
+      "set": 80
+    }
+  }
+}

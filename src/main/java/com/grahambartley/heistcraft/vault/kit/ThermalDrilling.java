@@ -5,6 +5,7 @@ import com.grahambartley.heistcraft.config.VaultConfig;
 import com.grahambartley.heistcraft.crew.CrewRoles;
 import com.grahambartley.heistcraft.crew.Role;
 import com.grahambartley.heistcraft.door.DoorPowerSettling;
+import com.grahambartley.heistcraft.hearing.HeardNoise;
 import com.grahambartley.heistcraft.lock.DoorLock;
 import com.grahambartley.heistcraft.lock.DoorLocks;
 import com.grahambartley.heistcraft.sound.KitSoundEvents;
@@ -64,7 +65,9 @@ public final class ThermalDrilling {
     if (DrillRules.isThrough(seconds, config.drillSeconds())) {
       breakThrough(world, pos, door.get(), lock.get(), site.get(), guards);
     } else if (DrillRules.makesNoise(seconds)) {
-      VaultEvents.NOISE.invoker().onNoise(world, site.get(), pos);
+      VaultEvents.NOISE
+          .invoker()
+          .onNoise(world, site.get(), HeardNoise.noise(pos, world.getTime()));
       SoundPlayer.shared().atBlock(world, pos, cue(KitSoundEvents.DRILL_RUN));
     }
   }

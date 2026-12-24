@@ -3,6 +3,12 @@ package com.grahambartley.heistcraft.gunsmith;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -10,6 +16,8 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
 class RoundTest {
+
+  private static final Path AMMO = Path.of("src/main/resources/data/heistcraft/gun_ammo");
 
   @Test
   @DisplayName("each kind of round has one standard round, listed first")
@@ -82,5 +90,17 @@ class RoundTest {
           default -> "_round";
         };
     assertTrue(round.id().endsWith(suffix));
+  }
+
+  @Test
+  @DisplayName("a breaching shell is heard at 80 blocks, whatever gun fires it")
+  void breachingShellCarries() throws IOException {
+    final String id = Round.BREACHING_SHELL.id();
+    final JsonObject ammo =
+        JsonParser.parseString(Files.readString(AMMO.resolve(id + ".json"), StandardCharsets.UTF_8))
+            .getAsJsonObject();
+    assertEquals("heistcraft:" + id, ammo.get("items").getAsString());
+    assertEquals(
+        80, ammo.getAsJsonObject("changes").getAsJsonObject("heard_at").get("set").getAsInt());
   }
 }

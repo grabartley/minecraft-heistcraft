@@ -1,93 +1,60 @@
 package com.grahambartley.heistcraft.vault.enemy;
 
+import com.grahambartley.heistcraft.hearing.HeardNoise;
+import com.grahambartley.heistcraft.hearing.HeardNoises;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
-import java.util.EnumSet;
 import java.util.Optional;
-import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 
-public final class WalkToNoiseGoal extends Goal {
+public final class WalkToNoiseGoal extends GuardErrandGoal {
 
-  private static final double ARRIVED_SQUARED = 6.0;
-  private static final double SPEED = 1.1;
-  private static final int REPATH_TICKS = 20;
+  static final double SPEED = 1.1;
+  private static final long NEVER = -1L;
 
-  private final CountingOrderEntity mob;
-  private BlockPos destination;
-  private long reachedNoiseAt = -1L;
-  private int sinceRepath;
+  private long checkedNoiseAt = NEVER;
 
   public WalkToNoiseGoal(final CountingOrderEntity mob) {
-    this.mob = mob;
-    setControls(EnumSet.of(Control.MOVE));
+    super(mob, SPEED);
+  }
+
+  void ignore(final HeardNoise heard) {
+    checkedNoiseAt = heard.tick();
   }
 
   @Override
-  public boolean canStart() {
-    destination = mob.getTarget() == null ? destination().orElse(null) : null;
-    return destination != null;
+  protected Optional<BlockPos> destination() {
+    final Optional<HeardNoise> own =
+        HeardNoises.of(mob).filter(heard -> !heard.gunshot()).filter(this::stillAhead);
+    return mob.isStationed()
+        ? mob.site().flatMap(site -> destinationIn(site, own))
+        : own.map(this::placeOf);
   }
 
-  @Override
-  public boolean shouldContinue() {
-    return canStart();
-  }
-
-  @Override
-  public void start() {
-    sinceRepath = 0;
-    walk();
-  }
-
-  @Override
-  public void tick() {
-    sinceRepath++;
-    if (sinceRepath >= REPATH_TICKS) {
-      sinceRepath = 0;
-      walk();
-    }
-  }
-
-  private void walk() {
-    mob.getNavigation()
-        .startMovingTo(destination.getX(), destination.getY(), destination.getZ(), SPEED);
-  }
-
-  private Optional<BlockPos> destination() {
-    return mob.site().flatMap(this::destinationAt);
-  }
-
-  private Optional<BlockPos> destinationAt(final VaultSite site) {
+  private Optional<BlockPos> destinationIn(final VaultSite site, final Optional<HeardNoise> own) {
     final ServerWorld world = (ServerWorld) mob.getWorld();
-    final Optional<VaultNoise.Heard> lure = GuardLures.of(mob).filter(this::stillAhead);
-    final Optional<VaultNoise.Heard> heard = VaultNoise.last(world, site);
-    return switch (GuardDuty.of(site.run().band(), heard.isPresent(), lure.isPresent())) {
+    final Optional<HeardNoise> last = VaultNoise.last(world, site);
+    return switch (GuardDuty.of(site.run().band(), last.isPresent(), own.isPresent())) {
       case ROUTE -> Optional.empty();
       case HUNT -> VaultNoise.nearestPlayer(world, site, mob.getBlockPos());
-      case INVESTIGATE ->
-          lure.or(() -> heard.filter(this::notYetChecked)).map(VaultNoise.Heard::pos);
+      case INVESTIGATE -> own.or(() -> last.filter(this::notYetChecked)).map(this::placeOf);
     };
   }
 
-  private boolean stillAhead(final VaultNoise.Heard lure) {
-    if (arrivedAt(lure.pos())) {
-      GuardLures.forget(mob);
+  private boolean stillAhead(final HeardNoise heard) {
+    if (hasReached(heard)) {
+      HeardNoises.forget(mob);
       return false;
     }
     return true;
   }
 
-  private boolean arrivedAt(final BlockPos pos) {
-    return mob.getBlockPos().getSquaredDistance(pos) <= ARRIVED_SQUARED;
-  }
-
-  private boolean notYetChecked(final VaultNoise.Heard heard) {
-    if (heard.tick() == reachedNoiseAt) {
+  private boolean notYetChecked(final HeardNoise heard) {
+    if (heard.tick() == checkedNoiseAt) {
       return false;
     }
-    if (arrivedAt(heard.pos())) {
-      reachedNoiseAt = heard.tick();
+    if (hasReached(heard)) {
+      ignore(heard);
       return false;
     }
     return true;

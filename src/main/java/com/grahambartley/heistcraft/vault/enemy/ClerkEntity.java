@@ -37,6 +37,7 @@ public final class ClerkEntity extends CountingOrderEntity {
 
   private final ClerkNerves nerves = new ClerkNerves();
   private int hidingFor;
+  private boolean fromGunfire;
 
   public ClerkEntity(final EntityType<? extends ClerkEntity> type, final World world) {
     super(type, world);
@@ -60,6 +61,7 @@ public final class ClerkEntity extends CountingOrderEntity {
   @Override
   protected void initGoals() {
     super.initGoals();
+    goalSelector.add(2, new TakeCoverGoal(this));
     goalSelector.add(
         3,
         new FleeEntityGoal<>(
@@ -115,7 +117,12 @@ public final class ClerkEntity extends CountingOrderEntity {
                 && site.filter(vault -> vault.contains(player.getBlockPos())).isPresent();
       }
     }
-    dataTracker.set(HIDING, hides);
+    dataTracker.set(HIDING, hides || fromGunfire);
+  }
+
+  void takeCover(final boolean taken) {
+    fromGunfire = taken;
+    dataTracker.set(HIDING, taken);
   }
 
   private boolean knowsOf(final ServerPlayerEntity player) {

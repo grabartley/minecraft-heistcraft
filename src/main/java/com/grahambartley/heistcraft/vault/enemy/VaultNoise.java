@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.vault.enemy;
 
+import com.grahambartley.heistcraft.hearing.HeardNoise;
 import com.grahambartley.heistcraft.vault.VaultEvents;
 import com.grahambartley.heistcraft.vault.alarm.VaultAudience;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
@@ -17,7 +18,7 @@ import net.minecraft.util.math.BlockPos;
 public final class VaultNoise {
 
   private static final long FORGOTTEN_AFTER_TICKS = 600L;
-  private static final Map<DimensionKey, Heard> LAST = new HashMap<>();
+  private static final Map<DimensionKey, HeardNoise> LAST = new HashMap<>();
 
   private VaultNoise() {}
 
@@ -28,10 +29,14 @@ public final class VaultNoise {
   }
 
   public static void hear(final ServerWorld world, final VaultSite site, final BlockPos pos) {
-    LAST.put(DimensionKey.of(world, site), new Heard(pos.toImmutable(), world.getTime()));
+    hear(world, site, HeardNoise.noise(pos, world.getTime()));
   }
 
-  public static Optional<Heard> last(final ServerWorld world, final VaultSite site) {
+  public static void hear(final ServerWorld world, final VaultSite site, final HeardNoise heard) {
+    LAST.merge(DimensionKey.of(world, site), heard, HeardNoise::orShotAtOnce);
+  }
+
+  public static Optional<HeardNoise> last(final ServerWorld world, final VaultSite site) {
     return Optional.ofNullable(LAST.get(DimensionKey.of(world, site)))
         .filter(heard -> world.getTime() - heard.tick() <= FORGOTTEN_AFTER_TICKS);
   }
@@ -50,6 +55,4 @@ public final class VaultNoise {
       nearestPlayer(world, site, site.entrance()).ifPresent(pos -> hear(world, site, pos));
     }
   }
-
-  public record Heard(BlockPos pos, long tick) {}
 }

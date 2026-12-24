@@ -16,6 +16,8 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class VaultSiteTest {
 
@@ -46,6 +48,14 @@ class VaultSiteTest {
     assertFalse(SITE.contains(new BlockPos(21, 10, 20)));
     assertTrue(SITE.warded(new BlockPos(5, 1, 5)));
     assertFalse(SITE.warded(new BlockPos(4, 1, 5)));
+  }
+
+  @ParameterizedTest
+  @CsvSource({"10, 5, 10, 10, 5, 10", "-9, 5, 10, 0, 5, 10", "10, 90, 99, 10, 10, 20"})
+  @DisplayName("the nearest place inside is the spot itself, or the edge of the site facing it")
+  void nearestInside(
+      final int x, final int y, final int z, final int toX, final int toY, final int toZ) {
+    assertEquals(new BlockPos(toX, toY, toZ), SITE.nearestInside(new BlockPos(x, y, z)));
   }
 
   @Test

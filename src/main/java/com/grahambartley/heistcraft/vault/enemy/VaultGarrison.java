@@ -39,7 +39,6 @@ public final class VaultGarrison {
     VaultEvents.ARMED.register((world, site) -> dismiss(world, site, guard -> true));
     VaultEvents.RETIRED.register((world, site) -> dismiss(world, site, guard -> true));
     VaultNoise.register();
-    GuardLures.register();
   }
 
   public static boolean bellringerRunning(final ServerWorld world, final VaultSite site) {

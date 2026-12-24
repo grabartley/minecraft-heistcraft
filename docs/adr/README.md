@@ -115,6 +115,7 @@ Shared engineering standards across all the mods in this family live in [`../sta
 | [0112](0112-uniques-belong-to-the-vault-and-the-prize-to-the-player.md) | Uniques belong to the vault, and the prize to the player |
 | [0113](0113-a-pocket-is-settled-by-the-run.md) | A pocket is settled by the run |
 | [0114](0114-staff-rooms-are-read-from-the-template.md) | Staff rooms are read from the template |
+| [0115](0115-gunfire-is-heard-by-what-is-in-range.md) | Gunfire is heard by what is in range |
 
 ## Writing A New Record
 

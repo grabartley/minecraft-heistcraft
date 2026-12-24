@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.vault.enemy;
 
+import com.grahambartley.heistcraft.hearing.HeardNoises;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import java.util.EnumSet;
 import java.util.List;
@@ -86,7 +87,7 @@ public final class WalkRouteGoal extends Goal {
 
   private boolean isQuietHere(final VaultSite site) {
     final boolean heard = VaultNoise.last((ServerWorld) mob.getWorld(), site).isPresent();
-    return GuardDuty.of(site.run().band(), heard, GuardLures.of(mob).isPresent())
+    return GuardDuty.of(site.run().band(), heard, HeardNoises.of(mob).isPresent())
         == GuardDuty.ROUTE;
   }
 

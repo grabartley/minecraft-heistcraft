@@ -41,6 +41,10 @@ public final class BailiffPursuitGoal extends Goal {
     return keeps(mob.getTarget()) || alarmTarget().isPresent() || !isOnPost() && !searching();
   }
 
+  boolean huntsNobody() {
+    return mob.getTarget() == null && alarmTarget().isEmpty();
+  }
+
   private boolean searching() {
     return mob.getWorld() instanceof ServerWorld world
         && HeistWatchers.CHANNEL.searchesAnyone(Watcher.of(mob), world);

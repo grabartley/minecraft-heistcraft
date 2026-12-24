@@ -22,6 +22,7 @@ class PrizeChestClipAssetsTest {
   private static final Path CLIPS =
       Path.of("src/main/resources/assets/heistcraft/animation/prize_chest.animation.json");
   private static final double FULL_TURN = 360;
+  private static final double CLOSE = 1.0e-6;
 
   @ParameterizedTest(name = "{0} takes {1} seconds")
   @CsvSource({"open, 1.5", "open_unique, 3", "ring, 4", "ring_unique, 1.5"})
@@ -32,20 +33,31 @@ class PrizeChestClipAssetsTest {
 
   @ParameterizedTest(name = "{0}")
   @CsvSource({"ring, 1", "ring_unique, 2"})
-  @DisplayName("each ring makes exactly one turn in its loop, about one axis")
-  void ringsTurnOnce(final String name, final int rings) throws IOException {
-    final JsonObject bones = clip(name).getAsJsonObject("bones");
+  @DisplayName("each ring makes one turn in its loop, about one axis and at a steady speed")
+  void ringsTurnOnceAtASteadySpeed(final String name, final int rings) throws IOException {
+    final JsonObject clip = clip(name);
+    final double length = clip.get("animation_length").getAsDouble();
+    final JsonObject bones = clip.getAsJsonObject("bones");
     assertEquals(rings, bones.size());
     for (final Map.Entry<String, JsonElement> bone : bones.entrySet()) {
-      final List<JsonArray> keys = rotations(bone.getValue().getAsJsonObject());
-      double turned = 0;
-      for (int axis = 0; axis < 3; axis++) {
-        turned +=
-            Math.abs(
-                keys.getLast().get(axis).getAsDouble() - keys.getFirst().get(axis).getAsDouble());
+      final JsonObject keys = bone.getValue().getAsJsonObject().getAsJsonObject("rotation");
+      assertEquals(FULL_TURN, turned(keys.get("0.0"), keys.get(Double.toString(length))));
+      for (final Map.Entry<String, JsonElement> key : keys.entrySet()) {
+        assertEquals(
+            FULL_TURN * Double.parseDouble(key.getKey()) / length,
+            turned(keys.get("0.0"), key.getValue()),
+            CLOSE,
+            bone.getKey() + " at " + key.getKey());
       }
-      assertEquals(FULL_TURN, turned, bone.getKey());
     }
+  }
+
+  private static double turned(final JsonElement from, final JsonElement to) {
+    double turned = 0;
+    for (int axis = 0; axis < 3; axis++) {
+      turned += Math.abs(value(to).get(axis).getAsDouble() - value(from).get(axis).getAsDouble());
+    }
+    return turned;
   }
 
   @Test

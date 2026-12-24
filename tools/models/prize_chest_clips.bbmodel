@@ -16172,12 +16172,12 @@
 							"data_points": [
 								{
 									"x": 0,
-									"y": 90.0,
+									"y": 120.0,
 									"z": 0
 								}
 							],
-							"uuid": "1aca43fc-6d3f-5d4a-98ce-5e1f368327a3",
-							"time": 0.375,
+							"uuid": "1dd6ed1d-e90d-56df-ab7d-e94890982252",
+							"time": 0.5,
 							"color": -1,
 							"interpolation": "linear"
 						},
@@ -16186,26 +16186,12 @@
 							"data_points": [
 								{
 									"x": 0,
-									"y": 180.0,
+									"y": 240.0,
 									"z": 0
 								}
 							],
-							"uuid": "e8f8c0d8-426a-5ea6-a623-b8eef854022f",
-							"time": 0.75,
-							"color": -1,
-							"interpolation": "linear"
-						},
-						{
-							"channel": "rotation",
-							"data_points": [
-								{
-									"x": 0,
-									"y": 270.0,
-									"z": 0
-								}
-							],
-							"uuid": "b1515f30-5a40-5a5d-b4cb-903f743ae437",
-							"time": 1.125,
+							"uuid": "3cf124c9-27d2-54b1-a2c5-c4cfc38e96ec",
+							"time": 1.0,
 							"color": -1,
 							"interpolation": "linear"
 						},
@@ -16248,12 +16234,12 @@
 							"data_points": [
 								{
 									"x": 0,
-									"y": -90.0,
+									"y": -120.0,
 									"z": 0
 								}
 							],
-							"uuid": "83222701-835f-51e4-a39c-b4b29ec05765",
-							"time": 0.375,
+							"uuid": "2589b63e-8baa-54e0-a3c5-5ba0c6e32f0c",
+							"time": 0.5,
 							"color": -1,
 							"interpolation": "linear"
 						},
@@ -16262,26 +16248,12 @@
 							"data_points": [
 								{
 									"x": 0,
-									"y": -180.0,
+									"y": -240.0,
 									"z": 0
 								}
 							],
-							"uuid": "834baa93-02fb-5c24-9109-375cef636bf7",
-							"time": 0.75,
-							"color": -1,
-							"interpolation": "linear"
-						},
-						{
-							"channel": "rotation",
-							"data_points": [
-								{
-									"x": 0,
-									"y": -270.0,
-									"z": 0
-								}
-							],
-							"uuid": "1526852f-f26e-5cdd-9e7c-428022fc4276",
-							"time": 1.125,
+							"uuid": "d1f011da-2a0d-506e-ab12-f690f7a5f36f",
+							"time": 1.0,
 							"color": -1,
 							"interpolation": "linear"
 						},

@@ -6,12 +6,14 @@ import com.grahambartley.heistcraft.vault.body.BodyCarrying;
 import com.grahambartley.heistcraft.vault.body.BodyState;
 import com.grahambartley.heistcraft.vault.body.HidingPlace;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
+import com.grahambartley.heistcraft.vault.heat.HeatCause;
 import com.grahambartley.heistcraft.vault.heat.HeatSource;
 import com.grahambartley.heistcraft.vault.heat.VaultHeat;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
 import com.grahambartley.shared.awareness.api.AwarenessChannel;
 import com.grahambartley.shared.awareness.api.SightRange;
 import java.util.Optional;
+import java.util.UUID;
 import net.minecraft.entity.ai.goal.PrioritizedGoal;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -23,11 +25,13 @@ public final class GuardBody {
 
   private static final String KEY_STATE = "body_state";
   private static final String KEY_FOUND = "body_found";
+  private static final String KEY_HURT_BY = "body_hurt_by";
   private static final int STANDING_ROOM_REACH = 2;
 
   private final CountingOrderEntity guard;
   private ServerPlayerEntity carrier;
   private boolean found;
+  private UUID hurtBy;
 
   GuardBody(final CountingOrderEntity guard) {
     this.guard = guard;
@@ -39,6 +43,14 @@ public final class GuardBody {
 
   public boolean found() {
     return found;
+  }
+
+  public Optional<UUID> hurtBy() {
+    return Optional.ofNullable(hurtBy);
+  }
+
+  public void hurtBy(final UUID player) {
+    hurtBy = player;
   }
 
   public void pickUp(final ServerPlayerEntity player) {
@@ -108,13 +120,11 @@ public final class GuardBody {
     guard.returnToDuty();
     findStandingRoom(world);
     final BlockPos at = guard.getBlockPos();
+    final HeatCause woke = HeatSource.GUARD_WOKE.by(hurtBy());
     if (VaultSites.of(world).activeAt(at).isPresent()) {
-      VaultHeat.raiseToBandAt(world, at, HeatBand.STIRRING, HeatSource.GUARD_WOKE);
+      VaultHeat.raiseToBandAt(world, at, HeatBand.STIRRING, woke);
     } else {
-      guard
-          .site()
-          .ifPresent(
-              site -> VaultHeat.raiseToBand(world, site, HeatBand.STIRRING, HeatSource.GUARD_WOKE));
+      guard.site().ifPresent(site -> VaultHeat.raiseToBand(world, site, HeatBand.STIRRING, woke));
     }
   }
 
@@ -142,7 +152,7 @@ public final class GuardBody {
             finder -> {
               found = true;
               finder.witnessedCrime();
-              VaultHeat.add(world, cell, guard.bodyState().foundAs());
+              VaultHeat.add(world, cell, guard.bodyState().foundAs().by(hurtBy()));
             });
   }
 
@@ -170,11 +180,13 @@ public final class GuardBody {
     if (guard.isLying()) {
       nbt.putString(KEY_STATE, guard.bodyState().name());
       nbt.putBoolean(KEY_FOUND, found);
+      hurtBy().ifPresent(player -> nbt.putUuid(KEY_HURT_BY, player));
     }
   }
 
   void read(final NbtCompound nbt) {
     found = nbt.getBoolean(KEY_FOUND);
+    hurtBy = nbt.containsUuid(KEY_HURT_BY) ? nbt.getUuid(KEY_HURT_BY) : null;
     guard.setBodyState(BodyState.named(nbt.getString(KEY_STATE)));
   }
 }

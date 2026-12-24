@@ -12,10 +12,12 @@ import com.grahambartley.heistcraft.vault.kit.ThermalDrillBlock;
 import com.grahambartley.heistcraft.vault.kit.ThermalDrillBlockEntity;
 import com.grahambartley.heistcraft.vault.kit.ThermalDrilling;
 import com.grahambartley.heistcraft.vault.kit.VaultKit;
+import java.util.Optional;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.test.GameTest;
@@ -157,6 +159,29 @@ public final class VaultDrillGameTest implements FabricGameTest {
     context.assertTrue(stateOf(context, rig).get(ThermalDrillBlock.RUNNING), "It should run again");
     context.getWorld().removeBlock(spot(rig), false);
     rig.finish(player);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aDrillIsPutDownToWhoeverMountedItAcrossASave(TestContext context) {
+    final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.WAYSTATION, LockMetal.GOLD);
+    final ServerPlayerEntity mounter = holdingADrill(context);
+    rig.use(mounter);
+    final ServerPlayerEntity crewmate =
+        ConnectedTestPlayer.join(context).inSurvival().standingAt(context, NEAR).player();
+    moveTo(context, mounter, FAR);
+    rig.heatTo(0);
+    final NbtCompound saved =
+        drillOn(context, rig).createNbt(context.getWorld().getRegistryManager());
+    final ThermalDrillBlockEntity drill =
+        new ThermalDrillBlockEntity(spot(rig), stateOf(context, rig));
+    drill.read(saved, context.getWorld().getRegistryManager());
+
+    ThermalDrilling.second(context.getWorld(), drill);
+
+    context.assertEquals(
+        Optional.of(mounter.getUuid()), rig.site().run().heatRaisedBy(), "who raised it");
+    context.getWorld().removeBlock(spot(rig), false);
+    rig.finish(mounter, crewmate);
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)

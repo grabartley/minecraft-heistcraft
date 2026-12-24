@@ -139,12 +139,29 @@ class NoticeRulesTest {
     assertFalse(NoticeRules.instant(facts(true, true, HeatBand.STIRRING, false)));
   }
 
+  @ParameterizedTest
+  @CsvSource({
+    "true,QUIET,false,400",
+    "false,STIRRING,false,400",
+    "true,STIRRING,false,800",
+    "true,QUIET,true,200",
+    "false,QUIET,false,0"
+  })
+  @DisplayName("a face the Order knows is noticed twice as fast, unless a disguise hides it")
+  void aKnownFaceDoublesNotice(
+      final boolean crime, final HeatBand band, final boolean intact, final double expected) {
+    final Facts known = new Facts(crime, true, band, intact, true, false, true, Tells.NONE);
+    assertEquals(expected, NoticeRules.perSecond(known, RATE, 100, 100));
+  }
+
   @Test
-  @DisplayName("a golem's grudge draws notice anywhere, disguised or not")
-  void aGrudgeDrawsNotice() {
-    final Facts grudge =
-        new Facts(false, false, HeatBand.QUIET, true, false, false, true, Tells.NONE);
-    assertEquals(1, NoticeRules.sources(grudge));
-    assertEquals(RATE, NoticeRules.perSecond(grudge, RATE, 100, 100));
+  @DisplayName("a known face doubles a Bailiff's notice but never the tells of a disguise")
+  void aKnownFaceLeavesTellsAlone() {
+    final Facts onHisGround =
+        new Facts(false, true, HeatBand.QUIET, false, true, true, true, Tells.NONE);
+    assertEquals(RATE * 2, NoticeRules.perSecond(onHisGround, RATE, 100, 100));
+    final Facts disguised =
+        new Facts(false, true, HeatBand.QUIET, true, true, false, true, ALL_TELLS);
+    assertEquals(48.0, NoticeRules.perSecond(disguised, RATE, 100, 100));
   }
 }

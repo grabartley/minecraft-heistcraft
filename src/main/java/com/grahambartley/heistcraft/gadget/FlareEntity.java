@@ -18,7 +18,6 @@ import java.util.UUID;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LightBlock;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
@@ -158,7 +157,7 @@ public class FlareEntity extends LandingPropEntity {
   private void glow(final ServerWorld world) {
     for (final LivingEntity creature : near(world, GLOW_WITHIN)) {
       if (!(creature instanceof PlayerEntity player)
-          || GrenadeTargets.affects(world, ownerUuid(), player)) {
+          || GrenadeTargets.affects(world, thrower().orElse(null), player)) {
         creature.addStatusEffect(
             new StatusEffectInstance(StatusEffects.GLOWING, GLOW_TICKS, 0, true, false));
       }
@@ -185,11 +184,6 @@ public class FlareEntity extends LandingPropEntity {
             creature.isAlive()
                 && StealthTargets.creature(creature)
                 && creature.getBoundingBox().squaredMagnitude(getPos()) <= within * within);
-  }
-
-  private UUID ownerUuid() {
-    final Entity owner = getOwner();
-    return owner == null ? null : owner.getUuid();
   }
 
   @Override

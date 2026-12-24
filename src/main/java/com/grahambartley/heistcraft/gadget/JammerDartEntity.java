@@ -47,7 +47,7 @@ public class JammerDartEntity extends LandingPropEntity {
 
   @Override
   protected void landed(final ServerWorld world) {
-    RedstoneJams.start(world, spotBlock(), WORKS_FOR_TICKS);
+    RedstoneJams.start(world, spotBlock(), WORKS_FOR_TICKS, thrower());
     SoundPlayer.shared()
         .at(
             world,

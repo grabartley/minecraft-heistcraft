@@ -238,10 +238,10 @@ public final class UtilityGunsGameTest implements FabricGameTest {
     final BlockPos lit = BACKSTOP.north();
     context.setBlockState(BACKSTOP, Blocks.STONE);
     final MobEntity cow = FirearmTestSupport.roomy(context, EntityType.COW, new BlockPos(6, 1, 3));
-    final MobEntity golem =
-        FirearmTestSupport.roomy(context, EntityType.IRON_GOLEM, new BlockPos(2, 1, 2));
-    golem.lookAt(EntityAnchor.EYES, context.getAbsolute(Vec3d.ofCenter(lit)));
-    golem.setBodyYaw(golem.getYaw());
+    final MobEntity guard =
+        FirearmTestSupport.roomy(context, VaultEnemies.TURNKEY, new BlockPos(2, 1, 2));
+    guard.lookAt(EntityAnchor.EYES, context.getAbsolute(Vec3d.ofCenter(lit)));
+    guard.setBodyYaw(guard.getYaw());
     fireAt(
         context,
         shooter,
@@ -251,8 +251,8 @@ public final class UtilityGunsGameTest implements FabricGameTest {
             TestWaits.when(
                 context,
                 FLIGHT + 10,
-                () -> cow.isGlowing() && Stuns.isBlind(golem),
-                "The flare should show the cow and blind the golem",
+                () -> cow.isGlowing() && Stuns.isBlind(guard),
+                "The flare should show the cow and blind the guard",
                 () -> {
                   context.assertTrue(
                       context.getBlockState(lit).isOf(Blocks.LIGHT)

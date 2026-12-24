@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.vault.heat;
 
 import com.grahambartley.heistcraft.hearing.HeardNoises;
+import com.grahambartley.heistcraft.thrown.ThrownPropEntity;
 import com.grahambartley.heistcraft.vault.kit.gear.BreachingChargeEntity;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
 import net.minecraft.entity.Entity;
@@ -15,17 +16,24 @@ public final class BlastNoise {
 
   private BlastNoise() {}
 
-  public static void burst(final ServerWorld world, final Vec3d at, @Nullable final Entity source) {
+  public static void burst(
+      final ServerWorld world,
+      final Vec3d at,
+      @Nullable final Entity source,
+      @Nullable final Entity causedBy) {
     final BlockPos from = BlockPos.ofFloored(at);
     if (VaultSites.of(world).activeAt(from).isPresent()) {
       HeardNoises.lureGuards(world, from, HEARD_AT);
-      VaultHeat.raiseToBandAt(world, from, HeatBand.ALARM, sourceOf(source));
+      VaultHeat.raiseToBandAt(world, from, HeatBand.ALARM, causeOf(source, causedBy));
     }
   }
 
-  private static HeatSource sourceOf(@Nullable final Entity source) {
-    return source instanceof BreachingChargeEntity
-        ? HeatSource.BREACHING_CHARGE
-        : HeatSource.EXPLOSIVE;
+  private static HeatCause causeOf(@Nullable final Entity source, @Nullable final Entity causedBy) {
+    if (source instanceof BreachingChargeEntity charge) {
+      return HeatSource.BREACHING_CHARGE.by(charge.placer());
+    }
+    return causedBy == null && source instanceof ThrownPropEntity thrown
+        ? HeatSource.EXPLOSIVE.by(thrown.thrower())
+        : HeatSource.EXPLOSIVE.by(causedBy);
   }
 }

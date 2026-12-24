@@ -25,9 +25,9 @@
 		"LavaItemRescueMixin",
 		"LeavingPlayerMixin",
 		"LockBenchQuickMoveMixin",
-		"GolemGrudgeMixin",
 		"GunfireAnimalMixin",
 		"GunfireBoltMixin",
+		"GunfireGolemMixin",
 		"GunfireHopMixin",
 		"GunfireMonsterMixin",
 		"GunfireVillagerMixin",
@@ -69,7 +69,6 @@
 		"VaultPostedMobMixin",
 		"VaultSculkSensorMixin",
 		"VaultTripwireMixin",
-		"WantedTradeMixin",
 		"WardFluidMixin"
 	],
 	"injectors": {

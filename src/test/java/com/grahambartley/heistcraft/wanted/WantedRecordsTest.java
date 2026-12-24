@@ -34,7 +34,7 @@ class WantedRecordsTest {
   void perPlayer() {
     final WantedRecords records = new WantedRecords();
     records.change(ANNA, record -> record.seen(true, BARE, HERE));
-    assertEquals(WantedRecord.SHUNNED, records.of(ANNA).level());
+    assertEquals(WantedRecord.NOTORIOUS, records.of(ANNA).level());
     assertEquals(WantedRecord.CLEAN, records.of(BEN));
   }
 

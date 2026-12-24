@@ -2,6 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-22
+- **Superseded in part by [ADR 0118](0118-only-the-counting-order-minds-a-robbery.md):** villagers charge a wanted player the normal price, golems do not hunt anyone, and hurting either is not a crime. The markup and the golem grudge are gone, and a new level closes an open trade only with a Fence.
 
 ## Context
 

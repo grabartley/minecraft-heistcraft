@@ -22,7 +22,6 @@ import com.grahambartley.shared.awareness.api.Watcher;
 import com.grahambartley.shared.awareness.api.WatcherLook;
 import com.grahambartley.shared.awareness.api.WatcherSight;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -31,7 +30,6 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.passive.IronGolemEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -78,26 +76,17 @@ public final class AwarenessScan {
     final CrimeLog log = CrimeLog.shared();
     log.prune(now);
     final Set<UUID> criminals = log.players(now);
-    final VaultSites sites = VaultSites.of(world);
     for (final ServerPlayerEntity player : world.getPlayers()) {
       final UUID id = player.getUuid();
-      final Optional<VaultSite> site =
-          sites.activeAt(player.getBlockPos()).map(found -> VaultRooms.of(world, found));
+      final Optional<VaultSite> site = siteOf(world, player);
       if (!WatcherSight.seeable(player)) {
         continue;
       }
-      final boolean drawsEveryone =
-          site.isPresent() || criminals.contains(id) || NOTICED.contains(id);
-      final boolean grudge = GolemGrudges.against(player);
-      if (!drawsEveryone && !grudge) {
+      if (site.isEmpty() && !criminals.contains(id) && !NOTICED.contains(id)) {
         continue;
       }
       site.ifPresent(found -> noteOngoing(world, found, player));
-      final List<? extends LivingEntity> watchers =
-          drawsEveryone
-              ? HeistWatchers.near(world, player)
-              : HeistWatchers.golemsNear(world, player);
-      if (!watch(world, watchers, player, Seen.of(world, site, player, grudge, now), now)) {
+      if (!watch(world, site, player, Onlookers.ORDER)) {
         NOTICED.remove(id);
       }
     }
@@ -115,14 +104,27 @@ public final class AwarenessScan {
     }
   }
 
+  private static Optional<VaultSite> siteOf(
+      final ServerWorld world, final ServerPlayerEntity player) {
+    return VaultSites.of(world)
+        .activeAt(player.getBlockPos())
+        .map(found -> VaultRooms.of(world, found));
+  }
+
+  public static boolean watch(
+      final ServerWorld world, final ServerPlayerEntity player, final Onlookers who) {
+    return watch(world, siteOf(world, player), player, who);
+  }
+
   private static boolean watch(
       final ServerWorld world,
-      final List<? extends LivingEntity> watchers,
+      final Optional<VaultSite> site,
       final ServerPlayerEntity player,
-      final Seen seen,
-      final long now) {
+      final Onlookers who) {
+    final long now = world.getServer().getTicks();
+    final Seen seen = Seen.of(world, site, player, now);
     boolean aware = false;
-    for (final LivingEntity watcher : watchers) {
+    for (final LivingEntity watcher : HeistWatchers.near(world, player, who)) {
       final Watcher key = Watcher.of(watcher);
       HeistWatchers.sighting(watcher, player)
           .ifPresent(sighting -> judge(world, watcher, key, player, sighting, seen, now));
@@ -177,7 +179,7 @@ public final class AwarenessScan {
       Optional<VaultSite> site,
       boolean crime,
       boolean intact,
-      boolean grudge,
+      boolean recognised,
       Tells tellsAfar,
       int light,
       HeistConfig config) {
@@ -186,7 +188,6 @@ public final class AwarenessScan {
         final ServerWorld world,
         final Optional<VaultSite> site,
         final ServerPlayerEntity player,
-        final boolean grudge,
         final long now) {
       final boolean intact =
           site.filter(found -> Disguises.covered(world, found, player)).isPresent();
@@ -204,10 +205,18 @@ public final class AwarenessScan {
           site,
           CrimeLog.shared().drawsNotice(player.getUuid(), now),
           intact,
-          grudge,
+          KnownFaces.recognised(player),
           tells,
           NoticeRate.lightAt(world, player.getEyePos()),
           ServerConfigHolder.current().heists());
+    }
+
+    private static boolean fooledByUniform(
+        final CountingOrderEntity guard, final ServerPlayerEntity player) {
+      return guard
+          .site()
+          .filter(posted -> Disguises.covered(player.getServerWorld(), posted, player))
+          .isPresent();
     }
 
     Facts factsFor(final LivingEntity watcher, final ServerPlayerEntity player) {
@@ -228,7 +237,9 @@ public final class AwarenessScan {
           intact,
           member,
           watcher instanceof BailiffEntity bailiff && bailiff.challenges(player),
-          grudge && watcher instanceof IronGolemEntity,
+          watcher instanceof CountingOrderEntity guard
+              && recognised
+              && !fooledByUniform(guard, player),
           tells);
     }
   }

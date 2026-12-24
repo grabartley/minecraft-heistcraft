@@ -179,7 +179,7 @@ public final class AuditorEntity extends CountingOrderEntity {
         world,
         site,
         next == AuditorPhase.FORECLOSURE ? HeatBand.FAILSAFE : HeatBand.ALARM,
-        HeatSource.AUDITOR);
+        HeatSource.AUDITOR.by(body().hurtBy()));
   }
 
   @Override

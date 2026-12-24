@@ -40,7 +40,8 @@ public record VaultRun(
     Set<UUID> shownOut,
     Set<UUID> bonusesPaid,
     Map<UUID, HeistDeeds> deeds,
-    Map<UUID, PickedPocket> pockets) {
+    Map<UUID, PickedPocket> pockets,
+    Optional<UUID> heatRaisedBy) {
 
   public static final long NO_FAILSAFE = -1L;
   public static final long NEVER_STARTED = -1L;
@@ -125,7 +126,8 @@ public record VaultRun(
                               Set.of(),
                               Set.of(),
                               Map.of(),
-                              Map.of())));
+                              Map.of(),
+                              Optional.empty())));
 
   public static final Codec<VaultRun> CODEC =
       RecordCodecBuilder.create(
@@ -153,7 +155,10 @@ public record VaultRun(
                           .forGetter(VaultRun::deeds),
                       Codec.unboundedMap(Uuids.CODEC, PickedPocket.CODEC)
                           .optionalFieldOf("pockets", Map.of())
-                          .forGetter(VaultRun::pockets))
+                          .forGetter(VaultRun::pockets),
+                      Uuids.CODEC
+                          .optionalFieldOf("heat_raised_by")
+                          .forGetter(VaultRun::heatRaisedBy))
                   .apply(instance, VaultRun::withLaterFields));
 
   public static VaultRun quiet() {
@@ -180,7 +185,8 @@ public record VaultRun(
         Set.of(),
         Set.of(),
         Map.of(),
-        Map.of());
+        Map.of(),
+        Optional.empty());
   }
 
   public boolean failsafeRunning() {
@@ -192,10 +198,15 @@ public record VaultRun(
         edit -> {
           edit.heat = updatedHeat;
           edit.band = updatedBand;
+          edit.heatRaisedBy = updatedHeat == 0 ? Optional.empty() : heatRaisedBy;
           if (updatedBand.atLeast(HeatBand.ALARM) && !band.atLeast(HeatBand.ALARM)) {
             edit.clocks = each(clocks, HeistClock::withAlarm);
           }
         });
+  }
+
+  public VaultRun withHeatRaisedBy(final UUID player) {
+    return edited(edit -> edit.heatRaisedBy = Optional.of(player));
   }
 
   public VaultRun withCooling(final int tenths) {
@@ -447,7 +458,8 @@ public record VaultRun(
       final Set<UUID> out,
       final Set<UUID> paid,
       final Map<UUID, HeistDeeds> done,
-      final Map<UUID, PickedPocket> picked) {
+      final Map<UUID, PickedPocket> picked,
+      final Optional<UUID> raiser) {
     return edited(
         edit -> {
           edit.wardSeconds = seconds;
@@ -457,6 +469,7 @@ public record VaultRun(
           edit.bonusesPaid = paid;
           edit.deeds = done;
           edit.pockets = picked;
+          edit.heatRaisedBy = raiser;
         });
   }
 
@@ -488,6 +501,7 @@ public record VaultRun(
           edit.bonusesPaid = Set.of();
           edit.deeds = Map.of();
           edit.pockets = Map.of();
+          edit.heatRaisedBy = Optional.empty();
         });
   }
 

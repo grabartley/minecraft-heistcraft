@@ -6,6 +6,7 @@ import com.grahambartley.heistcraft.vault.enemy.CountingOrderEntity;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
 import com.grahambartley.shared.awareness.api.SightRange;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.stream.Stream;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
@@ -22,13 +23,16 @@ public final class LampOuts {
     JamEvents.LAMP_OUT.register(LampOuts::wentOut);
   }
 
-  private static void wentOut(final ServerWorld world, final BlockPos lamp) {
+  private static void wentOut(
+      final ServerWorld world, final BlockPos lamp, final Optional<UUID> jammer) {
     VaultSites.of(world)
         .activeAt(lamp)
         .filter(site -> !site.run().band().atLeast(HeatBand.STIRRING))
         .flatMap(site -> whoSaw(world, lamp))
         .ifPresent(
-            guard -> VaultHeat.raiseToBandAt(world, lamp, HeatBand.STIRRING, HeatSource.LAMP_OUT));
+            guard ->
+                VaultHeat.raiseToBandAt(
+                    world, lamp, HeatBand.STIRRING, HeatSource.LAMP_OUT.by(jammer)));
   }
 
   private static Optional<CountingOrderEntity> whoSaw(

@@ -15,7 +15,7 @@ public record WantedRecord(
 
   public static final int NONE = 0;
   public static final int KNOWN = 1;
-  public static final int SHUNNED = 2;
+  public static final int NOTORIOUS = 2;
   public static final int HUNTED = 3;
 
   public static final WantedRecord CLEAN =
@@ -36,9 +36,17 @@ public record WantedRecord(
                       Codec.INT.fieldOf("hunted_seconds").forGetter(WantedRecord::huntedSeconds))
                   .apply(instance, WantedRecord::new));
 
+  public boolean isKnown() {
+    return level >= KNOWN;
+  }
+
+  public boolean isNotorious() {
+    return level >= NOTORIOUS;
+  }
+
   public WantedRecord seen(final boolean serious, final WantedLook as, final GlobalPos where) {
-    final int least = serious ? SHUNNED : KNOWN;
-    final int next = serious && level >= SHUNNED ? HUNTED : Math.max(level, least);
+    final int least = serious ? NOTORIOUS : KNOWN;
+    final int next = serious && level >= NOTORIOUS ? HUNTED : Math.max(level, least);
     return identified(next, as, where);
   }
 

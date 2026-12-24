@@ -30,6 +30,7 @@ import com.grahambartley.heistcraft.stealth.ThrowingKnifeEntity;
 import com.grahambartley.heistcraft.stun.Stuns;
 import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.grahambartley.heistcraft.vault.enemy.CountingOrderEntity;
+import com.grahambartley.heistcraft.vault.enemy.TurnkeyEntity;
 import com.grahambartley.heistcraft.vault.enemy.VaultEnemies;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
@@ -38,7 +39,6 @@ import net.minecraft.block.enums.SculkSensorPhase;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.mob.WardenEntity;
 import net.minecraft.entity.passive.CowEntity;
-import net.minecraft.entity.passive.IronGolemEntity;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -114,17 +114,17 @@ public final class StealthWeaponsGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 60)
   public void anAlertedWatcherIsNeverUnaware(final TestContext context) {
     final ServerPlayerEntity attacker = attacker(context, StealthWeapons.cosh());
-    final IronGolemEntity golem = roomy(context, EntityType.IRON_GOLEM, BACK_TURNED);
+    final TurnkeyEntity guard = roomy(context, VaultEnemies.TURNKEY, BACK_TURNED);
     context.runAtTick(
         SWING_READY,
         () -> {
-          HeistWatchers.alert(golem, attacker);
-          attacker.attack(golem);
-          context.assertFalse(Stuns.isOut(golem), "An alerted golem stays up");
-          HeistWatchers.forget(golem);
-          turn(golem, BACK_TURNED);
-          attacker.attack(golem);
-          context.assertTrue(Stuns.isKnockedOut(golem), "A golem not yet alerted goes down");
+          HeistWatchers.alert(guard, attacker);
+          attacker.attack(guard);
+          context.assertFalse(Stuns.isOut(guard), "An alerted guard stays up");
+          HeistWatchers.forget(guard);
+          turn(guard, BACK_TURNED);
+          attacker.attack(guard);
+          context.assertTrue(Stuns.isKnockedOut(guard), "A guard not yet alerted goes down");
           ConnectedTestPlayer.finish(context, attacker);
         });
   }

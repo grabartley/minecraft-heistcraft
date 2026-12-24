@@ -5,6 +5,7 @@ import com.grahambartley.heistcraft.sound.ExplosiveSoundEvents;
 import com.grahambartley.heistcraft.sound.SoundCue;
 import com.grahambartley.heistcraft.sound.SoundPlayer;
 import com.grahambartley.heistcraft.stun.Stuns;
+import com.grahambartley.heistcraft.thrown.ThrownPropEntity;
 import com.grahambartley.heistcraft.vault.heat.BlastNoise;
 import java.util.Optional;
 import java.util.UUID;
@@ -45,12 +46,17 @@ public final class GrenadeBursts {
         yield Optional.empty();
       }
       case FLASHBANG -> {
-        flash(world, at, owner);
+        flash(world, at, source, owner);
         yield Optional.empty();
       }
       case SMOKE ->
           Optional.of(
-              cloud(world, at, ExplosiveCloud.Kind.SMOKE, ExplosiveSoundEvents.SMOKE_BURST, owner));
+              cloud(
+                  world,
+                  at,
+                  ExplosiveCloud.Kind.SMOKE,
+                  ExplosiveSoundEvents.SMOKE_BURST,
+                  ThrownPropEntity.throwerOf(source, owner)));
       case SLEEP_GAS ->
           Optional.of(
               cloud(
@@ -58,7 +64,7 @@ public final class GrenadeBursts {
                   at,
                   ExplosiveCloud.Kind.SLEEP_GAS,
                   ExplosiveSoundEvents.SLEEP_GAS_BURST,
-                  owner));
+                  ThrownPropEntity.throwerOf(source, owner)));
     };
   }
 
@@ -89,12 +95,13 @@ public final class GrenadeBursts {
     struck.timeUntilRegen = 0;
   }
 
-  private static void flash(final ServerWorld world, final Vec3d at, @Nullable final Entity owner) {
+  private static void flash(
+      final ServerWorld world, final Vec3d at, final Entity source, @Nullable final Entity owner) {
     world.spawnParticles(ParticleTypes.FLASH, at.x, at.y, at.z, 1, 0.0, 0.0, 0.0, 0.0);
     world.spawnParticles(ParticleTypes.EXPLOSION, at.x, at.y, at.z, 1, 0.0, 0.0, 0.0, 0.0);
     play(world, at, ExplosiveSoundEvents.FLASHBANG_BURST, LOUD_RADIUS);
-    BlastNoise.burst(world, at, null);
-    final UUID thrower = owner == null ? null : owner.getUuid();
+    BlastNoise.burst(world, at, source, owner);
+    final UUID thrower = ThrownPropEntity.throwerOf(source, owner).orElse(null);
     for (final LivingEntity seen :
         world.getEntitiesByClass(
             LivingEntity.class,
@@ -122,10 +129,9 @@ public final class GrenadeBursts {
       final Vec3d at,
       final ExplosiveCloud.Kind kind,
       final SoundEvent sound,
-      @Nullable final Entity owner) {
+      final Optional<UUID> thrower) {
     final ExplosiveCloud cloud =
-        ExplosiveClouds.open(
-            world, kind, at.add(0.0, CLOUD_LIFT, 0.0), owner == null ? null : owner.getUuid());
+        ExplosiveClouds.open(world, kind, at.add(0.0, CLOUD_LIFT, 0.0), thrower.orElse(null));
     play(world, at, sound, CLOUD_SOUND_RADIUS);
     return cloud;
   }

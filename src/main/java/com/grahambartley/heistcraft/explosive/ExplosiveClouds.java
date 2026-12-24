@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.explosive;
 
 import com.grahambartley.heistcraft.stun.Stuns;
+import com.grahambartley.heistcraft.vault.enemy.CountingOrderEntity;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -95,6 +96,9 @@ public final class ExplosiveClouds {
     if (inside instanceof PlayerEntity player
         && !GrenadeTargets.affects(world, cloud.owner(), player)) {
       return;
+    }
+    if (inside instanceof CountingOrderEntity guard && !guard.isLying() && cloud.owner() != null) {
+      guard.body().hurtBy(cloud.owner());
     }
     Stuns.sedate(inside);
   }

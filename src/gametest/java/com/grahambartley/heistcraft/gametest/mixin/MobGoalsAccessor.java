@@ -10,4 +10,7 @@ public interface MobGoalsAccessor {
 
   @Accessor
   GoalSelector getGoalSelector();
+
+  @Accessor
+  GoalSelector getTargetSelector();
 }

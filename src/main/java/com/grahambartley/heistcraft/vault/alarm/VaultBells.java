@@ -10,11 +10,13 @@ import java.util.Comparator;
 import java.util.Optional;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BellBlockEntity;
+import net.minecraft.entity.Entity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import org.jetbrains.annotations.Nullable;
 
 public final class VaultBells {
 
@@ -57,10 +59,13 @@ public final class VaultBells {
     }
   }
 
-  public static void rung(final ServerWorld world, final BlockPos bell) {
+  public static void rung(
+      final ServerWorld world, final BlockPos bell, @Nullable final Entity ringer) {
     bellSite(world, bell)
         .ifPresent(
-            site -> VaultHeat.raiseToBand(world, site, HeatBand.ALARM, HeatSource.BELL_RUNG));
+            site ->
+                VaultHeat.raiseToBand(
+                    world, site, HeatBand.ALARM, HeatSource.BELL_RUNG.by(ringer)));
   }
 
   public static void ringAll(final ServerWorld world, final VaultSite site) {

@@ -50,7 +50,7 @@ public final class VaultFootsteps {
                     world.getBlockState(feet.down()).isIn(BlockTags.DAMPENS_VIBRATIONS)
                         || FenceSoftFooting.walksSoftly(player),
                     isMasked(world, site, feet)))
-        .ifPresent(site -> VaultHeat.add(world, feet, HeatSource.LOUD_MOVEMENT));
+        .ifPresent(site -> VaultHeat.add(world, feet, HeatSource.LOUD_MOVEMENT.by(player)));
   }
 
   private static boolean isMasked(

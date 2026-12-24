@@ -101,13 +101,13 @@ public final class VaultAlarmGameTest implements FabricGameTest {
     rig.heatTo(60);
     for (final HeatSource source : HeatSource.values()) {
       if (source != HeatSource.TRIPWIRE && source != HeatSource.EXTRA_BOX) {
-        VaultHeat.add(context.getWorld(), rig.site(), source);
+        VaultHeat.add(context.getWorld(), rig.site(), source.byNobody());
         context.assertTrue(rig.site().run().heat() == 60, source + " added heat at alarm");
       }
     }
-    VaultHeat.add(context.getWorld(), rig.site(), HeatSource.TRIPWIRE);
+    VaultHeat.add(context.getWorld(), rig.site(), HeatSource.TRIPWIRE.byNobody());
     context.assertTrue(rig.site().run().heat() == 72, "A tripwire adds 12 at alarm");
-    VaultHeat.add(context.getWorld(), rig.site(), HeatSource.EXTRA_BOX);
+    VaultHeat.add(context.getWorld(), rig.site(), HeatSource.EXTRA_BOX.byNobody());
     context.assertTrue(rig.site().run().heat() == 80, "Seen looting adds 8 at alarm");
     rig.finish();
   }
@@ -119,7 +119,7 @@ public final class VaultAlarmGameTest implements FabricGameTest {
       for (final HeatSource source : HeatSource.values()) {
         if (source.heat() > 0) {
           rig.heatTo(start);
-          VaultHeat.add(context.getWorld(), rig.site(), source);
+          VaultHeat.add(context.getWorld(), rig.site(), source.byNobody());
           context.assertTrue(
               rig.site().run().heat() == start + source.heat(),
               source + " added the wrong heat from " + start);
@@ -134,7 +134,7 @@ public final class VaultAlarmGameTest implements FabricGameTest {
     final VaultTestRig rig = rig(context);
     for (final HeatSource source : HeatSource.values()) {
       rig.heatTo(90);
-      VaultHeat.add(context.getWorld(), rig.site(), source);
+      VaultHeat.add(context.getWorld(), rig.site(), source.byNobody());
       final int expected =
           switch (source) {
             case TRIPWIRE -> 100;
@@ -151,11 +151,11 @@ public final class VaultAlarmGameTest implements FabricGameTest {
   public void oneBigShotBelowAlarmStopsShortOfTheFailsafe(TestContext context) {
     final VaultTestRig rig = rig(context);
     rig.heatTo(59);
-    VaultHeat.raise(context.getWorld(), rig.site(), HeatSource.HEAVY_SHOT, 45);
+    VaultHeat.raise(context.getWorld(), rig.site(), HeatSource.HEAVY_SHOT.byNobody(), 45);
     context.assertTrue(rig.site().run().heat() == 89, "A shot should stop at 89");
     context.assertTrue(rig.site().run().band() == HeatBand.ALARM, "A shot should reach alarm");
     rig.heatTo(59);
-    VaultHeat.raise(context.getWorld(), rig.site(), HeatSource.TRIPWIRE, 45);
+    VaultHeat.raise(context.getWorld(), rig.site(), HeatSource.TRIPWIRE.byNobody(), 45);
     context.assertTrue(rig.site().run().band() == HeatBand.FAILSAFE, "A tripwire should go on");
     rig.finish();
   }

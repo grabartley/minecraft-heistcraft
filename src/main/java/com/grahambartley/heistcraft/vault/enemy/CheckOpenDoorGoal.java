@@ -89,7 +89,7 @@ public final class CheckOpenDoorGoal extends Goal {
 
   private void report(final ServerWorld world, final VaultSite site) {
     VaultNoise.hear(world, site, door);
-    VaultHeat.add(world, site, HeatSource.FOUND_OPEN);
+    VaultHeat.add(world, site, HeatSource.FOUND_OPEN.byNobody());
   }
 
   private Optional<BlockPos> findOpenDoor() {

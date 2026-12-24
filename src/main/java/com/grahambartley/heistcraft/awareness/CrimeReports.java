@@ -6,7 +6,7 @@ import com.grahambartley.heistcraft.hearing.HeardNoise;
 import com.grahambartley.heistcraft.vault.VaultEvents;
 import com.grahambartley.heistcraft.vault.enemy.CountingOrderEntity;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
-import com.grahambartley.heistcraft.vault.heat.HeatSource;
+import com.grahambartley.heistcraft.vault.heat.HeatCause;
 import com.grahambartley.heistcraft.vault.heat.VaultHeat;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
@@ -41,11 +41,11 @@ public final class CrimeReports {
     if (crime.heat().isEmpty()) {
       return;
     }
-    final HeatSource source = crime.heat().get();
+    final HeatCause cause = crime.heat().get().by(player);
     if (crime.raisesToAlarm()) {
-      VaultHeat.raiseToBand(world, site, HeatBand.ALARM, source);
+      VaultHeat.raiseToBand(world, site, HeatBand.ALARM, cause);
     } else {
-      VaultHeat.add(world, site, source);
+      VaultHeat.add(world, site, cause);
     }
     VaultEvents.NOISE
         .invoker()

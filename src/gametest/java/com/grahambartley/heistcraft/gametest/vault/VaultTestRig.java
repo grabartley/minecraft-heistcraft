@@ -122,6 +122,29 @@ public final class VaultTestRig {
     return this;
   }
 
+  public VaultTestRig withinBounds(final BlockPos from, final BlockPos to) {
+    final BlockBox bounds =
+        BlockBox.create(context.getAbsolutePos(from), context.getAbsolutePos(to));
+    final VaultSites sites = VaultSites.of(context.getWorld());
+    final VaultSite site = site();
+    sites.remove(key);
+    sites.put(
+        new VaultSite(
+            key,
+            site.type(),
+            bounds,
+            site.wards(),
+            site.entrance(),
+            site.fixtures(),
+            site.run(),
+            site.shift(),
+            site.runs(),
+            site.rooms(),
+            site.sockets(),
+            site.staffRooms()));
+    return this;
+  }
+
   public VaultTestRig withBarracks(final BlockPos relative) {
     final StaffRoom room =
         roomFilling(new BlockBox(context.getAbsolutePos(relative)).expand(BARRACKS_REACH));

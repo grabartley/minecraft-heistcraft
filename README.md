@@ -51,8 +51,8 @@ from across the room. Or leave them standing, and lift a staff key, some emerald
 under a net. A harpoon gun reels in people and loot, or strings a zipline between two walls. Light up a dark hall with a
 flare, mark guards for your crew with paint, and lob sleep gas across a room. Beat the Auditor and his golden revolver
 is yours.
-- **Keep the heat down.** Nobody minds you walking around. Guards, villagers and iron golems take a moment to
-notice you, and a marker over their heads shows how close they are. Heat rises when one of them catches you
+- **Keep the heat down.** Nobody minds you walking around, and only the Counting Order cares about its vaults. Guards
+take a moment to notice you, and a marker over their heads shows how close they are. Heat rises when one of them catches you
 trespassing, picking a lock or a pocket, fighting or looting more than one box, and when you make noise, a gunshot
 most of all. Guards in earshot come running for a gunshot, and out in the world villagers hide and animals bolt.
 Guards who find a body or fresh blood raise it too, so carry the fallen out of sight. As heat climbs a bell rings,
@@ -60,9 +60,9 @@ the guards come out, and in the end the vault's own trap starts, such as a flood
 only tripwires and being seen looting push the heat higher. Throw a noisemaker to draw guards off their posts,
 scatter caltrops to slow whoever follows, and wear a heist mask to hide your name tag from strangers. Wear a
 Counting Order uniform and guards take you for staff, until they grow suspicious or see a crime.
-- **Mind your name.** Commit a crime where someone can see your face and you become wanted, shown by small bells beside your hotbar. Villagers
-raise their prices, then refuse to trade, iron golems come after you, and in the end bounty parties hunt you down. Lie
-low, change your clothes out of sight or pay a Fence to clear your name.
+- **Mind your name.** Commit a crime where the Order can see your face and you become wanted, shown by small bells beside your
+hotbar. Guards notice you sooner unless you wear a mask or a disguise, then more of them answer an alarm you raise, and in
+the end bounty parties hunt you down. Lie low, change your clothes out of sight or pay a Fence to clear your name.
 - **Bring a crew.** Form a crew with a command and invite your friends. Inside a vault you see your crewmates' names
 through walls, and whether each of them is still with you. A player who would die there goes down instead while a
 crewmate is still standing inside, and can crawl and fire a one-handed gun until someone gets them up. If nobody is
@@ -282,7 +282,7 @@ straight away with no restart.
 | `stolenOnly` | On | Off lets stolen goods spend anywhere, and a Fence takes clean money too |
 | `crewMaxSize` | 4 | The most players in one crew, from 2 to 8. Lowering it removes nobody |
 | `suspicionGain` | 100 | How fast guards grow suspicious of a disguise, from 10 to 500% |
-| `noticeSpeed` | 100 | How fast guards, villagers and iron golems notice a player they can see, from 25 to 400% |
+| `noticeSpeed` | 100 | How fast guards notice a player they can see, from 25 to 400% |
 | `awarenessIndicators` | On | Off sends no awareness to players: no markers, wedges or sounds |
 | `markSeconds` | 60 | How long a guard marked through a spyglass stays outlined for the crew, from 10 to 600 seconds |
 | `interiorRerollEnabled` | On | Off keeps each vault's rooms, boxes and guard posts as they are when it re-arms |
@@ -294,7 +294,7 @@ straight away with no restart.
 | `gunDamage` | 100 | How hard HeistCraft's guns hit, from 10 to 500% |
 | `explosivesBreakBlocks` | On | Off stops grenades and sticky bombs breaking blocks outside a vault |
 | `explosivesBreakBlocksInWard` | Off | On lets grenades and sticky bombs break blocks inside a vault. The vault room and its door never break |
-| `wantedEnabled` | On | Off means no wanted levels, no bounty parties, and no price rises or refused trades |
+| `wantedEnabled` | On | Off means no wanted levels, no bounty parties, and guards treat every player as a stranger |
 | `bountyPartiesEnabled` | On | Off stops bounty parties and leaves the rest of the wanted system on |
 | `wantedDecayDays` | 2 | In-game days without a new seen crime before a wanted level falls by one, from 1 to 30 |
 | `bountyIntervalMinutes` | 20 | Real minutes between bounty parties at wanted level 3, from 5 to 120 |

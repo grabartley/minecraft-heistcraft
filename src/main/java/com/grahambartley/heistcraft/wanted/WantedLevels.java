@@ -1,10 +1,11 @@
 package com.grahambartley.heistcraft.wanted;
 
 import com.grahambartley.heistcraft.awareness.CrimeSeen;
-import com.grahambartley.heistcraft.awareness.GolemGrudges;
 import com.grahambartley.heistcraft.awareness.HeistMasks;
 import com.grahambartley.heistcraft.awareness.HeistWatchers;
+import com.grahambartley.heistcraft.awareness.KnownFaces;
 import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.fence.Fences;
 import com.grahambartley.heistcraft.sound.DoorSoundEvents;
 import com.grahambartley.heistcraft.sound.SoundCue;
 import com.grahambartley.heistcraft.sound.SoundPlayer;
@@ -12,12 +13,14 @@ import com.grahambartley.heistcraft.vault.VaultEvents;
 import com.grahambartley.heistcraft.vault.seal.VaultWards;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.wanted.bounty.BountyParties;
+import java.util.UUID;
 import java.util.function.UnaryOperator;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.passive.VillagerEntity;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.GlobalPos;
@@ -52,7 +55,18 @@ public final class WantedLevels {
             change(player, record -> record.knownAs(WantedLook.of(player)));
           }
         });
-    GolemGrudges.install(player -> of(player) >= WantedRecord.SHUNNED);
+    KnownFaces.install(
+        new KnownFaces.Lookup() {
+          @Override
+          public boolean isKnown(final MinecraftServer server, final UUID player) {
+            return recordOf(server, player).isKnown();
+          }
+
+          @Override
+          public boolean isNotorious(final MinecraftServer server, final UUID player) {
+            return recordOf(server, player).isNotorious();
+          }
+        });
     WantedClock.register();
     WantedSync.register();
     BountyParties.register();
@@ -68,9 +82,11 @@ public final class WantedLevels {
   }
 
   public static int of(final ServerPlayerEntity player) {
-    return isOn()
-        ? WantedRecords.of(player.getServer()).of(player.getUuid()).level()
-        : WantedRecord.NONE;
+    return recordOf(player.getServer(), player.getUuid()).level();
+  }
+
+  private static WantedRecord recordOf(final MinecraftServer server, final UUID player) {
+    return isOn() ? WantedRecords.of(server).of(player) : WantedRecord.CLEAN;
   }
 
   public static void lower(final ServerPlayerEntity player) {
@@ -120,18 +136,18 @@ public final class WantedLevels {
     final int before = of(player);
     apply(player, change);
     if (of(player) != before) {
-      endTradeAtOldPrices(player);
+      endTradeWithAFence(player);
     }
   }
 
-  private static void endTradeAtOldPrices(final ServerPlayerEntity player) {
+  private static void endTradeWithAFence(final ServerPlayerEntity player) {
     final boolean trading =
         !player
             .getServerWorld()
             .getEntitiesByClass(
                 VillagerEntity.class,
                 player.getBoundingBox().expand(TRADES_WITHIN),
-                villager -> villager.getCustomer() == player)
+                villager -> villager.getCustomer() == player && Fences.isFence(villager))
             .isEmpty();
     if (trading) {
       player.closeHandledScreen();

@@ -35,6 +35,15 @@ class BellRowTest {
   }
 
   @Test
+  @DisplayName("bells beside the hotbar take the 16 pixels under their top, and no others take any")
+  void heightOnRight() {
+    assertEquals(16, BellRow.heightOnRight(3, true, false));
+    assertEquals(0, BellRow.heightOnRight(3, true, true));
+    assertEquals(0, BellRow.heightOnRight(3, false, false));
+    assertEquals(0, BellRow.heightOnRight(0, true, false));
+  }
+
+  @Test
   @DisplayName("the bells rise above the off hand slot while it shows")
   void aboveTheOffHand() {
     assertEquals(HEIGHT - 16, BellRow.of(WIDTH, HEIGHT, 1, false, false).top());

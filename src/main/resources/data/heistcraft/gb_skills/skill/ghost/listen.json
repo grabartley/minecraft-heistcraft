@@ -8,11 +8,16 @@
   ],
   "ranks": [
     {
-      "cost": 2
+      "cost": 2,
+      "values": {
+        "heistcraft:listen_blocks": 20,
+        "heistcraft:listen_recent_seconds": 2
+      }
     }
   ],
   "power": {
     "cooldown_ticks": 900,
+    "last_ticks": 200,
     "effects": [
       {
         "type": "heistcraft:not_ready"

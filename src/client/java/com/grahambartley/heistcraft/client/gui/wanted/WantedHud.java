@@ -27,12 +27,29 @@ public final class WantedHud {
     level = payload.level();
   }
 
+  public static int heightOnRight() {
+    final MinecraftClient client = MinecraftClient.getInstance();
+    return shows(client) ? BellRow.heightOnRight(level, onRight(client), offHandShown(client)) : 0;
+  }
+
+  private static boolean shows(final MinecraftClient client) {
+    return level > 0
+        && client.player != null
+        && !client.player.isSpectator()
+        && !client.options.hudHidden;
+  }
+
+  private static boolean onRight(final MinecraftClient client) {
+    return client.player.getMainArm() == Arm.LEFT;
+  }
+
+  private static boolean offHandShown(final MinecraftClient client) {
+    return !client.player.getOffHandStack().isEmpty();
+  }
+
   private static void render(final DrawContext context, final RenderTickCounter counter) {
     final MinecraftClient client = MinecraftClient.getInstance();
-    if (level == 0
-        || client.player == null
-        || client.player.isSpectator()
-        || client.options.hudHidden) {
+    if (!shows(client)) {
       return;
     }
     final BellRow row =
@@ -40,8 +57,8 @@ public final class WantedHud {
             context.getScaledWindowWidth(),
             context.getScaledWindowHeight(),
             level,
-            client.player.getMainArm() == Arm.LEFT,
-            !client.player.getOffHandStack().isEmpty());
+            onRight(client),
+            offHandShown(client));
     for (int bell = 0; bell < level; bell++) {
       context.drawGuiTexture(BELL, row.leftOf(bell), row.top(), BellRow.SIZE, BellRow.SIZE);
     }

@@ -8,10 +8,16 @@
   ],
   "ranks": [
     {
-      "cost": 1
+      "cost": 1,
+      "values": {
+        "heistcraft:disguise_sprint_tell": 5
+      }
     },
     {
-      "cost": 1
+      "cost": 1,
+      "values": {
+        "heistcraft:disguise_sprint_tell": 0
+      }
     }
   ]
 }

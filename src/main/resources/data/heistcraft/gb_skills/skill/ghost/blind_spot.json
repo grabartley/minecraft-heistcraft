@@ -9,11 +9,15 @@
   ],
   "ranks": [
     {
-      "cost": 4
+      "cost": 4,
+      "values": {
+        "heistcraft:blind_spot_sight_blocks": 4
+      }
     }
   ],
   "power": {
     "cooldown_ticks": 6000,
+    "last_ticks": 240,
     "effects": [
       {
         "type": "heistcraft:not_ready"

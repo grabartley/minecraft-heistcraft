@@ -8,10 +8,16 @@
   ],
   "ranks": [
     {
-      "cost": 2
+      "cost": 2,
+      "values": {
+        "heistcraft:guarded_room_tell": 4
+      }
     },
     {
-      "cost": 2
+      "cost": 2,
+      "values": {
+        "heistcraft:guarded_room_tell": 0
+      }
     }
   ]
 }

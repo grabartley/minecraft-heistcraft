@@ -8,7 +8,12 @@
   ],
   "ranks": [
     {
-      "cost": 3
+      "cost": 3,
+      "values": {
+        "heistcraft:last_stand_health": 4,
+        "heistcraft:last_stand_safe_seconds": 2,
+        "heistcraft:loud_cooldown_cut": 0.2
+      }
     }
   ]
 }

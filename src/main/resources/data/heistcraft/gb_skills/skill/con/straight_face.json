@@ -5,13 +5,22 @@
   "row": 1,
   "ranks": [
     {
-      "cost": 1
+      "cost": 1,
+      "values": {
+        "heistcraft:tell_cut": 0.15
+      }
     },
     {
-      "cost": 1
+      "cost": 1,
+      "values": {
+        "heistcraft:tell_cut": 0.3
+      }
     },
     {
-      "cost": 2
+      "cost": 2,
+      "values": {
+        "heistcraft:tell_cut": 0.45
+      }
     }
   ]
 }

@@ -8,7 +8,10 @@
   ],
   "ranks": [
     {
-      "cost": 3
+      "cost": 3,
+      "values": {
+        "heistcraft:con_cooldown_cut": 0.2
+      }
     }
   ]
 }

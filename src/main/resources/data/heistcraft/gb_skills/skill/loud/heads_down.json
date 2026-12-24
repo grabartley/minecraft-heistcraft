@@ -8,11 +8,17 @@
   ],
   "ranks": [
     {
-      "cost": 2
+      "cost": 2,
+      "values": {
+        "heistcraft:duck_blocks": 3,
+        "heistcraft:duck_rest_seconds": 2,
+        "heistcraft:duck_seconds": 2
+      }
     }
   ],
   "power": {
     "cooldown_ticks": 1200,
+    "last_ticks": 160,
     "effects": [
       {
         "type": "heistcraft:not_ready"

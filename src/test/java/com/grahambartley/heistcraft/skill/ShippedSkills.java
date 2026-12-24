@@ -13,6 +13,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Stream;
 import net.minecraft.util.Identifier;
 
@@ -22,6 +23,7 @@ final class ShippedSkills {
   private static final String SUFFIX = ".json";
 
   static {
+    Objects.requireNonNull(HeistSkills.POOL);
     NotReady.register();
   }
 

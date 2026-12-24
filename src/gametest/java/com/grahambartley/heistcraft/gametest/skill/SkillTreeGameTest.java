@@ -25,6 +25,7 @@ import com.grahambartley.shared.skills.api.LearnRefusal;
 import com.grahambartley.shared.skills.api.PlayerPowers;
 import com.grahambartley.shared.skills.api.PlayerSkills;
 import com.grahambartley.shared.skills.api.PoolProgress;
+import com.grahambartley.shared.skills.api.PowerBar;
 import com.grahambartley.shared.skills.api.Skill;
 import com.grahambartley.shared.skills.api.SkillData;
 import com.grahambartley.shared.skills.api.SkillKeyNames;
@@ -301,6 +302,67 @@ public final class SkillTreeGameTest implements FabricGameTest {
     context.assertEquals(progress(back).free(), 5, "points after a reset");
     context.assertFalse(progress(back).owns(LIGHT_FEET), "A reset should forget every skill");
     ConnectedTestPlayer.finish(context, back);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void learnedPowersFillTheBarFromTheSecondSlotAndThenMoveAsPlaced(TestContext context) {
+    final ServerPlayerEntity player = join(context, profile("juggler")).player();
+    PlayerSkills.givePoints(player, HeistSkills.POOL, 30);
+    learn(context, player, "ghost/light_feet", "ghost/low_profile", "con/straight_face");
+    context.assertTrue(bar(player).isEmpty(), "Passives should leave the bar empty");
+    learn(context, player, "ghost/whistle", "ghost/listen", "ghost/slip_away");
+    learn(context, player, "con/smooth_talk", "con/give_an_order");
+    assertBar(
+        context,
+        player,
+        "con/give_an_order",
+        "ghost/whistle",
+        "ghost/listen",
+        "ghost/slip_away",
+        "con/smooth_talk");
+    learn(context, player, "con/light_fingers", "con/grease_a_palm");
+    context.assertTrue(
+        bar(player).slotOf(skill("con/grease_a_palm")).isEmpty(), "A full bar takes no more");
+
+    context.assertEquals(
+        PlayerPowers.place(player, HeistSkills.POOL, 0, WHISTLE), Optional.empty(), "a swap");
+    context.assertEquals(
+        PlayerPowers.clearSlot(player, HeistSkills.POOL, 2), Optional.empty(), "a cleared slot");
+    assertBar(
+        context,
+        player,
+        "ghost/whistle",
+        "con/give_an_order",
+        "",
+        "ghost/slip_away",
+        "con/smooth_talk");
+    ConnectedTestPlayer.finish(context, player);
+  }
+
+  private static PowerBar bar(final ServerPlayerEntity player) {
+    return PlayerPowers.bar(player, HeistSkills.POOL);
+  }
+
+  private static Identifier skill(final String path) {
+    return Identifier.of("heistcraft", path);
+  }
+
+  private static void learn(
+      final TestContext context, final ServerPlayerEntity player, final String... paths) {
+    for (final String path : paths) {
+      context.assertEquals(
+          PlayerSkills.learn(player, skill(path)), Optional.empty(), "learning " + path);
+    }
+  }
+
+  private static void assertBar(
+      final TestContext context, final ServerPlayerEntity player, final String... paths) {
+    context.assertEquals(
+        bar(player).slots(),
+        Stream.of(paths)
+            .map(path -> path.isEmpty() ? Optional.<Identifier>empty() : Optional.of(skill(path)))
+            .toList(),
+        "the power bar");
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)

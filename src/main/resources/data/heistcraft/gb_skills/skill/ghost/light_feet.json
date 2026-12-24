@@ -5,13 +5,25 @@
   "row": 1,
   "ranks": [
     {
-      "cost": 1
+      "cost": 1,
+      "values": {
+        "heistcraft:safe_fall_blocks": 1,
+        "heistcraft:sprint_heat_cut": 0.25
+      }
     },
     {
-      "cost": 1
+      "cost": 1,
+      "values": {
+        "heistcraft:safe_fall_blocks": 2,
+        "heistcraft:sprint_heat_cut": 0.5
+      }
     },
     {
-      "cost": 2
+      "cost": 2,
+      "values": {
+        "heistcraft:safe_fall_blocks": 3,
+        "heistcraft:sprint_heat_cut": 0.75
+      }
     }
   ]
 }

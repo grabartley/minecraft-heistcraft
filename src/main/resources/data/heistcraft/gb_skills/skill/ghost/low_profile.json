@@ -8,13 +8,22 @@
   ],
   "ranks": [
     {
-      "cost": 1
+      "cost": 1,
+      "values": {
+        "heistcraft:sneak_sight_blocks": 7
+      }
     },
     {
-      "cost": 1
+      "cost": 1,
+      "values": {
+        "heistcraft:sneak_sight_blocks": 6
+      }
     },
     {
-      "cost": 2
+      "cost": 2,
+      "values": {
+        "heistcraft:sneak_sight_blocks": 5
+      }
     }
   ]
 }

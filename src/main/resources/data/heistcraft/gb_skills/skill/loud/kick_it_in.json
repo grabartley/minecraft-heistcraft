@@ -8,7 +8,14 @@
   ],
   "ranks": [
     {
-      "cost": 2
+      "cost": 2,
+      "values": {
+        "heistcraft:kick_blocks": 2,
+        "heistcraft:kick_damage": 4,
+        "heistcraft:kick_reach_blocks": 2,
+        "heistcraft:kick_stun_seconds": 2,
+        "heistcraft:kick_throw_blocks": 3
+      }
     }
   ],
   "power": {

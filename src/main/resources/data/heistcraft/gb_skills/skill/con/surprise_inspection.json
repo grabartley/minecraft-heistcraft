@@ -9,7 +9,11 @@
   ],
   "ranks": [
     {
-      "cost": 4
+      "cost": 4,
+      "values": {
+        "heistcraft:inspection_blocks": 16,
+        "heistcraft:inspection_seconds": 20
+      }
     }
   ],
   "power": {

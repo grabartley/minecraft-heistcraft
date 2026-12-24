@@ -5,13 +5,22 @@
   "row": 1,
   "ranks": [
     {
-      "cost": 1
+      "cost": 1,
+      "values": {
+        "heistcraft:grit_damage_cut": 0.1
+      }
     },
     {
-      "cost": 1
+      "cost": 1,
+      "values": {
+        "heistcraft:grit_damage_cut": 0.2
+      }
     },
     {
-      "cost": 2
+      "cost": 2,
+      "values": {
+        "heistcraft:grit_damage_cut": 0.3
+      }
     }
   ]
 }

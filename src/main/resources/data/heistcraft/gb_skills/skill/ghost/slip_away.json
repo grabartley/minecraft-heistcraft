@@ -8,7 +8,11 @@
   ],
   "ranks": [
     {
-      "cost": 2
+      "cost": 2,
+      "values": {
+        "heistcraft:slip_away_awareness": 50,
+        "heistcraft:slip_away_blocks": 24
+      }
     }
   ],
   "power": {

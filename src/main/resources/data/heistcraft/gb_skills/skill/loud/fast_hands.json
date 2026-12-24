@@ -8,13 +8,25 @@
   ],
   "ranks": [
     {
-      "cost": 1
+      "cost": 1,
+      "values": {
+        "heistcraft:fast_hands_recoil_cut": 0.1,
+        "heistcraft:fast_hands_reload_cut": 0.1
+      }
     },
     {
-      "cost": 1
+      "cost": 1,
+      "values": {
+        "heistcraft:fast_hands_recoil_cut": 0.2,
+        "heistcraft:fast_hands_reload_cut": 0.2
+      }
     },
     {
-      "cost": 2
+      "cost": 2,
+      "values": {
+        "heistcraft:fast_hands_recoil_cut": 0.3,
+        "heistcraft:fast_hands_reload_cut": 0.3
+      }
     }
   ]
 }

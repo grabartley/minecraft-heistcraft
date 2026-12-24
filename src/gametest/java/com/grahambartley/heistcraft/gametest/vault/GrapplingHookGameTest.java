@@ -2,6 +2,8 @@ package com.grahambartley.heistcraft.gametest.vault;
 
 import com.grahambartley.heistcraft.network.RangedSoundPayload;
 import com.grahambartley.heistcraft.sound.KitSoundEvents;
+import com.grahambartley.heistcraft.stealth.Garrotting;
+import com.grahambartley.heistcraft.stealth.StealthWeapons;
 import com.grahambartley.heistcraft.stun.Pins;
 import com.grahambartley.heistcraft.vault.body.BodyCarrying;
 import com.grahambartley.heistcraft.vault.enemy.TurnkeyEntity;
@@ -22,7 +24,9 @@ import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.command.argument.EntityAnchorArgumentType.EntityAnchor;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.passive.CowEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -114,9 +118,7 @@ public final class GrapplingHookGameTest implements FabricGameTest {
   public void aPlayerCarryingABodyIsNotPulled(final TestContext context) {
     context.setBlockState(LEDGE_24_AWAY, Blocks.STONE);
     final ServerPlayerEntity player = holdingAHook(context, START);
-    final TurnkeyEntity guard = context.spawnEntity(VaultEnemies.TURNKEY, new BlockPos(3, 2, 2));
-    guard.setAiDisabled(true);
-    guard.damage(guard.getDamageSources().generic(), Float.MAX_VALUE);
+    final TurnkeyEntity guard = deadGuard(context);
     context.runAtTick(
         SETTLED,
         () -> {
@@ -344,6 +346,57 @@ public final class GrapplingHookGameTest implements FabricGameTest {
           context.assertEquals(damage(player), 1, "uses spent");
           TestPlayers.finish(context, player);
         });
+  }
+
+  @GameTest(templateName = YARD, batchId = BATCH + "carrier-mid-pull", tickLimit = 40)
+  public void pickingUpABodyStopsAPull(final TestContext context) {
+    context.setBlockState(LEDGE_24_AWAY, Blocks.STONE);
+    final ServerPlayerEntity player = holdingAHook(context, START);
+    final TurnkeyEntity guard = deadGuard(context);
+    context.runAtTick(
+        SETTLED,
+        () -> {
+          fireAt(context, player, LEDGE_24_AWAY);
+          BodyCarrying.pickUp(player, guard);
+          context.assertTrue(BodyCarrying.isCarrying(player), "The player carries the body");
+        });
+    context.runAtTick(
+        SETTLED + 2,
+        () -> {
+          context.assertFalse(isPulled(player), "The body ends the pull");
+          BodyCarrying.putDown(player);
+          guard.discard();
+          TestPlayers.finish(context, player);
+        });
+  }
+
+  @GameTest(templateName = YARD, batchId = BATCH + "wire", tickLimit = 40)
+  public void aPlayerBusyWithAFibreWireCannotFire(final TestContext context) {
+    context.setBlockState(LEDGE_24_AWAY, Blocks.STONE);
+    final ServerPlayerEntity player = holdingAHook(context, START);
+    player.setStackInHand(Hand.OFF_HAND, new ItemStack(StealthWeapons.fibreWire()));
+    final CowEntity cow = context.spawnEntity(EntityType.COW, new BlockPos(3, 2, 2));
+    cow.setAiDisabled(true);
+    context.runAtTick(
+        SETTLED,
+        () -> {
+          context.assertTrue(
+              Garrotting.begin(player, Hand.OFF_HAND, cow), "The wire is round the cow");
+          lookAtTopOf(context, player, LEDGE_24_AWAY);
+          use(context, player, Hand.MAIN_HAND);
+          context.assertFalse(isPulled(player), "The wire holds the player still");
+          context.assertEquals(damage(player), 0, "uses spent");
+          Garrotting.leave(player);
+          cow.discard();
+          TestPlayers.finish(context, player);
+        });
+  }
+
+  private static TurnkeyEntity deadGuard(final TestContext context) {
+    final TurnkeyEntity guard = context.spawnEntity(VaultEnemies.TURNKEY, new BlockPos(3, 2, 2));
+    guard.setAiDisabled(true);
+    guard.damage(guard.getDamageSources().generic(), Float.MAX_VALUE);
+    return guard;
   }
 
   private static void closeOff(final TestContext context, final BlockPos from, final BlockPos to) {

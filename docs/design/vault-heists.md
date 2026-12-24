@@ -385,9 +385,9 @@ Points can be earned and spent, but no skill has its effect yet. A learned skill
 
 K opens the skill screen, a blueprint pinned to a workbench. It has a band for each tree, and a chalk line to each skill from the ones it needs, faint until the skill is learned. Hovering a skill shows what it does, with the numbers for the rank the player has and the next one. Those numbers are the `values` of each rank in the skill's data file, and the text for each is `skill_value.heistcraft.<name>` in the language files. A skill's effect must read the same values, so the screen can never say something else.
 
-The five power keys are R, G, V, B and N. A new power goes in the first empty slot from the second on, then in the first. The player drags powers on, off and between slots. The bar shows only once a power is learned. It sits at the bottom right, past the ammo count. Where the window is too narrow for that it sits above the ammo count, and in the narrowest windows it is a column at the right edge. While a gun that is not full is in hand, a key shared with reload only reloads.
+The five power keys are R, G, V, B and N. A new power goes in the first empty slot from the second on, then in the first. The player drags powers on, off and between slots. The bar shows only once a power is learned. It sits right of the hotbar. While the ammo count is there, or the wanted bells of a left-handed player, it sits just above them. In a window too narrow for that it is a column at the right edge. While a gun that is not full is in hand, a key shared with reload only reloads.
 
-The screen, the bar and the keys are the shared library's. HeistCraft gives them their look in `SkillBlueprint` and their place in `BesideAmmo`. With another mod that has skills on the same library, one key opens one screen with a tab for each mod, and full stop turns the bar's page.
+The screen, the bar and the keys are the shared library's. HeistCraft gives them their look and place in `SkillBlueprint`. With another mod that has skills on the same library, one key opens one screen with a tab for each mod, and full stop turns the bar's page.
 
 The trees are data in `data/heistcraft/gb_skills`. The full tables are in PRD section 5.12, and [ADR 0111](../adr/0111-skills-are-paid-by-the-run.md) records how the pay works.
 

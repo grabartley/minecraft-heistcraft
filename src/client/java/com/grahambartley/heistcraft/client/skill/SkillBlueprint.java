@@ -2,7 +2,10 @@ package com.grahambartley.heistcraft.client.skill;
 
 import com.grahambartley.heistcraft.HeistCraft;
 import com.grahambartley.heistcraft.client.gui.blueprint.BlueprintInk;
+import com.grahambartley.heistcraft.client.gui.wanted.WantedHud;
+import com.grahambartley.shared.guns.client.api.GunHud;
 import com.grahambartley.shared.skills.client.api.PowerBarLook;
+import com.grahambartley.shared.skills.client.api.PowerBarPlace;
 import com.grahambartley.shared.skills.client.api.SkillBackdrop;
 import com.grahambartley.shared.skills.client.api.SkillLineStyle;
 import com.grahambartley.shared.skills.client.api.SkillStroke;
@@ -64,10 +67,14 @@ final class SkillBlueprint {
         .slots(sprite("slot"), sprite("empty_slot"))
         .cooldown(sprite("cooldown"))
         .pageSign(sprite("page_sign"))
-        .place(new BesideAmmo())
+        .place(PowerBarPlace.besideHotbar().raisedBy(SkillBlueprint::takenBesideHotbar))
         .keyColour(WARM_CHALK)
         .secondsColour(BlueprintInk.CHALK)
         .build();
+  }
+
+  private static int takenBesideHotbar() {
+    return Math.max(GunHud.counterHeightOnRight(), WantedHud.heightOnRight());
   }
 
   private static void paintWorkbench(final DrawContext context, final int width, final int height) {

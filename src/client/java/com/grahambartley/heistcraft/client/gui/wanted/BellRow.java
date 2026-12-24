@@ -23,6 +23,10 @@ record BellRow(int left, int top) {
         height - (offHandShown ? ABOVE_OFF_HAND : ABOVE_BOTTOM));
   }
 
+  static int heightOnRight(final int bells, final boolean onRight, final boolean offHandShown) {
+    return bells > 0 && onRight && !offHandShown ? ABOVE_BOTTOM : 0;
+  }
+
   int leftOf(final int bell) {
     return left + bell * STEP;
   }

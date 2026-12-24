@@ -26,6 +26,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import org.junit.jupiter.api.BeforeAll;
@@ -45,6 +46,8 @@ class FirearmTest {
 
   private static final Path GUNS = Path.of("src/main/resources/data/heistcraft/guns");
   private static final Path MODELS = Path.of("src/main/resources/assets/heistcraft/models/item");
+
+  private static final Path TEXTURES = Path.of("src/main/resources/assets/heistcraft/textures");
 
   private static final String NO_SOUND = "minecraft:intentionally_empty";
 
@@ -467,11 +470,17 @@ class FirearmTest {
   @DisplayName("every gun has a gilded model and swaps to it when it is gilded")
   void gildedModel(final Firearm gun) throws IOException {
     final String gilded = gun.id() + "_gilded";
-    assertTrue(Files.exists(MODELS.resolve(gilded + ".json")));
-    final JsonArray overrides =
-        JsonParser.parseString(Files.readString(MODELS.resolve(gun.id() + ".json")))
-            .getAsJsonObject()
-            .getAsJsonArray("overrides");
+    final JsonObject plainModel = model(gun.id());
+    final JsonObject gildedModel = model(gilded);
+    assertEquals("heistcraft:item/" + gun.id(), gildedModel.get("parent").getAsString());
+    final JsonObject plated = gildedModel.getAsJsonObject("textures");
+    assertFalse(plated.isEmpty());
+    for (final String key : plated.keySet()) {
+      assertTrue(plainModel.getAsJsonObject("textures").has(key), key);
+      final Identifier texture = Identifier.of(plated.get(key).getAsString());
+      assertTrue(Files.exists(TEXTURES.resolve(texture.getPath() + ".png")), texture.toString());
+    }
+    final JsonArray overrides = plainModel.getAsJsonArray("overrides");
     assertTrue(
         overrides.asList().stream()
             .map(JsonElement::getAsJsonObject)
@@ -482,5 +491,10 @@ class FirearmTest {
                             .get("model")
                             .getAsString()
                             .equals("heistcraft:item/" + gilded)));
+  }
+
+  private static JsonObject model(final String name) throws IOException {
+    return JsonParser.parseString(Files.readString(MODELS.resolve(name + ".json")))
+        .getAsJsonObject();
   }
 }

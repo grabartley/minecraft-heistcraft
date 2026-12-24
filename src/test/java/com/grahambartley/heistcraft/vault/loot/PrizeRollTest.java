@@ -91,7 +91,14 @@ class PrizeRollTest {
   }
 
   @ParameterizedTest
-  @CsvSource({"waystation, 20", "bank, 25", "deep_reserve, 30", "black_treasury, 50"})
+  @CsvSource({
+    "waystation, 20",
+    "customs_house, 20",
+    "mint, 20",
+    "bank, 25",
+    "deep_reserve, 30",
+    "black_treasury, 50"
+  })
   @DisplayName("the seeds of 20,000 prizes give each vault its chance and the 60, 30 and 10 split")
   void seedsAreFair(final String vault, final int chance) {
     final VaultUniques uniques =

@@ -24,6 +24,8 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -201,6 +203,7 @@ public final class VaultUniqueGameTest implements FabricGameTest {
             takePrize(context, rig, first, run++);
             VaultLootSupport.takeOne(first);
             first.closeHandledScreen();
+            restartChest(context);
             VaultLootSupport.use(context, second, BOX);
             context.assertFalse(
                 VaultLootSupport.shown(second).isEmpty(), "The second player should find the rest");
@@ -216,12 +219,38 @@ public final class VaultUniqueGameTest implements FabricGameTest {
               ExtraChances.POINTS_PER_PRIZE,
               "points for the player who took the prize");
         });
-    final DepositBoxBlockEntity box = VaultLootSupport.box(context, BOX);
-    final var registries = context.getWorld().getRegistryManager();
-    context.assertTrue(
-        box.createNbt(registries).equals(reloaded(context, box).createNbt(registries)),
-        "The chest should remember after a restart that its prize was taken");
     rig.finish(first, second);
+  }
+
+  private static void restartChest(final TestContext context) {
+    final var registries = context.getWorld().getRegistryManager();
+    final NbtCompound saved = VaultLootSupport.box(context, BOX).createNbt(registries);
+    context.setBlockState(BOX, Blocks.AIR);
+    VaultLootSupport.place(context, BOX, DepositBoxKind.TOP).read(saved, registries);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void lootHeldBeforePrizesWereRolledGetsNoPrizeOnTop(final TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final DepositBoxBlockEntity box = VaultLootSupport.place(context, BOX, DepositBoxKind.TOP);
+    final ServerPlayerEntity holder = robber(context, "unique-holder", BESIDE);
+    final ServerPlayerEntity other = robber(context, "unique-newcomer", BESIDE);
+    box.hold(holder.getUuid(), List.of(new ItemStack(Items.EMERALD)));
+    TestWaits.when(
+        context,
+        ROLL_WITHIN_TICKS,
+        () -> box.prize(other.getUuid()).isPresent(),
+        "A player with no loot here yet should get a prize",
+        () -> {
+          context.assertTrue(
+              box.prize(holder.getUuid()).isEmpty(), "Loot already held should gain no prize");
+          VaultLootSupport.use(context, holder, BOX);
+          VaultLootSupport.takeEverything(holder);
+          holder.closeHandledScreen();
+          context.assertEquals(
+              UniqueLuck.extraPoints(holder, VaultTypes.WAYSTATION), 0, "points for old loot");
+          rig.finish(holder, other);
+        });
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)

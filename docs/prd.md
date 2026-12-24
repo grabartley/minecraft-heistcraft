@@ -6,7 +6,7 @@ This document states **what HeistCraft is**: the use cases it serves, who is all
 
 It holds **no status**. Nothing here says what is built, in progress, or blocked, because progress lives on the project board and a second copy of it would drift within a week. A requirement belongs here whether it shipped months ago or has not been started. If merging a pull request would require editing this document, something in it is status and should be removed.
 
-It holds **no reasoning**. Why the mod is built this way lives in the architecture decision records under [`adr/`](adr/), and the engineering standards it is built to live in [`standards.md`](standards.md). This document changes when requirements change, or when one turns out to be unclear.
+It holds **no reasoning**. Why the mod is built this way lives in the architecture decision records under [`adr/`](adr/), and the engineering standards it is built to live in the [shared mod standards](https://github.com/grabartley/grabartley-plugins/blob/main/plugins/minecraft-modding/standards.md). This document changes when requirements change, or when one turns out to be unclear.
 
 Every requirement carries a stable identifier so it can be cited from an issue, a commit, or a review.
 
@@ -2562,6 +2562,6 @@ This document holds no status, no reasoning, and no acceptance criteria. Those l
 | What is built, in progress, or blocked | The project board |
 | Acceptance criteria for a specific piece of work | The issue that owns it |
 | Why the mod is built this way | [`adr/`](adr/) |
-| How the code is expected to be written and tested | [`standards.md`](standards.md) |
+| How the code is expected to be written and tested | The [shared mod standards](https://github.com/grabartley/grabartley-plugins/blob/main/plugins/minecraft-modding/standards.md) |
 | What the vaults, the Fence, and the features in 5.14 to 5.19, 5.29, 5.31 and 5.35 look like | [`design/`](design/) |
 | How to build, run, and test the mod | [`../README.md`](../README.md) |

@@ -28,6 +28,7 @@ import net.minecraft.registry.tag.TagKey;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 
 public final class HeistWatchers {
@@ -68,6 +69,13 @@ public final class HeistWatchers {
                 Optional.of(site.key()),
                 player.getServer().getTicks(),
                 HeistMasks.hides(player)));
+  }
+
+  public static void stoleFrom(final ServerPlayerEntity player, final BlockPos chest) {
+    CrimeLog.shared()
+        .commit(
+            player.getUuid(),
+            Act.theftFrom(chest, player.getServer().getTicks(), HeistMasks.hides(player)));
   }
 
   public static double highestOf(

@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import net.minecraft.util.math.BlockPos;
 
 public final class CrimeLog {
 
@@ -32,22 +33,23 @@ public final class CrimeLog {
     list.add(act);
   }
 
-  public boolean drawsNotice(final UUID player, final long now) {
-    return acts.getOrDefault(player, List.of()).stream().anyMatch(act -> fresh(act, now));
+  public boolean drawsNotice(final UUID player, final Onlookers who, final long now) {
+    return acts.getOrDefault(player, List.of()).stream().anyMatch(act -> minds(who, act, now));
   }
 
-  public Set<UUID> players(final long now) {
+  public Set<UUID> players(final Onlookers who, final long now) {
     final Set<UUID> found = new HashSet<>();
     acts.forEach(
         (player, list) -> {
-          if (list.stream().anyMatch(act -> fresh(act, now))) {
+          if (list.stream().anyMatch(act -> minds(who, act, now))) {
             found.add(player);
           }
         });
     return found;
   }
 
-  public List<Witnessed> witness(final Watcher watcher, final UUID player, final long now) {
+  public List<Witnessed> witness(
+      final Watcher watcher, final Onlookers who, final UUID player, final long now) {
     final List<Act> list = acts.get(player);
     if (list == null) {
       return List.of();
@@ -57,7 +59,7 @@ public final class CrimeLog {
     final List<Witnessed> witnessed = new ArrayList<>();
     for (int i = 0; i < list.size(); i++) {
       final Act act = list.get(i);
-      if (!fresh(act, now) || act.seen() && !act.crime().goesOn()) {
+      if (!minds(who, act, now) || act.seen() && !act.crime().goesOn()) {
         continue;
       }
       if (act.crime().goesOn()) {
@@ -93,19 +95,34 @@ public final class CrimeLog {
     seenThisAlert.clear();
   }
 
+  private static boolean minds(final Onlookers who, final Act act, final long now) {
+    return act.crime().mindedBy() == who && fresh(act, now);
+  }
+
   private static boolean fresh(final Act act, final long now) {
     return now - act.tick() <= NOTICE_TICKS;
   }
 
-  public record Act(Crime crime, Optional<Long> site, long tick, boolean masked, boolean seen) {
+  public record Act(
+      Crime crime,
+      Optional<Long> site,
+      Optional<BlockPos> chest,
+      long tick,
+      boolean masked,
+      boolean seen) {
 
     public Act(
         final Crime crime, final Optional<Long> site, final long tick, final boolean masked) {
-      this(crime, site, tick, masked, false);
+      this(crime, site, Optional.empty(), tick, masked, false);
+    }
+
+    static Act theftFrom(final BlockPos chest, final long tick, final boolean masked) {
+      return new Act(
+          Crime.VILLAGE_THEFT, Optional.empty(), Optional.of(chest), tick, masked, false);
     }
 
     Act asSeen() {
-      return new Act(crime, site, tick, masked, true);
+      return new Act(crime, site, chest, tick, masked, true);
     }
   }
 

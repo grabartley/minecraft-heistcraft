@@ -21,7 +21,9 @@ import com.grahambartley.shared.awareness.api.Sighting;
 import com.grahambartley.shared.awareness.api.Watcher;
 import com.grahambartley.shared.awareness.api.WatcherLook;
 import com.grahambartley.shared.awareness.api.WatcherSight;
+import java.util.EnumMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -37,16 +39,19 @@ import net.minecraft.server.world.ServerWorld;
 public final class AwarenessScan {
 
   private static final AwarenessChannel CHANNEL = HeistWatchers.CHANNEL;
-  private static final Set<UUID> NOTICED = new HashSet<>();
+  private static final Map<Onlookers, Set<UUID>> NOTICED = new EnumMap<>(Onlookers.class);
 
   private AwarenessScan() {}
 
   static void register() {
+    for (final Onlookers who : Onlookers.values()) {
+      NOTICED.put(who, new HashSet<>());
+    }
     ServerTickEvents.END_WORLD_TICK.register(AwarenessScan::tick);
     AwarenessEvents.NOTICED.register(
         (channel, watcher, player) -> {
           if (channel == CHANNEL) {
-            NOTICED.add(player.getUuid());
+            NOTICED.values().forEach(noticed -> noticed.add(player.getUuid()));
           }
         });
     AwarenessEvents.ALERTED.register(
@@ -57,12 +62,12 @@ public final class AwarenessScan {
         });
     ServerPlayConnectionEvents.DISCONNECT.register(
         (handler, server) -> {
-          NOTICED.remove(handler.player.getUuid());
+          NOTICED.values().forEach(noticed -> noticed.remove(handler.player.getUuid()));
           CrimeLog.shared().forgetPlayer(handler.player.getUuid());
         });
     ServerLifecycleEvents.SERVER_STOPPED.register(
         server -> {
-          NOTICED.clear();
+          NOTICED.values().forEach(Set::clear);
           CrimeLog.shared().clear();
         });
   }
@@ -75,22 +80,37 @@ public final class AwarenessScan {
     final long now = world.getServer().getTicks();
     final CrimeLog log = CrimeLog.shared();
     log.prune(now);
-    final Set<UUID> criminals = log.players(now);
+    final Set<UUID> robbers = log.players(Onlookers.ORDER, now);
+    final Set<UUID> thieves = log.players(Onlookers.VILLAGE, now);
     for (final ServerPlayerEntity player : world.getPlayers()) {
       final UUID id = player.getUuid();
       final Optional<VaultSite> site = siteOf(world, player);
       if (!WatcherSight.seeable(player)) {
         continue;
       }
-      if (site.isEmpty() && !criminals.contains(id) && !NOTICED.contains(id)) {
-        continue;
-      }
       site.ifPresent(found -> noteOngoing(world, found, player));
-      if (!watch(world, site, player, Onlookers.ORDER)) {
-        NOTICED.remove(id);
+      if (site.isPresent() || robbers.contains(id) || isNoticed(id, Onlookers.ORDER)) {
+        scan(world, site, player, Onlookers.ORDER);
+      }
+      if (thieves.contains(id) || isNoticed(id, Onlookers.VILLAGE)) {
+        scan(world, Optional.empty(), player, Onlookers.VILLAGE);
       }
     }
     world.getProfiler().pop();
+  }
+
+  private static boolean isNoticed(final UUID player, final Onlookers who) {
+    return NOTICED.get(who).contains(player);
+  }
+
+  private static void scan(
+      final ServerWorld world,
+      final Optional<VaultSite> site,
+      final ServerPlayerEntity player,
+      final Onlookers who) {
+    if (!watch(world, site, player, who)) {
+      NOTICED.get(who).remove(player.getUuid());
+    }
   }
 
   private static void noteOngoing(
@@ -113,7 +133,8 @@ public final class AwarenessScan {
 
   public static boolean watch(
       final ServerWorld world, final ServerPlayerEntity player, final Onlookers who) {
-    return watch(world, siteOf(world, player), player, who);
+    return watch(
+        world, who == Onlookers.ORDER ? siteOf(world, player) : Optional.empty(), player, who);
   }
 
   private static boolean watch(
@@ -122,7 +143,7 @@ public final class AwarenessScan {
       final ServerPlayerEntity player,
       final Onlookers who) {
     final long now = world.getServer().getTicks();
-    final Seen seen = Seen.of(world, site, player, now);
+    final Seen seen = Seen.of(world, site, player, who, now);
     boolean aware = false;
     for (final LivingEntity watcher : HeistWatchers.near(world, player, who)) {
       final Watcher key = Watcher.of(watcher);
@@ -166,7 +187,7 @@ public final class AwarenessScan {
     CHANNEL.saw(key, player, sighting.at());
     if (CHANNEL.value(key, player) >= AwarenessChannel.MAX) {
       CrimeLog.shared()
-          .witness(key, player.getUuid(), now)
+          .witness(key, seen.who(), player.getUuid(), now)
           .forEach(witnessed -> CrimeReports.seen(world, watcher, player, witnessed));
     }
   }
@@ -177,6 +198,7 @@ public final class AwarenessScan {
 
   private record Seen(
       Optional<VaultSite> site,
+      Onlookers who,
       boolean crime,
       boolean intact,
       boolean recognised,
@@ -188,6 +210,7 @@ public final class AwarenessScan {
         final ServerWorld world,
         final Optional<VaultSite> site,
         final ServerPlayerEntity player,
+        final Onlookers who,
         final long now) {
       final boolean intact =
           site.filter(found -> Disguises.covered(world, found, player)).isPresent();
@@ -203,7 +226,8 @@ public final class AwarenessScan {
               : Tells.NONE;
       return new Seen(
           site,
-          CrimeLog.shared().drawsNotice(player.getUuid(), now),
+          who,
+          CrimeLog.shared().drawsNotice(player.getUuid(), who, now),
           intact,
           KnownFaces.recognised(player),
           tells,

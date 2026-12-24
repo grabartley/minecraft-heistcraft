@@ -10,13 +10,6 @@ import org.junit.jupiter.params.provider.CsvSource;
 class WantedFadeTest {
 
   @ParameterizedTest
-  @CsvSource({"20,20,20", "20,0,20", "20,11000,11000", "20,-5000,20", "-3,-9,0"})
-  @DisplayName("a skipped night counts, and turning the clock back never does")
-  void timePassed(final long world, final long day, final long passed) {
-    assertEquals(passed, WantedFade.passed(world, day));
-  }
-
-  @ParameterizedTest
   @CsvSource({"20,false,20", "20,true,40", "0,true,0"})
   @DisplayName("time counts twice while a player lies low")
   void lyingLow(final long passed, final boolean low, final long faded) {

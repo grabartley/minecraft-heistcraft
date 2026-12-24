@@ -10,6 +10,7 @@ import com.grahambartley.heistcraft.config.option.GoreOptions;
 import com.grahambartley.heistcraft.config.option.GunOptions;
 import com.grahambartley.heistcraft.config.option.HatchOptions;
 import com.grahambartley.heistcraft.config.option.HeistOptions;
+import com.grahambartley.heistcraft.config.option.JobOptions;
 import com.grahambartley.heistcraft.config.option.LocksmithOptions;
 import com.grahambartley.heistcraft.config.option.LootOptions;
 import com.grahambartley.heistcraft.config.option.SkillOptions;
@@ -58,6 +59,7 @@ public final class HeistCraftCommands {
             new OptionSectionCommands(executor, GunOptions.section()),
             new OptionSectionCommands(executor, WantedOptions.section()),
             new OptionSectionCommands(executor, GoreOptions.section()),
+            new OptionSectionCommands(executor, JobOptions.section()),
             new OptionSectionCommands(executor, SkillOptions.section()));
     final LiteralArgumentBuilder<ServerCommandSource> root = CommandManager.literal(ROOT);
 

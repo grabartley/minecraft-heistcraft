@@ -86,6 +86,7 @@ import com.grahambartley.heistcraft.vault.loot.LedgerGun;
 import com.grahambartley.heistcraft.vault.loot.VaultItems;
 import com.grahambartley.heistcraft.vault.pocket.Pickpocketing;
 import com.grahambartley.heistcraft.vault.unique.UniqueItems;
+import com.grahambartley.heistcraft.village.theft.VillageThefts;
 import com.grahambartley.heistcraft.wanted.WantedLevels;
 import java.util.List;
 import java.util.stream.Stream;
@@ -210,6 +211,7 @@ public class HeistCraft implements ModInitializer {
     HeardNoises.register();
     Gunfire.register();
     WantedLevels.register();
+    VillageThefts.register();
     HeistSkills.register();
     HeistCraftCommands.register();
     ConfigEditRequests.register();

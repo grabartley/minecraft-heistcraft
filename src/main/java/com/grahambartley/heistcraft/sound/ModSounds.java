@@ -26,6 +26,7 @@ public final class ModSounds {
   public static final String SHUTTER_STOW_NAME = "block.roller_shutter.stow";
 
   public static final String SKILL_POINT_NAME = "skill_point";
+  public static final String GOLEMS_TURN_NAME = "village.golems_turn";
 
   private static final Map<String, SoundEvent> REGISTERED = new HashMap<>();
   private static final Map<KnockMaterial, SoundEvent> KNOCKS = new EnumMap<>(KnockMaterial.class);
@@ -50,7 +51,8 @@ public final class ModSounds {
           SHUTTER_RATTLE_NAME,
           SHUTTER_SHUT_NAME,
           SHUTTER_STOW_NAME,
-          SKILL_POINT_NAME
+          SKILL_POINT_NAME,
+          GOLEMS_TURN_NAME
         }) {
       REGISTERED.put(name, registered(name));
     }
@@ -111,6 +113,10 @@ public final class ModSounds {
 
   public static SoundEvent skillPoint() {
     return named(SKILL_POINT_NAME);
+  }
+
+  public static SoundEvent golemsTurn() {
+    return named(GOLEMS_TURN_NAME);
   }
 
   public static SoundEvent knock(final KnockMaterial material) {

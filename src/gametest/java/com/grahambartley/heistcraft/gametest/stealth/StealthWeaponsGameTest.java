@@ -18,6 +18,7 @@ import static com.grahambartley.heistcraft.gametest.stealth.StealthTestSupport.t
 import com.grahambartley.heistcraft.awareness.Crime;
 import com.grahambartley.heistcraft.awareness.CrimeLog;
 import com.grahambartley.heistcraft.awareness.HeistWatchers;
+import com.grahambartley.heistcraft.awareness.Onlookers;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
 import com.grahambartley.heistcraft.gametest.TestWaits;
 import com.grahambartley.heistcraft.gametest.WaterTank;
@@ -229,7 +230,7 @@ public final class StealthWeaponsGameTest implements FabricGameTest {
           pullWire(attacker, guard);
           context.assertTrue(
               CrimeLog.shared()
-                  .players(context.getWorld().getServer().getTicks())
+                  .players(Onlookers.ORDER, context.getWorld().getServer().getTicks())
                   .contains(attacker.getUuid()),
               "The struggle is a crime: " + Crime.FIGHTING);
         });

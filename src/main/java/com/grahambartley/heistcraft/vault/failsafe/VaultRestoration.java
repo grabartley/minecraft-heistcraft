@@ -2,11 +2,11 @@ package com.grahambartley.heistcraft.vault.failsafe;
 
 import com.grahambartley.heistcraft.HeistCraft;
 import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.time.GameDays;
 import com.grahambartley.heistcraft.vault.VaultEvents;
 import com.grahambartley.heistcraft.vault.alarm.VaultLamps;
 import com.grahambartley.heistcraft.vault.alarm.VaultShutters;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
-import com.grahambartley.heistcraft.vault.site.GameDays;
 import com.grahambartley.heistcraft.vault.site.SiteChunks;
 import com.grahambartley.heistcraft.vault.site.VaultRun;
 import com.grahambartley.heistcraft.vault.site.VaultSite;

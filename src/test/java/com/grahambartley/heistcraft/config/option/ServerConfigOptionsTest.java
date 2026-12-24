@@ -41,6 +41,7 @@ class ServerConfigOptionsTest {
             GunOptions.section(),
             WantedOptions.section(),
             GoreOptions.section(),
+            JobOptions.section(),
             SkillOptions.section()),
         ServerConfigOptions.sections());
   }
@@ -70,6 +71,7 @@ class ServerConfigOptionsTest {
             + GunOptions.options().size()
             + WantedOptions.options().size()
             + GoreOptions.options().size()
+            + JobOptions.options().size()
             + SkillOptions.options().size(),
         all.size());
     assertEquals(all.size(), all.stream().map(ConfigOption::id).collect(Collectors.toSet()).size());
@@ -235,6 +237,8 @@ class ServerConfigOptionsTest {
             "wanted.bountyIntervalMinutes",
             "gore.dismembermentEnabled",
             "gore.playersCanBeMaimed",
+            "jobs.villageChestsOwned",
+            "jobs.grudgeFadePerDay",
             "skills.skillsEnabled",
             "skills.skillXpScale"),
         ServerConfigOptions.all().stream().map(ConfigOption::id).collect(Collectors.toSet()));

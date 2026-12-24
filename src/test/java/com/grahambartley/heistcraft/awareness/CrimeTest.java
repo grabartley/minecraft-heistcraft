@@ -28,6 +28,7 @@ class CrimeTest {
     assertEquals(Optional.of(HeatSource.GAVE_UP), Crime.GAVE_UP.heat());
     assertEquals(Optional.of(HeatSource.PICKPOCKETING_SEEN), Crime.PICKPOCKETING.heat());
     assertEquals(Optional.empty(), Crime.LOOTED.heat());
+    assertEquals(Optional.empty(), Crime.VILLAGE_THEFT.heat());
   }
 
   @Test
@@ -53,5 +54,15 @@ class CrimeTest {
     assertEquals(
         Set.of(Crime.TOP_PRIZE, Crime.KILLING),
         Arrays.stream(Crime.values()).filter(Crime::isGrave).collect(Collectors.toSet()));
+  }
+
+  @Test
+  @DisplayName("a village minds only a theft from itself, and the Order minds the rest")
+  void whoMinds() {
+    assertEquals(
+        Set.of(Crime.VILLAGE_THEFT),
+        Arrays.stream(Crime.values())
+            .filter(crime -> crime.mindedBy() == Onlookers.VILLAGE)
+            .collect(Collectors.toSet()));
   }
 }

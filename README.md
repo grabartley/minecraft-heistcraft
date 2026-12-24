@@ -152,6 +152,8 @@ redstone signal for the right key, and a Gate Lever raises a portcullis from ins
 New villages can have a locksmith's shop of their own.
 - **Find a Fence.** Emeralds from a vault are stolen, and honest villagers refuse them. A Fence in a hideout under some
 villages launders them, and sells the tools and gear for bigger jobs.
+- **Steal from a village.** The chests in village houses belong to the villagers. Get caught taking from one and prices go
+up, and in time the golems come after you. Villages forgive slowly, and a mask keeps your name out of it.
 
 ## Fill any doorway
 
@@ -298,6 +300,8 @@ straight away with no restart.
 | `bountyPartiesEnabled` | On | Off stops bounty parties and leaves the rest of the wanted system on |
 | `wantedDecayDays` | 2 | In-game days without a new seen crime before a wanted level falls by one, from 1 to 30 |
 | `bountyIntervalMinutes` | 20 | Real minutes between bounty parties at wanted level 3, from 5 to 120 |
+| `villageChestsOwned` | On | Whether taking from a village's loot chests is theft. Off leaves village chests free to take from, as without the mod |
+| `grudgeFadePerDay` | 20 | How much a village's grudge against a thief falls each in-game day, from 1 to 200. Being caught at one chest adds 25 |
 | `dismembermentEnabled` | On | Off means no hit takes an arm, a leg or a head. Bodies still bleed. `/gore settings set enabled false` stops lost parts too |
 | `playersCanBeMaimed` | On | Off keeps players whole, and so does `/gore settings set playersMaimed false`. A hit from another player also needs PvP on |
 
@@ -433,6 +437,8 @@ leader can invite and kick.
 /heistcraft wanted bountyPartiesEnabled <true|false>
 /heistcraft wanted wantedDecayDays <1..30>
 /heistcraft wanted bountyIntervalMinutes <5..120>
+/heistcraft jobs villageChestsOwned <true|false>
+/heistcraft jobs grudgeFadePerDay <1..200>
 /heistcraft gore dismembermentEnabled <true|false>
 /heistcraft gore playersCanBeMaimed <true|false>
 /heistcraft crew create

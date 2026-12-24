@@ -33,5 +33,5 @@
 - Hurting a villager in front of a guard costs nothing with the Order. The village answers for itself, as in vanilla.
 - In a crew, one notorious player makes every squad bigger if theirs was the last act to raise the heat, even when a crewmate did most of the damage.
 - A mask hides the player from a doubled notice but not from the bigger squad, which players may find odd.
-- The village group has no caller in the mod until village thefts are built. Gametests are all that keeps it working.
+- The village group is used by thefts from a village's chests, as [ADR 0119](0119-a-village-holds-its-own-grudge.md) sets out.
 - A vault saved before this change has no name against its heat, so an alarm already running then brings no extra Turnkey.

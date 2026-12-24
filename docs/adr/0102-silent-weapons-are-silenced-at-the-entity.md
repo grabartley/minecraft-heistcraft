@@ -2,6 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-23
+- **Superseded in part by [ADR 0118](0118-only-the-counting-order-minds-a-robbery.md):** villagers and golems are no longer watchers, so they answer from the list of sightings like any other creature.
 
 ## Context
 

@@ -61,7 +61,8 @@ public final class ThermalDrilling {
     }
     final int seconds = drill.seconds() + 1;
     drill.advanceTo(seconds);
-    VaultHeat.raiseToBand(world, site.get(), HeatBand.ALARM, HeatSource.DRILL);
+    VaultHeat.raiseToBand(
+        world, site.get(), HeatBand.ALARM, HeatSource.DRILL.by(guards.getFirst()));
     if (DrillRules.isThrough(seconds, config.drillSeconds())) {
       breakThrough(world, pos, door.get(), lock.get(), site.get(), guards);
     } else if (DrillRules.makesNoise(seconds)) {

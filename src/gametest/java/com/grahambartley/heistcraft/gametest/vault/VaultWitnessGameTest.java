@@ -23,12 +23,16 @@ import com.grahambartley.heistcraft.lock.LockItems;
 import com.grahambartley.heistcraft.lock.pick.PickAttempts;
 import com.grahambartley.heistcraft.vault.enemy.CountingOrderEntity;
 import com.grahambartley.heistcraft.vault.enemy.VaultEnemies;
+import com.grahambartley.heistcraft.vault.loot.DepositBoxKind;
+import com.grahambartley.heistcraft.wanted.WantedLevels;
+import com.grahambartley.heistcraft.wanted.WantedRecord;
 import com.grahambartley.shared.awareness.api.AwarenessChannel;
 import com.grahambartley.shared.guns.api.GunEvents;
+import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.passive.VillagerEntity;
+import net.minecraft.entity.passive.IronGolemEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.GameTest;
@@ -46,7 +50,9 @@ public final class VaultWitnessGameTest implements FabricGameTest {
   private static final int HEAT_OF_A_SEEN_THROW = 15;
   private static final BlockPos WARD_LEFT = new BlockPos(1, 1, 7);
   private static final BlockPos PICKED_DOOR = new BlockPos(4, 1, 1);
+  private static final BlockPos BOX = new BlockPos(4, 1, 1);
   private static final int SETTLE_TICKS = 5;
+  private static final int TICKS_TO_ALERT_A_GUARD = 100;
   private static final double GUNSHOT_HEARD_AT = 32.0;
 
   @GameTest(templateName = TEMPLATE, batchId = HEAT_BATCH, tickLimit = LIMIT)
@@ -118,32 +124,6 @@ public final class VaultWitnessGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
-  public void shootingAVillagerAlertsEveryoneWhoSeesTheShooter(TestContext context) {
-    final VaultTestRig rig = rig(context);
-    final ServerPlayerEntity player = player(context);
-    final CountingOrderEntity guard = guard(context, rig, VaultEnemies.TURNKEY, FACING_THE_MIDDLE);
-    final VillagerEntity villager = context.spawnEntity(EntityType.VILLAGER, LEFT);
-    villager.setAiDisabled(true);
-    GunEvents.HIT
-        .invoker()
-        .damage(
-            new GunEvents.Hit(
-                player,
-                villager,
-                player,
-                villager.getPos(),
-                ItemStack.EMPTY,
-                ItemStack.EMPTY,
-                1,
-                false,
-                0.0),
-            1.0);
-    context.assertTrue(
-        HeistWatchers.alertedTo(guard, player), "A guard who sees a villager shot is alerted");
-    rig.finish(player);
-  }
-
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void anExplosiveThrownInsideTheWardAlertsAndAddsHeat(TestContext context) {
     final VaultTestRig rig = rig(context).withoutStaffRooms();
     final ServerPlayerEntity player =
@@ -173,16 +153,37 @@ public final class VaultWitnessGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = HEAT_BATCH, tickLimit = LIMIT)
-  public void aVillagerWhoSeesATrespassAddsHeat(TestContext context) {
+  public void aVillagerAndAGolemWatchARobberyAndDoNothing(TestContext context) {
     final VaultTestRig rig = rig(context).withBarracks(MIDDLE);
     final ServerPlayerEntity player = player(context);
     final LivingEntity villager = local(context, EntityType.VILLAGER);
-    when(
-        context,
-        LIMIT - SETTLE_TICKS,
-        () -> HeistWatchers.alertedTo(villager, player) && rig.site().run().heat() > 0,
-        "A villager who watches a trespass is alerted and adds heat",
-        () -> rig.finish(player));
+    final IronGolemEntity golem = context.spawnEntity(EntityType.IRON_GOLEM, LEFT);
+    golem.setAiDisabled(true);
+    golem.setHeadYaw(FACING_AWAY);
+    final List<LivingEntity> onlookers = List.of(villager, golem);
+    for (final LivingEntity onlooker : onlookers) {
+      context.assertTrue(
+          HeistWatchers.sighting(onlooker, player).isPresent(), onlooker + " sees the robber");
+    }
+    VaultLootSupport.place(context, BOX, DepositBoxKind.TOP);
+    VaultLootSupport.use(context, player, BOX);
+    VaultLootSupport.takeEverything(player);
+    player.closeHandledScreen();
+    context.assertTrue(
+        rig.site().run().tookTopPrize(player.getUuid()), "The player takes the top prize");
+    context.waitAndRun(
+        TICKS_TO_ALERT_A_GUARD,
+        () -> {
+          for (final LivingEntity onlooker : onlookers) {
+            context.assertTrue(
+                awareness(onlooker, player) == 0.0, onlooker + " takes no notice of the robber");
+          }
+          context.assertTrue(golem.getTarget() == null, "The golem goes for nobody");
+          context.assertEquals(
+              WantedRecord.NONE, WantedLevels.of(player), "Nobody the Order listens to saw it");
+          context.assertEquals(0, rig.site().run().heat(), "The vault stays cold");
+          rig.finish(player);
+        });
   }
 
   @GameTest(templateName = TEMPLATE, batchId = PICKING_BATCH, tickLimit = LIMIT)

@@ -35,7 +35,10 @@ public class BlastNoiseMixin {
       final RegistryEntry<SoundEvent> soundEvent,
       final CallbackInfoReturnable<Explosion> info) {
     if (sourceType != World.ExplosionSourceType.TRIGGER) {
-      BlastNoise.burst((ServerWorld) (Object) this, new Vec3d(x, y, z), entity);
+      final ServerWorld world = (ServerWorld) (Object) this;
+      final DamageSource source =
+          damageSource == null ? Explosion.createDamageSource(world, entity) : damageSource;
+      BlastNoise.burst(world, new Vec3d(x, y, z), entity, source.getAttacker());
     }
   }
 }

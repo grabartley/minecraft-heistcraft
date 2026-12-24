@@ -2,6 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-22
+- **Superseded in part by [ADR 0118](0118-only-the-counting-order-minds-a-robbery.md):** villagers and iron golems no longer watch a vault, and hurting one alerts nobody. The scan can still take them when asked.
 
 ## Context
 

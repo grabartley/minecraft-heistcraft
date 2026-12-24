@@ -38,7 +38,8 @@ public final class CoverBlowing {
     final Set<UUID> crew =
         Set.copyOf(Crews.of(world.getServer()).roster().membersWith(player.getUuid()));
     sites.updateRun(site.key(), run -> run.withCoverBlown(crew));
-    VaultHeat.raiseToBand(world, sites.latest(site), HeatBand.ALARM, HeatSource.COVER_BLOWN);
+    VaultHeat.raiseToBand(
+        world, sites.latest(site), HeatBand.ALARM, HeatSource.COVER_BLOWN.by(player));
     player.sendMessage(Text.translatable(BLOWN_KEY), true);
     CoverSync.refresh(world, sites.latest(site), player);
   }

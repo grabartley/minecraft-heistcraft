@@ -37,7 +37,7 @@ class WantedRecordTest {
     WantedRecord record = WantedRecord.CLEAN;
     if (level == WantedRecord.KNOWN) {
       record = record.seen(false, BARE, HERE);
-    } else if (level == WantedRecord.SHUNNED) {
+    } else if (level == WantedRecord.NOTORIOUS) {
       record = record.seen(true, BARE, HERE);
     } else if (level == WantedRecord.HUNTED) {
       record = record.ranTheFailsafe(BARE, HERE);
@@ -57,9 +57,18 @@ class WantedRecordTest {
     "2,true,3",
     "3,true,3"
   })
-  @DisplayName("a seen crime makes a player known, and a grave one shuns them and then hunts them")
+  @DisplayName(
+      "a seen crime makes a player known, and a grave one makes them notorious and then hunted")
   void seenCrimes(final int before, final boolean grave, final int after) {
     assertEquals(after, at(before).seen(grave, IRON, THERE).level());
+  }
+
+  @ParameterizedTest
+  @CsvSource({"0,false,false", "1,true,false", "2,true,true", "3,true,true"})
+  @DisplayName("the Order knows a face from level 1, and a player is notorious from level 2")
+  void whatTheOrderMakesOfALevel(final int level, final boolean known, final boolean notorious) {
+    assertEquals(known, at(level).isKnown());
+    assertEquals(notorious, at(level).isNotorious());
   }
 
   @ParameterizedTest
@@ -110,7 +119,7 @@ class WantedRecordTest {
   @DisplayName("losing a level starts a fresh wait and drops the countdown to a bounty party")
   void lowered() {
     final WantedRecord lowered = at(3).passed(100L, NEED).withHuntedSeconds(900).lowered();
-    assertEquals(WantedRecord.SHUNNED, lowered.level());
+    assertEquals(WantedRecord.NOTORIOUS, lowered.level());
     assertEquals(0L, lowered.faded());
     assertEquals(0, lowered.huntedSeconds());
   }

@@ -44,7 +44,7 @@ public class VaultBellMixin {
       final Direction direction,
       final CallbackInfoReturnable<Boolean> info) {
     if (info.getReturnValue() && world instanceof ServerWorld server) {
-      VaultBells.rung(server, pos);
+      VaultBells.rung(server, pos, entity);
     }
   }
 }

@@ -2,6 +2,7 @@ package com.grahambartley.heistcraft.vault.site;
 
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.util.math.BlockPos;
@@ -31,6 +32,7 @@ final class VaultRunEdit {
   Set<UUID> bonusesPaid;
   Map<UUID, HeistDeeds> deeds;
   Map<UUID, PickedPocket> pockets;
+  Optional<UUID> heatRaisedBy;
 
   VaultRunEdit(final VaultRun run) {
     this.heat = run.heat();
@@ -56,6 +58,7 @@ final class VaultRunEdit {
     this.bonusesPaid = run.bonusesPaid();
     this.deeds = run.deeds();
     this.pockets = run.pockets();
+    this.heatRaisedBy = run.heatRaisedBy();
   }
 
   VaultRun toRun() {
@@ -82,6 +85,7 @@ final class VaultRunEdit {
         shownOut,
         bonusesPaid,
         deeds,
-        pockets);
+        pockets,
+        heatRaisedBy);
   }
 }

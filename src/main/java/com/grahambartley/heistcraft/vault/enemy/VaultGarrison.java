@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.vault.enemy;
 
+import com.grahambartley.heistcraft.awareness.KnownFaces;
 import com.grahambartley.heistcraft.config.ServerConfigHolder;
 import com.grahambartley.heistcraft.vault.VaultEvents;
 import com.grahambartley.heistcraft.vault.alarm.VaultAudience;
@@ -98,12 +99,20 @@ public final class VaultGarrison {
       return;
     }
     garrison(world, site.key());
-    final int size = SquadSize.of(playersNearby(world, site), scale());
+    final int size =
+        SquadSize.of(playersNearby(world, site), scale(), raisedByNotorious(world, site));
     for (final BlockPos barracks : site.fixtures(VaultFixture.BARRACKS)) {
       for (int member = 0; member < size; member++) {
         calledOut(station(world, site, VaultEnemies.TURNKEY, barracks));
       }
     }
+  }
+
+  private static boolean raisedByNotorious(final ServerWorld world, final VaultSite site) {
+    return site.run()
+        .heatRaisedBy()
+        .filter(player -> KnownFaces.isNotorious(world.getServer(), player))
+        .isPresent();
   }
 
   private static int scale() {

@@ -3,6 +3,7 @@ package com.grahambartley.heistcraft.vault.kit.gear;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
 import com.grahambartley.heistcraft.vault.heat.HeatSource;
 import com.grahambartley.heistcraft.vault.heat.VaultHeat;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
@@ -93,7 +94,8 @@ public class BreachingChargeEntity extends Entity {
         POWER,
         false,
         World.ExplosionSourceType.NONE);
-    VaultHeat.raiseToBandAt(world, wall, HeatBand.ALARM, HeatSource.BREACHING_CHARGE);
+    VaultHeat.raiseToBandAt(
+        world, wall, HeatBand.ALARM, HeatSource.BREACHING_CHARGE.by(Optional.ofNullable(placer)));
     openWall(world, wall, state -> state.isIn(GearTags.WEAK_WALLS));
   }
 

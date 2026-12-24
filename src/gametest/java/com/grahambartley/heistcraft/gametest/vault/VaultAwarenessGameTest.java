@@ -12,12 +12,15 @@ import static com.grahambartley.heistcraft.gametest.vault.WatcherScene.guard;
 import static com.grahambartley.heistcraft.gametest.vault.WatcherScene.local;
 import static com.grahambartley.heistcraft.gametest.vault.WatcherScene.player;
 import static com.grahambartley.heistcraft.gametest.vault.WatcherScene.rig;
+import static com.grahambartley.heistcraft.gametest.wanted.WantedTestSupport.sees;
 
 import com.grahambartley.heistcraft.HeistCraft;
+import com.grahambartley.heistcraft.awareness.AwarenessScan;
 import com.grahambartley.heistcraft.awareness.Crime;
 import com.grahambartley.heistcraft.awareness.CrimeLog;
 import com.grahambartley.heistcraft.awareness.CrimeReports;
 import com.grahambartley.heistcraft.awareness.HeistWatchers;
+import com.grahambartley.heistcraft.awareness.Onlookers;
 import com.grahambartley.heistcraft.config.HeistCraftConfig;
 import com.grahambartley.heistcraft.config.ServerConfigHolder;
 import com.grahambartley.heistcraft.config.ServerConfigService;
@@ -28,16 +31,21 @@ import com.grahambartley.heistcraft.vault.enemy.BailiffPursuitGoal;
 import com.grahambartley.heistcraft.vault.enemy.CountingOrderEntity;
 import com.grahambartley.heistcraft.vault.enemy.VaultEnemies;
 import com.grahambartley.heistcraft.vault.enemy.VaultNoise;
+import com.grahambartley.heistcraft.vault.kit.gear.HeistGear;
+import com.grahambartley.heistcraft.wanted.WantedLevels;
+import com.grahambartley.heistcraft.wanted.WantedRecord;
 import com.grahambartley.shared.awareness.api.Watcher;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.MovementType;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.passive.VillagerEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.registry.Registries;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -120,26 +128,6 @@ public final class VaultAwarenessGameTest implements FabricGameTest {
     final CountingOrderEntity guard = guard(context, rig, VaultEnemies.TURNKEY, FACING_AWAY);
     strike(guard, player);
     context.assertTrue(HeistWatchers.alertedTo(guard, player), "A struck guard is alerted");
-    rig.finish(player);
-  }
-
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
-  public void hittingAVillagerAlertsItAtOnce(TestContext context) {
-    final VaultTestRig rig = rig(context);
-    final ServerPlayerEntity player = player(context);
-    final LivingEntity villager = local(context, EntityType.VILLAGER);
-    strike(villager, player);
-    context.assertTrue(HeistWatchers.alertedTo(villager, player), "A struck villager is alerted");
-    rig.finish(player);
-  }
-
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
-  public void hittingAnIronGolemAlertsItAtOnce(TestContext context) {
-    final VaultTestRig rig = rig(context);
-    final ServerPlayerEntity player = player(context);
-    final LivingEntity golem = local(context, EntityType.IRON_GOLEM);
-    strike(golem, player);
-    context.assertTrue(HeistWatchers.alertedTo(golem, player), "A struck iron golem is alerted");
     rig.finish(player);
   }
 
@@ -233,6 +221,44 @@ public final class VaultAwarenessGameTest implements FabricGameTest {
           door + " should let a watcher see through it");
     }
     context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aVillagerNoticesACrimeOnlyWhenAsked(TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerPlayerEntity player = player(context);
+    final LivingEntity villager = local(context, EntityType.VILLAGER);
+    HeistWatchers.committed(player, rig.site(), Crime.TRESPASS);
+    AwarenessScan.watch(context.getWorld(), player, Onlookers.ORDER);
+    context.assertTrue(awareness(villager, player) == 0.0, "The Order's watch leaves him out");
+    AwarenessScan.watch(context.getWorld(), player, Onlookers.VILLAGE);
+    context.assertTrue(awareness(villager, player) > 0.0, "The village's watch asks him");
+    rig.finish(player);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aKnownFaceIsNoticedTwiceAsFastUnlessMasked(TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerPlayerEntity player = player(context);
+    final CountingOrderEntity guard = guard(context, rig, VaultEnemies.TURNKEY, FACING_THE_MIDDLE);
+    HeistWatchers.committed(player, rig.site(), Crime.TRESPASS);
+    final double stranger = noticedInOneLook(context, guard, player);
+    context.assertTrue(stranger > 0.0, "The guard notices a stranger's crime");
+    sees(guard, player, Crime.FIGHTING);
+    context.assertEquals(WantedRecord.KNOWN, WantedLevels.of(player), "The Order knows the face");
+    context.assertEquals(
+        2.0 * stranger, noticedInOneLook(context, guard, player), "How fast a known face fills");
+    player.equipStack(EquipmentSlot.HEAD, new ItemStack(HeistGear.heistMask()));
+    context.assertEquals(
+        stranger, noticedInOneLook(context, guard, player), "How fast a masked face fills");
+    rig.finish(player);
+  }
+
+  private static double noticedInOneLook(
+      final TestContext context, final LivingEntity guard, final ServerPlayerEntity player) {
+    HeistWatchers.forget(guard);
+    AwarenessScan.watch(context.getWorld(), player, Onlookers.ORDER);
+    return awareness(guard, player);
   }
 
   @BeforeBatch(batchId = SPEED_BATCH)
@@ -456,17 +482,19 @@ public final class VaultAwarenessGameTest implements FabricGameTest {
     final Vec3d lastSeen = Vec3d.ofBottomCenter(context.getAbsolutePos(LEFT));
     HeistWatchers.CHANNEL.set(Watcher.of(villager), player, SOME_AWARENESS);
     HeistWatchers.CHANNEL.saw(Watcher.of(villager), player, lastSeen);
-    when(
-        context,
-        SETTLE_TICKS * 2,
-        () ->
-            villager
-                .getBrain()
-                .getOptionalRegisteredMemory(MemoryModuleType.LOOK_TARGET)
-                .filter(target -> target.getPos().equals(lastSeen))
-                .isPresent(),
-        "A villager that lost sight of a player turns to where it last saw them",
-        () -> rig.finish(player));
+    context.waitAndRun(
+        SETTLE_TICKS,
+        () -> {
+          AwarenessScan.watch(context.getWorld(), player, Onlookers.VILLAGE);
+          context.assertTrue(
+              villager
+                  .getBrain()
+                  .getOptionalRegisteredMemory(MemoryModuleType.LOOK_TARGET)
+                  .filter(target -> target.getPos().equals(lastSeen))
+                  .isPresent(),
+              "A villager that lost sight of a player turns to where it last saw them");
+          rig.finish(player);
+        });
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)

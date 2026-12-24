@@ -93,7 +93,7 @@ public final class GrenadeBursts {
     world.spawnParticles(ParticleTypes.FLASH, at.x, at.y, at.z, 1, 0.0, 0.0, 0.0, 0.0);
     world.spawnParticles(ParticleTypes.EXPLOSION, at.x, at.y, at.z, 1, 0.0, 0.0, 0.0, 0.0);
     play(world, at, ExplosiveSoundEvents.FLASHBANG_BURST, LOUD_RADIUS);
-    BlastNoise.burst(world, at, null);
+    BlastNoise.burst(world, at, null, owner);
     final UUID thrower = owner == null ? null : owner.getUuid();
     for (final LivingEntity seen :
         world.getEntitiesByClass(

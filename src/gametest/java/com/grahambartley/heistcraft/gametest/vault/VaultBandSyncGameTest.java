@@ -40,7 +40,7 @@ public final class VaultBandSyncGameTest implements FabricGameTest {
     final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.WAYSTATION, LockMetal.GOLD);
     RISES.clear();
     SOURCES.clear();
-    VaultHeat.add(context.getWorld(), rig.site(), HeatSource.TRIPWIRE);
+    VaultHeat.add(context.getWorld(), rig.site(), HeatSource.TRIPWIRE.byNobody());
     context.assertTrue(RISES.equals(List.of(12)), "The rise should be the tripwire's heat");
     context.assertTrue(
         SOURCES.equals(List.of(HeatSource.TRIPWIRE)), "The cause should be the tripwire");
@@ -80,14 +80,16 @@ public final class VaultBandSyncGameTest implements FabricGameTest {
             .inSurvival()
             .standingAt(context, INSIDE);
     robber.forgetReceived();
-    VaultHeat.raiseToBand(context.getWorld(), rig.site(), HeatBand.STIRRING, HeatSource.TRIPWIRE);
+    VaultHeat.raiseToBand(
+        context.getWorld(), rig.site(), HeatBand.STIRRING, HeatSource.TRIPWIRE.byNobody());
     context.assertTrue(
         robber.receivedBands().equals(List.of(HeatBand.STIRRING)),
         "A living player should be told, got " + robber.receivedBands());
     robber.forgetReceived();
 
     robber.player().kill();
-    VaultHeat.raiseToBand(context.getWorld(), rig.site(), HeatBand.ALARM, HeatSource.TRIPWIRE);
+    VaultHeat.raiseToBand(
+        context.getWorld(), rig.site(), HeatBand.ALARM, HeatSource.TRIPWIRE.byNobody());
 
     context.assertTrue(
         rig.site().contains(robber.player().getBlockPos()), "The body should still lie inside");

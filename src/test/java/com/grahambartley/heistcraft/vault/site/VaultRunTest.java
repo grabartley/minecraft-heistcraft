@@ -10,6 +10,7 @@ import com.google.gson.JsonObject;
 import com.grahambartley.heistcraft.config.VaultConfig;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
 import com.mojang.serialization.JsonOps;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.util.math.BlockPos;
@@ -42,6 +43,30 @@ class VaultRunTest {
     final VaultRun run = VaultRun.quiet().withHeat(70, HeatBand.ALARM);
     assertEquals(70, run.heat());
     assertEquals(HeatBand.ALARM, run.band());
+  }
+
+  @Test
+  @DisplayName("who raised the heat is remembered until it is gone")
+  void heatRaisedBy() {
+    final VaultRun raised = VaultRun.quiet().withHeat(70, HeatBand.ALARM).withHeatRaisedBy(PLAYER);
+    assertEquals(Optional.of(PLAYER), raised.heatRaisedBy());
+    assertEquals(Optional.of(PLAYER), raised.withHeat(10, HeatBand.QUIET).heatRaisedBy());
+    assertEquals(Optional.of(FRIEND), raised.withHeatRaisedBy(FRIEND).heatRaisedBy());
+    assertEquals(Optional.empty(), raised.withHeat(0, HeatBand.QUIET).heatRaisedBy());
+    assertEquals(Optional.empty(), raised.rearmed().heatRaisedBy());
+  }
+
+  @Test
+  @DisplayName("who raised the heat is saved, and a run saved before that was tracked still loads")
+  void savesWhoRaisedTheHeat() {
+    final VaultRun raised = VaultRun.quiet().withHeat(70, HeatBand.ALARM).withHeatRaisedBy(PLAYER);
+    final JsonObject saved =
+        VaultRun.CODEC.encodeStart(JsonOps.INSTANCE, raised).getOrThrow().getAsJsonObject();
+    assertEquals(raised, VaultRun.CODEC.parse(JsonOps.INSTANCE, saved).getOrThrow());
+    saved.remove("heat_raised_by");
+    assertEquals(
+        VaultRun.quiet().withHeat(70, HeatBand.ALARM),
+        VaultRun.CODEC.parse(JsonOps.INSTANCE, saved).getOrThrow());
   }
 
   @Test

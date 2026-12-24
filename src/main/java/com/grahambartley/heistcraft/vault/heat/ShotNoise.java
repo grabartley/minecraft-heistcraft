@@ -57,12 +57,12 @@ public final class ShotNoise {
     final HeatSource source =
         atLeast == HeatBand.ALARM ? HeatSource.EXPLOSIVE : sourceOf(world, shot);
     VaultEvents.NOISE.invoker().onNoise(world, site, noise);
-    VaultHeat.raiseToBand(world, site, atLeast, source);
+    VaultHeat.raiseToBand(world, site, atLeast, source.by(shot.shooter()));
     if (!site.contains(noise.pos()) || !countsNow(shot.shooter().getUuid(), source, noise.tick())) {
       return;
     }
     if (!breaching) {
-      VaultHeat.add(world, site, source);
+      VaultHeat.add(world, site, source.by(shot.shooter()));
     }
     VaultSculkCreep.grow(world, noise.pos());
   }

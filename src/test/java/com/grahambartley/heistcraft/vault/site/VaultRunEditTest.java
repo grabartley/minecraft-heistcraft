@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.util.math.BlockPos;
@@ -47,7 +48,8 @@ class VaultRunEditTest {
         Set.of(HELD),
         Set.of(BOX),
         Map.of(BOX, DEEDS),
-        Map.of(QUIET, POCKET));
+        Map.of(QUIET, POCKET),
+        Optional.of(HELD));
   }
 
   @Test
@@ -78,6 +80,7 @@ class VaultRunEditTest {
     assertEquals(Set.of(BOX), run.bonusesPaid());
     assertEquals(Map.of(BOX, DEEDS), run.deeds());
     assertEquals(Map.of(QUIET, POCKET), run.pockets());
+    assertEquals(Optional.of(HELD), run.heatRaisedBy());
   }
 
   @Test

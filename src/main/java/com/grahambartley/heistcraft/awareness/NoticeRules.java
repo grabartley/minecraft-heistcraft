@@ -10,6 +10,7 @@ public final class NoticeRules {
   public static final int ARMED_PER_SECOND = 15;
   public static final int LOOT_BAG_PER_SECOND = 10;
   public static final int STAFF_ONLY_PER_SECOND = 8;
+  public static final int RECOGNISED_TIMES = 2;
   private static final double PERCENT = 100.0;
 
   private NoticeRules() {}
@@ -24,9 +25,6 @@ public final class NoticeRules {
       sources++;
     }
     if (facts.bailiffsGround() && !facts.intact()) {
-      sources++;
-    }
-    if (facts.grudge()) {
       sources++;
     }
     return sources;
@@ -54,7 +52,8 @@ public final class NoticeRules {
 
   public static double perSecond(
       final Facts facts, final double noticeRate, final int noticeSpeed, final int suspicionGain) {
-    final double notice = sources(facts) * noticeRate * noticeSpeed / PERCENT;
+    final int times = facts.recognised() && !facts.intact() ? RECOGNISED_TIMES : 1;
+    final double notice = sources(facts) * times * noticeRate * noticeSpeed / PERCENT;
     final double tells =
         facts.member() && facts.intact()
             ? tellsPerSecond(facts.tells()) * suspicionGain / PERCENT
@@ -69,7 +68,7 @@ public final class NoticeRules {
       boolean intact,
       boolean member,
       boolean bailiffsGround,
-      boolean grudge,
+      boolean recognised,
       Tells tells) {}
 
   public record Tells(

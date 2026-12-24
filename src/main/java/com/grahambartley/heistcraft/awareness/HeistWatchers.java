@@ -23,8 +23,6 @@ import java.util.Optional;
 import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.passive.IronGolemEntity;
-import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -62,15 +60,14 @@ public final class HeistWatchers {
 
   public static void committed(
       final ServerPlayerEntity player, final VaultSite site, final Crime crime) {
-    committed(player, crime, Optional.of(site.key()));
-  }
-
-  static void committed(
-      final ServerPlayerEntity player, final Crime crime, final Optional<Long> site) {
     CrimeLog.shared()
         .commit(
             player.getUuid(),
-            new Act(crime, site, player.getServer().getTicks(), HeistMasks.hides(player)));
+            new Act(
+                crime,
+                Optional.of(site.key()),
+                player.getServer().getTicks(),
+                HeistMasks.hides(player)));
   }
 
   public static double highestOf(
@@ -79,15 +76,11 @@ public final class HeistWatchers {
   }
 
   public static boolean isWatcher(final Entity entity) {
-    return entity.isAlive()
-        && canWatch(entity)
-        && !(entity instanceof VillagerEntity villager && villager.isSleeping());
+    return Onlookers.ORDER.include(entity);
   }
 
   public static boolean canWatch(final Entity entity) {
-    return entity instanceof CountingOrderEntity
-        || entity instanceof IronGolemEntity
-        || entity instanceof VillagerEntity;
+    return Onlookers.ORDER.canInclude(entity);
   }
 
   public static double rangeOf(final LivingEntity watcher, final ServerPlayerEntity player) {
@@ -110,20 +103,15 @@ public final class HeistWatchers {
   }
 
   public static List<LivingEntity> near(final ServerWorld world, final ServerPlayerEntity player) {
-    return near(world, player, LivingEntity.class);
+    return near(world, player, Onlookers.ORDER);
   }
 
-  static List<IronGolemEntity> golemsNear(
-      final ServerWorld world, final ServerPlayerEntity player) {
-    return near(world, player, IronGolemEntity.class);
-  }
-
-  private static <T extends LivingEntity> List<T> near(
-      final ServerWorld world, final ServerPlayerEntity player, final Class<T> kind) {
+  public static List<LivingEntity> near(
+      final ServerWorld world, final ServerPlayerEntity player, final Onlookers who) {
     return world.getEntitiesByClass(
-        kind,
+        LivingEntity.class,
         Box.of(player.getEyePos(), 2 * SightRange.FULL, 2 * SightRange.FULL, 2 * SightRange.FULL),
-        HeistWatchers::isWatcher);
+        who::include);
   }
 
   public static boolean alertedTo(final LivingEntity watcher, final ServerPlayerEntity player) {

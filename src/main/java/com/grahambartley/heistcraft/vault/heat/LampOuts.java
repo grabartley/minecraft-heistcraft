@@ -28,7 +28,9 @@ public final class LampOuts {
         .filter(site -> !site.run().band().atLeast(HeatBand.STIRRING))
         .flatMap(site -> whoSaw(world, lamp))
         .ifPresent(
-            guard -> VaultHeat.raiseToBandAt(world, lamp, HeatBand.STIRRING, HeatSource.LAMP_OUT));
+            guard ->
+                VaultHeat.raiseToBandAt(
+                    world, lamp, HeatBand.STIRRING, HeatSource.LAMP_OUT.byNobody()));
   }
 
   private static Optional<CountingOrderEntity> whoSaw(

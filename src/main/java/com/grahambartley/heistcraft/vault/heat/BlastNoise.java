@@ -15,11 +15,15 @@ public final class BlastNoise {
 
   private BlastNoise() {}
 
-  public static void burst(final ServerWorld world, final Vec3d at, @Nullable final Entity source) {
+  public static void burst(
+      final ServerWorld world,
+      final Vec3d at,
+      @Nullable final Entity source,
+      @Nullable final Entity causedBy) {
     final BlockPos from = BlockPos.ofFloored(at);
     if (VaultSites.of(world).activeAt(from).isPresent()) {
       HeardNoises.lureGuards(world, from, HEARD_AT);
-      VaultHeat.raiseToBandAt(world, from, HeatBand.ALARM, sourceOf(source));
+      VaultHeat.raiseToBandAt(world, from, HeatBand.ALARM, sourceOf(source).by(causedBy));
     }
   }
 

@@ -8,6 +8,7 @@ import com.grahambartley.heistcraft.vault.site.VaultRun;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.function.Consumer;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
@@ -16,23 +17,23 @@ public final class VaultHeat {
 
   private VaultHeat() {}
 
-  public static void add(final ServerWorld world, final BlockPos pos, final HeatSource source) {
-    addAmount(world, pos, source, source.heat());
+  public static void add(final ServerWorld world, final BlockPos pos, final HeatCause cause) {
+    addAmount(world, pos, cause, cause.source().heat());
   }
 
   public static void addAmount(
-      final ServerWorld world, final BlockPos pos, final HeatSource source, final int amount) {
-    heardAt(world, pos, site -> raise(world, site, source, amount));
+      final ServerWorld world, final BlockPos pos, final HeatCause cause, final int amount) {
+    heardAt(world, pos, site -> raise(world, site, cause, amount));
   }
 
-  public static void add(final ServerWorld world, final VaultSite site, final HeatSource source) {
-    raise(world, site, source, source.heat());
+  public static void add(final ServerWorld world, final VaultSite site, final HeatCause cause) {
+    raise(world, site, cause, cause.source().heat());
   }
 
   public static void raise(
-      final ServerWorld world, final VaultSite site, final HeatSource source, final int amount) {
+      final ServerWorld world, final VaultSite site, final HeatCause cause, final int amount) {
     final VaultRun run = VaultSites.of(world).latest(site).run();
-    if (!HeatRules.counts(source, run.band())) {
+    if (!HeatRules.counts(cause.source(), run.band())) {
       return;
     }
     final VaultConfig config = ServerConfigHolder.current().vaults();
@@ -42,23 +43,23 @@ public final class VaultHeat {
         HeatRules.raised(
             run.heat(),
             HeatRules.gained(amount, config.heatGain()),
-            HeatRules.highestFrom(source, config.heatFailsafe())),
-        Optional.of(source));
+            HeatRules.highestFrom(cause.source(), config.heatFailsafe())),
+        Optional.of(cause));
   }
 
   public static void raiseToBand(
-      final ServerWorld world, final VaultSite site, final HeatBand band, final HeatSource source) {
+      final ServerWorld world, final VaultSite site, final HeatBand band, final HeatCause cause) {
     final VaultConfig config = ServerConfigHolder.current().vaults();
     setHeat(
         world,
         site,
         Math.max(VaultSites.of(world).latest(site).run().heat(), HeatBand.floorOf(band, config)),
-        Optional.of(source));
+        Optional.of(cause));
   }
 
   public static void raiseToBandAt(
-      final ServerWorld world, final BlockPos pos, final HeatBand band, final HeatSource source) {
-    heardAt(world, pos, site -> raiseToBand(world, site, band, source));
+      final ServerWorld world, final BlockPos pos, final HeatBand band, final HeatCause cause) {
+    heardAt(world, pos, site -> raiseToBand(world, site, band, cause));
   }
 
   private static void heardAt(
@@ -81,7 +82,7 @@ public final class VaultHeat {
       final ServerWorld world,
       final VaultSite site,
       final int heat,
-      final Optional<HeatSource> source) {
+      final Optional<HeatCause> cause) {
     if (!site.active()) {
       return;
     }
@@ -91,12 +92,21 @@ public final class VaultHeat {
     final HeatBand from = latest.run().band();
     final int rise = heat - latest.run().heat();
     final HeatBand to = HeatBand.of(heat, config);
-    final VaultSite updated = sites.updateRun(latest.key(), run -> run.withHeat(heat, to));
+    final Optional<UUID> raiser = rise > 0 ? cause.flatMap(HeatCause::player) : Optional.empty();
+    final VaultSite updated =
+        sites.updateRun(
+            latest.key(),
+            run -> {
+              final VaultRun heated = run.withHeat(heat, to);
+              return raiser.map(heated::withHeatRaisedBy).orElse(heated);
+            });
     if (from != to) {
       VaultEvents.BAND_CHANGED.invoker().onBandChanged(world, updated, from, to);
     }
     if (rise != 0) {
-      VaultEvents.HEAT_CHANGED.invoker().onHeatChanged(world, updated, source, rise);
+      VaultEvents.HEAT_CHANGED
+          .invoker()
+          .onHeatChanged(world, updated, cause.map(HeatCause::source), rise);
     }
   }
 

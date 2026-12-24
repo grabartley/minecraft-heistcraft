@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.heistcraft.EnglishText;
+import java.util.Optional;
+import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
@@ -33,6 +35,15 @@ class HeatSourceTest {
     assertEquals(
         Stream.of(HeatSource.values()).map(HeatSource::name).collect(Collectors.toSet()),
         Stream.of(table.value()).map(row -> row.split(",")[0]).collect(Collectors.toSet()));
+  }
+
+  @Test
+  @DisplayName("a cause names the player behind it, or nobody")
+  void names() {
+    final Optional<UUID> player = Optional.of(new UUID(0L, 1L));
+    assertEquals(new HeatCause(HeatSource.TRIPWIRE, player), HeatSource.TRIPWIRE.by(player));
+    assertEquals(
+        new HeatCause(HeatSource.TRIPWIRE, Optional.empty()), HeatSource.TRIPWIRE.byNobody());
   }
 
   @ParameterizedTest

@@ -838,7 +838,7 @@ Heist gear opens approaches rather than adding damage. Each item but the uniform
 | KIT-9 | Saddlebags | 4 leather and 2 chests | Put on a saddled horse, donkey or mule. It carries 2 loot bags (SHARE-5) | Apprentice |
 | KIT-10 | Wax tablet | A honeycomb and a paper | Takes a key impression (PLAN-9) | Apprentice |
 | KIT-11 | Wire kit | 2 iron nuggets, a redstone and a string | Engineer's kit (CREW-5). 64 uses | Journeyman |
-| KIT-12 | Glass cutter | A diamond, an iron ingot and a slimeball | Held against a glass block or pane for 2 seconds, takes it out whole and gives it to the player. Held against a museum case for 8 seconds, opens it (JOB-4). Nobody hears it. It does not cut reinforced shell, doors or hatches. 32 uses | Journeyman |
+| KIT-12 | Glass cutter | A diamond, an iron ingot and a slimeball | Held against a glass block or pane for 2 seconds, takes it out whole and gives it to the player. Held against a museum case for 8 seconds, opens it (JOB-4). No guard hears it. It does not cut reinforced shell, doors or hatches. 32 uses | Journeyman |
 
 The Uniforms prep job (PLAN-9) is the one exception to KIT-2: a tax caravan's escorts drop a uniform when killed as well as when knocked out.
 

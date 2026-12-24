@@ -20,7 +20,7 @@ public final class TestGlassCase implements ModInitializer {
   private static final Identifier ID = Identifier.of("heistcraft_gametest", "test_glass_case");
   static final int TICKS = 160;
   static final BooleanProperty OPEN = Properties.OPEN;
-  static final Block BLOCK = new CaseBlock(AbstractBlock.Settings.create());
+  static final Block BLOCK = new CaseBlock(AbstractBlock.Settings.create().strength(-1.0f));
 
   @Override
   public void onInitialize() {

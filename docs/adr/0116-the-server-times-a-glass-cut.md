@@ -9,7 +9,7 @@
 
 ## Decision
 
-**The server runs the cut and tells each client once.** The server checks every tick that the player is still aiming at the same block, and counts the ticks. It sends one message when a cut starts, one when it ends, and one to a player who walks into view part way through. Clients count along by themselves in between to draw the line and the ring. A client that says it cut for 2 seconds is never believed, because it is never asked.
+**The server runs the cut and tells each client once.** The server checks every tick that the player is still aiming at the same block and that it can still be cut, and counts the ticks. The aim is taken from where the player looks now, not from the tick before. It sends one message when a cut starts, one when it ends, and one to a player who walks into view part way through. Clients count along by themselves in between to draw the line and the ring. A client that says it cut for 2 seconds is never believed, because it is never asked.
 
 **The glass is broken the way a player breaks it, but not by breaking it.** Spawn protection, adventure mode and the event that protection mods listen to are all asked first, and the event that says a block was broken is sent after. The block itself is just removed. The game's own breaking plays a smash and shakes nearby sculk, and gives no glass back.
 

@@ -393,6 +393,7 @@ public final class HeistGearGameTest implements FabricGameTest {
   }
 
   private static ServerPlayerEntity prier(final TestContext context) {
+    context.setBlockState(LEFT.down(), Blocks.STONE);
     final ServerPlayerEntity player =
         ConnectedTestPlayer.join(context).inSurvival().standingAt(context, LEFT).player();
     player.setStackInHand(Hand.MAIN_HAND, new ItemStack(HeistGear.crowbar()));

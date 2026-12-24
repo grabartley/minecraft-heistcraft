@@ -1,12 +1,12 @@
 package com.grahambartley.heistcraft.vault.kit.glass;
 
+import com.grahambartley.heistcraft.hold.HeldAim;
 import com.grahambartley.heistcraft.hold.TargetHolds;
 import com.grahambartley.heistcraft.network.GlassCutPayload;
 import com.grahambartley.heistcraft.sound.KitSoundEvents;
 import com.grahambartley.heistcraft.sound.SoundCue;
 import com.grahambartley.heistcraft.sound.SoundPlayer;
 import com.grahambartley.heistcraft.stealth.Hush;
-import com.grahambartley.heistcraft.vault.kit.gear.HeldAim;
 import com.grahambartley.shared.animation.api.ClipChannel;
 import com.grahambartley.shared.animation.api.PlayerClips;
 import java.util.Optional;
@@ -30,8 +30,8 @@ import net.minecraft.util.math.BlockPos;
 
 public final class GlassCutting {
 
-  public static final int EARSHOT = 8;
-  static final int TICKS_BETWEEN_SCORES = 10;
+  private static final int EARSHOT = 8;
+  private static final int TICKS_BETWEEN_SCORES = 10;
   private static final SoundCue SCORE =
       SoundCue.block(KitSoundEvents.GLASS_SCORE, 0.5f, 1.0f)
           .in(SoundCategory.PLAYERS)
@@ -102,7 +102,7 @@ public final class GlassCutting {
         .stop(player.getUuid())
         .ifPresent(
             hold -> {
-              PlayerClips.stop(player, ClipChannel.ACTION);
+              endClip(player);
               quieten(player, hold.target());
             });
   }
@@ -152,8 +152,14 @@ public final class GlassCutting {
   }
 
   private static boolean stillOn(final ServerPlayerEntity player, final GlassCut cut) {
-    return HeldAim.isOn(player, cut.pos())
-        && player.getServerWorld().getBlockState(cut.pos()).isOf(cut.block());
+    final BlockState state = player.getServerWorld().getBlockState(cut.pos());
+    return state.isOf(cut.block()) && GlassCutRules.cuts(state) && HeldAim.isOn(player, cut.pos());
+  }
+
+  private static void endClip(final ServerPlayerEntity player) {
+    PlayerClips.playing(player, ClipChannel.ACTION)
+        .filter(play -> play.clip().equals(GlassCutClips.CUT))
+        .ifPresent(play -> PlayerClips.stop(player, ClipChannel.ACTION));
   }
 
   private static void quieten(final ServerPlayerEntity player, final GlassCut cut) {

@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.vault.kit.gear;
 
+import com.grahambartley.heistcraft.hold.HeldAim;
 import com.grahambartley.heistcraft.item.ClubItem;
 import com.grahambartley.heistcraft.sound.SoundCue;
 import com.grahambartley.heistcraft.sound.SoundPlayer;

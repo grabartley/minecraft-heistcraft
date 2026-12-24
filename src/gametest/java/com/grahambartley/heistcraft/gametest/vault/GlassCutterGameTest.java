@@ -15,6 +15,10 @@ import com.grahambartley.heistcraft.vault.enemy.VaultNoise;
 import com.grahambartley.heistcraft.vault.kit.gear.HeistGear;
 import com.grahambartley.heistcraft.vault.kit.glass.GlassCutRules;
 import com.grahambartley.heistcraft.vault.seal.VaultBlocks;
+import com.grahambartley.shared.animation.api.Clip;
+import com.grahambartley.shared.animation.api.ClipChannel;
+import com.grahambartley.shared.animation.api.ClipPlay;
+import com.grahambartley.shared.animation.api.PlayerClips;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -34,6 +38,7 @@ import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -56,6 +61,8 @@ public final class GlassCutterGameTest implements FabricGameTest {
   private static final String BORDER_BATCH = "glass-cutter-border";
   private static final double BORDER_SIZE = 100.0;
   private static final int SEEN_WITHIN = 60;
+  private static final Clip OTHER_MOVE =
+      new Clip(Identifier.of("heistcraft_gametest", "other"), "move");
   private static final Set<BlockPos> PROTECTED = ConcurrentHashMap.newKeySet();
 
   static {
@@ -64,6 +71,7 @@ public final class GlassCutterGameTest implements FabricGameTest {
   }
 
   private static ConnectedTestPlayer joined(final TestContext context) {
+    context.setBlockState(STAND.down(), Blocks.STONE);
     final ConnectedTestPlayer joined =
         ConnectedTestPlayer.join(context).inSurvival().standingAt(context, STAND);
     joined.player().getInventory().clear();
@@ -376,6 +384,57 @@ public final class GlassCutterGameTest implements FabricGameTest {
     context.assertFalse(second.isUsingItem(), "The slower cut should be over");
     ConnectedTestPlayer.leaveWithoutFinishing(context, second);
     ConnectedTestPlayer.finish(context, first);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aCaseOpenedBySomeoneElseEndsTheCut(final TestContext context) {
+    final ServerPlayerEntity first = cutter(context, TestGlassCase.BLOCK);
+    final ServerPlayerEntity second = joined(context).player();
+    press(context, first);
+    hold(first, HALFWAY);
+    press(context, second);
+    hold(second, 1);
+    context.assertTrue(second.isUsingItem(), "The second cut should have started");
+    hold(first, TestGlassCase.TICKS - HALFWAY);
+    context.assertTrue(
+        context.getBlockState(GLASS).get(TestGlassCase.OPEN), "The case should be open");
+    hold(second, 1);
+    context.assertFalse(second.isUsingItem(), "There is nothing left to cut");
+    context.assertEquals(second.getMainHandStack().getDamage(), 0, "uses the second cut spent");
+    ConnectedTestPlayer.leaveWithoutFinishing(context, second);
+    ConnectedTestPlayer.finish(context, first);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aCutStartsOnGlassThePlayerHasJustTurnedTo(final TestContext context) {
+    final ServerPlayerEntity player = cutter(context, Blocks.GLASS);
+    final float yaw = player.getYaw();
+    final float pitch = player.getPitch();
+    lookAt(context, player, BESIDE);
+    hold(player, 2);
+    player.setYaw(yaw);
+    player.setPitch(pitch);
+    press(context, player);
+    hold(player, 1);
+    context.assertTrue(player.isUsingItem(), "The cut should follow where the player looks now");
+    hold(player, GlassCutRules.GLASS_TICKS - 1);
+    assertGone(context);
+    ConnectedTestPlayer.finish(context, player);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void endingACutLeavesAnotherMovePlaying(final TestContext context) {
+    final ServerPlayerEntity player = cutter(context, Blocks.GLASS);
+    press(context, player);
+    hold(player, HALFWAY);
+    PlayerClips.start(player, ClipPlay.held(OTHER_MOVE, ClipChannel.ACTION));
+    player.stopUsingItem();
+    context.assertTrue(
+        PlayerClips.playing(player, ClipChannel.ACTION)
+            .filter(play -> play.clip().equals(OTHER_MOVE))
+            .isPresent(),
+        "Only the cut's own move should stop with it");
+    ConnectedTestPlayer.finish(context, player);
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)

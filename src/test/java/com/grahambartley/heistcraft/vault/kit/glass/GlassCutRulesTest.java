@@ -7,11 +7,7 @@ import com.grahambartley.heistcraft.hatch.ModHatches;
 import com.grahambartley.heistcraft.registry.ModDoors;
 import com.grahambartley.heistcraft.vault.seal.VaultBlocks;
 import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.math.BlockPos;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -19,27 +15,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 @ExtendWith(MinecraftBootstrapExtension.class)
 class GlassCutRulesTest {
 
-  private static final int MUSEUM_GLASS_TICKS = 160;
-
-  private static final class Case implements CuttableGlass {
-
-    @Override
-    public int ticksToCutGlass(final BlockState state) {
-      return MUSEUM_GLASS_TICKS;
-    }
-
-    @Override
-    public boolean cutGlassOpen(
-        final ServerWorld world,
-        final BlockPos pos,
-        final BlockState state,
-        final ServerPlayerEntity cutter) {
-      return true;
-    }
-  }
-
   private static int ticks(final Block block, final boolean taggedGlass) {
-    return GlassCutRules.ticksFor(block, block.getDefaultState(), taggedGlass);
+    return GlassCutRules.ticksFor(block.getDefaultState(), taggedGlass);
   }
 
   @Test
@@ -68,19 +45,8 @@ class GlassCutRulesTest {
   }
 
   @Test
-  @DisplayName("glass that cannot be mined is not cut, unless the block says how")
+  @DisplayName("glass that cannot be mined is not cut")
   void unbreakableGlassIsNotCut() {
     assertEquals(0, ticks(Blocks.BEDROCK, true));
-    assertEquals(
-        MUSEUM_GLASS_TICKS,
-        GlassCutRules.ticksFor(new Case(), Blocks.BEDROCK.getDefaultState(), true));
-  }
-
-  @Test
-  @DisplayName("a block with its own glass sets its own time")
-  void aBlockWithItsOwnGlassSetsItsTime() {
-    assertEquals(
-        MUSEUM_GLASS_TICKS,
-        GlassCutRules.ticksFor(new Case(), Blocks.STONE.getDefaultState(), false));
   }
 }

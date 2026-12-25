@@ -66,7 +66,7 @@ A gun with no muzzle flash, such as one with a flash hider, is hard to place. A 
 
 Nothing reacts to the sound of a suppressed shot, however close. Gadget guns and darts count as suppressed. A guard who sees the shot, is hit by it, or finds a body or blood still reacts as usual.
 
-Subsonic rounds halve the distance a gun is heard at. A tracer draws its path for two seconds, and a guard who sees any of that path is alerted to whoever fired it.
+Subsonic rounds halve the distance a gun is heard at. With either suppressor, players hear them at 4 blocks from any gun. A tracer draws its path for two seconds, and a guard who sees any of that path is alerted to whoever fired it.
 
 Outside the vaults, villagers in range run for cover as they do when a bell warns of a raid: home if there is a bed within 32 blocks, or away from the shot if not. A villager who is hurt or meets a monster while hiding flees instead. Passive animals bolt as when hurt, though a pet told to sit stays put. Squid swim away from the shot, and a hanging bat takes off. Iron golems turn to face the shot. Hostile mobs with no target walk over to look, and slimes and magma cubes hop over. They give up once they stop getting nearer, and forget the shot after two minutes. Hostile mobs that cannot walk over, such as shulkers, ghasts and phantoms, take no notice. Neither do animals and mobs that only fight back when provoked, such as wolves, bees, dolphins and endermen. A shot by a player in creative or spectator draws nobody.
 

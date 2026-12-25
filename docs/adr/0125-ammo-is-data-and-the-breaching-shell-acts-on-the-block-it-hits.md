@@ -13,6 +13,8 @@ The shared guns library fires the shot, holds the wear and jams on the gun, and 
 
 **A round is a `gun_ammo` file.** Its stat changes and effects apply to whatever gun it is loaded in, so no code asks which gun fired it. Pistol, rifle and shell versions are separate items, because the library matches a round to a gun by item.
 
+**A suppressed subsonic shot is heard at 4 blocks, set in code.** The library sets a stat before it multiplies it, whatever order the round and mods are in, so half of what each suppressor sets would be 2, 3, 4 or 6 blocks. `SubsonicHush` listens to `GunEvents.STATS` and runs before `RainCover`, so rain shortens the 4 blocks too.
+
 **The breaching shell and the tracer listen to the library's events.** `BreachingShells` acts when a slug strikes a block, not when the trigger is pulled, so a shot that misses the door does nothing. `GunBeams` treats a tracer's path as it treats a laser sight's beam, with the same test for whether a guard sees it. A guard who sees a tracer goes to the shooter, not to the piece of the path he saw.
 
 **A tag names the doors a breaching shell opens.** `heistcraft:breachable_doors` holds wooden and iron doors. The sealed vault doors are other blocks and are not in it.

@@ -15,11 +15,13 @@ import com.grahambartley.heistcraft.config.GunConfig;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
 import com.grahambartley.heistcraft.gametest.TestSettings;
 import com.grahambartley.heistcraft.gunsmith.Firearm;
+import com.grahambartley.heistcraft.gunsmith.GunMod;
 import com.grahambartley.heistcraft.gunsmith.Gunsmithing;
 import com.grahambartley.heistcraft.gunsmith.Round;
 import com.grahambartley.heistcraft.gunsmith.RoundKind;
 import com.grahambartley.heistcraft.vault.enemy.BailiffEntity;
 import com.grahambartley.heistcraft.vault.enemy.VaultEnemies;
+import com.grahambartley.shared.guns.api.FittedMods;
 import com.grahambartley.shared.guns.api.GunContents;
 import com.grahambartley.shared.guns.api.GunInfo;
 import com.grahambartley.shared.guns.api.GunStat;
@@ -55,6 +57,7 @@ public final class AmmoGameTest implements FabricGameTest {
   private static final String PLAYER_BATCH = "ammo-rubber-player";
   private static final String CLEANING_BATCH = "ammo-gun-oil";
   private static final String JAMS_BATCH = "ammo-jam-settings";
+  private static final double SUPPRESSED_SUBSONIC_HEARD_AT = 4.0;
   private static final int JOIN_PROTECTION_TICKS = 62;
   private static final int CLEANING_TICKS = 60;
   private static final int LIMIT = 120;
@@ -77,6 +80,17 @@ public final class AmmoGameTest implements FabricGameTest {
           Map.of(Firearm.CARBINE, 8.0, Firearm.MARKSMAN_RIFLE, 18.0),
           RoundKind.SHELL,
           Map.of(Firearm.PUMP_SHOTGUN, 20.0));
+
+  private static final Map<GunMod, List<Firearm>> SUPPRESSED_GUNS =
+      Map.of(
+          GunMod.SUPPRESSOR,
+          List.of(
+              Firearm.SERVICE_PISTOL,
+              Firearm.SUBMACHINE_GUN,
+              Firearm.CARBINE,
+              Firearm.MARKSMAN_RIFLE),
+          GunMod.HEAVY_SUPPRESSOR,
+          List.of(Firearm.CARBINE, Firearm.MARKSMAN_RIFLE));
 
   private enum Target {
     CLERK(() -> VaultEnemies.CLERK),
@@ -281,6 +295,32 @@ public final class AmmoGameTest implements FabricGameTest {
             .entryOf(Enchantments.PIERCING),
         1);
     onlyThePiercingGunGoesThroughHisShield(context, gun);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = "ammo-suppressed-subsonic", tickLimit = LIMIT)
+  public void aSuppressedSubsonicShotIsHeardAtFourBlocksFromEveryGun(final TestContext context) {
+    final ServerPlayerEntity shooter = shooter(context);
+    SUPPRESSED_GUNS.forEach(
+        (suppressor, guns) ->
+            guns.forEach(
+                gun -> {
+                  final Round round =
+                      gun.rounds() == RoundKind.RIFLE
+                          ? Round.SUBSONIC_RIFLE
+                          : Round.SUBSONIC_PISTOL;
+                  final ItemStack stack = loaded(gun, round);
+                  FittedMods.fit(shooter, stack, new ItemStack(Gunsmithing.mod(suppressor)))
+                      .orElseThrow();
+                  shooter.setStackInHand(Hand.MAIN_HAND, stack);
+                  context.assertEquals(
+                      GunInfo.held(shooter, Hand.MAIN_HAND)
+                          .orElseThrow()
+                          .stats()
+                          .get(GunStat.HEARD_AT),
+                      SUPPRESSED_SUBSONIC_HEARD_AT,
+                      "blocks a %s with a %s is heard at".formatted(gun.id(), suppressor.id()));
+                }));
+    context.complete();
   }
 
   private static ItemStack worn(final int shots) {

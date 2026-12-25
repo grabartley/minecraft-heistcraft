@@ -1,16 +1,14 @@
 # Heist Props
 
-These are the Blockbench projects for the heist props. [ADR 0099](../../../docs/adr/0099-heist-props-are-plain-models-in-parts.md) says why they are plain models in parts.
+This lists the models of the heist props and where each part goes. [ADR 0099](../adr/0099-heist-props-are-plain-models-in-parts.md) says why they are plain models in parts.
 
-Each project exports to one JSON file under `src/main/resources/assets/heistcraft/models/`. To change one:
+The Blockbench projects are not in this repository. They live in the art folder, `~/blockbench/heistcraft/models/props`. Each project exports to one JSON file under `src/main/resources/assets/heistcraft/models/`. To change one:
 
-1. Copy the project into the bbmodel MCP workspace, `~/blockbench`. The MCP refuses files outside it.
-2. Edit the copy, then export it with `bbmodel_export_java_block`, version `1.9.0`.
-3. In the JSON, write vanilla textures with the `minecraft:` prefix.
-4. In the project, blank each texture's `path`, because it holds a path on your own computer. The images are stored inside the project.
-5. Copy both files back.
+1. Edit the project through the bbmodel MCP, then export it with `bbmodel_export_java_block`, version `1.9.0`.
+2. In the JSON, write vanilla textures with the `minecraft:` prefix.
+3. Copy the JSON into the repository. `.gitignore` keeps every `.bbmodel` out.
 
-`HeistPropAssetsTest` checks that every project matches its JSON, and that the JSON fits what the game allows. It finds the projects by listing this folder.
+`HeistPropAssetsTest` checks that each JSON fits what the game allows. A prop has to be added to its list.
 
 All numbers below are in model units, 16 to a block. North is the front of every model. A position is where the model's 8, 8, 8 goes. Block models without a position sit in their block as they are.
 
@@ -36,7 +34,7 @@ These export to `models/block/`. A project ending in `_item` exports to `models/
 
 The board hangs on the wall to its south. `portcullis_winch` stands still. `portcullis_winch_crank` is the axle, the drum with its chain, the ratchet wheel and the crank. It sits in the same space as the board and spins about the x axis through 8, 8, 8. A positive turn in Blockbench winds the chain in and raises the gate.
 
-Its motion clips are in `animation/door/`, with their projects in `tools/models/doors/`.
+Its motion clips are in `animation/door/`.
 
 | Clip | Motion |
 |---|---|
@@ -68,7 +66,7 @@ The chest is drawn in five metals. `prize_chest`, `prize_chest_lid` and `prize_c
 
 Draw both at full brightness, on a translucent layer. The rings reach 4.8 past the block on each side. Most prize chests stand against a wall, so the back of the rings is hidden inside it.
 
-The clips are in `animation/prize_chest.animation.json`. Their project is `tools/models/prize_chest_clips.bbmodel`, which holds the whole chest as one rig. It sits outside this folder because it exports clips and not a model.
+The clips are in `animation/prize_chest.animation.json`.
 
 The clips use the Bedrock format, which mirrors some signs. For the true motion, flip the sign of a rotation about x or y and of a position along x, and leave the rest as they are. So the lid's -90 about x in the file is a turn of +90 that lifts its front edge. `MotionClip`, which plays the door clips, reads one bone on one channel. These clips move up to four bones, so whatever draws the chest has to read each bone by name.
 

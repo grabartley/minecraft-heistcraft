@@ -2,7 +2,6 @@ package com.grahambartley.heistcraft.registry;
 
 import static com.grahambartley.heistcraft.registry.ModelFiles.elementsOf;
 import static com.grahambartley.heistcraft.registry.ModelFiles.modelAt;
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -15,13 +14,9 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
-import java.util.TreeMap;
-import java.util.TreeSet;
 import java.util.stream.Stream;
 import net.minecraft.util.Identifier;
 import org.junit.jupiter.api.DisplayName;
@@ -33,37 +28,57 @@ class HeistPropAssetsTest {
   private static final Path ASSETS =
       DoorStyleResources.RESOURCE_ROOT.resolve("assets").resolve(HeistCraft.MOD_ID);
   private static final Path MODELS = ASSETS.resolve("models");
-  private static final Path SOURCES = Path.of("tools/models/props");
   private static final double LOWEST = -16;
   private static final double HIGHEST = 32;
   private static final double TILE = 16;
 
-  private static final String PROJECT_ENDING = ".bbmodel";
-  private static final String ITEM_ENDING = "_item";
   private static final Set<Double> ANGLES = Set.of(-45.0, -22.5, 0.0, 22.5, 45.0);
-  private static final double ROUNDING = 0.001;
+  private static final List<String> PROPS =
+      List.of(
+          "block/combination_safe",
+          "block/combination_safe_dial",
+          "block/combination_safe_door",
+          "block/combination_safe_handle",
+          "block/contract_board",
+          "block/gun_rack",
+          "block/gunsmith_bench",
+          "block/ledger_eye",
+          "block/ledger_eye_head",
+          "block/ledger_eye_head_off",
+          "block/ledger_eye_yoke",
+          "block/plan_board",
+          "block/plan_board_planned",
+          "block/planning_table",
+          "block/portcullis_winch",
+          "block/portcullis_winch_crank",
+          "block/prize_chest",
+          "block/prize_chest_lid",
+          "block/prize_chest_lid_open",
+          "block/prize_chest_light",
+          "block/prize_chest_ring",
+          "block/relic_case_bottom",
+          "block/relic_case_top",
+          "block/relic_case_top_open",
+          "block/safe_house_bed_foot",
+          "block/safe_house_bed_head",
+          "entity/bullion_cart",
+          "entity/guard_cart",
+          "entity/horse_bridle",
+          "entity/horse_bridle_plume",
+          "entity/horse_harness",
+          "entity/rail_cart_wheelset",
+          "entity/tax_wagon",
+          "entity/tax_wagon_pole",
+          "entity/tax_wagon_wheel_back",
+          "entity/tax_wagon_wheel_front",
+          "item/combination_safe",
+          "item/ledger_eye",
+          "item/portcullis_winch",
+          "item/relic_case",
+          "item/safe_house_bed");
 
-  static Stream<Path> projects() throws IOException {
-    try (Stream<Path> files = Files.list(SOURCES)) {
-      return files
-          .filter(file -> file.toString().endsWith(PROJECT_ENDING))
-          .sorted()
-          .toList()
-          .stream();
-    }
-  }
-
-  static Stream<Path> models() throws IOException {
-    return projects().map(HeistPropAssetsTest::modelOf);
-  }
-
-  private static Path modelOf(final Path project) {
-    final String name = project.getFileName().toString().replace(PROJECT_ENDING, "");
-    if (name.endsWith(ITEM_ENDING)) {
-      return MODELS.resolve("item").resolve(name.replace(ITEM_ENDING, "") + ".json");
-    }
-    final Path block = MODELS.resolve("block").resolve(name + ".json");
-    return Files.exists(block) ? block : MODELS.resolve("entity").resolve(name + ".json");
+  static Stream<Path> models() {
+    return PROPS.stream().map(prop -> MODELS.resolve(prop + ".json"));
   }
 
   static Stream<Path> itemsOfOneBlock() throws IOException {
@@ -98,42 +113,6 @@ class HeistPropAssetsTest {
       turn["xyz".indexOf(rotation.get("axis").getAsString())] = rotation.get("angle").getAsDouble();
     }
     return turn;
-  }
-
-  private static boolean isTurned(final double[] turn) {
-    return Arrays.stream(turn).anyMatch(angle -> angle != 0);
-  }
-
-  private static double numberOr(final JsonObject face, final String key, final double fallback) {
-    return face.has(key) ? face.get(key).getAsDouble() : fallback;
-  }
-
-  private static String textureOf(final JsonObject model, final JsonObject face) {
-    final String slot = face.get("texture").getAsString().substring(1);
-    return model.getAsJsonObject("textures").get(slot).getAsString();
-  }
-
-  private static String textureInProject(final JsonObject project, final JsonObject face) {
-    final JsonObject texture =
-        project.getAsJsonArray("textures").get(face.get("texture").getAsInt()).getAsJsonObject();
-    return texture.get("namespace").getAsString()
-        + ":"
-        + texture.get("folder").getAsString()
-        + "/"
-        + texture.get("name").getAsString().replace(".png", "");
-  }
-
-  private static Map<String, JsonObject> drawnFacesInProject(final JsonObject cube) {
-    final Map<String, JsonObject> drawn = new TreeMap<>();
-    cube.getAsJsonObject("faces")
-        .asMap()
-        .forEach(
-            (side, face) -> {
-              if (!face.getAsJsonObject().get("texture").isJsonNull()) {
-                drawn.put(side, face.getAsJsonObject());
-              }
-            });
-    return drawn;
   }
 
   private static void assertWithin(
@@ -206,51 +185,5 @@ class HeistPropAssetsTest {
     final String name = item.getFileName().toString().replace(".json", "");
 
     assertEquals(HeistCraft.MOD_ID + ":block/" + name, modelAt(item).get("parent").getAsString());
-  }
-
-  @ParameterizedTest(name = "{0}")
-  @MethodSource("projects")
-  @DisplayName("every prop is the same shape as its Blockbench project")
-  void everyPropMatchesItsProject(final Path file) throws IOException {
-    final JsonObject project = modelAt(file);
-    final JsonObject model = modelAt(modelOf(file));
-    final List<JsonObject> drawn = cubesOf(project);
-    final List<JsonObject> shipped = cubesOf(model);
-
-    assertEquals(drawn.size(), shipped.size());
-    for (int i = 0; i < drawn.size(); i++) {
-      assertSameCube(project, drawn.get(i), model, shipped.get(i));
-    }
-  }
-
-  private static void assertSameCube(
-      final JsonObject project,
-      final JsonObject drawn,
-      final JsonObject model,
-      final JsonObject shipped) {
-    final String name = drawn.get("name").getAsString();
-    assertArrayEquals(numbers(drawn.get("from")), numbers(shipped.get("from")), ROUNDING, name);
-    assertArrayEquals(numbers(drawn.get("to")), numbers(shipped.get("to")), ROUNDING, name);
-
-    final double[] turn = drawn.has("rotation") ? numbers(drawn.get("rotation")) : new double[3];
-    assertArrayEquals(turn, turnOf(shipped), ROUNDING, name);
-    if (isTurned(turn)) {
-      final JsonElement origin = shipped.getAsJsonObject("rotation").get("origin");
-      assertArrayEquals(numbers(drawn.get("origin")), numbers(origin), ROUNDING, name);
-    }
-
-    final Map<String, JsonObject> drawnFaces = drawnFacesInProject(drawn);
-    final JsonObject shippedFaces = shipped.getAsJsonObject("faces");
-    assertEquals(drawnFaces.keySet(), new TreeSet<>(shippedFaces.keySet()), name);
-    drawnFaces.forEach(
-        (side, face) -> {
-          final JsonObject shippedFace = shippedFaces.getAsJsonObject(side);
-          final String where = name + " " + side;
-          assertArrayEquals(
-              numbers(face.get("uv")), numbers(shippedFace.get("uv")), ROUNDING, where);
-          assertEquals(
-              numberOr(face, "rotation", 0), numberOr(shippedFace, "rotation", 0), ROUNDING, where);
-          assertEquals(textureInProject(project, face), textureOf(model, shippedFace), where);
-        });
   }
 }

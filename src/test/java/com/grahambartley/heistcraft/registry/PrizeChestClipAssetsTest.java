@@ -10,17 +10,10 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import java.io.IOException;
 import java.nio.file.Path;
-import java.util.ArrayDeque;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.Deque;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -29,7 +22,7 @@ class PrizeChestClipAssetsTest {
 
   private static final Path CLIPS =
       Path.of("src/main/resources/assets/heistcraft/animation/prize_chest.animation.json");
-  private static final Path PROJECT = Path.of("tools/models/prize_chest_clips.bbmodel");
+  private static final List<Double> HINGE = List.of(8.0, 8.0, 14.5);
   private static final String MODELS = "heistcraft:block/";
   private static final double FULL_TURN = 360;
   private static final double CLOSE = 1.0e-6;
@@ -82,155 +75,8 @@ class PrizeChestClipAssetsTest {
     assertTrue(value(keys.get(Double.toString(times.get(at + 1)))).get(0).getAsDouble() < 0);
   }
 
-  @ParameterizedTest(name = "{0}")
-  @ValueSource(strings = {"open", "open_unique", "ring", "ring_unique"})
-  @DisplayName("each clip has the keys of its Blockbench project")
-  void clipsMatchTheirProject(final String name) throws IOException {
-    final JsonObject bones = clip(name).getAsJsonObject("bones");
-    int keys = 0;
-    for (final JsonElement animator : animators(name)) {
-      final JsonObject bone = animator.getAsJsonObject();
-      for (final JsonElement element : bone.getAsJsonArray("keyframes")) {
-        final JsonObject key = element.getAsJsonObject();
-        final String channel = key.get("channel").getAsString();
-        final JsonElement exported =
-            bones
-                .getAsJsonObject(bone.get("name").getAsString())
-                .getAsJsonObject(channel)
-                .get(Double.toString(key.get("time").getAsDouble()));
-        assertEquals(key.get("interpolation").getAsString(), easing(exported));
-        final JsonArray shipped = value(exported);
-        final JsonObject point = key.getAsJsonArray("data_points").get(0).getAsJsonObject();
-        final int mirrorX = "scale".equals(channel) ? 1 : -1;
-        final int mirrorY = "rotation".equals(channel) ? -1 : 1;
-        assertEquals(mirrorX * number(point, "x"), shipped.get(0).getAsDouble(), CLOSE);
-        assertEquals(mirrorY * number(point, "y"), shipped.get(1).getAsDouble(), CLOSE);
-        assertEquals(number(point, "z"), shipped.get(2).getAsDouble(), CLOSE);
-        keys++;
-      }
-    }
-    assertEquals(shippedKeys(bones), keys);
-  }
-
-  private static String easing(final JsonElement key) {
-    return key.isJsonArray() ? "linear" : key.getAsJsonObject().get("lerp_mode").getAsString();
-  }
-
-  @ParameterizedTest(name = "{0} is {1}")
-  @CsvSource({
-    "chest, prize_chest",
-    "lid, prize_chest_lid",
-    "light, prize_chest_light",
-    "ring, prize_chest_ring",
-    "ring_second, prize_chest_ring_unique"
-  })
-  @DisplayName("each bone moves exactly the cubes its model is made of")
-  void bonesHoldTheModels(final String bone, final String model) throws IOException {
-    final JsonObject project = modelAt(PROJECT);
-    final Set<String> held = new HashSet<>();
-    for (final JsonElement child : node(project, bone).getAsJsonArray("children")) {
-      if (child.isJsonPrimitive()) {
-        held.add(child.getAsString());
-      }
-    }
-    final List<String> moved =
-        project.getAsJsonArray("elements").asList().stream()
-            .map(JsonElement::getAsJsonObject)
-            .filter(cube -> held.contains(cube.get("uuid").getAsString()))
-            .map(PrizeChestClipAssetsTest::placed)
-            .sorted()
-            .toList();
-    assertEquals(
-        cubesDrawnBy(MODELS + model).stream()
-            .map(PrizeChestClipAssetsTest::placed)
-            .sorted()
-            .toList(),
-        moved);
-  }
-
-  @Test
-  @DisplayName("the lid, the light and the item ride on the chest, as the props README says")
-  void partsRideOnTheChest() throws IOException {
-    final JsonObject project = modelAt(PROJECT);
-    final Set<String> riders = new HashSet<>();
-    for (final JsonElement child : node(project, "chest").getAsJsonArray("children")) {
-      if (child.isJsonObject()) {
-        riders.add(group(project, child.getAsJsonObject()).get("name").getAsString());
-      }
-    }
-    assertEquals(Set.of("lid", "light", "item"), riders);
-  }
-
-  private static JsonObject node(final JsonObject project, final String name) {
-    final Deque<JsonElement> open = new ArrayDeque<>(project.getAsJsonArray("outliner").asList());
-    while (!open.isEmpty()) {
-      final JsonElement next = open.pop();
-      if (next.isJsonObject()) {
-        final JsonObject node = next.getAsJsonObject();
-        if (name.equals(group(project, node).get("name").getAsString())) {
-          return node;
-        }
-        open.addAll(node.getAsJsonArray("children").asList());
-      }
-    }
-    throw new AssertionError("no bone " + name);
-  }
-
-  private static JsonObject group(final JsonObject project, final JsonObject node) {
-    return project.getAsJsonArray("groups").asList().stream()
-        .map(JsonElement::getAsJsonObject)
-        .filter(group -> group.get("uuid").equals(node.get("uuid")))
-        .findFirst()
-        .orElseThrow();
-  }
-
-  private static String placed(final JsonObject cube) {
-    final double[] turn = new double[3];
-    List<Double> about = List.of();
-    if (cube.has("rotation") && cube.get("rotation").isJsonObject()) {
-      final JsonObject rotation = cube.getAsJsonObject("rotation");
-      turn["xyz".indexOf(rotation.get("axis").getAsString())] = rotation.get("angle").getAsDouble();
-      about = numbers(rotation, "origin");
-    } else if (cube.has("rotation")) {
-      Arrays.setAll(turn, axis -> numbers(cube, "rotation").get(axis));
-      about = numbers(cube, "origin");
-    }
-    if (Arrays.stream(turn).allMatch(angle -> angle == 0)) {
-      return numbers(cube, "from") + " to " + numbers(cube, "to");
-    }
-    return numbers(cube, "from")
-        + " to "
-        + numbers(cube, "to")
-        + " turned "
-        + Arrays.toString(turn)
-        + " about "
-        + about;
-  }
-
   private static List<Double> numbers(final JsonObject holder, final String key) {
     return holder.getAsJsonArray(key).asList().stream().map(JsonElement::getAsDouble).toList();
-  }
-
-  private static double number(final JsonObject point, final String axis) {
-    return Double.parseDouble(point.get(axis).getAsString());
-  }
-
-  private static int shippedKeys(final JsonObject bones) {
-    return bones.asMap().values().stream()
-        .flatMap(bone -> bone.getAsJsonObject().asMap().values().stream())
-        .mapToInt(channel -> channel.getAsJsonObject().size())
-        .sum();
-  }
-
-  private static Collection<JsonElement> animators(final String name) throws IOException {
-    return modelAt(PROJECT).getAsJsonArray("animations").asList().stream()
-        .map(JsonElement::getAsJsonObject)
-        .filter(animation -> name.equals(animation.get("name").getAsString()))
-        .findFirst()
-        .orElseThrow()
-        .getAsJsonObject("animators")
-        .asMap()
-        .values();
   }
 
   @ParameterizedTest(name = "{0}")
@@ -241,8 +87,6 @@ class PrizeChestClipAssetsTest {
     assertEquals(0, last.get(1).getAsDouble());
     assertEquals(0, last.get(2).getAsDouble());
     final double angle = Math.toRadians(-last.get(0).getAsDouble());
-    final JsonObject project = modelAt(PROJECT);
-    final List<Double> hinge = numbers(group(project, node(project, "lid")), "origin");
     assertEquals(
         cubesDrawnBy(MODELS + "prize_chest_lid_open").stream()
             .map(cube -> box(numbers(cube, "from"), numbers(cube, "to")))
@@ -250,22 +94,18 @@ class PrizeChestClipAssetsTest {
             .toList(),
         cubesDrawnBy(MODELS + "prize_chest_lid").stream()
             .map(
-                cube ->
-                    box(
-                        swung(numbers(cube, "from"), hinge, angle),
-                        swung(numbers(cube, "to"), hinge, angle)))
+                cube -> box(swung(numbers(cube, "from"), angle), swung(numbers(cube, "to"), angle)))
             .sorted()
             .toList());
   }
 
-  private static List<Double> swung(
-      final List<Double> corner, final List<Double> hinge, final double angle) {
-    final double up = corner.get(1) - hinge.get(1);
-    final double back = corner.get(2) - hinge.get(2);
+  private static List<Double> swung(final List<Double> corner, final double angle) {
+    final double up = corner.get(1) - HINGE.get(1);
+    final double back = corner.get(2) - HINGE.get(2);
     return List.of(
         corner.get(0),
-        hinge.get(1) + up * Math.cos(angle) - back * Math.sin(angle),
-        hinge.get(2) + up * Math.sin(angle) + back * Math.cos(angle));
+        HINGE.get(1) + up * Math.cos(angle) - back * Math.sin(angle),
+        HINGE.get(2) + up * Math.sin(angle) + back * Math.cos(angle));
   }
 
   private static String box(final List<Double> one, final List<Double> other) {

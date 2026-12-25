@@ -13,7 +13,7 @@ Guns, gun parts, ammo and heist kit shipped as flat 16x16 sprites ([ADR 0088](00
 
 **Vanilla materials draw vanilla textures**, as [ADR 0063](0063-vanilla-materials-draw-vanilla-textures.md) requires: wood, metal blocks, copper, bone, blackstone, slime, honeycomb and redstone are named by their `minecraft:block/...` id. Materials vanilla lacks, such as gunmetal, brass, rubber and paint, are small shared tiles under `textures/item/arms/`, and every tile is used by some model.
 
-**Each model is authored in Blockbench** through the bbmodel MCP. The sources sit in `tools/models/arms/`, one `.bbmodel` per item, plus the four fitted lock templates. The sources hold geometry and textures only. The poses live in each item model's `display` block.
+**Each model is authored in Blockbench** through the bbmodel MCP. The projects live in the art folder outside this repository, one per item, plus the four fitted lock templates. The projects hold geometry and textures only. The poses live in each item model's `display` block.
 
 **Poses come from the item's size.** Guns are held pointing forward and scaled to their real length. Other kit shares one pose set scaled to its model, with a yaw or size change only where the readable side would otherwise face away. Left-hand poses are left out, so vanilla mirrors the right hand.
 

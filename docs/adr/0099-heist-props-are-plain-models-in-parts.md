@@ -19,7 +19,7 @@ GeckoLib was the other choice for the wagon and the carts. Its models draw one t
 
 **North is the front of every model.** Blockstates and renderers turn it from there.
 
-**The sources are Blockbench projects in `tools/models/props/`.** The [README there](../../tools/models/props/README.md) lists every file, and gives the position, pivot and scale of each part that is not drawn exactly where its block stands.
+**The models are authored in Blockbench and the exported JSON is what this repository holds.** The projects live in the art folder, outside it. [Heist Props](../design/heist-props.md) lists every model, and gives the position, pivot and scale of each part that is not drawn exactly where its block stands.
 
 ## Consequences
 
@@ -27,4 +27,4 @@ GeckoLib was the other choice for the wagon and the carts. Its models draw one t
 - A plain model cannot play a Blockbench clip by itself. Wheels, dial and pole only turn about one point, so the code can turn them. The prize chest needs real motion, so its clips are exported to `animation/prize_chest.animation.json`, one bone for each part that is its own model, and whatever draws the opening has to move each part by the bone's keys.
 - A model has to stay between -16 and 32 on each axis, so the pole is a separate model placed in front of the wagon.
 - The coach is about 300 cubes, far more than a door may use. It is drawn by an entity, few at a time, and not baked into a chunk.
-- `HeistPropAssetsTest` checks each file's limits and texture slots, and that its cubes match its Blockbench project. It cannot check that a vanilla texture name exists, as [ADR 0040](0040-a-style-may-draw-vanilla-textures-by-reference.md) records.
+- `HeistPropAssetsTest` checks each file's limits and texture slots. It cannot check that a vanilla texture name exists, as [ADR 0040](0040-a-style-may-draw-vanilla-textures-by-reference.md) records.

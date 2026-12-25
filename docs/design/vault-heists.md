@@ -394,7 +394,7 @@ Quiet runs pay more. Take the top prize with heat under Stirring, on a run where
 
 ### Reward art and sound
 
-The pictures and sounds for the reward moments (PRD REWARD-3, REWARD-4, REWARD-6, UNIQUE-4 to UNIQUE-6) are one set. The prize chest, its rings and its clips are described in the [props README](../../tools/models/props/README.md).
+The pictures and sounds for the reward moments (PRD REWARD-3, REWARD-4, REWARD-6, UNIQUE-4 to UNIQUE-6) are one set. The prize chest, its rings and its clips are described in [Heist Props](heist-props.md).
 
 **Banner.** The pictures are in `textures/gui/reward/`. Each is a strip of square frames, one above the other, shown at 10 frames a second. Their middles all go on one point.
 

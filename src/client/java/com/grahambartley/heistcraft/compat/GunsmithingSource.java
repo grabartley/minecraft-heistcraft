@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.compat;
 
+import com.grahambartley.heistcraft.gunsmith.GunSettings;
 import com.grahambartley.heistcraft.gunsmith.Gunsmithing;
 import com.grahambartley.heistcraft.gunsmith.recipe.GunsmithingDisplay;
 import java.util.List;
@@ -17,6 +18,6 @@ public record GunsmithingSource(Supplier<Item> bench, Supplier<List<GunsmithingD
     final MinecraftClient client = MinecraftClient.getInstance();
     return client.world == null
         ? List.of()
-        : GunsmithingDisplay.all(client.world.getRecipeManager());
+        : GunsmithingDisplay.all(client.world.getRecipeManager(), GunSettings.in(client.world));
   }
 }

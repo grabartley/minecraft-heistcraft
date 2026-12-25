@@ -1,5 +1,7 @@
 package com.grahambartley.heistcraft.gametest.gunsmith;
 
+import com.grahambartley.heistcraft.config.GunConfig;
+import com.grahambartley.heistcraft.gametest.TestSettings;
 import com.grahambartley.heistcraft.gunsmith.Firearm;
 import com.grahambartley.heistcraft.gunsmith.GunMod;
 import com.grahambartley.heistcraft.gunsmith.GunPart;
@@ -264,6 +266,30 @@ public final class GunsmithBenchGameTest implements FabricGameTest {
             && slot(handler, GRID + 8).getCount() == 2,
         "Only the two spare gunpowder should be left");
     context.assertTrue(result(handler).isEmpty(), "Gunpowder alone makes nothing");
+    context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = "gunsmith-guns-off")
+  public void withGunsOffTheBenchMakesNoGunsRoundsOrMods(final TestContext context) {
+    TestSettings.of(GunConfig.GUNS_ENABLED, false)
+        .during(
+            context,
+            () -> {
+              final GunsmithScreenHandler handler = bench(context, player(context));
+              roundParts(handler, 1);
+              context.assertTrue(result(handler).isEmpty(), "No rounds should be made");
+              handler.getSlot(GRID + 8).setStack(ItemStack.EMPTY);
+              handler.getSlot(GRID + 3).setStack(ItemStack.EMPTY);
+              context.assertTrue(result(handler).isEmpty(), "No gun spring should be made");
+              handler.getSlot(GRID + 5).setStack(ItemStack.EMPTY);
+              final ItemStack worn = new ItemStack(Items.SHEARS);
+              worn.setDamage(200);
+              put(handler, GRID, worn);
+              put(handler, GRID + 1, new ItemStack(Items.IRON_INGOT, 1));
+              put(handler, GRID + 2, new ItemStack(Items.IRON_INGOT, 1));
+              context.assertTrue(
+                  result(handler).isOf(Items.SHEARS), "The bench should still mend other things");
+            });
     context.complete();
   }
 

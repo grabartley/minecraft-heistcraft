@@ -1,5 +1,7 @@
 package com.grahambartley.heistcraft.vault.kit.gear;
 
+import com.grahambartley.heistcraft.config.GunConfig;
+import com.grahambartley.heistcraft.config.VaultConfig;
 import com.grahambartley.heistcraft.gunsmith.Firearm;
 import com.grahambartley.heistcraft.gunsmith.Gunsmithing;
 import com.grahambartley.heistcraft.plan.Blueprints;
@@ -9,37 +11,43 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 
 public enum GearSale {
-  HEIST_MASK(1, 4, 1, false),
-  CROWBAR(1, 4, 1, false),
-  NOISEMAKER(1, 4, 4, false),
-  COSH(1, 4, 1, false),
-  WAX_TABLET(2, 6, 1, false),
-  THROWING_KNIFE(2, 6, 8, false),
-  TRANQUILLISER_PISTOL(2, 10, 1, false),
-  BREACHING_CHARGE(3, 6, 1, false),
-  CALTROPS(3, 6, 8, false),
-  WIRE_KIT(3, 6, 1, false),
-  FIBRE_WIRE(3, 14, 1, false),
-  FLARE_GUN(1, 4, 1, false),
-  PAINT_MARKER(2, 6, 1, false),
-  REDSTONE_JAMMER(3, 14, 1, false),
-  NET_LAUNCHER(4, 18, 1, false),
-  HARPOON_GUN(4, 18, 1, false),
-  GAS_LAUNCHER(4, 18, 1, false),
-  BLUEPRINT(1, 2, 1, true);
+  HEIST_MASK(1, 4, 1, Needs.NOTHING),
+  CROWBAR(1, 4, 1, Needs.NOTHING),
+  NOISEMAKER(1, 4, 4, Needs.NOTHING),
+  COSH(1, 4, 1, Needs.NOTHING),
+  WAX_TABLET(2, 6, 1, Needs.NOTHING),
+  THROWING_KNIFE(2, 6, 8, Needs.NOTHING),
+  TRANQUILLISER_PISTOL(2, 10, 1, Needs.GUNS),
+  BREACHING_CHARGE(3, 6, 1, Needs.NOTHING),
+  CALTROPS(3, 6, 8, Needs.NOTHING),
+  WIRE_KIT(3, 6, 1, Needs.NOTHING),
+  FIBRE_WIRE(3, 14, 1, Needs.NOTHING),
+  FLARE_GUN(1, 4, 1, Needs.GUNS),
+  PAINT_MARKER(2, 6, 1, Needs.GUNS),
+  REDSTONE_JAMMER(3, 14, 1, Needs.GUNS),
+  NET_LAUNCHER(4, 18, 1, Needs.GUNS),
+  HARPOON_GUN(4, 18, 1, Needs.GUNS),
+  GAS_LAUNCHER(4, 18, 1, Needs.GUNS),
+  BLUEPRINT(1, 2, 1, Needs.VAULTS);
+
+  private enum Needs {
+    NOTHING,
+    VAULTS,
+    GUNS
+  }
 
   public static final int STOCK = 4;
 
   private final int fenceLevel;
   private final int emeralds;
   private final int count;
-  private final boolean needsVaults;
+  private final Needs needs;
 
-  GearSale(final int fenceLevel, final int emeralds, final int count, final boolean needsVaults) {
+  GearSale(final int fenceLevel, final int emeralds, final int count, final Needs needs) {
     this.fenceLevel = fenceLevel;
     this.emeralds = emeralds;
     this.count = count;
-    this.needsVaults = needsVaults;
+    this.needs = needs;
   }
 
   public int fenceLevel() {
@@ -77,8 +85,12 @@ public enum GearSale {
     };
   }
 
-  public boolean needsVaults() {
-    return needsVaults;
+  public boolean isSold(final VaultConfig vaults, final GunConfig guns) {
+    return switch (needs) {
+      case NOTHING -> true;
+      case VAULTS -> vaults.vaultsEnabled();
+      case GUNS -> guns.gunsEnabled();
+    };
   }
 
   public ItemStack stack() {

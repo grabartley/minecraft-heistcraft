@@ -80,6 +80,20 @@ public final class GunfireGameTest implements FabricGameTest {
     checkRange(context, Stream.of(Firearm.values()).map(FirearmTestSupport::loaded).iterator());
   }
 
+  @GameTest(templateName = TEMPLATE, batchId = "gunfire-subsonic-range", tickLimit = LIMIT)
+  public void aSubsonicRoundIsHeardAtHalfItsGunsRange(final TestContext context) {
+    final ServerPlayerEntity shooter = robber(context);
+    final ItemStack pistol =
+        FirearmTestSupport.loaded(Firearm.SERVICE_PISTOL, Round.SUBSONIC_PISTOL);
+    final ItemStack rifle = FirearmTestSupport.loaded(Firearm.MARKSMAN_RIFLE, Round.SUBSONIC_RIFLE);
+    context.assertEquals(
+        statsHolding(shooter, pistol).get(GunStat.HEARD_AT), 24.0, "a subsonic pistol's range");
+    context.assertEquals(
+        statsHolding(shooter, rifle).get(GunStat.HEARD_AT), 40.0, "a subsonic rifle's range");
+    ConnectedTestPlayer.leaveWithoutFinishing(context, shooter);
+    checkRange(context, List.of(pistol, rifle).iterator());
+  }
+
   @GameTest(templateName = TEMPLATE, batchId = "gunfire-breaching-range", tickLimit = LIMIT)
   public void aBreachingShellCarriesFurtherThanItsGun(final TestContext context) {
     final ServerPlayerEntity shooter = robber(context);

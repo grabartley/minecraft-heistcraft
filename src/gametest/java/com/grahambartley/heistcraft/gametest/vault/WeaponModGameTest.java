@@ -16,6 +16,7 @@ import com.grahambartley.heistcraft.gametest.gunsmith.FirearmTestSupport;
 import com.grahambartley.heistcraft.gunsmith.Firearm;
 import com.grahambartley.heistcraft.gunsmith.GunMod;
 import com.grahambartley.heistcraft.gunsmith.Gunsmithing;
+import com.grahambartley.heistcraft.gunsmith.Round;
 import com.grahambartley.heistcraft.stun.Stuns;
 import com.grahambartley.heistcraft.vault.disguise.ConcealedGuns;
 import com.grahambartley.heistcraft.vault.enemy.VaultEnemies;
@@ -91,6 +92,40 @@ public final class WeaponModGameTest implements FabricGameTest {
               "A guard who sees the beam should be alerted to the player holding it",
               () -> rig.finish(player));
         });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = "tracer-path", tickLimit = LIMIT)
+  public void aTracerGivesAwayAPlayerTheGuardCannotSee(final TestContext context) {
+    final VaultTestRig rig = WatcherScene.rig(context);
+    final ServerPlayerEntity player = facingEast(context, BEHIND_THE_GUARD);
+    final MobEntity guard =
+        VaultEnemySupport.stationed(context, rig, VaultEnemies.TURNKEY, WatcherScene.MIDDLE);
+    guard.setAiDisabled(true);
+    guard.setHeadYaw(EAST);
+    shoot(context, player, Round.RIFLE);
+    context.waitAndRun(
+        FirearmTestSupport.FLIGHT_TICKS,
+        () -> {
+          context.assertFalse(
+              HeistWatchers.alertedTo(guard, player),
+              "A guard who only hears a plain rifle round should not know who fired it");
+          shoot(context, player, Round.TRACER_RIFLE);
+          when(
+              context,
+              FirearmTestSupport.FLIGHT_TICKS,
+              () -> HeistWatchers.alertedTo(guard, player),
+              "A guard who sees a tracer's path should be alerted to the player who fired it",
+              () -> rig.finish(player));
+        });
+  }
+
+  private static void shoot(
+      final TestContext context, final ServerPlayerEntity player, final Round round) {
+    player.setStackInHand(Hand.MAIN_HAND, FirearmTestSupport.loaded(Firearm.CARBINE, round));
+    context.assertEquals(
+        GunShooting.fire(context.getWorld(), player, Hand.MAIN_HAND, 0.0F, null),
+        GunShooting.Outcome.FIRED,
+        "the outcome of firing a " + round.id());
   }
 
   @GameTest(templateName = TEMPLATE, batchId = "weapon-mod-flashlight", tickLimit = LIMIT)

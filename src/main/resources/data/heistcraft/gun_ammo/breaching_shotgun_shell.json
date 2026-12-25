@@ -1,6 +1,18 @@
 {
   "items": "heistcraft:breaching_shotgun_shell",
   "changes": {
+    "pellets": {
+      "set": 1
+    },
+    "damage": {
+      "set": 10
+    },
+    "cone": {
+      "set": 0
+    },
+    "penetration": {
+      "set": 0
+    },
     "heard_at": {
       "set": 80
     }

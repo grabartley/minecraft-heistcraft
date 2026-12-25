@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.gametest.vault;
 
+import com.grahambartley.heistcraft.config.GunConfig;
 import com.grahambartley.heistcraft.config.PickTier;
 import com.grahambartley.heistcraft.config.VaultConfig;
 import com.grahambartley.heistcraft.fence.FenceOffers;
@@ -19,6 +20,7 @@ import com.grahambartley.heistcraft.vault.enemy.BellringerEntity;
 import com.grahambartley.heistcraft.vault.enemy.VaultEnemies;
 import com.grahambartley.heistcraft.vault.kit.VaultKit;
 import com.grahambartley.heistcraft.vault.loot.StolenStamp;
+import com.grahambartley.shared.guns.api.GunItem;
 import java.util.UUID;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.component.DataComponentTypes;
@@ -40,6 +42,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.village.TradeOffer;
 import net.minecraft.village.TradeOfferList;
 import net.minecraft.village.TradedItem;
+import net.minecraft.village.VillagerData;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.World;
 
@@ -105,6 +108,28 @@ public final class FenceGameTest implements FabricGameTest {
               fence.discard();
             });
     context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = "fence-guns-off", tickLimit = 20)
+  public void withGunsOffAMasterFenceSellsNoGuns(final TestContext context) {
+    context.assertTrue(sellsGuns(context), "A master Fence should sell guns");
+    TestSettings.of(GunConfig.GUNS_ENABLED, false)
+        .during(
+            context,
+            () -> context.assertFalse(sellsGuns(context), "With guns off he should sell none"));
+    context.complete();
+  }
+
+  private static boolean sellsGuns(final TestContext context) {
+    final VillagerEntity fence = Fences.spawnAt(context.getWorld(), context.getAbsolutePos(WHERE));
+    fence.setAiDisabled(true);
+    fence.setVillagerData(fence.getVillagerData().withLevel(VillagerData.MAX_LEVEL));
+    FenceOffers.settle(fence, 0);
+    final boolean guns =
+        fence.getOffers().stream()
+            .anyMatch(offer -> offer.getSellItem().getItem() instanceof GunItem);
+    fence.discard();
+    return guns;
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 60)

@@ -32,6 +32,7 @@ public final class FenceOffers {
             fence.getVillagerData().getLevel(),
             config.vaults(),
             config.fence(),
+            config.guns(),
             VaultTypes.all(fence.getWorld().getRegistryManager()),
             wantedLevel);
     final TradeOfferList offers = fence.getOffers();

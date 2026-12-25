@@ -7,6 +7,7 @@ import com.grahambartley.heistcraft.gunsmith.Gunsmithing;
 import com.grahambartley.heistcraft.gunsmith.Round;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import net.minecraft.item.Item;
 import net.minecraft.text.Text;
 
@@ -22,6 +23,7 @@ public final class GunsmithInfo {
   public static final String DART_GUN_KEY = KEY_PREFIX + "dart_gun";
   public static final String GUN_FEED_KEY = KEY_PREFIX + "gun_feed";
   public static final String SPEEDLOADER_KEY = KEY_PREFIX + "speedloader";
+  public static final String GUN_OIL_KEY = KEY_PREFIX + "gun_oil";
   public static final String ROUND_KEY = KEY_PREFIX + "round";
   public static final String DART_KEY = KEY_PREFIX + "round_dart";
   public static final String GADGET_ROUND_KEY = KEY_PREFIX + "round_gadget";
@@ -50,6 +52,7 @@ public final class GunsmithInfo {
     }
     pages.add(
         page(Gunsmithing.SPEEDLOADER_NAME, Gunsmithing.speedloader(), List.of(SPEEDLOADER_KEY)));
+    pages.add(page(Gunsmithing.GUN_OIL_NAME, Gunsmithing.gunOil(), List.of(GUN_OIL_KEY)));
     for (final Round round : Round.values()) {
       pages.add(page(round.id(), Gunsmithing.round(round), keysFor(round)));
     }
@@ -92,11 +95,24 @@ public final class GunsmithInfo {
 
   private static List<String> loadedKeys(final Round round) {
     final List<String> keys = new ArrayList<>();
+    effectOf(round).ifPresent(effect -> keys.add(VARIANT_KEY + "." + effect));
     keys.add(round.standard() ? ROUND_KEY : VARIANT_KEY);
     if (round.silver()) {
       keys.add(SILVER_KEY);
     }
     return List.copyOf(keys);
+  }
+
+  private static Optional<String> effectOf(final Round round) {
+    return switch (round) {
+      case SUBSONIC_PISTOL, SUBSONIC_RIFLE -> Optional.of("subsonic");
+      case HOLLOW_POINT_PISTOL, HOLLOW_POINT_RIFLE -> Optional.of("hollow_point");
+      case ARMOUR_PIERCING_RIFLE -> Optional.of("armour_piercing");
+      case RUBBER_PISTOL, RUBBER_SHELL -> Optional.of("rubber");
+      case BREACHING_SHELL -> Optional.of("breaching");
+      case TRACER_RIFLE -> Optional.of("tracer");
+      default -> Optional.empty();
+    };
   }
 
   private static RecipeViewerInfo page(

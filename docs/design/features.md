@@ -23,7 +23,7 @@ One section per feature: a `/heistcraft` branch, a headed screen group, a toolti
 | fence | On or off, hideout chance, prices, the stolen only rule |
 | heists | Crew size, how fast suspicion rises, the bonus for following a plan |
 | skills | On or off, how much experience robbing pays |
-| guns | How hard HeistCraft's guns hit, and what grenades and sticky bombs break in and out of a vault |
+| guns | On or off, how hard HeistCraft's guns hit, how soon and how often they jam, and what grenades and sticky bombs break in and out of a vault |
 | jobs | Whether villages own their chests, how fast a grudge fades |
 
 One thing is deliberately not a setting: nothing makes a vault shell breakable.

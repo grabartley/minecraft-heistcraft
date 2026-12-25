@@ -1,0 +1,11 @@
+{
+  "items": "heistcraft:subsonic_rifle_round",
+  "changes": {
+    "damage": {
+      "multiply": 0.8
+    },
+    "heard_at": {
+      "multiply": 0.5
+    }
+  }
+}

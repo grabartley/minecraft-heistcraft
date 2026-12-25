@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.heistcraft.config.FenceConfig;
+import com.grahambartley.heistcraft.config.GunConfig;
 import com.grahambartley.heistcraft.config.VaultConfig;
 import com.grahambartley.heistcraft.vault.ShippedVaultTypes;
 import com.grahambartley.heistcraft.vault.VaultTypes;
@@ -83,6 +84,7 @@ class FenceDealTest {
             1,
             VAULTS,
             with(FenceConfig.FENCE_PRICE_SCALE, priceScale).fence(),
+            GunConfig.DEFAULT,
             ShippedVaultTypes.all(),
             0);
     final List<FenceDeal> gear =

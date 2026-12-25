@@ -5,6 +5,10 @@ import com.grahambartley.heistcraft.config.LockConfig;
 import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.gametest.DoorTestSupport;
 import com.grahambartley.heistcraft.gametest.TestSettings;
+import com.grahambartley.heistcraft.gametest.TestWaits;
+import com.grahambartley.heistcraft.gametest.gunsmith.FirearmTestSupport;
+import com.grahambartley.heistcraft.gunsmith.Firearm;
+import com.grahambartley.heistcraft.gunsmith.Round;
 import com.grahambartley.heistcraft.lock.DoorLock;
 import com.grahambartley.heistcraft.lock.DoorLocks;
 import com.grahambartley.heistcraft.lock.KeyItem;
@@ -17,6 +21,7 @@ import com.grahambartley.heistcraft.lock.LockItems;
 import com.grahambartley.heistcraft.lock.LockMetal;
 import com.grahambartley.heistcraft.lock.LockOutcome;
 import com.grahambartley.heistcraft.lock.LockUseDecision;
+import com.grahambartley.heistcraft.structure.DoorStructureToggle;
 import com.grahambartley.heistcraft.structure.DoorStructures;
 import java.util.List;
 import java.util.Optional;
@@ -128,6 +133,33 @@ public final class BuiltInLockGameTest implements FabricGameTest {
     context.assertTrue(
         !player.getStackInHand(Hand.MAIN_HAND).isEmpty(), "The padlock should be kept");
     context.complete();
+  }
+
+  @GameTest(templateName = LockTestSupport.FRAME_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void aBreachingShellUnlocksItAndSwingsTheDoorOpen(TestContext context) {
+    final BlockPos anchor =
+        place(context, DoorTestSupport.survivalPlayer(context), doorItem(VAULT, 1));
+    final DoorLock lock = lockAt(context, anchor).toggled();
+    DoorLocks.put(context.getWorld(), anchor, lock);
+
+    FirearmTestSupport.fireAtBlock(
+        context,
+        FirearmTestSupport.shooter(context),
+        FirearmTestSupport.loaded(Firearm.PUMP_SHOTGUN, Round.BREACHING_SHELL),
+        DoorTestSupport.relative(context, anchor));
+
+    TestWaits.when(
+        context,
+        FirearmTestSupport.FLIGHT_TICKS,
+        () ->
+            DoorStructureToggle.isOpen(
+                context.getWorld(), DoorStructures.at(context.getWorld(), anchor).orElseThrow()),
+        "The door should swing open",
+        () -> {
+          context.assertTrue(
+              lockAt(context, anchor).equals(lock.toggled()), "The lock should stay, unlocked");
+          context.complete();
+        });
   }
 
   @GameTest(templateName = LockTestSupport.FRAME_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)

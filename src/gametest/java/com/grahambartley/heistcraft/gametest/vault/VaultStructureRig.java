@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.gametest.vault;
 
 import com.grahambartley.heistcraft.HeistCraft;
+import com.grahambartley.heistcraft.gametest.StructureStarts;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
 import com.grahambartley.heistcraft.vault.world.VaultAdoption;
@@ -27,7 +28,6 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
-import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.gen.structure.DimensionPadding;
 import net.minecraft.world.gen.structure.Structure;
 
@@ -183,16 +183,11 @@ public final class VaultStructureRig {
     for (int x = box.getMinX() >> 4; x <= box.getMaxX() >> 4; x++) {
       for (int z = box.getMinZ() >> 4; z <= box.getMaxZ() >> 4; z++) {
         final ChunkPos pos = new ChunkPos(x, z);
-        final WorldChunk chunk = world.getChunk(x, z);
-        chunk.addStructureReference(structure, reference);
-        if (pos.equals(start.getPos())) {
-          chunk.setStructureStart(structure, start);
-        }
+        world.getChunk(x, z).addStructureReference(structure, reference);
         chunks.add(pos);
       }
     }
-    final WorldChunk home = world.getChunk(start.getPos().x, start.getPos().z);
-    home.setStructureStart(structure, start);
+    StructureStarts.put(world, start);
     for (final ChunkPos pos : chunks) {
       start.place(
           world,
@@ -233,7 +228,6 @@ public final class VaultStructureRig {
 
   public void remove() {
     VaultSites.of(world).remove(start.getPos().toLong());
-    final WorldChunk home = world.getChunk(start.getPos().x, start.getPos().z);
-    home.setStructureStart(structure, StructureStart.DEFAULT);
+    StructureStarts.clear(world, start.getPos());
   }
 }

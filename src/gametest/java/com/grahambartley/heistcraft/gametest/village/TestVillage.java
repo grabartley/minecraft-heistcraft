@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.gametest.village;
 
+import com.grahambartley.heistcraft.gametest.StructureStarts;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.nbt.NbtCompound;
@@ -59,7 +60,7 @@ final class TestVillage {
     final ChunkPos home = new ChunkPos(inside);
     final StructureStart start =
         new StructureStart(structure, home, 0, new StructurePiecesList(List.of(new House(bounds))));
-    world.getChunk(home.x, home.z).setStructureStart(structure, start);
+    StructureStarts.put(world, start);
     chunks()
         .forEach(
             chunk ->
@@ -67,12 +68,8 @@ final class TestVillage {
   }
 
   void remove() {
-    chunks()
-        .forEach(
-            chunk -> {
-              world.getChunk(chunk.x, chunk.z).setStructureStarts(Map.of());
-              world.getChunk(chunk.x, chunk.z).setStructureReferences(Map.of());
-            });
+    StructureStarts.clear(world, new ChunkPos(inside));
+    chunks().forEach(chunk -> world.getChunk(chunk.x, chunk.z).setStructureReferences(Map.of()));
   }
 
   private List<ChunkPos> chunks() {

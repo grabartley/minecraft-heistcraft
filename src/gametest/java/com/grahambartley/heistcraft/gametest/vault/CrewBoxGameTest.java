@@ -233,11 +233,11 @@ public final class CrewBoxGameTest implements FabricGameTest {
     final VaultTestRig rig = rig(context);
     final ServerPlayerEntity player = survivor(context).player();
     player.setStackInHand(Hand.MAIN_HAND, new ItemStack(LockItems.lockpick()));
-    final int onePick = LockTestSupport.FAST_PICKS.ticksFor(PickTier.DIAMOND);
     VaultLootSupport.use(context, player, LEFT);
-    context.waitAndRun(
-        onePick + 1,
-        () -> context.assertTrue(isLocked(context), "One diamond pick should not be enough"));
+    context.assertEquals(
+        PickAttempts.shared().of(player.getUuid()).orElseThrow().totalTicks(),
+        2 * LockTestSupport.FAST_PICKS.ticksFor(PickTier.DIAMOND),
+        "the ticks one player needs for both keyholes");
     TestWaits.when(
         context,
         LIMIT / 2,

@@ -71,13 +71,15 @@ public final class RedstoneJamGameTest implements FabricGameTest {
                 () -> {
                   context.waitAndRun(
                       LandingPropEntity.WORKS_FOR_TICKS - 20,
-                      () -> context.assertTrue(!lit(context), "The jam should last its full time"));
-                  TestWaits.when(
-                      context,
-                      LandingPropEntity.WORKS_FOR_TICKS + 5,
-                      () -> lit(context),
-                      "The lamp should come back on",
-                      () -> ConnectedTestPlayer.finish(context, shooter));
+                      () -> {
+                        context.assertTrue(!lit(context), "The jam should last its full time");
+                        TestWaits.when(
+                            context,
+                            25,
+                            () -> lit(context),
+                            "The lamp should come back on",
+                            () -> ConnectedTestPlayer.finish(context, shooter));
+                      });
                 }));
   }
 

@@ -228,35 +228,38 @@ public final class BlueprintGameTest implements FabricGameTest {
     final int heatBefore = rig.site().run().heat();
     context.runAtTick(
         CASE_TICKS - 10,
-        () ->
-            context.assertTrue(
-                recordIn(player, Hand.MAIN_HAND).rooms().isEmpty(),
-                "A room should take two seconds to case"));
-    TestWaits.when(
-        context,
-        WAIT_TICKS,
-        () -> !recordIn(player, Hand.MAIN_HAND).rooms().isEmpty(),
-        "The room should be cased after two seconds in sight",
         () -> {
-          final CasedRoom room = recordIn(player, Hand.MAIN_HAND).rooms().getFirst();
-          context.assertTrue(room.name().equals("bank.hall"), "Cased the wrong room: " + room);
           context.assertTrue(
-              room.marks(RoomMarkKind.TRIPWIRE).stream()
-                  .map(RoomMark::pos)
-                  .anyMatch(context.getAbsolutePos(TRIPWIRE)::equals),
-              "The tripwire should be on the plan, got " + room.marks());
-          context.assertTrue(
-              room.marks(RoomMarkKind.DOOR).stream()
-                  .anyMatch(door -> door.metal().equals(Optional.of(LockMetal.IRON))),
-              "The sealed door should be on the plan with its iron lock, got " + room.marks());
-          context.assertFalse(
-              room.marks(RoomMarkKind.DOOR).stream()
-                  .map(RoomMark::pos)
-                  .anyMatch(context.getAbsolutePos(TRAPDOOR)::equals),
-              "An unlocked trapdoor should not be on the plan, got " + room.marks());
-          context.assertTrue(
-              rig.site().run().heat() == heatBefore, "Casing a room should add no heat");
-          rig.finish(player);
+              recordIn(player, Hand.MAIN_HAND).rooms().isEmpty(),
+              "A room should take two seconds to case");
+          TestWaits.when(
+              context,
+              WAIT_TICKS - CASE_TICKS + 10,
+              () -> !recordIn(player, Hand.MAIN_HAND).rooms().isEmpty(),
+              "The room should be cased after two seconds in sight",
+              () -> {
+                final CasedRoom room = recordIn(player, Hand.MAIN_HAND).rooms().getFirst();
+                context.assertTrue(
+                    room.name().equals("bank.hall"), "Cased the wrong room: " + room);
+                context.assertTrue(
+                    room.marks(RoomMarkKind.TRIPWIRE).stream()
+                        .map(RoomMark::pos)
+                        .anyMatch(context.getAbsolutePos(TRIPWIRE)::equals),
+                    "The tripwire should be on the plan, got " + room.marks());
+                context.assertTrue(
+                    room.marks(RoomMarkKind.DOOR).stream()
+                        .anyMatch(door -> door.metal().equals(Optional.of(LockMetal.IRON))),
+                    "The sealed door should be on the plan with its iron lock, got "
+                        + room.marks());
+                context.assertFalse(
+                    room.marks(RoomMarkKind.DOOR).stream()
+                        .map(RoomMark::pos)
+                        .anyMatch(context.getAbsolutePos(TRAPDOOR)::equals),
+                    "An unlocked trapdoor should not be on the plan, got " + room.marks());
+                context.assertTrue(
+                    rig.site().run().heat() == heatBefore, "Casing a room should add no heat");
+                rig.finish(player);
+              });
         });
   }
 
@@ -274,16 +277,17 @@ public final class BlueprintGameTest implements FabricGameTest {
         SWAP_TICK, () -> player.setStackInHand(Hand.MAIN_HAND, boundTo(world, rig.site())));
     context.runAtTick(
         SWAP_TICK + CASE_TICKS - 10,
-        () ->
-            context.assertTrue(
-                recordIn(player, Hand.MAIN_HAND).rooms().isEmpty(),
-                "The second Blueprint should not keep the first one's casing time"));
-    TestWaits.when(
-        context,
-        WAIT_TICKS + 30,
-        () -> !recordIn(player, Hand.MAIN_HAND).rooms().isEmpty(),
-        "The second Blueprint should case the room after two seconds of its own",
-        () -> rig.finish(player));
+        () -> {
+          context.assertTrue(
+              recordIn(player, Hand.MAIN_HAND).rooms().isEmpty(),
+              "The second Blueprint should not keep the first one's casing time");
+          TestWaits.when(
+              context,
+              WAIT_TICKS - CASE_TICKS + 10,
+              () -> !recordIn(player, Hand.MAIN_HAND).rooms().isEmpty(),
+              "The second Blueprint should case the room after two seconds of its own",
+              () -> rig.finish(player));
+        });
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = WAIT_TICKS)

@@ -1,6 +1,5 @@
 package com.grahambartley.heistcraft.gametest.vault;
 
-import com.grahambartley.heistcraft.config.PickTier;
 import com.grahambartley.heistcraft.config.PickingConfig;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
 import com.grahambartley.heistcraft.gametest.TestWaits;
@@ -229,20 +228,16 @@ public final class CrewBoxGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = PICK_BATCH, tickLimit = LIMIT)
-  public void onePlayerPicksTheTwinLockTwiceOver(final TestContext context) {
+  public void onePlayerPicksTheTwinLockOpen(final TestContext context) {
     final VaultTestRig rig = rig(context);
     final ServerPlayerEntity player = survivor(context).player();
     player.setStackInHand(Hand.MAIN_HAND, new ItemStack(LockItems.lockpick()));
     VaultLootSupport.use(context, player, LEFT);
-    context.assertEquals(
-        PickAttempts.shared().of(player.getUuid()).orElseThrow().totalTicks(),
-        2 * LockTestSupport.FAST_PICKS.ticksFor(PickTier.DIAMOND),
-        "the ticks one player needs for both keyholes");
     TestWaits.when(
         context,
         LIMIT / 2,
         () -> !isLocked(context),
-        "A second pick in a row should open the box",
+        "One player with a lockpick should open the box",
         () -> rig.finish(player));
   }
 

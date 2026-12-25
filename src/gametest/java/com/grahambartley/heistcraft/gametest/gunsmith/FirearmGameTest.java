@@ -283,13 +283,8 @@ public final class FirearmGameTest implements FabricGameTest {
         ConnectedTestPlayer.join(context, "firearm-target")
             .standingAt(context, TARGET)
             .inSurvival()
+            .ticking()
             .player();
-    context.runAtEveryTick(
-        () -> {
-          if (!target.isRemoved()) {
-            target.playerTick();
-          }
-        });
     final long ready = JOIN_PROTECTION_TICKS + 2;
     context.runAtTick(
         ready, () -> fireAt(context, shooter, loaded(Firearm.SERVICE_PISTOL), target, BODY));

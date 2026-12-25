@@ -70,6 +70,7 @@ public final class HeistGearGameTest implements FabricGameTest {
   private static final BlockPos SHRUNK_SITE_CORNER = new BlockPos(0, 0, 1);
   private static final int ROLLS = 400;
   private static final int MAX_TICKS_TO_LAND = 40;
+  private static final int CALTROPS_BITE_WITHIN = 40;
   private static final List<String> RECIPES =
       List.of(
           "noisemaker",
@@ -136,7 +137,7 @@ public final class HeistGearGameTest implements FabricGameTest {
           zombie.move(MovementType.SELF, new Vec3d(0.0, -2.0, 0.0));
           TestWaits.when(
               context,
-              40,
+              CALTROPS_BITE_WITHIN,
               () -> zombie.hasStatusEffect(StatusEffects.SLOWNESS),
               "A creature standing in caltrops should be slowed",
               () -> {

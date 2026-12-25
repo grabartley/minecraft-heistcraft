@@ -72,16 +72,11 @@ public final class StealthPlayersGameTest implements FabricGameTest {
         ConnectedTestPlayer.join(context, "stealth-victim")
             .inSurvival()
             .standingAt(context, VICTIM)
+            .ticking()
             .player();
     victim.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(ROOMY_HEALTH);
     victim.setHealth(ROOMY_HEALTH);
     turn(victim, BACK_TURNED);
-    context.runAtEveryTick(
-        () -> {
-          if (!victim.isRemoved()) {
-            victim.playerTick();
-          }
-        });
     return victim;
   }
 

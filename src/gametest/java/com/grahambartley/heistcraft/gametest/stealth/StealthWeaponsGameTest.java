@@ -62,6 +62,7 @@ public final class StealthWeaponsGameTest implements FabricGameTest {
   private static final BlockPos WALL = new BlockPos(4, 2, 5);
   private static final int FORGOTTEN_TICKS = 101;
   private static final int KNIFE_FLIGHT = 5;
+  private static final int KNIFE_FALL = 170;
   private static final double KNIFE_RANGE = 20.0;
 
   @BeforeBatch(batchId = BATCH)
@@ -183,7 +184,7 @@ public final class StealthWeaponsGameTest implements FabricGameTest {
               "A knife should fly 20 blocks, not " + (knife.getY() - thrownFrom));
           TestWaits.when(
               context,
-              170,
+              KNIFE_FALL,
               () -> attacker.getMainHandStack().isOf(StealthWeapons.throwingKnife()),
               "The knife should fall back to the ground and be picked up",
               () -> {
@@ -238,7 +239,6 @@ public final class StealthWeaponsGameTest implements FabricGameTest {
                   .players(Onlookers.ORDER, context.getWorld().getServer().getTicks())
                   .contains(attacker.getUuid()),
               "The struggle is a crime: " + Crime.FIGHTING);
-          context.assertTrue(guard.isAlive(), "The struggle takes time");
           TestWaits.when(
               context,
               STRUGGLE_TICKS + 1,

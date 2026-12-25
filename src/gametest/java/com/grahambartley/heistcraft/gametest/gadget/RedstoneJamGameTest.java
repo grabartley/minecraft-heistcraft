@@ -36,6 +36,8 @@ public final class RedstoneJamGameTest implements FabricGameTest {
   private static final String TEMPLATE = VaultTestRig.TEMPLATE;
   private static final int SHORT_JAM = 30;
   private static final int LAMP_SETTLES = 6;
+  private static final int BEFORE_THE_JAM_ENDS = 20;
+  private static final int AFTER_THE_JAM_ENDS = 5;
   private static final BlockPos BACKSTOP = new BlockPos(4, 2, 5);
   private static final BlockPos LAMP = new BlockPos(1, 3, 3);
   private static final BlockPos POWER = LAMP.north();
@@ -70,12 +72,12 @@ public final class RedstoneJamGameTest implements FabricGameTest {
                 "The dart should put the lamp out",
                 () -> {
                   context.waitAndRun(
-                      LandingPropEntity.WORKS_FOR_TICKS - 20,
+                      LandingPropEntity.WORKS_FOR_TICKS - BEFORE_THE_JAM_ENDS,
                       () -> {
                         context.assertTrue(!lit(context), "The jam should last its full time");
                         TestWaits.when(
                             context,
-                            25,
+                            BEFORE_THE_JAM_ENDS + AFTER_THE_JAM_ENDS,
                             () -> lit(context),
                             "The lamp should come back on",
                             () -> ConnectedTestPlayer.finish(context, shooter));

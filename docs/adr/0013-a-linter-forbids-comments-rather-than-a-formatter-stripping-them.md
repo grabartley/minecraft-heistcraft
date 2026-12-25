@@ -6,7 +6,7 @@
 
 ## Context
 
-[`../standards.md`](../standards.md) has always said the source carries no comments at all, not explanatory ones, not javadoc, not "why" ones. Until now that rule was prose. Nothing checked it, and it held only because everyone writing here happened to remember it.
+This repository's copy of the standards, now the [shared mod standards](https://github.com/grabartley/grabartley-plugins/blob/main/plugins/minecraft-modding/standards.md), had always said the source carries no comments at all, not explanatory ones, not javadoc, not "why" ones. Until now that rule was prose. Nothing checked it, and it held only because everyone writing here happened to remember it.
 
 An audit of all 121 Java files across the four source sets found the rule already perfectly kept: not one `//` and not one `/*` anywhere. That is the good case and it is exactly the case worth protecting, because a rule kept by memory alone fails silently the first time someone new, or something automated, does not share the memory.
 

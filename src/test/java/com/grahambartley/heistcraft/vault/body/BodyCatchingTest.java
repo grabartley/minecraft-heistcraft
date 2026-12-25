@@ -37,7 +37,7 @@ class BodyCatchingTest {
   })
   @DisplayName("a body falls unless a sneaking player with the second rank drops a plain guard")
   void falls(final int rank, final boolean sneaking, final boolean isGuard, final boolean lying) {
-    final ServerPlayerEntity attacker = SkilledPlayers.knowing("dead_weight", rank);
+    final ServerPlayerEntity attacker = SkilledPlayers.knowing("ghost/dead_weight", rank);
     when(attacker.isSneaking()).thenReturn(sneaking);
     final CountingOrderEntity guard = mock(CountingOrderEntity.class);
     final GuardBody body = mock(GuardBody.class);

@@ -1,5 +1,7 @@
 package com.grahambartley.heistcraft.gametest.skill;
 
+import static com.grahambartley.heistcraft.gametest.skill.TaughtSkills.teach;
+
 import com.grahambartley.heistcraft.explosive.ExplosiveCloud;
 import com.grahambartley.heistcraft.explosive.ExplosiveClouds;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
@@ -9,7 +11,6 @@ import com.grahambartley.heistcraft.gametest.vault.VaultTestRig;
 import com.grahambartley.heistcraft.gunsmith.Firearm;
 import com.grahambartley.heistcraft.lock.LockMetal;
 import com.grahambartley.heistcraft.network.RangedSoundPayload;
-import com.grahambartley.heistcraft.skill.HeistSkills;
 import com.grahambartley.heistcraft.stealth.StealthWeapons;
 import com.grahambartley.heistcraft.stun.Stuns;
 import com.grahambartley.heistcraft.vault.VaultEvents;
@@ -19,7 +20,6 @@ import com.grahambartley.heistcraft.vault.body.BodyState;
 import com.grahambartley.heistcraft.vault.enemy.CountingOrderEntity;
 import com.grahambartley.heistcraft.vault.enemy.VaultEnemies;
 import com.grahambartley.heistcraft.vault.heat.HeatSource;
-import com.grahambartley.shared.skills.api.PlayerSkills;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -50,7 +50,6 @@ public final class GhostPassivesGameTest implements FabricGameTest {
   private static final int WIRE_TICKS = 60;
   private static final int SPRINT_BEATS = 4;
   private static final int SPRINT_TICKS = 120;
-  private static final int POINTS = 30;
   private static final float AWAY_FROM_THE_PLAYER = -90.0f;
   private static final BlockPos PLAYER = new BlockPos(3, 1, 2);
   private static final BlockPos TARGET = new BlockPos(5, 1, 2);
@@ -67,13 +66,7 @@ public final class GhostPassivesGameTest implements FabricGameTest {
             .ticking();
     final ServerPlayerEntity player = thief.player();
     player.setStackInHand(Hand.MAIN_HAND, new ItemStack(held));
-    PlayerSkills.givePoints(player, HeistSkills.POOL, POINTS);
-    for (final String skill : skills) {
-      context.assertEquals(
-          PlayerSkills.learn(player, Identifier.of("heistcraft", "ghost/" + skill)),
-          Optional.empty(),
-          "learning " + skill);
-    }
+    teach(context, player, skills);
     return thief;
   }
 
@@ -107,7 +100,12 @@ public final class GhostPassivesGameTest implements FabricGameTest {
     final VaultTestRig rig = rig(context);
     final ConnectedTestPlayer thief =
         thief(
-            context, StealthWeapons.cosh(), "light_feet", "whistle", "dead_weight", "dead_weight");
+            context,
+            StealthWeapons.cosh(),
+            "ghost/light_feet",
+            "ghost/whistle",
+            "ghost/dead_weight",
+            "ghost/dead_weight");
     final ConnectedTestPlayer bystander =
         ConnectedTestPlayer.join(context, "bystander").inSurvival().standingAt(context, BYSTANDER);
     final ServerPlayerEntity player = thief.player();
@@ -146,7 +144,13 @@ public final class GhostPassivesGameTest implements FabricGameTest {
   public void aCoshedGuardFallsToTheFloorWithoutTheSecondRank(final TestContext context) {
     final VaultTestRig rig = rig(context);
     final ServerPlayerEntity player =
-        thief(context, StealthWeapons.cosh(), "light_feet", "whistle", "dead_weight").player();
+        thief(
+                context,
+                StealthWeapons.cosh(),
+                "ghost/light_feet",
+                "ghost/whistle",
+                "ghost/dead_weight")
+            .player();
     final CountingOrderEntity guard = turnkey(context, rig);
     final double walking = player.getAttributeValue(EntityAttributes.GENERIC_MOVEMENT_SPEED);
     context.runAtTick(
@@ -182,10 +186,10 @@ public final class GhostPassivesGameTest implements FabricGameTest {
         thief(
                 context,
                 StealthWeapons.fibreWire(),
-                "light_feet",
-                "whistle",
-                "dead_weight",
-                "dead_weight")
+                "ghost/light_feet",
+                "ghost/whistle",
+                "ghost/dead_weight",
+                "ghost/dead_weight")
             .player();
     final CountingOrderEntity guard = turnkey(context, rig);
     final ConnectedTestPlayer bystander =
@@ -246,13 +250,13 @@ public final class GhostPassivesGameTest implements FabricGameTest {
         thief(
                 context,
                 StealthWeapons.cosh(),
-                "light_feet",
-                "low_profile",
-                "whistle",
-                "dead_weight",
-                "slip_away",
-                "blind_spot",
-                "long_night")
+                "ghost/light_feet",
+                "ghost/low_profile",
+                "ghost/whistle",
+                "ghost/dead_weight",
+                "ghost/slip_away",
+                "ghost/blind_spot",
+                "ghost/long_night")
             .player();
     final CowEntity coshed = target(context, EntityType.COW);
     final CowEntity gassed = target(context, EntityType.COW);
@@ -297,12 +301,12 @@ public final class GhostPassivesGameTest implements FabricGameTest {
         thief(
                 context,
                 StealthWeapons.cosh(),
-                "light_feet",
-                "light_feet",
-                "light_feet",
-                "low_profile",
-                "quick_crouch",
-                "quick_crouch")
+                "ghost/light_feet",
+                "ghost/light_feet",
+                "ghost/light_feet",
+                "ghost/low_profile",
+                "ghost/quick_crouch",
+                "ghost/quick_crouch")
             .player();
     TestWaits.when(
         context,
@@ -328,7 +332,13 @@ public final class GhostPassivesGameTest implements FabricGameTest {
   public void aSprintInLightFeetAddsAQuarterOfTheHeat(final TestContext context) {
     final VaultTestRig rig = rig(context);
     final ServerPlayerEntity player =
-        thief(context, StealthWeapons.cosh(), "light_feet", "light_feet", "light_feet").player();
+        thief(
+                context,
+                StealthWeapons.cosh(),
+                "ghost/light_feet",
+                "ghost/light_feet",
+                "ghost/light_feet")
+            .player();
     final long key = rig.site().key();
     final List<Integer> beats = new ArrayList<>();
     VaultEvents.NOISE.register(

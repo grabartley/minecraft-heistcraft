@@ -49,7 +49,7 @@ class PickAttemptsTest {
     when(player.getUuid()).thenReturn(PICKER);
     when(player.getWorld()).thenReturn(world);
     when(player.getPos()).thenReturn(Vec3d.ofCenter(ANCHOR));
-    SkilledPlayers.teach(player, "soft_touch", 0);
+    SkilledPlayers.teach(player, "ghost/soft_touch", 0);
   }
 
   private static DoorLock lock(final LockMetal metal) {
@@ -79,7 +79,7 @@ class PickAttemptsTest {
   @CsvSource({"1, DIAMOND, 45", "2, DIAMOND, 40", "3, DIAMOND, 35", "3, GOLD, 14"})
   @DisplayName("Soft Touch takes its share off the time a pick needs")
   void softTouchPicksSooner(final int rank, final LockMetal metal, final int ticks) {
-    SkilledPlayers.teach(player, "soft_touch", rank);
+    SkilledPlayers.teach(player, "ghost/soft_touch", rank);
 
     assertEquals(ticks, ticksToPick(metal));
   }

@@ -875,7 +875,7 @@
   "heistcraft.info.sovereign_key.forging": "在锁匠工作台用印章锻造。",
   "heistcraft.info.skeleton_key.door": "能打开一扇低于下界合金的封存金库门，然后折断。",
   "heistcraft.info.skeleton_key.limits": "对玩家的锁不起作用。只能在黑国库找到。",
-  "heistcraft.info.staff_key.source": "半数狱卒身上带有一把。趁他没注意到你，或在他睡着、昏迷时扒窃。",
+  "heistcraft.info.staff_key.source": "半数狱卒身上带有一把，妙手空空达到等级 3 后，任何狱卒身上都能找到。趁他没注意到你，或在他睡着、昏迷时扒窃。",
   "heistcraft.info.staff_key.use": "可打开他所看守金库的所有员工门，直到该金库重新布防。员工门将在后续更新中加入。",
   "heistcraft.info.whisper_pick.use": "适用于钻石锁、不会发出刮擦声的撬锁针。",
   "heistcraft.info.whisper_pick.source": "只能在黑国库找到。",

@@ -5,6 +5,7 @@ import com.grahambartley.shared.awareness.api.ViewCone;
 public final class PocketRules {
 
   public static final int TICKS = 40;
+  public static final int IMPRESSION_TICKS = 60;
   public static final double REACH = 1.5;
 
   private PocketRules() {}

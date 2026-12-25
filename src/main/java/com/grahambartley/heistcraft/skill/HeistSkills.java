@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.skill;
 
 import com.grahambartley.heistcraft.HeistCraft;
+import com.grahambartley.heistcraft.passive.ConPassives;
 import com.grahambartley.heistcraft.passive.GhostMovement;
 import com.grahambartley.heistcraft.passive.GhostPassives;
 import com.grahambartley.shared.skills.api.PointCurve;
@@ -16,6 +17,7 @@ public final class HeistSkills {
           .capped()
           .enabledWhen(SkillSwitch::on)
           .cooldownCut(GhostPassives::cooldownCuts)
+          .cooldownCut(ConPassives::cooldownCuts)
           .register();
 
   private HeistSkills() {}

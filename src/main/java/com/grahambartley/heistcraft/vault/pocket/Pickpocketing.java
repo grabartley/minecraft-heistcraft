@@ -5,6 +5,7 @@ import com.grahambartley.heistcraft.awareness.HeistWatchers;
 import com.grahambartley.heistcraft.hold.TargetHolds;
 import com.grahambartley.heistcraft.network.PocketHoldPayload;
 import com.grahambartley.heistcraft.network.PocketProgressPayload;
+import com.grahambartley.heistcraft.passive.ConPassives;
 import com.grahambartley.heistcraft.sound.PocketSoundEvents;
 import com.grahambartley.heistcraft.sound.SoundCue;
 import com.grahambartley.heistcraft.sound.SoundPlayer;
@@ -106,12 +107,13 @@ public final class Pickpocketing {
       sayNothingLeft(thief, guard, ALREADY_KEY);
       return false;
     }
-    HOLDS.start(thief.getUuid(), guard.getUuid(), PocketRules.TICKS);
+    final int ticks = ticksFor(thief);
+    HOLDS.start(thief.getUuid(), guard.getUuid(), ticks);
     HeistWatchers.committed(thief, site.get(), Crime.PICKPOCKETING);
     PlayerClips.start(thief, PocketClips.reaching(thief.getMainHandStack().isEmpty()));
     play(guard, PocketSoundEvents.REACH);
     ServerPlayNetworking.send(
-        thief, new PocketProgressPayload(PRESSES.get(thief.getUuid()), PocketRules.TICKS));
+        thief, new PocketProgressPayload(PRESSES.get(thief.getUuid()), ticks));
     if (guard.isLying()) {
       BodyCarrying.teachPickUp(thief);
     }
@@ -141,6 +143,7 @@ public final class Pickpocketing {
   private static void carryOn(final ServerPlayerEntity thief, final TargetHolds.Hold<UUID> hold) {
     if (!(thief.getServerWorld().getEntity(hold.target()) instanceof CountingOrderEntity guard)
         || !PocketReach.mayGoOn(thief, guard)
+        || hold.needed() != ticksFor(thief)
         || Garrotting.grips(guard)
         || !thief.canSee(guard)) {
       stop(thief);
@@ -181,8 +184,7 @@ public final class Pickpocketing {
 
   private static void take(
       final ServerPlayerEntity thief, final CountingOrderEntity guard, final VaultSite site) {
-    final PocketFind find =
-        PocketFind.of(thief.getOffHandStack().isOf(HeistGear.waxTablet()), hasKey(guard, site));
+    final PocketFind find = PocketFind.of(holdsWaxTablet(thief), hasKey(thief, guard, site));
     if (find == PocketFind.IMPRESSION) {
       thief.sendMessage(Text.translatable(WAX_TABLET_KEY), true);
       return;
@@ -202,12 +204,24 @@ public final class Pickpocketing {
     }
   }
 
-  public static boolean hasKey(final CountingOrderEntity guard, final VaultSite site) {
+  private static int ticksFor(final ServerPlayerEntity thief) {
+    return holdsWaxTablet(thief)
+        ? ConPassives.keyImpressionTicks(thief, PocketRules.IMPRESSION_TICKS)
+        : ConPassives.pickpocketTicks(thief, PocketRules.TICKS);
+  }
+
+  private static boolean holdsWaxTablet(final ServerPlayerEntity thief) {
+    return thief.getOffHandStack().isOf(HeistGear.waxTablet());
+  }
+
+  public static boolean hasKey(
+      final ServerPlayerEntity thief, final CountingOrderEntity guard, final VaultSite site) {
     final UUID id = guard.getUuid();
     final PickedPocket pocket = site.run().pocketOf(id);
     return guard instanceof TurnkeyEntity
         && !pocket.keyGone()
-        && StaffKeys.startsWithKey(site.key(), site.runs(), id);
+        && (ConPassives.alwaysFindsStaffKey(thief)
+            || StaffKeys.startsWithKey(site.key(), site.runs(), id));
   }
 
   private static boolean noticed(final CountingOrderEntity guard, final ServerPlayerEntity thief) {

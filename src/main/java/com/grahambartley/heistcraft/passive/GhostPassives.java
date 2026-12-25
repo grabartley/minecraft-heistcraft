@@ -1,9 +1,10 @@
 package com.grahambartley.heistcraft.passive;
 
-import com.grahambartley.heistcraft.HeistCraft;
+import static com.grahambartley.heistcraft.passive.SkillValues.id;
+import static com.grahambartley.heistcraft.passive.SkillValues.valueOr;
+
 import com.grahambartley.shared.skills.api.PlayerSkills;
 import com.grahambartley.shared.skills.api.PowerUse;
-import com.grahambartley.shared.skills.api.SkillData;
 import java.util.List;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -62,20 +63,6 @@ public final class GhostPassives {
   }
 
   public static List<Double> cooldownCuts(final PlayerEntity player, final PowerUse use) {
-    return SkillData.of(player.getWorld())
-        .skill(use.skillId())
-        .filter(skill -> skill.branch().equals(BRANCH))
-        .map(skill -> PlayerSkills.values(player, COOLDOWN_CUT))
-        .orElse(List.of());
-  }
-
-  private static double valueOr(
-      final PlayerEntity player, final Identifier value, final double usual) {
-    final List<Double> values = PlayerSkills.values(player, value);
-    return values.isEmpty() ? usual : values.getFirst();
-  }
-
-  private static Identifier id(final String path) {
-    return Identifier.of(HeistCraft.MOD_ID, path);
+    return SkillValues.cooldownCuts(player, use, BRANCH, COOLDOWN_CUT);
   }
 }

@@ -310,7 +310,7 @@ public final class HeatRaiserGameTest implements FabricGameTest {
     final CountingOrderEntity guard = guard(context, rig);
     final UUID attacker = UUID.randomUUID();
     guard.body().hurtBy(attacker);
-    Stuns.knockOut(guard);
+    Stuns.knockOut(guard, null);
     when(
         context,
         WAIT,

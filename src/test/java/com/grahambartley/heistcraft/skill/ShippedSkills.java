@@ -17,7 +17,7 @@ import java.util.Objects;
 import java.util.stream.Stream;
 import net.minecraft.util.Identifier;
 
-final class ShippedSkills {
+public final class ShippedSkills {
 
   private static final Path FOLDER = Path.of("src/main/resources/data/heistcraft/gb_skills");
   private static final String SUFFIX = ".json";
@@ -29,14 +29,14 @@ final class ShippedSkills {
 
   private ShippedSkills() {}
 
-  static SkillData data() {
+  public static SkillData data() {
     return SkillData.of(
         read("tree", SkillTree.CODEC),
         read("branch", SkillBranch.CODEC),
         read("skill", Skill.CODEC));
   }
 
-  static Identifier id(final String path) {
+  public static Identifier id(final String path) {
     return Identifier.of("heistcraft", path);
   }
 

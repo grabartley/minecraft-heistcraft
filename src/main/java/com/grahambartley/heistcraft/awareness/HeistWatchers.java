@@ -95,7 +95,7 @@ public final class HeistWatchers {
   public static double rangeOf(final LivingEntity watcher, final ServerPlayerEntity player) {
     final double base =
         watcher instanceof CountingOrderEntity guard ? GuardSight.rangeOf(guard) : SightRange.FULL;
-    return SightRange.of(base, player);
+    return GuardSight.rangeTo(base, player);
   }
 
   public static Optional<Sighting> sighting(

@@ -15,6 +15,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.particle.EntityEffectParticleEffect;
 import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
@@ -100,7 +101,14 @@ public final class ExplosiveClouds {
     if (inside instanceof CountingOrderEntity guard && !guard.isLying() && cloud.owner() != null) {
       guard.body().hurtBy(cloud.owner());
     }
-    Stuns.sedate(inside);
+    Stuns.sedate(inside, thrower(world, cloud));
+  }
+
+  @Nullable
+  private static ServerPlayerEntity thrower(final ServerWorld world, final ExplosiveCloud cloud) {
+    return cloud.owner() == null
+        ? null
+        : world.getServer().getPlayerManager().getPlayer(cloud.owner());
   }
 
   private static void loseSightThrough(final ServerWorld world, final ExplosiveCloud cloud) {

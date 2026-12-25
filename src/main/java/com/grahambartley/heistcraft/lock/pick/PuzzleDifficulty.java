@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.lock.pick;
 
 import com.grahambartley.heistcraft.config.PickTier;
+import com.grahambartley.heistcraft.passive.Cuts;
 
 public record PuzzleDifficulty(int sweetSpread, int reach, int ticksToSnap) {
 
@@ -38,6 +39,19 @@ public record PuzzleDifficulty(int sweetSpread, int reach, int ticksToSnap) {
   public PuzzleDifficulty withLocksmithPerk() {
     return new PuzzleDifficulty(
         locksmithSpread(), reach, (int) Math.round(ticksToSnap / LOCKSMITH_SNAP_RATE));
+  }
+
+  public PuzzleDifficulty withStrainLeft(final double left) {
+    return withTicksToSnap((int) Math.round(ticksToSnap / left));
+  }
+
+  public PuzzleDifficulty withStrainCutFrom(final PuzzleDifficulty uncut) {
+    return withTicksToSnap(
+        Math.min(ticksToSnap, (int) Math.round(uncut.ticksToSnap / Cuts.LEAST_LEFT)));
+  }
+
+  private PuzzleDifficulty withTicksToSnap(final int ticks) {
+    return new PuzzleDifficulty(sweetSpread, reach, ticks);
   }
 
   private int locksmithSpread() {

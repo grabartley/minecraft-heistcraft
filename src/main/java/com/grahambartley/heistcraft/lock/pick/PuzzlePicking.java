@@ -10,6 +10,7 @@ import com.grahambartley.heistcraft.menu.LockpickingScreenFactory;
 import com.grahambartley.heistcraft.menu.LockpickingScreenHandler;
 import com.grahambartley.heistcraft.network.PickControlPayload;
 import com.grahambartley.heistcraft.network.PickFeelPayload;
+import com.grahambartley.heistcraft.passive.GhostPassives;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -38,7 +39,12 @@ public final class PuzzlePicking {
 
   static PuzzleDifficulty difficulty(
       final ServerPlayerEntity player, final PickTier tier, final PickTier rating) {
-    return PuzzleEvents.DIFFICULTY.invoker().ease(player, PuzzleDifficulty.of(tier, rating));
+    final PuzzleDifficulty uncut = PuzzleDifficulty.of(tier, rating);
+    return PuzzleEvents.DIFFICULTY
+        .invoker()
+        .ease(player, uncut)
+        .withStrainLeft(GhostPassives.pickStrainLeft(player))
+        .withStrainCutFrom(uncut);
   }
 
   public static boolean open(

@@ -11,6 +11,7 @@ import com.grahambartley.heistcraft.MinecraftBootstrapExtension;
 import com.grahambartley.heistcraft.config.PickDurations;
 import com.grahambartley.heistcraft.lock.DoorLock;
 import com.grahambartley.heistcraft.lock.LockMetal;
+import com.grahambartley.heistcraft.skill.SkilledPlayers;
 import com.grahambartley.heistcraft.vault.twin.TwinKeyholeBlockEntity;
 import com.grahambartley.heistcraft.vault.twin.TwinKeyholes;
 import java.util.UUID;
@@ -48,6 +49,7 @@ class PickAttemptsTest {
     when(player.getUuid()).thenReturn(PICKER);
     when(player.getWorld()).thenReturn(world);
     when(player.getPos()).thenReturn(Vec3d.ofCenter(ANCHOR));
+    SkilledPlayers.teach(player, "soft_touch", 0);
   }
 
   private static DoorLock lock(final LockMetal metal) {
@@ -70,6 +72,15 @@ class PickAttemptsTest {
   @CsvSource({"GOLD, 20", "COPPER, 30", "IRON, 40", "DIAMOND, 50"})
   @DisplayName("a door takes one pick of its metal's time")
   void aDoorTakesOnePick(final LockMetal metal, final int ticks) {
+    assertEquals(ticks, ticksToPick(metal));
+  }
+
+  @ParameterizedTest(name = "Soft Touch {0}, {1}")
+  @CsvSource({"1, DIAMOND, 45", "2, DIAMOND, 40", "3, DIAMOND, 35", "3, GOLD, 14"})
+  @DisplayName("Soft Touch takes its share off the time a pick needs")
+  void softTouchPicksSooner(final int rank, final LockMetal metal, final int ticks) {
+    SkilledPlayers.teach(player, "soft_touch", rank);
+
     assertEquals(ticks, ticksToPick(metal));
   }
 

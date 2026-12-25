@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.awareness;
 
+import com.grahambartley.heistcraft.passive.GhostPassives;
 import com.grahambartley.heistcraft.stun.Stuns;
 import com.grahambartley.heistcraft.vault.enemy.CountingOrderEntity;
 import com.grahambartley.shared.awareness.api.Gaze;
@@ -8,6 +9,7 @@ import com.grahambartley.shared.awareness.api.ViewCone;
 import com.grahambartley.shared.awareness.api.WatcherSight;
 import java.util.Optional;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
@@ -31,6 +33,10 @@ public final class GuardSight {
     return SightRange.nightOutdoors(watcher.getWorld(), watcher.getEyePos())
         ? SightRange.NIGHT
         : SightRange.FULL;
+  }
+
+  public static double rangeTo(final double base, final PlayerEntity player) {
+    return SightRange.of(GhostPassives.sightRange(player, base), player);
   }
 
   public static boolean sees(final LivingEntity watcher, final Vec3d point, final double within) {

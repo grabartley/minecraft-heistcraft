@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.stealth;
 
+import com.grahambartley.heistcraft.awareness.GuardSight;
 import com.grahambartley.heistcraft.awareness.HeistWatchers;
 import com.grahambartley.heistcraft.stun.StunEvents;
 import com.grahambartley.heistcraft.stun.Stuns;
@@ -100,7 +101,7 @@ public final class Unaware {
                 Gaze.of(creature),
                 ViewCone.EYES,
                 player,
-                SightRange.of(eyesight(creature), player))
+                GuardSight.rangeTo(eyesight(creature), player))
             .isPresent();
   }
 

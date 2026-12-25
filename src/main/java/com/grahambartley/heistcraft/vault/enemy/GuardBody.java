@@ -83,15 +83,20 @@ public final class GuardBody {
     guard.setBodyState(BodyState.DEAD);
   }
 
-  void tick(final ServerWorld world) {
-    final BodyState before = guard.bodyState();
-    if (!guard.isDead()) {
-      final BodyState now = BodyState.alive(Stuns.isKnockedOut(guard), Stuns.isAsleep(guard));
-      if (now != before) {
-        guard.setBodyState(now);
-        change(world, before, now);
-      }
+  public void settle(final ServerWorld world) {
+    if (guard.isDead()) {
+      return;
     }
+    final BodyState before = guard.bodyState();
+    final BodyState now = BodyState.alive(Stuns.isKnockedOut(guard), Stuns.isAsleep(guard));
+    if (now != before) {
+      guard.setBodyState(now);
+      change(world, before, now);
+    }
+  }
+
+  void tick(final ServerWorld world) {
+    settle(world);
     if (!guard.isLying()) {
       return;
     }

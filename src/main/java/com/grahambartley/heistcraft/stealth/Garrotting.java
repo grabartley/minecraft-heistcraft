@@ -142,6 +142,9 @@ public final class Garrotting {
     STRUGGLES.remove(attacker.getUuid());
     Hush.quietly(victim, () -> choke(struggle));
     breakOff(struggle);
+    if (!victim.isAlive()) {
+      TakedownEvents.DROPPED.invoker().isCaught(attacker, victim);
+    }
   }
 
   private static void choke(final Struggle struggle) {

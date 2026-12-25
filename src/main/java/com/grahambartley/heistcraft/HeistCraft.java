@@ -78,6 +78,7 @@ import com.grahambartley.heistcraft.vault.Vaults;
 import com.grahambartley.heistcraft.vault.bag.LootBags;
 import com.grahambartley.heistcraft.vault.body.BloodTraces;
 import com.grahambartley.heistcraft.vault.body.BodyCarrying;
+import com.grahambartley.heistcraft.vault.body.BodyCatching;
 import com.grahambartley.heistcraft.vault.decor.VaultDecorBlocks;
 import com.grahambartley.heistcraft.vault.heat.ShotNoise;
 import com.grahambartley.heistcraft.vault.kit.VaultKit;
@@ -201,6 +202,7 @@ public class HeistCraft implements ModInitializer {
     HeistWatchers.register();
     Pickpocketing.register();
     BodyCarrying.register();
+    BodyCatching.register();
     Downed.register();
     EffectRounds.register();
     StealthWeapons.registerBehaviour();

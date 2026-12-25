@@ -27,6 +27,10 @@ public final class SpeedModifiers {
       final LivingEntity entity, final Identifier modifier, final double change) {
     final EntityAttributeInstance speed =
         entity.getAttributeInstance(EntityAttributes.GENERIC_MOVEMENT_SPEED);
+    final EntityAttributeModifier held = speed.getModifier(modifier);
+    if (held != null && held.value() == change) {
+      return;
+    }
     speed.removeModifier(modifier);
     speed.addTemporaryModifier(
         new EntityAttributeModifier(

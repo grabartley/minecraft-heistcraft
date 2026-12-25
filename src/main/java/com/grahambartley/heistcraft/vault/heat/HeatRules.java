@@ -18,7 +18,12 @@ public final class HeatRules {
   }
 
   public static int gained(final int amount, final int gainPercent) {
-    return Math.max(1, amount * gainPercent / PERCENT);
+    return amount == 0 ? 0 : Math.max(1, amount * gainPercent / PERCENT);
+  }
+
+  public static int inSecond(final int perSecond, final double left, final long second) {
+    final double kept = perSecond * left;
+    return (int) (Math.floor((second + 1) * kept) - Math.floor(second * kept));
   }
 
   public static int highestFrom(final HeatSource source, final int failsafeFloor) {

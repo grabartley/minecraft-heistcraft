@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.stun;
 
 import com.grahambartley.heistcraft.HeistCraft;
+import com.grahambartley.heistcraft.passive.GhostPassives;
 import com.grahambartley.shared.guns.api.GunEvents;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
@@ -14,6 +15,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.util.Identifier;
+import org.jetbrains.annotations.Nullable;
 
 public final class Stuns {
 
@@ -41,7 +43,7 @@ public final class Stuns {
     GunEvents.SUBDUED.register(
         (target, source) -> {
           if (target instanceof MobEntity) {
-            knockOut(target);
+            knockOut(target, source.getAttacker());
           }
         });
   }
@@ -58,11 +60,11 @@ public final class Stuns {
     return true;
   }
 
-  public static void knockOut(final LivingEntity entity) {
+  public static void knockOut(final LivingEntity entity, @Nullable final Entity by) {
     if (entity instanceof PlayerEntity player) {
       player.addStatusEffect(new StatusEffectInstance(StatusEffects.BLINDNESS, SUBDUED_TICKS));
     } else if (entity instanceof MobEntity mob) {
-      knockOut(mob, SUBDUED_TICKS);
+      knockOut(mob, GhostPassives.ticksDown(by, SUBDUED_TICKS));
     }
   }
 
@@ -79,14 +81,14 @@ public final class Stuns {
     return true;
   }
 
-  public static void sedate(final LivingEntity entity) {
+  public static void sedate(final LivingEntity entity, @Nullable final Entity by) {
     if (entity instanceof PlayerEntity player) {
       player.addStatusEffect(
           new StatusEffectInstance(StatusEffects.BLINDNESS, SEDATED_PLAYER_TICKS));
       player.addStatusEffect(
           new StatusEffectInstance(StatusEffects.SLOWNESS, SEDATED_PLAYER_TICKS, SLOWNESS_IV));
     } else if (entity instanceof MobEntity mob && !isAsleep(mob)) {
-      sleep(mob, SEDATED_MOB_TICKS);
+      sleep(mob, GhostPassives.ticksDown(by, SEDATED_MOB_TICKS));
     }
   }
 

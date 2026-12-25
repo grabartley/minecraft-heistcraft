@@ -34,7 +34,7 @@ public final class SleepDarts {
     if (source.getAttacker() instanceof ServerPlayerEntity shooter) {
       Provocations.struck(shooter, target);
     }
-    Stuns.sedate(target);
+    Stuns.sedate(target, source.getAttacker());
     SoundPlayer.shared()
         .at(
             target.getWorld(),

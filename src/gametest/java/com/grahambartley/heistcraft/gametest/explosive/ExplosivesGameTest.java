@@ -731,7 +731,7 @@ public final class ExplosivesGameTest implements FabricGameTest {
     context.waitAndRun(
         5,
         () -> {
-          Stuns.sedate(creeper);
+          Stuns.sedate(creeper, null);
           context.assertTrue(creeper.getFuseSpeed() == -1, "A gassed creeper's fuse should stop");
           context.waitAndRun(
               40,

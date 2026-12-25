@@ -49,7 +49,13 @@ class PackageDependenciesRuleTest {
     "vault, wanted",
     "fence, wanted",
     "vault, skill",
-    "advancement, skill"
+    "advancement, skill",
+    "passive, skill",
+    "passive, vault",
+    "passive, stealth",
+    "passive, stun",
+    "passive, awareness",
+    "passive, lock"
   })
   @DisplayName("a feature that others build on never imports them back")
   void neverImportsBack(final String feature, final String user) throws IOException {

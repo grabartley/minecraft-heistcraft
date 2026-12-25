@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.vault.enemy;
 
+import com.grahambartley.heistcraft.HeistCraft;
 import com.grahambartley.heistcraft.awareness.HeistWatchers;
 import com.grahambartley.heistcraft.vault.body.BodyState;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
@@ -29,16 +30,22 @@ import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.mob.IllagerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtHelper;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.tag.TagKey;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 public abstract class CountingOrderEntity extends IllagerEntity {
+
+  public static final TagKey<EntityType<?>> GUARDS =
+      TagKey.of(RegistryKeys.ENTITY_TYPE, Identifier.of(HeistCraft.MOD_ID, "guards"));
 
   private static final String KEY_SITE = "vault_site";
   private static final String KEY_POST = "vault_post";
@@ -124,6 +131,10 @@ public abstract class CountingOrderEntity extends IllagerEntity {
 
   final void setBodyState(final BodyState state) {
     dataTracker.set(BODY, state.ordinal());
+  }
+
+  public final boolean isGuard() {
+    return getType().isIn(GUARDS) && bountyParty().isEmpty();
   }
 
   public final boolean isLying() {

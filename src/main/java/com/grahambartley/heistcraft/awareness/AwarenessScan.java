@@ -6,6 +6,7 @@ import com.grahambartley.heistcraft.config.HeistConfig;
 import com.grahambartley.heistcraft.config.ServerConfigHolder;
 import com.grahambartley.heistcraft.lock.pick.PickAttempts;
 import com.grahambartley.heistcraft.lock.pick.PuzzleAttempts;
+import com.grahambartley.heistcraft.passive.ConPassives;
 import com.grahambartley.heistcraft.vault.disguise.ConcealedGuns;
 import com.grahambartley.heistcraft.vault.disguise.DisguiseTags;
 import com.grahambartley.heistcraft.vault.disguise.Disguises;
@@ -219,26 +220,31 @@ public final class AwarenessScan {
         final long now) {
       final boolean intact =
           site.filter(found -> Disguises.covered(world, found, player)).isPresent();
-      final Tells tells =
-          intact
-              ? new Tells(
-                  false,
-                  player.isSprinting(),
-                  drawsSuspicion(player, player.getMainHandStack())
-                      || drawsSuspicion(player, player.getOffHandStack()),
-                  player.getInventory().containsAny(stack -> stack.isIn(DisguiseTags.LOOT_BAGS)),
-                  site.get().staffOnly(player.getBlockPos()))
-              : Tells.NONE;
       return new Seen(
           site,
           who,
           CrimeLog.shared().drawsNotice(player.getUuid(), who, now),
           intact,
           KnownFaces.recognised(player),
-          tells,
+          intact ? tellsOf(player, site.get()) : Tells.NONE,
           NoticeRate.lightAt(world, player.getEyePos()),
           GuardSight.visibleWithin(player),
           ServerConfigHolder.current().heists());
+    }
+
+    private static Tells tellsOf(final ServerPlayerEntity player, final VaultSite site) {
+      return new Tells(
+          false,
+          player.isSprinting()
+              ? ConPassives.sprintingTell(player, NoticeRules.SPRINTING_PER_SECOND)
+              : 0.0,
+          drawsSuspicion(player, player.getMainHandStack())
+              || drawsSuspicion(player, player.getOffHandStack()),
+          player.getInventory().containsAny(stack -> stack.isIn(DisguiseTags.LOOT_BAGS)),
+          site.staffOnly(player.getBlockPos())
+              ? ConPassives.staffOnlyTell(player, NoticeRules.STAFF_ONLY_PER_SECOND)
+              : 0.0,
+          ConPassives.tellCuts(player));
     }
 
     private static boolean fooledByUniform(
@@ -251,15 +257,6 @@ public final class AwarenessScan {
 
     Facts factsFor(final LivingEntity watcher, final ServerPlayerEntity player) {
       final boolean member = watcher instanceof CountingOrderEntity;
-      final Tells tells =
-          member && intact
-              ? new Tells(
-                  watcher.distanceTo(player) <= NoticeRules.CLOSE_REACH,
-                  tellsAfar.sprinting(),
-                  tellsAfar.armed(),
-                  tellsAfar.carryingLoot(),
-                  tellsAfar.staffOnly())
-              : Tells.NONE;
       return new Facts(
           crime,
           site.filter(found -> found.contains(watcher.getBlockPos())).isPresent(),
@@ -270,7 +267,7 @@ public final class AwarenessScan {
           watcher instanceof CountingOrderEntity guard
               && recognised
               && !fooledByUniform(guard, player),
-          tells);
+          member && intact ? tellsAfar.from(watcher.distanceTo(player)) : Tells.NONE);
     }
   }
 }

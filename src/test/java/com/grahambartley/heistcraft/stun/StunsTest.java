@@ -55,7 +55,7 @@ class StunsTest {
   @CsvSource({"0, 2400", "1, 3600"})
   @DisplayName("a creature knocked out by a player stays out by that player's skill")
   void knockOut(final int rank, final long ticks) {
-    Stuns.knockOut(mob, SkilledPlayers.knowing("long_night", rank));
+    Stuns.knockOut(mob, SkilledPlayers.knowing("ghost/long_night", rank));
     verify(mob).setAttached(any(), eq(NOW + ticks));
   }
 
@@ -63,7 +63,7 @@ class StunsTest {
   @CsvSource({"0, 2400", "1, 3600"})
   @DisplayName("a creature subdued by a round stays out by the shooter's skill")
   void subdue(final int rank, final long ticks) {
-    final ServerPlayerEntity shooter = SkilledPlayers.knowing("long_night", rank);
+    final ServerPlayerEntity shooter = SkilledPlayers.knowing("ghost/long_night", rank);
     final DamageSource shot = mock(DamageSource.class);
     when(shot.getAttacker()).thenReturn(shooter);
     GunEvents.SUBDUED.invoker().subdued(mob, shot);
@@ -74,15 +74,15 @@ class StunsTest {
   @CsvSource({"0, 1200", "1, 1800"})
   @DisplayName("a creature sedated by a player sleeps by that player's skill")
   void sedate(final int rank, final long ticks) {
-    Stuns.sedate(mob, SkilledPlayers.knowing("long_night", rank));
+    Stuns.sedate(mob, SkilledPlayers.knowing("ghost/long_night", rank));
     verify(mob).setAttached(any(), eq(NOW + ticks));
   }
 
   @Test
   @DisplayName("a player's own skill never reaches another player")
   void playersAreSpared() {
-    final var target = SkilledPlayers.knowing("long_night", 0);
-    Stuns.knockOut(target, SkilledPlayers.knowing("long_night", 1));
+    final var target = SkilledPlayers.knowing("ghost/long_night", 0);
+    Stuns.knockOut(target, SkilledPlayers.knowing("ghost/long_night", 1));
     verify(target, never()).setAttached(any(), any());
   }
 }

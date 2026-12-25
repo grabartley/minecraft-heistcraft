@@ -33,7 +33,7 @@ class GhostPassivesTest {
   @CsvSource({"0, 1, 0", "1, 0.75, 1", "2, 0.5, 2", "3, 0.25, 3"})
   @DisplayName("Light Feet cuts the heat of a sprint and adds to a safe fall")
   void lightFeet(final int rank, final double heatLeft, final double blocks) {
-    final ServerPlayerEntity player = SkilledPlayers.knowing("light_feet", rank);
+    final ServerPlayerEntity player = SkilledPlayers.knowing("ghost/light_feet", rank);
     assertEquals(heatLeft, GhostPassives.sprintHeatLeft(player), 1e-9);
     assertEquals(blocks, GhostPassives.extraSafeFall(player));
   }
@@ -49,7 +49,7 @@ class GhostPassivesTest {
   })
   @DisplayName("Low Profile shortens sight of a sneaking player and never lengthens it")
   void lowProfile(final int rank, final boolean sneaking, final double usual, final double range) {
-    final ServerPlayerEntity player = SkilledPlayers.knowing("low_profile", rank);
+    final ServerPlayerEntity player = SkilledPlayers.knowing("ghost/low_profile", rank);
     when(player.isSneaking()).thenReturn(sneaking);
     assertEquals(range, GhostPassives.sightRange(player, usual));
   }
@@ -59,7 +59,7 @@ class GhostPassivesTest {
   @DisplayName("Soft Touch slows the strain on a pick")
   void softTouch(final int rank, final double left) {
     assertEquals(
-        left, GhostPassives.pickStrainLeft(SkilledPlayers.knowing("soft_touch", rank)), 1e-9);
+        left, GhostPassives.pickStrainLeft(SkilledPlayers.knowing("ghost/soft_touch", rank)), 1e-9);
   }
 
   @ParameterizedTest(name = "rank {0}")
@@ -67,14 +67,14 @@ class GhostPassivesTest {
   @DisplayName("Quick Crouch raises the sneaking speed")
   void quickCrouch(final int rank, final double speed) {
     assertEquals(
-        speed, GhostPassives.sneakSpeed(SkilledPlayers.knowing("quick_crouch", rank), 0.3));
+        speed, GhostPassives.sneakSpeed(SkilledPlayers.knowing("ghost/quick_crouch", rank), 0.3));
   }
 
   @ParameterizedTest(name = "rank {0}")
   @CsvSource({"0, 0.6, false", "1, 0.8, false", "2, 1, true"})
   @DisplayName("Dead Weight speeds up a carrier, and its second rank catches bodies")
   void deadWeight(final int rank, final double speed, final boolean catches) {
-    final ServerPlayerEntity player = SkilledPlayers.knowing("dead_weight", rank);
+    final ServerPlayerEntity player = SkilledPlayers.knowing("ghost/dead_weight", rank);
     assertEquals(speed, GhostPassives.bodyCarrySpeed(player, 0.6));
     assertEquals(catches, GhostPassives.catchesBodies(player));
   }
@@ -83,7 +83,8 @@ class GhostPassivesTest {
   @CsvSource({"0, 2400, 2400", "1, 2400, 3600", "0, 1200, 1200", "1, 1200, 1800"})
   @DisplayName("Long Night keeps a creature down half as long again")
   void longNight(final int rank, final int usual, final int ticks) {
-    assertEquals(ticks, GhostPassives.ticksDown(SkilledPlayers.knowing("long_night", rank), usual));
+    assertEquals(
+        ticks, GhostPassives.ticksDown(SkilledPlayers.knowing("ghost/long_night", rank), usual));
   }
 
   @Test
@@ -103,7 +104,7 @@ class GhostPassivesTest {
   })
   @DisplayName("Long Night shortens the cooldown of Ghost powers only")
   void cooldowns(final int rank, final String power, final double share) {
-    final ServerPlayerEntity player = SkilledPlayers.knowing("long_night", rank);
+    final ServerPlayerEntity player = SkilledPlayers.knowing("ghost/long_night", rank);
     final PowerUse use =
         PowerUse.by(
             player,
@@ -118,8 +119,8 @@ class GhostPassivesTest {
   @Test
   @DisplayName("no skill works while skills are switched off")
   void switchedOff() {
-    final ServerPlayerEntity player = SkilledPlayers.knowing("long_night", 1);
-    SkilledPlayers.teachWholeGhostTree(player);
+    final ServerPlayerEntity player = SkilledPlayers.knowing("ghost/long_night", 1);
+    SkilledPlayers.teachWholeTree(player, "ghost");
     when(player.isSneaking()).thenReturn(true);
     when(player.getWorld().isClient()).thenReturn(true);
     assertTrue(GhostPassives.catchesBodies(player));

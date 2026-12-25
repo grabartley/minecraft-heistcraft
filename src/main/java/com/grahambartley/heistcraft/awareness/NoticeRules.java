@@ -1,6 +1,8 @@
 package com.grahambartley.heistcraft.awareness;
 
+import com.grahambartley.heistcraft.passive.Cuts;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
+import java.util.List;
 
 public final class NoticeRules {
 
@@ -30,13 +32,10 @@ public final class NoticeRules {
     return sources;
   }
 
-  public static int tellsPerSecond(final Tells tells) {
-    int rise = 0;
+  public static double tellsPerSecond(final Tells tells) {
+    double rise = tells.sprinting() + tells.staffOnly();
     if (tells.close()) {
       rise += CLOSE_PER_SECOND;
-    }
-    if (tells.sprinting()) {
-      rise += SPRINTING_PER_SECOND;
     }
     if (tells.armed()) {
       rise += ARMED_PER_SECOND;
@@ -44,10 +43,7 @@ public final class NoticeRules {
     if (tells.carryingLoot()) {
       rise += LOOT_BAG_PER_SECOND;
     }
-    if (tells.staffOnly()) {
-      rise += STAFF_ONLY_PER_SECOND;
-    }
-    return rise;
+    return rise * Cuts.left(tells.cuts());
   }
 
   public static double perSecond(
@@ -72,8 +68,21 @@ public final class NoticeRules {
       Tells tells) {}
 
   public record Tells(
-      boolean close, boolean sprinting, boolean armed, boolean carryingLoot, boolean staffOnly) {
+      boolean close,
+      double sprinting,
+      boolean armed,
+      boolean carryingLoot,
+      double staffOnly,
+      List<Double> cuts) {
 
-    public static final Tells NONE = new Tells(false, false, false, false, false);
+    public static final Tells NONE = new Tells(false, 0.0, false, false, 0.0, List.of());
+
+    public Tells {
+      cuts = List.copyOf(cuts);
+    }
+
+    public Tells from(final double distance) {
+      return new Tells(distance <= CLOSE_REACH, sprinting, armed, carryingLoot, staffOnly, cuts);
+    }
   }
 }

@@ -37,13 +37,13 @@ class PuzzlePickingTest {
   @CsvSource({"0, 18", "1, 20", "2, 23", "3, 26"})
   @DisplayName("Soft Touch gives a stuck pick longer before it snaps")
   void softTouch(final int rank, final int ticks) {
-    assertEquals(ticks, ticksToSnap(SkilledPlayers.knowing("soft_touch", rank)));
+    assertEquals(ticks, ticksToSnap(SkilledPlayers.knowing("ghost/soft_touch", rank)));
   }
 
   @Test
   @DisplayName("Soft Touch multiplies with a Locksmith's own cut")
   void withTheRole() {
-    final ServerPlayerEntity player = SkilledPlayers.knowing("soft_touch", 3);
+    final ServerPlayerEntity player = SkilledPlayers.knowing("ghost/soft_touch", 3);
     LOCKSMITHS.add(player);
     assertEquals(34, ticksToSnap(player));
   }
@@ -51,7 +51,7 @@ class PuzzlePickingTest {
   @Test
   @DisplayName("every cut together still leaves a fifth of the strain")
   void neverPastTheCap() {
-    final ServerPlayerEntity player = SkilledPlayers.knowing("soft_touch", 3);
+    final ServerPlayerEntity player = SkilledPlayers.knowing("ghost/soft_touch", 3);
     LOCKSMITHS.add(player);
     OVERLOADED.add(player);
     assertEquals(90, ticksToSnap(player));

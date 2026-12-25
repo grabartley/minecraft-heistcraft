@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.grahambartley.heistcraft.awareness.NoticeRules.Facts;
 import com.grahambartley.heistcraft.awareness.NoticeRules.Tells;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
+import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -15,7 +16,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 class NoticeRulesTest {
 
   private static final double RATE = 200.0;
-  private static final Tells ALL_TELLS = new Tells(true, true, true, true, true);
+  private static final Tells ALL_TELLS = new Tells(true, 10, true, true, 8, List.of());
 
   private static Facts facts(
       final boolean crime, final boolean inStructure, final HeatBand band, final boolean intact) {
@@ -87,25 +88,53 @@ class NoticeRulesTest {
 
   @ParameterizedTest
   @CsvSource({
-    "false,false,false,false,false,0",
-    "true,false,false,false,false,5",
-    "false,true,false,false,false,10",
-    "false,false,true,false,false,15",
-    "false,false,false,true,false,10",
-    "false,false,false,false,true,8",
-    "true,true,true,true,true,48"
+    "false,0,false,false,0,0",
+    "true,0,false,false,0,5",
+    "false,10,false,false,0,10",
+    "false,5,false,false,0,5",
+    "false,0,true,false,0,15",
+    "false,0,false,true,0,10",
+    "false,0,false,false,8,8",
+    "false,0,false,false,4,4",
+    "true,10,true,true,8,48"
   })
   @DisplayName("each tell adds its own rate")
   void tellsAddTheirRates(
       final boolean close,
-      final boolean sprinting,
+      final double sprinting,
       final boolean armed,
       final boolean carryingLoot,
-      final boolean staffOnly,
-      final int rise) {
+      final double staffOnly,
+      final double rise) {
     assertEquals(
         rise,
-        NoticeRules.tellsPerSecond(new Tells(close, sprinting, armed, carryingLoot, staffOnly)));
+        NoticeRules.tellsPerSecond(
+            new Tells(close, sprinting, armed, carryingLoot, staffOnly, List.of())));
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+    "0.15,0,40.8",
+    "0.3,0,33.6",
+    "0.45,0,26.4",
+    "0,0.5,24",
+    "0.45,0.5,13.2",
+    "0.7,0.5,9.6"
+  })
+  @DisplayName("cuts slow all the tells together, multiply, and never take more than 80%")
+  void cutsMultiply(final double skill, final double papers, final double rise) {
+    assertEquals(
+        rise,
+        NoticeRules.tellsPerSecond(new Tells(true, 10, true, true, 8, List.of(skill, papers))),
+        1e-9);
+  }
+
+  @ParameterizedTest
+  @CsvSource({"0,true", "4,true", "4.01,false"})
+  @DisplayName("only distance decides whether a watcher is close, and the rest stays")
+  void closeness(final double distance, final boolean close) {
+    final Tells afar = new Tells(false, 10, true, false, 8, List.of(0.3));
+    assertEquals(new Tells(close, 10, true, false, 8, List.of(0.3)), afar.from(distance));
   }
 
   @Test

@@ -58,6 +58,7 @@ public final class PickpocketingGameTest implements FabricGameTest {
   private static final String BATCH = "pickpocketing";
   private static final int LIMIT = 200;
   private static final int LONG_ENOUGH = PocketRules.TICKS + 2;
+  private static final int LONG_ENOUGH_FOR_WAX = PocketRules.IMPRESSION_TICKS + 2;
   private static final int HALFWAY = PocketRules.TICKS / 2;
   private static final int STILL_A_CRIME = PocketRules.TICKS + (int) CrimeLog.NOTICE_TICKS;
   private static final int BARELY_AWARE = 1;
@@ -137,9 +138,17 @@ public final class PickpocketingGameTest implements FabricGameTest {
 
   private static void finishesPicking(
       final TestContext context, final ServerPlayerEntity thief, final Runnable then) {
+    finishesPicking(context, thief, LONG_ENOUGH, then);
+  }
+
+  private static void finishesPicking(
+      final TestContext context,
+      final ServerPlayerEntity thief,
+      final int within,
+      final Runnable then) {
     when(
         context,
-        LONG_ENOUGH,
+        within,
         () -> !Pickpocketing.isPicking(thief),
         "The pocket should be picked in time",
         then);
@@ -189,7 +198,9 @@ public final class PickpocketingGameTest implements FabricGameTest {
               LONG_ENOUGH,
               () -> {
                 context.assertFalse(Pickpocketing.isPicking(thief), "The hold should have ended");
-                context.assertTrue(thief.getInventory().isEmpty(), "Nothing should be taken");
+                context.assertTrue(
+                    thief.getInventory().main.stream().allMatch(ItemStack::isEmpty),
+                    "Nothing should be taken");
                 context.assertFalse(
                     pocketOf(rig, guard).robbedBy(thief.getUuid()), "He may try again");
                 rig.finish(thief);
@@ -216,6 +227,14 @@ public final class PickpocketingGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void beingNoticedTakesNothing(final TestContext context) {
     stopsHalfway(context, PickpocketingGameTest::noticeALittle);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void pickingUpAWaxTabletHalfwayTakesNothing(final TestContext context) {
+    stopsHalfway(
+        context,
+        (thief, guard) ->
+            thief.setStackInHand(Hand.OFF_HAND, new ItemStack(HeistGear.waxTablet())));
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
@@ -389,6 +408,7 @@ public final class PickpocketingGameTest implements FabricGameTest {
     finishesPicking(
         context,
         thief,
+        LONG_ENOUGH_FOR_WAX,
         () -> {
           context.assertTrue(
               thief.getInventory().main.stream().allMatch(ItemStack::isEmpty),
@@ -405,11 +425,14 @@ public final class PickpocketingGameTest implements FabricGameTest {
     final ServerPlayerEntity first = thief(context, BEHIND);
     final ServerPlayerEntity second = thief(context, BESIDE);
     final CountingOrderEntity guard = guard(context, rig, VaultEnemies.TURNKEY, GUARD, FACING_EAST);
-    for (int run = 0; run < RUNS_TO_FIND_A_KEY && !Pickpocketing.hasKey(guard, rig.site()); run++) {
+    for (int run = 0;
+        run < RUNS_TO_FIND_A_KEY && !Pickpocketing.hasKey(first, guard, rig.site());
+        run++) {
       VaultSites.of(context.getWorld()).update(rig.site().key(), VaultSite::rearmed);
     }
     context.assertTrue(
-        Pickpocketing.hasKey(guard, rig.site()), "The Turnkey should carry a key in some run");
+        Pickpocketing.hasKey(first, guard, rig.site()),
+        "The Turnkey should carry a key in some run");
     assertPicking(context, first, guard);
     finishesPicking(
         context,

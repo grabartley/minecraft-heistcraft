@@ -2,11 +2,13 @@ package com.grahambartley.heistcraft.vault.disguise;
 
 import com.grahambartley.heistcraft.awareness.HeistWatchers;
 import com.grahambartley.heistcraft.crew.Crews;
+import com.grahambartley.heistcraft.passive.ConPassives;
 import com.grahambartley.heistcraft.vault.VaultEvents;
 import com.grahambartley.heistcraft.vault.enemy.CountingOrderEntity;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
 import com.grahambartley.heistcraft.vault.heat.HeatSource;
 import com.grahambartley.heistcraft.vault.heat.VaultHeat;
+import com.grahambartley.heistcraft.vault.site.HeistDeeds;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
 import com.grahambartley.shared.awareness.api.AwarenessChannel;
@@ -37,11 +39,19 @@ public final class CoverBlowing {
     final VaultSites sites = VaultSites.of(world);
     final Set<UUID> crew =
         Set.copyOf(Crews.of(world.getServer()).roster().membersWith(player.getUuid()));
-    sites.updateRun(site.key(), run -> run.withCoverBlown(crew));
-    VaultHeat.raiseToBand(
-        world, sites.latest(site), HeatBand.ALARM, HeatSource.COVER_BLOWN.by(player));
+    final HeatBand band = bandFor(player, sites.latest(site).run().deedsOf(player.getUuid()));
+    sites.updateRun(
+        site.key(),
+        run -> run.withCoverBlown(crew).withDeeds(player.getUuid(), HeistDeeds::withCoverBlown));
+    VaultHeat.raiseToBand(world, sites.latest(site), band, HeatSource.COVER_BLOWN.by(player));
     player.sendMessage(Text.translatable(BLOWN_KEY), true);
     CoverSync.refresh(world, sites.latest(site), player);
+  }
+
+  public static HeatBand bandFor(final ServerPlayerEntity player, final HeistDeeds soFar) {
+    return !soFar.coverBlown() && ConPassives.softensFirstBlownCover(player)
+        ? HeatBand.STIRRING
+        : HeatBand.ALARM;
   }
 
   private static void onAlerted(

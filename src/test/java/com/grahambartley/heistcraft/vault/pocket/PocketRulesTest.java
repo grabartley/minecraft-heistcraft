@@ -11,9 +11,10 @@ import org.junit.jupiter.params.provider.CsvSource;
 class PocketRulesTest {
 
   @Test
-  @DisplayName("a lift takes 40 ticks from within 1.5 blocks")
+  @DisplayName("a lift takes 40 ticks and an impression 60, from within 1.5 blocks")
   void numbers() {
     assertEquals(40, PocketRules.TICKS);
+    assertEquals(60, PocketRules.IMPRESSION_TICKS);
     assertEquals(1.5, PocketRules.REACH);
   }
 

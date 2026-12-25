@@ -32,7 +32,7 @@ class GuardSightTest {
       final boolean invisible,
       final boolean glowing,
       final double range) {
-    final ServerPlayerEntity player = SkilledPlayers.knowing("low_profile", rank);
+    final ServerPlayerEntity player = SkilledPlayers.knowing("ghost/low_profile", rank);
     when(player.isSneaking()).thenReturn(sneaking);
     when(player.hasStatusEffect(StatusEffects.INVISIBILITY)).thenReturn(invisible);
     when(player.hasStatusEffect(StatusEffects.GLOWING)).thenReturn(glowing);

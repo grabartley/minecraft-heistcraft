@@ -82,7 +82,8 @@ you open.
 - **Learn from the job.** Robbing earns skill points, and a harder vault earns them faster. Spend them anywhere on three
 trees, Ghost, Con and Loud, with ten skills in each, drawn on a blueprint that tells you what every skill will do. You
 keep every skill you learn, even when you die. Ghost's passive skills make you lighter on your feet, harder to spot, better
-with a lockpick and quicker with a body. The Con and Loud trees and every power do nothing yet.
+with a lockpick and quicker with a body. Con's make you more convincing in a uniform and faster in a pocket. The Loud
+tree and every power do nothing yet.
 - **Come back later.** A robbed vault locks up and fills again after a while, and you can rob it for the full take. The
 Waystation also lays out its back rooms afresh: where the vault room sits, which rooms stand around it, how many boxes
 there are and where the guards stand.

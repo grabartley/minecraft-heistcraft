@@ -42,15 +42,14 @@ public final class SkilledPlayers {
   }
 
   public static void teach(final PlayerEntity player, final String skill, final int rank) {
-    learned(
-        player, Collections.nCopies(rank, new LearnedSkill(ShippedSkills.id("ghost/" + skill), 1)));
+    learned(player, Collections.nCopies(rank, new LearnedSkill(ShippedSkills.id(skill), 1)));
   }
 
-  public static void teachWholeGhostTree(final PlayerEntity player) {
+  public static void teachWholeTree(final PlayerEntity player, final String branch) {
     learned(
         player,
         DATA.skills().entrySet().stream()
-            .filter(entry -> entry.getValue().branch().equals(ShippedSkills.id("ghost")))
+            .filter(entry -> entry.getValue().branch().equals(ShippedSkills.id(branch)))
             .flatMap(
                 entry ->
                     Collections.nCopies(

@@ -70,9 +70,9 @@ Outside the vaults, villagers in range run for cover as they do when a bell warn
 
 **Bodies and blood** A guard killed in a vault leaves a body until the vault re-arms. A guard who is knocked out or asleep lies as a body until he wakes, and waking raises heat to Stirring. A guard who sees a body adds 20 heat for a dead one and 10 for one who is out, once per body. Blood less than a minute old raises heat to Stirring when a guard sees it within 8 blocks. Sneak and use picks a body up, and the same again puts it down where the player is looking. A carrier moves at 60% speed unless they have the Dead Weight skill, cannot sprint or ride, and has nothing in hand to use or drop. Leaving the dimension, dying or logging out drops the body. A body closed in on four of its six sides, or under two blocks of water, is hidden and never found. A carried body can be seen.
 
-**Pickpocketing** Sneak behind or beside a Turnkey, a Bellringer or a Clerk, within 1.5 blocks, and hold use for two seconds to take one thing from him. With a gun in hand, hold the interact key instead. A fibre wire, manacles, a sticky bomb or a throwing knife in either hand keeps its own use, so put it away first. A ring round the crosshair fills as you go. Letting go, standing up, moving out of reach or being noticed by him ends it, and nothing is taken. Behind or beside means outside the 160 degrees he sees in front of him, and it only matters as you start. A guard who is asleep or knocked out is robbed the same way standing up, because sneaking and using him picks him up. A Bailiff and the Auditor cannot be robbed.
+**Pickpocketing** Sneak behind or beside a Turnkey, a Bellringer or a Clerk, within 1.5 blocks, and hold use for two seconds to take one thing from him, or less with the Light Fingers skill. With a gun in hand, hold the interact key instead. A fibre wire, manacles, a sticky bomb or a throwing knife in either hand keeps its own use, so put it away first. A ring round the crosshair fills as you go. Letting go, standing up, moving out of reach or being noticed by him ends it, and nothing is taken. Behind or beside means outside the 160 degrees he sees in front of him, and it only matters as you start. A guard who is asleep or knocked out is robbed the same way standing up, because sneaking and using him picks him up. A Bailiff and the Auditor cannot be robbed.
 
-Half the Turnkeys start a run with a staff key, and the first player to rob one of those gets it. It opens every staff door in that vault until the vault re-arms, and it cannot be copied. Staff doors come with a later update, so for now the key has no door to open. Everyone else rolls `gameplay/pickpocket` once: 1 to 3 stolen emeralds 60% of the time, 4 to 8 gold nuggets 25%, a lockpick 10% and a gold lock 5%. Each player can rob each guard once a run. What a guard carries is settled by the run, so leaving and trying again changes nothing. A hand in a pocket is a crime from the moment it goes in, and any guard who sees it adds 15 heat.
+Half the Turnkeys start a run with a staff key, and the first player to rob one of those gets it. A player at the third rank of Light Fingers finds one on any Turnkey nobody has taken a key from yet. It opens every staff door in that vault until the vault re-arms, and it cannot be copied. Staff doors come with a later update, so for now the key has no door to open. Everyone else rolls `gameplay/pickpocket` once: 1 to 3 stolen emeralds 60% of the time, 4 to 8 gold nuggets 25%, a lockpick 10% and a gold lock 5%. Each player can rob each guard once a run. What a guard carries is settled by the run, so leaving and trying again changes nothing. A hand in a pocket is a crime from the moment it goes in, and any guard who sees it adds 15 heat.
 
 **What buys it back** Waiting in the dark. Cutting bell pulls before they ring. Killing the Bellringer mid-run. Going down a tier in a multi-tier bank does not reset heat.
 
@@ -96,7 +96,7 @@ A heist can go three ways, and a crew can switch between them as it goes.
 
 **Ghost.** Nobody sees you. Heat stays low because no crime has a witness.
 
-**Con.** Wear the Counting Order uniform. Inside a Counting Order structure, guards take you for staff: a staff only area is not trespassing, and guards on edge at Stirring or Alarm leave you alone. A guard who sees you grows aware of you: 5 a second within 4 blocks, 10 while sprinting, 15 holding a weapon from `heistcraft:draws_suspicion` that is not a concealed gun, 10 carrying an item from `heistcraft:loot_bags`, and 8 in a staff only area. These add up, and `suspicionGain` scales them. The suspicion panel shows the highest awareness any of that vault's guards has of you, and it falls once they lose sight of you. When a guard is alerted to you, from tells or from any crime he sees, your cover is blown: heat jumps to Alarm, and the uniform stops disguising you at that vault until it re-arms. A blown cover is kept per player and per vault on the server, so it survives a restart. Halving it with forged papers comes with the Forger's prep work.
+**Con.** Wear the Counting Order uniform. Inside a Counting Order structure, guards take you for staff: a staff only area is not trespassing, and guards on edge at Stirring or Alarm leave you alone. A guard who sees you grows aware of you: 5 a second within 4 blocks, 10 while sprinting, 15 holding a weapon from `heistcraft:draws_suspicion` that is not a concealed gun, 10 carrying an item from `heistcraft:loot_bags`, and 8 in a staff only area. These add up, and `suspicionGain` scales them. Con skills lower them. The suspicion panel shows the highest awareness any of that vault's guards has of you, and it falls once they lose sight of you. When a guard is alerted to you, from tells or from any crime he sees, your cover is blown: heat jumps to Alarm, and the uniform stops disguising you at that vault until it re-arms. With the Nothing To See skill, the first time in each run only raises heat to Stirring. A blown cover is kept per player and per vault on the server, so it survives a restart. Halving it with forged papers comes with the Forger's prep work.
 
 **Loud.** Raise the alarm on purpose and fight through. Squads pour out of the barracks, and the barracks footlockers open at Alarm. They hold loot a quiet run cannot get.
 
@@ -295,7 +295,7 @@ A master locksmith sells the honest starter kit: a stethoscope and Waystation ma
 	- **Folding stock and short barrel.** Holding the gun is no tell for a disguised player until it is fired or aimed. After that it counts until it is put away. The mods that do this are in `heistcraft:conceals_gun`.
 	- **Suppressors.** A suppressor lasts 150 shots and a heavy one 300. Then it turns into a worn suppressor, which does nothing. Rebuild it at the bench with 2 iron ingots. A heavy one comes back as an ordinary suppressor.
 - **Counting order uniform.** The Con disguise, worn in the chest slot. It is not sold: a Turnkey or a Clerk sometimes drops one.
-- **Wax tablet.** Held in the other hand while you pick a pocket, it keeps you from taking anything, and the guard can still be robbed later. Taking an impression of his key comes with prep jobs.
+- **Wax tablet.** Held in the other hand while you pick a pocket, it keeps you from taking anything, and the guard can still be robbed later. The hold is three seconds instead of two, and picking the tablet up or putting it away part way ends it. Taking an impression of his key comes with prep jobs.
 - **Wire kit.** An item only for now. The system that uses it comes with the Engineer.
 - **Chest rig, saddlebags.** Not built yet. Nightborn has a bundle-style store and Horses Unbridled plans horse saddlebags, so these wait until that code is shared.
 
@@ -438,7 +438,7 @@ Robbing teaches the robber. Each player is paid skill experience as they get awa
 
 The first skill point costs 200 experience and each one after costs 1% more. Points are spent on three trees of ten skills, Ghost, Con and Loud, and each tree takes 30 points to fill. One Waystation pays the first point, about 14 average heists fill one tree, and about 56 fill all three.
 
-The passive skills of the Ghost tree work. The Con and Loud trees change nothing yet, and using a power says it is not ready.
+The passive skills of the Ghost and Con trees work. The Loud tree changes nothing yet, and using a power says it is not ready.
 
 | Ghost skill | What it does at each rank |
 |---|---|
@@ -449,7 +449,17 @@ The passive skills of the Ghost tree work. The Con and Loud trees change nothing
 | Dead Weight | A body is carried at 80% of walking speed instead of 60%. At the second rank it is full walking speed, and a guard dropped with a cosh or a fibre wire while the player sneaks falls straight into their arms with no sound |
 | Long Night | A creature the player knocks out or puts to sleep, by hand, dart or gas, stays down 50% longer. Ghost powers come back 20% sooner |
 
-Only a Turnkey, a Clerk or a Bellringer who is not in a bounty party can be caught. Cuts to the same number multiply together and never take away more than 80%, so Soft Touch and a Locksmith's steady hand cannot make a pick unbreakable. Something that sets a number to nothing, like soft boots, is not held to that. [ADR 0121](../adr/0121-passive-skills-are-read-where-their-rule-lives.md) records how the skills reach the rules they change.
+Only a Turnkey, a Clerk or a Bellringer who is not in a bounty party can be caught.
+
+| Con skill | What it does at each rank |
+|---|---|
+| Straight Face | Every tell fills a guard's awareness 15%, 30% then 45% slower |
+| Easy Stride | Sprinting in disguise is a tell of 5 a second instead of 10. At the second rank it is no tell. It still makes noise |
+| Light Fingers | Picking a pocket takes 1.6, 1.2 then 0.8 seconds instead of 2, and holding a wax tablet to one 2.5, 2 then 1.5 seconds instead of 3. At the third rank any Turnkey has a staff key to take, unless someone already took it |
+| Belongs Here | Standing in a staff only area in disguise is a tell of 4 a second instead of 8. At the second rank it is no tell |
+| Nothing To See | The first time the player's cover is blown in a run, heat rises to Stirring instead of Alarm, unless it is higher already. Every later time in that run raises the alarm. Con powers come back 20% sooner |
+
+Cuts to the same number multiply together and never take away more than 80%, so Soft Touch and a Locksmith's steady hand cannot make a pick unbreakable. Something that sets a number to nothing, like soft boots or the second rank of Easy Stride, is not held to that. [ADR 0121](../adr/0121-passive-skills-are-read-where-their-rule-lives.md) records how the skills reach the rules they change.
 
 K opens the skill screen, a blueprint pinned to a workbench. It has a band for each tree, and a chalk line to each skill from the ones it needs, faint until the skill is learned. Hovering a skill shows what it does, with the numbers for the rank the player has and the next one. Those numbers are the `values` of each rank in the skill's data file, and the text for each is `skill_value.heistcraft.<name>` in the language files. A skill's effect must read the same values, so the screen can never say something else.
 

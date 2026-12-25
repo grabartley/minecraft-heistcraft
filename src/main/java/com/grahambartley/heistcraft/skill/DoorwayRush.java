@@ -30,7 +30,7 @@ public final class DoorwayRush {
     return SpeedModifiers.has(player, RUSHING);
   }
 
-  private static void start(final PlayerEntity intruder) {
+  static void start(final PlayerEntity intruder) {
     final int ticks = LoudPassives.doorwayTicks(intruder);
     if (ticks > 0 && intruder instanceof ServerPlayerEntity player) {
       player.setAttached(UNTIL, player.getWorld().getTime() + ticks);
@@ -38,7 +38,7 @@ public final class DoorwayRush {
     }
   }
 
-  private static void show(final ServerPlayerEntity player) {
+  static void show(final ServerPlayerEntity player) {
     final boolean rushing = hasTimeLeft(player) && SkillGround.onAJob(player);
     if (rushing) {
       SpeedModifiers.mark(player, RUSHING);

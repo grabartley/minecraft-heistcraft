@@ -22,8 +22,8 @@ public final class DrillRules {
   }
 
   public static boolean isThrough(
-      final int seconds, final int drillSeconds, final double timeLeft) {
-    return seconds >= Math.round(drillSeconds * timeLeft);
+      final int seconds, final int drillSeconds, final double timeShare) {
+    return seconds >= Math.round(drillSeconds * timeShare);
   }
 
   public static boolean makesNoise(final int seconds) {

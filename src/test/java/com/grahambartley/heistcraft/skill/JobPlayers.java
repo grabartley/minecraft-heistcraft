@@ -48,13 +48,17 @@ public final class JobPlayers {
             GlobalPos.create(World.OVERWORLD, OUTSIDE),
             0));
     when(player.getUuid()).thenReturn(id);
-    when(player.getBlockPos()).thenReturn(on == Ground.JOB ? INSIDE : OUTSIDE);
+    walkTo(player, on);
     when(player.getServer()).thenReturn(server);
     when(server.getOverworld()).thenReturn(world);
     when(world.getPersistentStateManager()).thenReturn(saved);
     when(saved.getOrCreate(any(), eq("heistcraft_vault_sites"))).thenReturn(sites);
     when(saved.getOrCreate(any(), eq("heistcraft_wanted"))).thenReturn(records);
     return player;
+  }
+
+  public static void walkTo(final ServerPlayerEntity player, final Ground on) {
+    when(player.getBlockPos()).thenReturn(on == Ground.JOB ? INSIDE : OUTSIDE);
   }
 
   public enum Ground {

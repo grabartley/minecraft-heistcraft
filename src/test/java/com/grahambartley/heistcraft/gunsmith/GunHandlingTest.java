@@ -85,6 +85,21 @@ class GunHandlingTest {
   }
 
   @Test
+  @DisplayName("a gun its mods have already eased never loses more than 80% in all")
+  void modded() {
+    final GunStats eased =
+        usual()
+            .with(GunStat.RELOAD_TICKS, 10.0)
+            .with(GunStat.RECOIL, 0.5)
+            .with(GunStat.AIM_TICKS, 2.0);
+    final GunStats handled = GunHandling.handled(usual(), eased, 0.7, 0.7, 0.5);
+    assertEquals(8.0, handled.get(GunStat.RELOAD_TICKS), 1e-9);
+    assertEquals(0.4, handled.get(GunStat.RECOIL), 1e-9);
+    assertEquals(1.2, handled.get(GunStat.AIM_TICKS), 1e-9);
+    assertEquals(4.0, handled.get(GunStat.SPRINT_TO_FIRE_TICKS), 1e-9);
+  }
+
+  @Test
   @DisplayName("another mod's gun, and a guard's, handle as they always do")
   void notOurs() {
     final GunStats stats = usual();

@@ -35,6 +35,10 @@ The shared library can also put an attribute modifier on a player straight from 
 
 **Grit is taken off after armour and Resistance.** It changes what `LivingEntity.modifyAppliedDamage` returns, so it multiplies with everything vanilla took off, and absorption hearts soak up what is left. Damage that ignores Resistance ignores Grit.
 
+**A gun's mods and skills share one 80% limit.** The library hands `GunHandling` stats its mods have already changed. `GunHandling` also looks up the gun with no mods, so a skill stops at a fifth of that number.
+
+**First Through The Door makes shots hit harder, not blows with the gun.** The library reports a bullet's hit with its target, so damage between players can be left alone. A bash uses one stat that is read before anyone knows who it lands on. Harpoons, nets and the other gadget rounds do no damage to add to.
+
 **Opening a door by force is one event.** `LockUseEvents.FORCED` fires with the player who did it, for a lockpick, a drill, a Skeleton Key and a blast. Any other way to force a door fires the same event. Turning a door's own key or a Sovereign Key is not force, and neither is breaking the door down by hand. A drill credits whoever placed it. A blown wall is not a lock, so it has its own event in `VaultEvents`.
 
 **The rush after a door is a marker on the player.** Aiming is timed on the client and on the server, so both have to know. The marker is an attribute modifier that changes nothing, which vanilla already syncs. It shows only while the player is in a ward, so stepping outside pauses the effect but not the five seconds.
@@ -42,6 +46,8 @@ The shared library can also put an attribute modifier on a player straight from 
 **A drill keeps the time it was placed with.** Drill Hand is read once, when the drill goes on the door, and the share is saved with the drill. The player can log out or forget the skill and the drill still finishes on time.
 
 **Last One Standing answers before the totem.** Going down is decided where vanilla asks for a totem ([ADR 0107](0107-going-down-replaces-a-death.md)), and this skill is asked just before that, so a totem is not spent. Damage that passes through invulnerability is never asked about, which leaves the void and `/kill` alone. `HeistDeeds` remembers it was used, so it is saved with the run and comes back when the vault re-arms.
+
+**It spares a Nightborn vampire and never a downed player.** The skill stops any blow that would kill, so unlike going down it also stops one that kills vampires for good. A player who is already on the floor has gone down, so the next blow kills them and the skill is not spent.
 
 ## Consequences
 

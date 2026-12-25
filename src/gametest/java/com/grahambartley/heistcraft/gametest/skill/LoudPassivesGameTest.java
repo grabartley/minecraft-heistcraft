@@ -3,6 +3,7 @@ package com.grahambartley.heistcraft.gametest.skill;
 import static com.grahambartley.heistcraft.gametest.TestWaits.when;
 import static com.grahambartley.heistcraft.gametest.skill.TaughtSkills.teach;
 
+import com.grahambartley.heistcraft.config.PickingConfig;
 import com.grahambartley.heistcraft.config.VaultConfig;
 import com.grahambartley.heistcraft.downed.Downed;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
@@ -12,6 +13,7 @@ import com.grahambartley.heistcraft.gametest.lock.LockTestSupport;
 import com.grahambartley.heistcraft.gametest.vault.VaultLootSupport;
 import com.grahambartley.heistcraft.gametest.vault.VaultTestRig;
 import com.grahambartley.heistcraft.gunsmith.Firearm;
+import com.grahambartley.heistcraft.lock.LockItems;
 import com.grahambartley.heistcraft.lock.LockMetal;
 import com.grahambartley.heistcraft.skill.DoorwayRush;
 import com.grahambartley.heistcraft.vault.VaultTypes;
@@ -32,6 +34,9 @@ import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.test.AfterBatch;
+import net.minecraft.test.BeforeBatch;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.Hand;
@@ -41,7 +46,9 @@ import net.minecraft.world.World;
 public final class LoudPassivesGameTest implements FabricGameTest {
 
   private static final String TEMPLATE = VaultTestRig.TEMPLATE;
+  private static final String PICKED = "loud-picked-door";
   private static final int LIMIT = 300;
+  private static final int PICK_LIMIT = 80;
   private static final int CAN_BE_HURT = 65;
   private static final int RUSH_OVER = 110;
   private static final int SAFETY_OVER = 50;
@@ -92,6 +99,18 @@ public final class LoudPassivesGameTest implements FabricGameTest {
         target,
         FirearmTestSupport.BODY);
     return before - target.getHealth();
+  }
+
+  private static void rushesOnceInside(
+      final TestContext context, final VaultTestRig rig, final ServerPlayerEntity player) {
+    context.assertFalse(DoorwayRush.isOn(player), "Out here the rush does nothing");
+    ConnectedTestPlayer.stand(context, player, STAND);
+    when(
+        context,
+        2,
+        () -> DoorwayRush.isOn(player),
+        "Stepping inside should bring the rush on",
+        () -> rig.finish(player));
   }
 
   @GameTest(templateName = TEMPLATE, batchId = "loud-grit", tickLimit = LIMIT)
@@ -183,14 +202,7 @@ public final class LoudPassivesGameTest implements FabricGameTest {
     drill.advanceTo(SKILLED_DRILL_SECONDS - 1);
     ThermalDrilling.second(context.getWorld(), drill);
     context.assertFalse(rig.lock().locked(), "The lock should spring after 126 seconds");
-    context.assertFalse(DoorwayRush.isOn(player), "Out here the rush does nothing");
-    ConnectedTestPlayer.stand(context, player, STAND);
-    when(
-        context,
-        2,
-        () -> DoorwayRush.isOn(player),
-        "Stepping inside should bring the rush on",
-        () -> rig.finish(player));
+    rushesOnceInside(context, rig, player);
   }
 
   @GameTest(templateName = TEMPLATE, batchId = "loud-first-through", tickLimit = LIMIT)
@@ -218,6 +230,38 @@ public final class LoudPassivesGameTest implements FabricGameTest {
           assertClose(context, stat(player, GunStat.AIM_TICKS), usualAim, "aim ticks after");
           rig.finish(player);
         });
+  }
+
+  @BeforeBatch(batchId = PICKED)
+  public void pickQuickly(final ServerWorld world) {
+    LockTestSupport.applyLockConfig(
+        locks ->
+            locks.withPicking(
+                locks
+                    .picking()
+                    .withDurations(LockTestSupport.FAST_PICKS)
+                    .withMinigameEnabled(false)));
+  }
+
+  @AfterBatch(batchId = PICKED)
+  public void pickAsUsual(final ServerWorld world) {
+    LockTestSupport.applyLockConfig(locks -> locks.withPicking(PickingConfig.DEFAULT));
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = PICKED, tickLimit = LIMIT)
+  public void aPickedLockStartsTheRush(final TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerPlayerEntity player =
+        player(context, "picker", VaultTestRig.OUTSIDE, FIRST_THROUGH_THE_DOOR);
+    player.setStackInHand(Hand.MAIN_HAND, new ItemStack(LockItems.lockpick()));
+    rig.use(player);
+    context.assertTrue(rig.lock().locked(), "It takes a moment to pick");
+    when(
+        context,
+        PICK_LIMIT,
+        () -> !rig.lock().locked(),
+        "The lock should be picked",
+        () -> rushesOnceInside(context, rig, player));
   }
 
   @GameTest(templateName = TEMPLATE, batchId = "loud-blown-wall", tickLimit = LIMIT)

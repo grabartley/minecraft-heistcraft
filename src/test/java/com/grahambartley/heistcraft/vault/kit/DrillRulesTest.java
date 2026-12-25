@@ -50,8 +50,8 @@ class DrillRulesTest {
   @ParameterizedTest
   @CsvSource({"180, 1, 180", "180, 0.9, 162", "180, 0.8, 144", "180, 0.7, 126", "31, 0.9, 28"})
   @DisplayName("the drill is through once it has run for its share of drillSeconds")
-  void through(final int drillSeconds, final double timeLeft, final int needed) {
-    assertFalse(DrillRules.isThrough(needed - 1, drillSeconds, timeLeft));
-    assertTrue(DrillRules.isThrough(needed, drillSeconds, timeLeft));
+  void through(final int drillSeconds, final double timeShare, final int needed) {
+    assertFalse(DrillRules.isThrough(needed - 1, drillSeconds, timeShare));
+    assertTrue(DrillRules.isThrough(needed, drillSeconds, timeShare));
   }
 }

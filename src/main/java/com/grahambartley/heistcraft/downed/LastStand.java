@@ -33,7 +33,9 @@ public final class LastStand {
   }
 
   public static boolean takes(final LivingEntity victim, final DamageSource source) {
-    if (!(victim instanceof ServerPlayerEntity player) || !stops(player, source)) {
+    if (!(victim instanceof ServerPlayerEntity player)
+        || !stops(player, source)
+        || Downed.bleeding(player).isPresent()) {
       return false;
     }
     final float health = LoudPassives.lastStandHealth(player);
@@ -59,13 +61,13 @@ public final class LastStand {
     return true;
   }
 
-  private static boolean spares(final LivingEntity victim, final DamageSource source) {
+  static boolean spares(final LivingEntity victim, final DamageSource source) {
     return victim instanceof ServerPlayerEntity player
         && player.getAttachedOrElse(SAFE_UNTIL, 0L) > player.getWorld().getTime()
         && stops(player, source);
   }
 
-  static boolean stops(final ServerPlayerEntity player, final DamageSource source) {
+  private static boolean stops(final ServerPlayerEntity player, final DamageSource source) {
     return !source.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY)
         && !SkillGround.betweenPlayers(source.getAttacker(), player);
   }

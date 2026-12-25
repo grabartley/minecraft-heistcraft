@@ -18,14 +18,14 @@ public final class ThermalDrillBlockEntity extends BlockEntity {
   private static final String KEY_DOOR = "door";
   private static final String KEY_MOUNTED_BY = "mounted_by";
   private static final String KEY_SECONDS = "seconds";
-  private static final String KEY_TIME_LEFT = "time_left";
+  private static final String KEY_TIME_SHARE = "time_share";
   private static final double USUAL_TIME = 1.0;
   private static final int TICKS_PER_SECOND = 20;
 
   private BlockPos door;
   private UUID mountedBy;
   private int seconds;
-  private double timeLeft = USUAL_TIME;
+  private double timeShare = USUAL_TIME;
 
   public ThermalDrillBlockEntity(final BlockPos pos, final BlockState state) {
     super(VaultKit.drillBlockEntity(), pos, state);
@@ -43,7 +43,7 @@ public final class ThermalDrillBlockEntity extends BlockEntity {
 
   public void mountedBy(final PlayerEntity player, final BlockPos anchor) {
     mountedBy = player.getUuid();
-    timeLeft = LoudPassives.drillTimeLeft(player);
+    timeShare = LoudPassives.drillTimeLeft(player);
     door = anchor.toImmutable();
     markDirty();
   }
@@ -60,8 +60,8 @@ public final class ThermalDrillBlockEntity extends BlockEntity {
     return seconds;
   }
 
-  public double timeLeft() {
-    return timeLeft;
+  public double timeShare() {
+    return timeShare;
   }
 
   public void advanceTo(final int updated) {
@@ -73,7 +73,7 @@ public final class ThermalDrillBlockEntity extends BlockEntity {
   protected void writeNbt(final NbtCompound nbt, final RegistryWrapper.WrapperLookup registries) {
     super.writeNbt(nbt, registries);
     nbt.putInt(KEY_SECONDS, seconds);
-    nbt.putDouble(KEY_TIME_LEFT, timeLeft);
+    nbt.putDouble(KEY_TIME_SHARE, timeShare);
     if (door != null) {
       nbt.put(KEY_DOOR, NbtHelper.fromBlockPos(door));
     }
@@ -86,7 +86,7 @@ public final class ThermalDrillBlockEntity extends BlockEntity {
   protected void readNbt(final NbtCompound nbt, final RegistryWrapper.WrapperLookup registries) {
     super.readNbt(nbt, registries);
     seconds = nbt.getInt(KEY_SECONDS);
-    timeLeft = nbt.contains(KEY_TIME_LEFT) ? nbt.getDouble(KEY_TIME_LEFT) : USUAL_TIME;
+    timeShare = nbt.contains(KEY_TIME_SHARE) ? nbt.getDouble(KEY_TIME_SHARE) : USUAL_TIME;
     door = NbtHelper.toBlockPos(nbt, KEY_DOOR).orElse(null);
     mountedBy = nbt.containsUuid(KEY_MOUNTED_BY) ? nbt.getUuid(KEY_MOUNTED_BY) : null;
   }

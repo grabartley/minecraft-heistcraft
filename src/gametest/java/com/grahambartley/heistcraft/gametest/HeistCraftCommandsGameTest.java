@@ -33,15 +33,18 @@ import net.minecraft.util.math.Direction;
 
 public final class HeistCraftCommandsGameTest implements FabricGameTest {
 
-  private static final String BATCH = "heistcraft-commands";
+  private static final String SAVED_BATCH = "heistcraft-commands-saved";
   private static final String EVERY_OPTION_BATCH = "heistcraft-commands-every-option";
+  private static final String LOWERED_BATCH = "heistcraft-commands-lowered-maximum";
+  private static final String RAISED_BATCH = "heistcraft-commands-raised-minimum";
+  private static final String PLACED_BATCH = "heistcraft-commands-placed-doors";
   private static final String TEMPLATE = "heistcraft:frame_pad";
   private static final int TICK_LIMIT = 40;
   private static final BlockPos STAND = new BlockPos(1, 1, 1);
   private static final String STYLE = "glass_door";
   private static final Direction FACING = Direction.NORTH;
 
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  @GameTest(templateName = TEMPLATE, batchId = SAVED_BATCH, tickLimit = TICK_LIMIT)
   public void aVaultChangeIsSavedAndReachesEveryConnectedPlayer(TestContext context) {
     TestSettings.of(VaultConfig.VAULTS_ENABLED, true)
         .during(
@@ -68,25 +71,21 @@ public final class HeistCraftCommandsGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = EVERY_OPTION_BATCH, tickLimit = TICK_LIMIT)
   public void everyOptionReachesPlayersWhoAreConnectedAndWhoJoin(TestContext context) {
-    final ServerPlayerEntity connected = watcher(context);
-    try {
-      HeistCraftConfig.SPEC.worldSettings().forEach(setting -> change(context, setting));
+    TestSettings.asTheyAre(HeistCraftConfig.SPEC.worldSettings())
+        .during(
+            context,
+            () -> {
+              final ServerPlayerEntity connected = watcher(context);
+              HeistCraftConfig.SPEC.worldSettings().forEach(setting -> change(context, setting));
 
-      final ServerPlayerEntity joining = watcher(context);
-      assertHolds(context, connected, "The connected player");
-      assertHolds(context, joining, "The joining player");
-    } finally {
-      HeistCraftConfig.SPEC.worldSettings().stream()
-          .map(setting -> path(setting).split(" ")[0])
-          .distinct()
-          .forEach(
-              section ->
-                  CommandRun.execute(context, CommandRun.OPERATOR, "heistcraft reset " + section));
-    }
+              final ServerPlayerEntity joining = watcher(context);
+              assertHolds(context, connected, "The connected player");
+              assertHolds(context, joining, "The joining player");
+            });
     context.complete();
   }
 
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  @GameTest(templateName = TEMPLATE, batchId = LOWERED_BATCH, tickLimit = TICK_LIMIT)
   public void aLoweredMaximumAppliesToTheNextPlacementWithoutARestart(TestContext context) {
     atTheUsualSizes(
         context,
@@ -106,7 +105,7 @@ public final class HeistCraftCommandsGameTest implements FabricGameTest {
     context.complete();
   }
 
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  @GameTest(templateName = TEMPLATE, batchId = RAISED_BATCH, tickLimit = TICK_LIMIT)
   public void aRaisedMinimumRefusesAnOpeningThatWasFineAtTheUsualSizes(TestContext context) {
     atTheUsualSizes(
         context,
@@ -125,7 +124,7 @@ public final class HeistCraftCommandsGameTest implements FabricGameTest {
     context.complete();
   }
 
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  @GameTest(templateName = TEMPLATE, batchId = PLACED_BATCH, tickLimit = TICK_LIMIT)
   public void loweringTheMaximumLeavesDoorsAlreadyPlacedAlone(TestContext context) {
     atTheUsualSizes(
         context,

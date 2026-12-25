@@ -22,6 +22,12 @@ public final class TestSettings {
     return new TestSettings(List.of(new Choice<>(setting, value)));
   }
 
+  public static TestSettings asTheyAre(final List<? extends Setting<?>> settings) {
+    final List<Choice<?>> choices = new ArrayList<>();
+    settings.forEach(setting -> choices.add(Choice.asItIs(setting)));
+    return new TestSettings(choices);
+  }
+
   public <T> TestSettings and(final Setting<T> setting, final T value) {
     final List<Choice<?>> all = new ArrayList<>(choices);
     all.add(new Choice<>(setting, value));
@@ -64,6 +70,10 @@ public final class TestSettings {
   }
 
   private record Choice<T>(Setting<T> setting, T value) {
+
+    private static <T> Choice<T> asItIs(final Setting<T> setting) {
+      return new Choice<>(setting, WorldSettings.value(setting));
+    }
 
     private Runnable apply(final ServerWorld world) {
       final T before = WorldSettings.value(setting);

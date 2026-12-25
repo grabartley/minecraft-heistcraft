@@ -41,9 +41,19 @@ final class UnversionedSettings {
   }
 
   private static JsonPrimitive withoutFraction(final JsonPrimitive number) {
-    final BigDecimal exact = number.getAsBigDecimal();
-    final BigDecimal whole = exact.setScale(0, RoundingMode.DOWN);
-    return exact.compareTo(whole) == 0 ? number : new JsonPrimitive(whole);
+    final BigDecimal exact;
+    try {
+      exact = number.getAsBigDecimal();
+    } catch (final NumberFormatException | ArithmeticException unreadable) {
+      return new JsonPrimitive(number.getAsString());
+    }
+    if (exact.scale() <= 0) {
+      return number;
+    }
+    return new JsonPrimitive(
+        exact.precision() <= exact.scale()
+            ? BigDecimal.ZERO
+            : exact.setScale(0, RoundingMode.DOWN));
   }
 
   private static void nameSharesByCrewSize(final JsonObject settings) {

@@ -30,12 +30,27 @@ class UnversionedSettingsTest {
   }
 
   @ParameterizedTest(name = "{0} is read as {1}")
-  @CsvSource({"20.7,20", "0.9,0", "-3.5,-3", "20.0,20.0", "20,20"})
+  @CsvSource({
+    "20.7,20",
+    "0.9,0",
+    "-3.5,-3",
+    "20.0,20",
+    "20,20",
+    "1e999999999,1e999999999",
+    "1e-999999999,0"
+  })
   @DisplayName("a fraction is dropped from a number, wherever it was saved")
   void aFractionIsDropped(final String saved, final String read) {
     final String file = "{'a': %1$s, 'b': {'c': {'d': %1$s}}, 'e': [%1$s]}";
 
     assertEquals(json(file.formatted(read)), read(file.formatted(saved)));
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"1e2147483649", "1e-2147483648"})
+  @DisplayName("a number too extreme to work out is kept as text, which no number setting takes")
+  void anUnreadableNumberIsKeptAsText(final String saved) {
+    assertEquals(json("{'a': '" + saved + "'}"), read("{'a': " + saved + "}"));
   }
 
   @Test

@@ -963,6 +963,17 @@
       }
     ]
   },
+  "player.last_stand": {
+    "subtitle": "heistcraft.subtitles.player.last_stand",
+    "sounds": [
+      {
+        "name": "minecraft:entity.warden.heartbeat",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
   "player.pickpocket.reach": {
     "subtitle": "heistcraft.subtitles.player.pickpocket.reach",
     "sounds": [

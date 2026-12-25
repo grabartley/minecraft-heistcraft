@@ -12,7 +12,7 @@ import net.minecraft.world.World;
 
 public final class LockBreakers {
 
-  private static final Break NONE = new Break(null, null, false, null);
+  private static final Break NONE = new Break(null, null, false, null, false);
   private static final Deque<Break> INTERRUPTED = new ArrayDeque<>();
 
   private static Break current = NONE;
@@ -26,7 +26,8 @@ public final class LockBreakers {
             world.getRegistryKey(),
             LockAnchor.of(world, pos).orElse(null),
             player != null && player.isCreative(),
-            player);
+            player,
+            false);
   }
 
   public static void finishes() {
@@ -40,7 +41,8 @@ public final class LockBreakers {
             world.getRegistryKey(),
             null,
             false,
-            culprit instanceof PlayerEntity player ? player : null);
+            culprit instanceof PlayerEntity player ? player : null,
+            true);
   }
 
   public static void blastFinishes() {
@@ -57,6 +59,10 @@ public final class LockBreakers {
         .filter(player -> world.getRegistryKey().equals(current.dimension()));
   }
 
+  static Optional<PlayerEntity> blasterIn(final ServerWorld world) {
+    return breakerIn(world).filter(player -> current.blast());
+  }
+
   public static boolean consumeCreativeAt(final ServerWorld world, final BlockPos pos) {
     if (!current.creative()
         || !world.getRegistryKey().equals(current.dimension())
@@ -68,5 +74,9 @@ public final class LockBreakers {
   }
 
   private record Break(
-      RegistryKey<World> dimension, BlockPos anchor, boolean creative, PlayerEntity breaker) {}
+      RegistryKey<World> dimension,
+      BlockPos anchor,
+      boolean creative,
+      PlayerEntity breaker,
+      boolean blast) {}
 }

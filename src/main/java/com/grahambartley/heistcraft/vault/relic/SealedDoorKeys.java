@@ -20,7 +20,7 @@ final class SealedDoorKeys {
 
   private SealedDoorKeys() {}
 
-  static ActionResult open(
+  static Turn turn(
       final ServerWorld world,
       final BlockPos anchor,
       final ServerPlayerEntity player,
@@ -29,17 +29,33 @@ final class SealedDoorKeys {
       final String refusalKey) {
     final Optional<DoorLock> lock = DoorLocks.store(world).get(anchor).filter(DoorLock::locked);
     if (lock.isEmpty()) {
-      return ActionResult.PASS;
+      return Turn.NOTHING_TO_OPEN;
     }
     if (!fits.test(lock.get().metal())) {
       player.sendMessage(Text.translatable(refusalKey), true);
-      return ActionResult.SUCCESS;
+      return Turn.REFUSED;
     }
     HeistClocks.start(world, anchor, player);
     DoorLocks.put(world, anchor, lock.get().toggled());
     DoorPowerSettling.settle(world, anchor);
     key.decrementUnlessCreative(1, player);
     LockFeedback.give(world, anchor, player, LockOutcome.UNLOCKED);
-    return ActionResult.SUCCESS;
+    return Turn.OPENED;
+  }
+
+  enum Turn {
+    NOTHING_TO_OPEN(ActionResult.PASS),
+    REFUSED(ActionResult.SUCCESS),
+    OPENED(ActionResult.SUCCESS);
+
+    private final ActionResult result;
+
+    Turn(final ActionResult result) {
+      this.result = result;
+    }
+
+    ActionResult result() {
+      return result;
+    }
   }
 }

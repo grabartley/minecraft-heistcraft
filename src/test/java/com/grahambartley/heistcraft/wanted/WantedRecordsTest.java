@@ -49,6 +49,19 @@ class WantedRecordsTest {
   }
 
   @Test
+  @DisplayName("a bounty party hunts its own target and nobody else, until it disbands")
+  void hunted() {
+    final WantedRecords records = new WantedRecords();
+    final BountyParty party =
+        new BountyParty(UUID.randomUUID(), ANNA, List.of(UUID.randomUUID()), HERE, 0);
+    records.keep(party);
+    assertTrue(records.isHuntedByAParty(ANNA));
+    assertFalse(records.isHuntedByAParty(BEN));
+    records.disband(party.id());
+    assertFalse(records.isHuntedByAParty(ANNA));
+  }
+
+  @Test
   @DisplayName("levels and bounty parties survive a restart")
   void saved() {
     final WantedRecords records = new WantedRecords();

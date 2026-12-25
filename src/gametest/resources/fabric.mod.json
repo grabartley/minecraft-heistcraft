@@ -61,6 +61,7 @@
       "com.grahambartley.heistcraft.gametest.skill.SkillTreeGameTest",
       "com.grahambartley.heistcraft.gametest.skill.ConPassivesGameTest",
       "com.grahambartley.heistcraft.gametest.skill.GhostPassivesGameTest",
+      "com.grahambartley.heistcraft.gametest.skill.LoudPassivesGameTest",
       "com.grahambartley.heistcraft.gametest.vault.GetawayRewardGameTest",
       "com.grahambartley.heistcraft.gametest.vault.DoorstepGameTest",
       "com.grahambartley.heistcraft.gametest.vault.HeistClockGameTest",

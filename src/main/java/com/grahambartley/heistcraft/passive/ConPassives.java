@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.passive;
 
 import static com.grahambartley.heistcraft.passive.SkillValues.id;
+import static com.grahambartley.heistcraft.passive.SkillValues.ticksOr;
 import static com.grahambartley.heistcraft.passive.SkillValues.valueOr;
 
 import com.grahambartley.shared.skills.api.PlayerSkills;
@@ -20,7 +21,6 @@ public final class ConPassives {
   private static final Identifier KEY_IMPRESSION_SECONDS = id("key_impression_seconds");
   private static final Identifier STAFF_KEY_ALWAYS = id("staff_key_always");
   private static final Identifier COOLDOWN_CUT = id("con_cooldown_cut");
-  private static final double TICKS_PER_SECOND = 20.0;
 
   private ConPassives() {}
 
@@ -54,9 +54,5 @@ public final class ConPassives {
 
   public static List<Double> cooldownCuts(final PlayerEntity player, final PowerUse use) {
     return SkillValues.cooldownCuts(player, use, BRANCH, COOLDOWN_CUT);
-  }
-
-  private static int ticksOr(final PlayerEntity player, final Identifier value, final int usual) {
-    return (int) Math.round(valueOr(player, value, usual / TICKS_PER_SECOND) * TICKS_PER_SECOND);
   }
 }

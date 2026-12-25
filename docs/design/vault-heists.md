@@ -88,7 +88,7 @@ The server sends each client the band for the site it is in, on entry and on cha
 
 **Heat panel** A small tooltip style panel in the top left shows the player what the game is thinking. A feather, spyglass, bell or TNT stands for the band, next to a line such as "Someone heard that...". A bar shows the heat, with the band limits marked. Below it, the quiet run line says whether a quiet run is still possible, needs heat to fall first, or is banked. At Alarm or above it says the lockers are open instead. Once a quiet run can no longer happen, the line goes away and the panel gets shorter. Each rise pops up a line under the panel with its cause, such as "+10 Butterfingers! A pick slipped", and gives the panel a small jolt. It only shows inside a vault, and players can turn it off. While a player is disguised, a suspicion panel sits below it, and turns into "Cover blown" once guards see through it. In a crew, a second small panel below that lists each crewmate as fine, downed or out, and the rise lines appear under that.
 
-**Going down** A player who would die inside a ward while a crewmate is standing in it goes down instead. They lie on the floor and crawl, slow enough that they cannot save themselves, with only a one-handed gun in hand. A panel in the middle of the screen counts down the time they have and shows who is reviving them. A crewmate who looks at them sees which key to hold, and both see the same bar fill. Guards do not let up, so getting a friend back means clearing the room or covering them first. If the last one standing falls or leaves, everyone who is down dies. ADR 0107 has the reasons.
+**Going down** A player who would die inside a ward while a crewmate is standing in it goes down instead. They lie on the floor and crawl, slow enough that they cannot save themselves, with only a one-handed gun in hand. A panel in the middle of the screen counts down the time they have and shows who is reviving them. A crewmate who looks at them sees which key to hold, and both see the same bar fill. Guards do not let up, so getting a friend back means clearing the room or covering them first. If the last one standing falls or leaves, everyone who is down dies. The Last One Standing skill saves a player from going down once a run. ADR 0107 has the reasons.
 
 ### Three ways in
 
@@ -278,7 +278,7 @@ A master locksmith sells the honest starter kit: a stethoscope and Waystation ma
 
 **Rope cutters.** Cut a bell pull so that bell stays silent for the run.
 
-**Thermal drill.** The loud route. Mount it on a door, then defend it for three minutes. Always sets off the alarm. Refuses netherite.
+**Thermal drill.** The loud route. Mount it on a door, then defend it for three minutes, or less if whoever placed it has Drill Hand. Always sets off the alarm. Refuses netherite.
 
 **Heist gear.** The Fence sells the rest of the kit by level. Level 1: a heist mask, a crowbar and noisemakers. Level 2: a wax tablet. Level 3: breaching charges, caltrops and a wire kit. With `fenceEnabled` off the master locksmith sells all of it.
 
@@ -352,7 +352,7 @@ A simulated player over the puzzle maths must hit these before a playtest confir
 | Diamond | Steel Pick | About one pick in three |
 | Diamond | Master Pick | Usually opens within one pick, with real risk |
 
-A survey map searches the structure grid over several ticks, with its layout checks on worker threads and a small time budget each tick, so it never stalls the server. The map is spent only when the chart is handed over. The drill keeps its seconds in its block entity, so breaking it off loses the progress, and it is used up when it breaks through. A guard is any player in survival or adventure within 8 blocks, or 12 for a Muscle in their planned vault wearing three pieces of iron armour or better, and every guard present at the end earns Loud And Proud.
+A survey map searches the structure grid over several ticks, with its layout checks on worker threads and a small time budget each tick, so it never stalls the server. The map is spent only when the chart is handed over. The drill keeps its seconds, and the share of the time it needs, in its block entity, so breaking it off loses the progress, and it is used up when it breaks through. A guard is any player in survival or adventure within 8 blocks, or 12 for a Muscle in their planned vault wearing three pieces of iron armour or better, and every guard present at the end earns Loud And Proud.
 
 A run, for Bank Job, lasts from entering a structure until leaving it or until it re-arms. Levels looted are kept per player in a saved ledger beside the sites. Swim For It and The Floor Is Lava are checked when a player leaves after the failsafe has begun. A death inside ends the visit on the spot, so it is never taken for an escape.
 
@@ -438,7 +438,7 @@ Robbing teaches the robber. Each player is paid skill experience as they get awa
 
 The first skill point costs 200 experience and each one after costs 1% more. Points are spent on three trees of ten skills, Ghost, Con and Loud, and each tree takes 30 points to fill. One Waystation pays the first point, about 14 average heists fill one tree, and about 56 fill all three.
 
-The passive skills of the Ghost and Con trees work. The Loud tree changes nothing yet, and using a power says it is not ready.
+The passive skills of all three trees work. Using a power says it is not ready.
 
 | Ghost skill | What it does at each rank |
 |---|---|
@@ -458,6 +458,17 @@ Only a Turnkey, a Clerk or a Bellringer who is not in a bounty party can be caug
 | Light Fingers | Picking a pocket takes 1.6, 1.2 then 0.8 seconds instead of 2, and holding a wax tablet to one 2.5, 2 then 1.5 seconds instead of 3. At the third rank any Turnkey has a staff key to take, unless someone already took it |
 | Belongs Here | Standing in a staff only area in disguise is a tell of 4 a second instead of 8. At the second rank it is no tell |
 | Nothing To See | The first time the player's cover is blown in a run, heat rises to Stirring instead of Alarm, unless it is higher already. Every later time in that run raises the alarm. Con powers come back 20% sooner |
+
+| Loud skill | What it does at each rank |
+|---|---|
+| Grit | The player takes 10%, 20% then 30% less damage from anything Resistance helps against |
+| Fast Hands | Reloads take 10%, 20% then 30% less time, and recoil is cut by the same |
+| Heavy Lifter | Loot bags slow the player by 5% and 15% instead of 10% and 25%, then by nothing and 10%. At the second rank they can sprint with any weight |
+| Drill Hand | A thermal drill the player places takes 10%, 20% then 30% less time |
+| First Through The Door | For 5 seconds after the player forces a locked door or blows open a weak wall, their guns do 25% more damage, and aiming and firing out of a sprint take half as long. A lockpick, a drill, a Skeleton Key and an explosive all count. The door's own key, a Sovereign Key and breaking the door by hand do not |
+| Last One Standing | Once a run, a blow that would down or kill the player leaves them on 4 health, and nothing hurts them for 2 seconds. It comes before a totem of undying and does not count as going down. The void, `/kill` and other players still kill. Loud powers come back 20% sooner |
+
+A skill that changes damage works only inside a vault's ward, or while a bounty party hunts the player, and never changes damage between players. First Through The Door and Last One Standing work only inside a ward. Fast Hands works anywhere, but only on HeistCraft's guns.
 
 Cuts to the same number multiply together and never take away more than 80%, so Soft Touch and a Locksmith's steady hand cannot make a pick unbreakable. Something that sets a number to nothing, like soft boots or the second rank of Easy Stride, is not held to that. [ADR 0121](../adr/0121-passive-skills-are-read-where-their-rule-lives.md) records how the skills reach the rules they change.
 
@@ -573,7 +584,7 @@ A loot bag holds up to 100 weight. Weights are a data pack registry, `heistcraft
 
 Anything that weighs 10 or more is heavy. In a vault that is still active, clicking it in a box or walking over it puts it straight into a carried bag with room, and it stays where it is without one. Emptying a bag there keeps heavy loot in. Outside a vault nothing is restricted, so a gold farm is not affected. While you carry a loot bag, heavy items show their weight.
 
-A bag over 50 weight slows you by 10%. Over 80 it slows you by 25% and stops you sprinting. Bags add up. Use throws the bag up to 8 blocks: a crewmate catches it by touching it, it falls off walls, and it lies on the ground for 5 minutes. A harpoon gun reels it in. Stolen emeralds in a bag still count as stolen. See [ADR 0106](../adr/0106-heavy-loot-is-a-rule-of-the-vault.md).
+A bag over 50 weight slows you by 10%. Over 80 it slows you by 25% and stops you sprinting. The Heavy Lifter skill eases both. Bags add up. Use throws the bag up to 8 blocks: a crewmate catches it by touching it, it falls off walls, and it lies on the ground for 5 minutes. A harpoon gun reels it in. Stolen emeralds in a bag still count as stolen. See [ADR 0106](../adr/0106-heavy-loot-is-a-rule-of-the-vault.md).
 
 **Too much loot.** A screen holds 54 stacks. If a table returns more, the rest wait, and move into the screen as slots free up. Nothing is capped or dropped.
 

@@ -48,5 +48,6 @@ public final class PickTargets {
     }
     DoorLocks.put(world, anchor, lock.toggled());
     DoorPowerSettling.settle(world, anchor);
+    LockUseEvents.FORCED.invoker().onOpened(world, anchor, picker);
   }
 }

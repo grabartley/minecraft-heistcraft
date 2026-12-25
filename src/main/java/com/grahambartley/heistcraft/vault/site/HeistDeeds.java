@@ -20,10 +20,11 @@ public record HeistDeeds(
     int deaths,
     int skillExperience,
     boolean openedDepositBox,
-    boolean coverBlown) {
+    boolean coverBlown,
+    boolean lastStood) {
 
   public static final HeistDeeds NONE =
-      new HeistDeeds(Set.of(), Set.of(), 0, false, false, 0, 0, 0, false, false);
+      new HeistDeeds(Set.of(), Set.of(), 0, false, false, 0, 0, 0, false, false, false);
 
   public static final Codec<HeistDeeds> CODEC =
       RecordCodecBuilder.create(
@@ -45,7 +46,10 @@ public record HeistDeeds(
                           .forGetter(HeistDeeds::openedDepositBox),
                       Codec.BOOL
                           .optionalFieldOf("cover_blown", false)
-                          .forGetter(HeistDeeds::coverBlown))
+                          .forGetter(HeistDeeds::coverBlown),
+                      Codec.BOOL
+                          .optionalFieldOf("last_stood", false)
+                          .forGetter(HeistDeeds::lastStood))
                   .apply(instance, HeistDeeds::new));
 
   public HeistDeeds {
@@ -107,6 +111,10 @@ public record HeistDeeds(
 
   public HeistDeeds withCoverBlown() {
     return edited(edit -> edit.coverBlown = true);
+  }
+
+  public HeistDeeds withLastStand() {
+    return edited(edit -> edit.lastStood = true);
   }
 
   private HeistDeeds edited(final Consumer<HeistDeedsEdit> change) {

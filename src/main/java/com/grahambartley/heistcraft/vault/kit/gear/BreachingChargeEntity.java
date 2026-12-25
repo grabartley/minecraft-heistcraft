@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.vault.kit.gear;
 
+import com.grahambartley.heistcraft.vault.VaultEvents;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
 import com.grahambartley.heistcraft.vault.heat.HeatSource;
 import com.grahambartley.heistcraft.vault.heat.VaultHeat;
@@ -15,11 +16,13 @@ import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import org.jetbrains.annotations.Nullable;
 
 public class BreachingChargeEntity extends Entity {
 
@@ -99,14 +102,20 @@ public class BreachingChargeEntity extends Entity {
         false,
         World.ExplosionSourceType.NONE);
     VaultHeat.raiseToBandAt(world, wall, HeatBand.ALARM, HeatSource.BREACHING_CHARGE.by(placer()));
-    openWall(world, wall, state -> state.isIn(GearTags.WEAK_WALLS));
+    openWall(world, wall, state -> state.isIn(GearTags.WEAK_WALLS), placedBy);
   }
 
   public static Set<BlockPos> openWall(
-      final ServerWorld world, final BlockPos wall, final Predicate<BlockState> weak) {
+      final ServerWorld world,
+      final BlockPos wall,
+      final Predicate<BlockState> weak,
+      @Nullable final Entity blownBy) {
     final Set<BlockPos> opened =
         WeakWallOpening.wall(wall, pos -> weak.test(world.getBlockState(pos)));
     opened.forEach(pos -> world.breakBlock(pos, false));
+    if (!opened.isEmpty() && blownBy instanceof ServerPlayerEntity player) {
+      VaultEvents.WALL_BLOWN_OPEN.invoker().onWallBlownOpen(world, wall, player);
+    }
     return opened;
   }
 

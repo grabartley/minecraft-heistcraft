@@ -30,6 +30,7 @@ import com.grahambartley.heistcraft.gate.GateLevers;
 import com.grahambartley.heistcraft.gore.Dismemberment;
 import com.grahambartley.heistcraft.gunsmith.EffectRounds;
 import com.grahambartley.heistcraft.gunsmith.GunDamage;
+import com.grahambartley.heistcraft.gunsmith.GunHandling;
 import com.grahambartley.heistcraft.gunsmith.Gunsmithing;
 import com.grahambartley.heistcraft.hatch.HatchFalls;
 import com.grahambartley.heistcraft.hatch.ModHatches;
@@ -145,6 +146,7 @@ public class HeistCraft implements ModInitializer {
     Locksmiths.register();
     Gunsmithing.register();
     GunDamage.register();
+    GunHandling.register();
     Stuns.register();
     Pins.register();
     Explosives.register();

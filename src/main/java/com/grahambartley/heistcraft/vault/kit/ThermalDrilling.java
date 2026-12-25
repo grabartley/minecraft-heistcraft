@@ -8,6 +8,7 @@ import com.grahambartley.heistcraft.door.DoorPowerSettling;
 import com.grahambartley.heistcraft.hearing.HeardNoise;
 import com.grahambartley.heistcraft.lock.DoorLock;
 import com.grahambartley.heistcraft.lock.DoorLocks;
+import com.grahambartley.heistcraft.lock.LockUseEvents;
 import com.grahambartley.heistcraft.sound.KitSoundEvents;
 import com.grahambartley.heistcraft.sound.ModSounds;
 import com.grahambartley.heistcraft.sound.SoundCue;
@@ -63,8 +64,12 @@ public final class ThermalDrilling {
     drill.advanceTo(seconds);
     VaultHeat.raiseToBand(
         world, site.get(), HeatBand.ALARM, HeatSource.DRILL.by(drill.mountedBy()));
-    if (DrillRules.isThrough(seconds, config.drillSeconds())) {
+    if (DrillRules.isThrough(seconds, config.drillSeconds(), drill.timeLeft())) {
       breakThrough(world, pos, door.get(), lock.get(), site.get(), guards);
+      drill
+          .mountedBy()
+          .map(world::getPlayerByUuid)
+          .ifPresent(player -> LockUseEvents.FORCED.invoker().onOpened(world, door.get(), player));
     } else if (DrillRules.makesNoise(seconds)) {
       VaultEvents.NOISE
           .invoker()

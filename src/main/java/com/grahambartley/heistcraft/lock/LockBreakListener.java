@@ -23,6 +23,8 @@ public final class LockBreakListener implements DoorAttachmentListener<DoorLock>
     if (lock.locked()) {
       LockBreakers.breakerIn(world)
           .ifPresent(player -> LockUseEvents.OPENED.invoker().onOpened(world, pos, player));
+      LockBreakers.blasterIn(world)
+          .ifPresent(player -> LockUseEvents.FORCED.invoker().onOpened(world, pos, player));
     }
     final boolean creative = LockBreakers.consumeCreativeAt(world, pos);
     final HeistCraftConfig config = ServerConfigHolder.current();

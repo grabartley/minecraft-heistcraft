@@ -63,6 +63,10 @@ public final class WantedRecords extends PersistentState {
     return parties.containsKey(party);
   }
 
+  public boolean isHuntedByAParty(final UUID player) {
+    return parties.values().stream().anyMatch(party -> party.target().equals(player));
+  }
+
   public void keep(final BountyParty party) {
     if (!party.equals(parties.put(party.id(), party))) {
       markDirty();

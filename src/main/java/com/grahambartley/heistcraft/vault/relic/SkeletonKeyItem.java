@@ -2,6 +2,7 @@ package com.grahambartley.heistcraft.vault.relic;
 
 import com.grahambartley.heistcraft.config.ServerConfigHolder;
 import com.grahambartley.heistcraft.lock.LockMetal;
+import com.grahambartley.heistcraft.lock.LockUseEvents;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -31,7 +32,12 @@ public final class SkeletonKeyItem extends Item implements SealedDoorTool {
       player.sendMessage(Text.translatable(DISABLED_KEY), true);
       return ActionResult.SUCCESS;
     }
-    return SealedDoorKeys.open(
-        world, anchor, player, held, metal -> metal != LockMetal.NETHERITE, TOO_HARD_KEY);
+    final SealedDoorKeys.Turn turn =
+        SealedDoorKeys.turn(
+            world, anchor, player, held, metal -> metal != LockMetal.NETHERITE, TOO_HARD_KEY);
+    if (turn == SealedDoorKeys.Turn.OPENED) {
+      LockUseEvents.FORCED.invoker().onOpened(world, anchor, player);
+    }
+    return turn.result();
   }
 }

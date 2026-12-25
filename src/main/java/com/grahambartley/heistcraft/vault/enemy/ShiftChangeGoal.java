@@ -9,6 +9,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Stream;
 import net.minecraft.entity.ai.FuzzyTargeting;
+import net.minecraft.entity.ai.pathing.LandPathNodeMaker;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 
@@ -17,6 +18,7 @@ public final class ShiftChangeGoal extends GuardErrandGoal {
   private static final double SPEED = 0.8;
   private static final double BACK_WITHIN_SQUARED = 2.0;
   private static final double CLEAR_OF_POST_SQUARED = 64.0;
+  private static final double JUMPS_UP = 1.125;
   private static final int STROLLS_TRIED = 8;
   private static final int STROLL_ACROSS = 16;
   private static final int STROLL_UP = 4;
@@ -37,7 +39,7 @@ public final class ShiftChangeGoal extends GuardErrandGoal {
         .flatMap(
             onBreak ->
                 switch (phaseOf(onBreak)) {
-                  case WALK_OFF -> Optional.of(awayFromPost());
+                  case WALK_OFF -> awayFromPost();
                   case EMPTY -> Optional.of(mob.getBlockPos());
                   case WALK_BACK -> back();
                 });
@@ -55,6 +57,7 @@ public final class ShiftChangeGoal extends GuardErrandGoal {
     mob.cutShiftBreakShort();
     mob.getNavigation().stop();
     spot = null;
+    phase = null;
   }
 
   @Override
@@ -118,11 +121,15 @@ public final class ShiftChangeGoal extends GuardErrandGoal {
     return Optional.of(leftFrom);
   }
 
-  private BlockPos awayFromPost() {
-    if (spot == null) {
+  private Optional<BlockPos> awayFromPost() {
+    if (spot == null && canPlanAWay()) {
       spot = findSpot();
     }
-    return spot;
+    return Optional.ofNullable(spot);
+  }
+
+  private boolean canPlanAWay() {
+    return mob.isOnGround() || mob.isInFluid();
   }
 
   private BlockPos findSpot() {
@@ -137,21 +144,34 @@ public final class ShiftChangeGoal extends GuardErrandGoal {
   }
 
   private Stream<BlockPos> reachable() {
-    return Stream.concat(barracks().stream(), strolls())
+    return Stream.of(nearest(VaultFixture.BARRACKS), nearest(VaultFixture.ROUTE), strolls())
+        .flatMap(places -> places)
         .flatMap(place -> pathTo(place).stream())
         .filter(path -> path.getLength() > 0)
         .map(path -> path.getNodePos(path.getLength() - 1));
   }
 
-  private List<BlockPos> barracks() {
-    return mob.site().map(site -> site.fixtures(VaultFixture.BARRACKS)).orElse(List.of()).stream()
-        .sorted(Comparator.comparingDouble(place -> place.getSquaredDistance(mob.getPos())))
-        .toList();
+  @Override
+  protected boolean willStep(final BlockPos from, final BlockPos onto) {
+    return super.willStep(from, onto)
+        && (phase == ShiftBreak.Phase.WALK_BACK || canClimbBack(onto, from));
+  }
+
+  private boolean canClimbBack(final BlockPos from, final BlockPos up) {
+    return feetAt(up) - feetAt(from) <= JUMPS_UP;
+  }
+
+  private double feetAt(final BlockPos pos) {
+    return LandPathNodeMaker.getFeetY(mob.getWorld(), pos);
+  }
+
+  private Stream<BlockPos> nearest(final VaultFixture kind) {
+    return mob.site().map(site -> site.fixtures(kind)).orElse(List.of()).stream()
+        .sorted(Comparator.comparingDouble(place -> place.getSquaredDistance(mob.getPos())));
   }
 
   private Stream<BlockPos> strolls() {
-    final Vec3d post = mob.leftFrom().toBottomCenterPos();
-    return Stream.generate(() -> FuzzyTargeting.findFrom(mob, STROLL_ACROSS, STROLL_UP, post))
+    return Stream.generate(() -> FuzzyTargeting.find(mob, STROLL_ACROSS, STROLL_UP))
         .limit(STROLLS_TRIED)
         .filter(Objects::nonNull)
         .map(BlockPos::ofFloored);

@@ -16,6 +16,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Stream;
 import net.minecraft.block.BlockState;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityDimensions;
 import net.minecraft.entity.EntityPose;
 import net.minecraft.entity.EntityType;
@@ -23,11 +24,13 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.goal.PrioritizedGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.pathing.MobNavigation;
+import net.minecraft.entity.ai.pathing.PathNodeType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.mob.IllagerEntity;
+import net.minecraft.entity.vehicle.VehicleEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtHelper;
 import net.minecraft.registry.RegistryKeys;
@@ -94,6 +97,7 @@ public abstract class CountingOrderEntity extends IllagerEntity {
     super(type, world);
     setPersistent();
     setCanPickUpLoot(false);
+    setPathfindingPenalty(PathNodeType.UNPASSABLE_RAIL, 0.0f);
     if (getNavigation() instanceof MobNavigation navigation) {
       navigation.setCanPathThroughDoors(true);
       navigation.setCanEnterOpenDoors(true);
@@ -435,6 +439,11 @@ public abstract class CountingOrderEntity extends IllagerEntity {
   final void endShiftBreak() {
     shiftBreak = null;
     leftFrom = null;
+  }
+
+  @Override
+  protected boolean canStartRiding(final Entity vehicle) {
+    return !(vehicle instanceof VehicleEntity) && super.canStartRiding(vehicle);
   }
 
   public final boolean isInsideSite() {

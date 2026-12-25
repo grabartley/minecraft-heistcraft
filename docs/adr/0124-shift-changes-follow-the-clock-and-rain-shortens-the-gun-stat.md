@@ -19,7 +19,9 @@ Rain makes every heard-at range 75% as far. Guards, villagers, animals, monsters
 
 **A guard carries when his change began and where he left from.** What he should be doing follows from that and the world's time, so a guard who was unloaded, chased someone or had a noise to check knows to go back without anything telling him. A Turnkey on his round is rarely at his post, and the nearest stop of his round can be on the far side of a wall. The spot he left from is one he can always walk back to, in about the time it took him to leave.
 
-**A guard walks to the barracks, or strolls inside the vault if there are none.** Walking out of sight and vanishing would leave a player who followed him with nothing to find. He is still a guard while he is away, and still notices crimes.
+**A guard walks to the barracks, or to a stop on the Turnkeys' round if there are none far enough off.** Stops on the round are places guards can walk to. A random spot inside a building is mostly wall or roof, so a stroll is the last resort. Walking out of sight and vanishing would leave a player who followed him with nothing to find. He is still a guard while he is away, and still notices crimes. On the way off he stops short of any step down that he could not climb back up, such as a ledge in a lift shaft, because he has to come back the same way.
+
+**Guards walk over rails.** Minecraft's own mobs refuse to step onto a rail. In the Mint, where rails cross the floor, that sends a guard on a long way round and leaves him stuck on the track, so guards treat a rail as open floor.
 
 **A guard ignores an open door while another guard is on the move beside it.** Guards leave doors open for a moment as they pass. Without this, a shift change would raise heat for doors no player touched.
 
@@ -30,7 +32,7 @@ Rain makes every heard-at range 75% as far. Guards, villagers, animals, monsters
 ## Consequences
 
 - With the daylight cycle off and the time never moving, guards never change shift.
-- A guard with a long way to the barracks turns back before he gets there. In a small vault with no barracks he may end up close to his post.
+- A guard with a long way to the barracks turns back before he gets there. In a cramped vault he may end up close to his post.
 - A guard who is walking back when his 30 seconds end arrives late. If he cannot get back at all he gives up and takes up his usual duties where he is.
 - A player who holds a door open beside a walking guard is not reported for that door until the guard has passed.
 - Anything that reads the heard-at stat of a gun held in the rain gets the shortened distance. No screen shows that stat.

@@ -25,6 +25,9 @@ import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.block.enums.DoubleBlockHalf;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.ai.pathing.Path;
+import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtHelper;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -191,7 +194,7 @@ public final class ShiftChangeGameTest implements FabricGameTest {
     guardAt(context, rig, LEFT);
     guardAt(context, rig, LEFT.north());
     VaultGarrison.enemies(context.getWorld(), rig.site())
-        .forEach(guard -> guard.refreshPositionAndAngles(guard.post().south(2), 0.0f, 0.0f));
+        .forEach(guard -> guard.refreshPositionAndAngles(guard.post().east(2), 0.0f, 0.0f));
     final ServerPlayerEntity player = bystander(context);
     changeShift(context, rig);
     final CountingOrderEntity guard = onBreak(context, rig).iterator().next();
@@ -307,6 +310,31 @@ public final class ShiftChangeGameTest implements FabricGameTest {
     context.assertEquals(
         1234L, savedAgain.getLong("vault_shift_break"), "when the shift change he is on began");
     context.assertTrue(reloaded.shiftBreak().isPresent(), "He should still be on it");
+    rig.finish();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = "shift-change-minecart", tickLimit = LIMIT)
+  public void aGuardWhoBrushesAgainstAMinecartIsNotPickedUp(final TestContext context) {
+    final VaultTestRig rig = garrisoned(context);
+    final TurnkeyEntity guard = guardAt(context, rig, LEFT);
+    final MinecartEntity minecart = context.spawnEntity(EntityType.MINECART, MIDDLE);
+    context.assertFalse(guard.startRiding(minecart), "A guard on duty should stay on his feet");
+    minecart.discard();
+    rig.finish();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = "shift-change-rails", tickLimit = LIMIT)
+  public void aGuardWalksStraightOverRails(final TestContext context) {
+    final VaultTestRig rig = garrisoned(context);
+    final TurnkeyEntity guard = guardAt(context, rig, LEFT);
+    for (int z = 0; z <= 8; z++) {
+      context.setBlockState(new BlockPos(MIDDLE.getX(), 1, z), Blocks.RAIL);
+    }
+    final BlockPos over = context.getAbsolutePos(RIGHT);
+    final Path path = guard.getNavigation().findPathTo(over.getX(), over.getY(), over.getZ(), 0);
+    context.assertTrue(path.reachesTarget(), "Rails should not stand in a guard's way");
+    context.assertTrue(
+        path.getLength() <= RIGHT.getX() - LEFT.getX() + 1, "He should not go round them");
     rig.finish();
   }
 

@@ -9,6 +9,7 @@ import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.clearInvocations;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
@@ -22,6 +23,8 @@ import com.grahambartley.heistcraft.vault.site.VaultRun;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicInteger;
+import net.minecraft.block.Blocks;
 import net.minecraft.entity.ai.FuzzyTargeting;
 import net.minecraft.entity.ai.control.LookControl;
 import net.minecraft.entity.ai.pathing.EntityNavigation;
@@ -81,15 +84,29 @@ class ShiftChangeGoalTest {
     when(world.getTime()).thenReturn(BEGAN + ticks);
   }
 
+  private void solidGround() {
+    when(world.getBlockState(any())).thenReturn(Blocks.STONE.getDefaultState());
+  }
+
   private void barracks(final BlockPos... places) {
     when(site.fixtures(VaultFixture.BARRACKS)).thenReturn(List.of(places));
     List.of(places).forEach(place -> leadsTo(place, place));
   }
 
-  private void leadsTo(final BlockPos place, final BlockPos end) {
+  private void leadsTo(final BlockPos place, final BlockPos... steps) {
     final Path path = mock(Path.class);
-    when(path.getLength()).thenReturn(1);
-    when(path.getNodePos(0)).thenReturn(end);
+    final AtomicInteger length = new AtomicInteger(steps.length);
+    when(path.getLength()).thenAnswer(asked -> length.get());
+    doAnswer(
+            cut -> {
+              length.set(cut.getArgument(0));
+              return null;
+            })
+        .when(path)
+        .setLength(anyInt());
+    for (int step = 0; step < steps.length; step++) {
+      when(path.getNodePos(step)).thenReturn(steps[step]);
+    }
     when(navigation.findPathTo(
             (double) place.getX(), (double) place.getY(), (double) place.getZ(), 1))
         .thenReturn(path);
@@ -101,7 +118,7 @@ class ShiftChangeGoalTest {
     goal.start();
     final ArgumentCaptor<Path> along = ArgumentCaptor.forClass(Path.class);
     verify(navigation).startMovingAlong(along.capture(), anyDouble());
-    return along.getValue().getNodePos(0);
+    return along.getValue().getNodePos(along.getValue().getLength() - 1);
   }
 
   @ParameterizedTest(name = "barracks {0} and {1} blocks off: goes {2}")
@@ -123,6 +140,60 @@ class ShiftChangeGoalTest {
     assertEquals(open, headsFor());
   }
 
+  @ParameterizedTest(name = "on the ground {0}, in water {1}: sets off {2}")
+  @CsvSource({"true, false, true", "false, true, true", "false, false, false"})
+  @DisplayName("in mid air he waits to land before he picks where to go")
+  void waitsToLand(final boolean onGround, final boolean inWater, final boolean setsOff) {
+    barracks(LEFT_FROM.east(12));
+    when(mob.isOnGround()).thenReturn(onGround);
+    when(mob.isInFluid()).thenReturn(inWater);
+    assertEquals(setsOff, goal.canStart());
+  }
+
+  @ParameterizedTest(name = "a drop of {0}, {1} blocks along: goes {2} blocks")
+  @CsvSource({"0, 12, 12", "1, 12, 12", "2, 12, 11", "3, 12, 11", "2, 6, 20"})
+  @DisplayName("he never goes down a step that he could not climb back up")
+  void avoidsAOneWayDrop(final int drop, final int along, final int expected) {
+    solidGround();
+    final BlockPos below = LEFT_FROM.east(along).down(drop);
+    barracks(below, LEFT_FROM.east(20));
+    leadsTo(below, LEFT_FROM.east(along - 1), below);
+    leadsTo(LEFT_FROM.east(along - 1), LEFT_FROM.east(along - 1));
+    assertEquals(expected, headsFor().getX());
+  }
+
+  @Test
+  @DisplayName("a way that changes while he walks off stops short of a drop too")
+  void avoidsADropOnAnotherWay() {
+    solidGround();
+    final BlockPos away = LEFT_FROM.east(12);
+    barracks(away);
+    assertEquals(away, headsFor());
+    leadsTo(away, LEFT_FROM.east(3), LEFT_FROM.east(4).down(2));
+    assertEquals(LEFT_FROM.east(3), headsFor());
+  }
+
+  @Test
+  @DisplayName("on the way back he takes a drop, as that is where he belongs")
+  void takesADropOnTheWayBack() {
+    solidGround();
+    final BlockPos ledge = LEFT_FROM.east(12).up(2);
+    standAt(ledge);
+    after(400L);
+    leadsTo(LEFT_FROM, ledge, LEFT_FROM);
+    assertEquals(LEFT_FROM, headsFor());
+  }
+
+  @Test
+  @DisplayName("without barracks far enough off he goes to a stop on the round")
+  void goesToAStopOnTheRound() {
+    barracks(LEFT_FROM.east(5));
+    final BlockPos stop = LEFT_FROM.west(11);
+    when(site.fixtures(VaultFixture.ROUTE)).thenReturn(List.of(LEFT_FROM.west(20), stop));
+    leadsTo(stop, stop);
+    assertEquals(stop, headsFor());
+  }
+
   @ParameterizedTest(name = "strolls of {0} and {1} blocks: goes {2}")
   @CsvSource({"3, 12, 12", "9, 14, 9", "3, 6, 6", "6, 3, 6"})
   @DisplayName("without barracks he strolls 8 blocks off, or as far as he can get")
@@ -132,7 +203,7 @@ class ShiftChangeGoalTest {
     leadsTo(LEFT_FROM.east(other), LEFT_FROM.east(other));
     try (MockedStatic<FuzzyTargeting> strolls = mockStatic(FuzzyTargeting.class)) {
       strolls
-          .when(() -> FuzzyTargeting.findFrom(eq(mob), anyInt(), anyInt(), any()))
+          .when(() -> FuzzyTargeting.find(eq(mob), anyInt(), anyInt()))
           .thenReturn(Vec3d.ofCenter(LEFT_FROM.east(one)), Vec3d.ofCenter(LEFT_FROM.east(other)));
       assertEquals(LEFT_FROM.east(expected), headsFor());
     }

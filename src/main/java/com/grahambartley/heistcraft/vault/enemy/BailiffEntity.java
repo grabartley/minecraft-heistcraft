@@ -32,11 +32,13 @@ public final class BailiffEntity extends CountingOrderEntity {
   private static final TrackedData<Boolean> FACING_SHOT =
       DataTracker.registerData(BailiffEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
 
+  private final TurnThenWalkControl turnThenWalk = new TurnThenWalkControl(this);
   private long shieldDownUntil;
 
   public BailiffEntity(final EntityType<? extends BailiffEntity> type, final World world) {
     super(type, world);
     experiencePoints = 15;
+    moveControl = turnThenWalk;
   }
 
   public static DefaultAttributeContainer.Builder attributes() {
@@ -101,10 +103,16 @@ public final class BailiffEntity extends CountingOrderEntity {
     if (isLying()) {
       return;
     }
-    final float turnsTo = dataTracker.get(FACING_SHOT) ? headYaw : bodyYaw;
-    bodyYaw = MathHelper.stepUnwrappedAngleTowards(yaw, turnsTo, TURN_PER_TICK);
+    bodyYaw = MathHelper.stepUnwrappedAngleTowards(yaw, turnsTo(), TURN_PER_TICK);
     headYaw = MathHelper.stepUnwrappedAngleTowards(head, headYaw, TURN_PER_TICK);
     setYaw(bodyYaw);
+  }
+
+  private float turnsTo() {
+    if (dataTracker.get(FACING_SHOT)) {
+      return headYaw;
+    }
+    return turnThenWalk.isTurning() ? getYaw() : bodyYaw;
   }
 
   public boolean isShieldUp() {

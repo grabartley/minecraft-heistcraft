@@ -32,11 +32,13 @@ import java.util.Map;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.DamageUtil;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.registry.RegistryKeys;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.test.AfterBatch;
@@ -239,8 +241,8 @@ public final class AmmoGameTest implements FabricGameTest {
         });
   }
 
-  @GameTest(templateName = TEMPLATE, batchId = "ammo-shield", tickLimit = LIMIT)
-  public void onlyAnArmourPiercingRoundGoesThroughARaisedShield(final TestContext context) {
+  private static void onlyThePiercingGunGoesThroughHisShield(
+      final TestContext context, final ItemStack piercing) {
     final ServerPlayerEntity shooter = shooter(context);
     final BailiffEntity bailiff = (BailiffEntity) roomy(context, VaultEnemies.BAILIFF);
     bailiff.setBodyYaw(180.0F);
@@ -252,15 +254,33 @@ public final class AmmoGameTest implements FabricGameTest {
         () -> {
           context.assertEquals(
               bailiff.getHealth(), ROOMY_HEALTH, "the health of a Bailiff who blocked");
-          final ItemStack piercing = loaded(Firearm.MARKSMAN_RIFLE, Round.ARMOUR_PIERCING_RIFLE);
           fireAt(context, shooter, piercing, bailiff, BODY);
           when(
               context,
               FLIGHT_TICKS,
               () -> bailiff.getHealth() < ROOMY_HEALTH,
-              "An armour piercing round should go through the shield",
+              "The piercing shot should go through the shield",
               context::complete);
         });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = "ammo-shield", tickLimit = LIMIT)
+  public void anArmourPiercingRoundGoesThroughTheBailiffsShield(final TestContext context) {
+    onlyThePiercingGunGoesThroughHisShield(
+        context, loaded(Firearm.MARKSMAN_RIFLE, Round.ARMOUR_PIERCING_RIFLE));
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = "ammo-shield-enchanted", tickLimit = LIMIT)
+  public void aPiercingEnchantmentGoesThroughTheBailiffsShield(final TestContext context) {
+    final ItemStack gun = loaded(Firearm.MARKSMAN_RIFLE, Round.RIFLE);
+    gun.addEnchantment(
+        context
+            .getWorld()
+            .getRegistryManager()
+            .get(RegistryKeys.ENCHANTMENT)
+            .entryOf(Enchantments.PIERCING),
+        1);
+    onlyThePiercingGunGoesThroughHisShield(context, gun);
   }
 
   private static ItemStack worn(final int shots) {

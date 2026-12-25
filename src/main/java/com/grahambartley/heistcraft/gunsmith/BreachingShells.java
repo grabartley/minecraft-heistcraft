@@ -15,6 +15,7 @@ import com.grahambartley.heistcraft.structure.DoorStructureToggle;
 import com.grahambartley.heistcraft.structure.DoorStructures;
 import com.grahambartley.shared.guns.api.GunEvents;
 import java.util.Optional;
+import java.util.stream.Stream;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.DoorBlock;
@@ -44,18 +45,20 @@ public final class BreachingShells {
     GunEvents.BLOCK_HIT.register(BreachingShells::hit);
   }
 
-  static boolean breaches(final ItemStack round, final Vec3d from, final Vec3d at) {
+  public static boolean breaches(final ItemStack round, final Vec3d from, final Vec3d at) {
     return Gunsmithing.roundOf(round.getItem()).filter(Round.BREACHING_SHELL::equals).isPresent()
         && from.isInRange(at, REACH);
   }
 
-  static boolean mayBreach(
+  public static boolean mayBreach(
       final ServerWorld world,
       final LivingEntity shooter,
       final BlockPos struck,
       final BlockPos anchor) {
     return !(shooter instanceof ServerPlayerEntity player)
-        || BreakRights.has(world, player, struck) && BreakRights.couldBreak(world, player, anchor);
+        || Stream.of(struck, anchor)
+            .distinct()
+            .allMatch(pos -> BreakRights.couldBreak(world, player, pos));
   }
 
   private static void hit(final GunEvents.BlockHit hit) {

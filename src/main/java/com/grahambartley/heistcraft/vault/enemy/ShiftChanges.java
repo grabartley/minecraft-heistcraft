@@ -3,7 +3,6 @@ package com.grahambartley.heistcraft.vault.enemy;
 import com.grahambartley.heistcraft.awareness.HeistWatchers;
 import com.grahambartley.heistcraft.hearing.HeardNoises;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
-import com.grahambartley.heistcraft.vault.roll.InteriorRoll;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
 import com.grahambartley.heistcraft.vault.world.InteriorRebuild;
@@ -57,7 +56,7 @@ public final class ShiftChanges {
 
   private static void begin(
       final ServerWorld world, final VaultSite site, final ShiftBreak change) {
-    final long seed = InteriorRoll.seed(world.getSeed(), site.key(), site.runs());
+    final long seed = InteriorRebuild.seed(world, site);
     final List<BlockPos> leaving =
         ShiftHalves.of(VaultGarrison.guardPosts(site), seed)
             .leavingAfter(site.run().shiftTurns().taken());

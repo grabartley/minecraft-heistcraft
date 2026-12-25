@@ -5,6 +5,7 @@
   "ammo": "#heistcraft:harpoons",
   "water": "jam",
   "failure": "jam",
+  "trigger_controls": "press",
   "repair": "minecraft:iron_ingot",
   "reload_steps": [
     {

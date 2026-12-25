@@ -11,8 +11,6 @@ public record AdvancementConfig(int goalXp, int challengeXp) {
 
   static final ConfigSection SECTION = ConfigSection.world("advancements", GOAL_XP, CHALLENGE_XP);
 
-  public static final AdvancementConfig DEFAULT = from(Setting::defaultValue);
-
   static AdvancementConfig from(final SettingReader settings) {
     return new AdvancementConfig(settings.get(GOAL_XP), settings.get(CHALLENGE_XP));
   }

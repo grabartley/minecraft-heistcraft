@@ -29,4 +29,4 @@ None of that code is about heists. The shared library's `config` module does the
 
 Accepted drawback: how the screen and the commands look and behave is decided in the library. Changing them for this mod means changing them for every mod.
 
-Accepted drawback: a record field and its `Setting` are still joined by hand in the record's `from` method. Reading the wrong setting of the same type would compile, so a unit test loads a file in which every value differs from its default and checks each field.
+Accepted drawback: a record field and its `Setting` are still joined by hand in the record's `from` method. Reading the wrong setting of the same type would compile, so unit tests save each option on its own and check that only its own field changes.

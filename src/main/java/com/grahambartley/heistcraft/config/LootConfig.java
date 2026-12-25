@@ -20,8 +20,6 @@ public record LootConfig(
       ConfigSection.world(
           "loot", WORLD_LOOT_ENABLED, WORLD_LOOT_WEIGHT, LOCK_LOOT_ENABLED, PICK_LOOT_ENABLED);
 
-  public static final LootConfig DEFAULT = from(Setting::defaultValue);
-
   static LootConfig from(final SettingReader settings) {
     return new LootConfig(
         settings.get(WORLD_LOOT_ENABLED),

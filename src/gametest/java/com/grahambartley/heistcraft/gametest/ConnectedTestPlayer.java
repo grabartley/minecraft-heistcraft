@@ -45,9 +45,6 @@ import net.minecraft.world.GameMode;
 
 public final class ConnectedTestPlayer implements AutoCloseable {
 
-  public static final CustomPayload.Id<?> SETTINGS =
-      new CustomPayload.Id<>(Identifier.of("gb_config", "sync"));
-
   private static final String PLAYER_NAME = "sync-test-player";
   private static final Identifier CHANNEL_ANNOUNCEMENT = Identifier.ofVanilla("register");
 
@@ -104,18 +101,6 @@ public final class ConnectedTestPlayer implements AutoCloseable {
     announcement.writeBytes(payload.id().toString().getBytes(StandardCharsets.US_ASCII));
     player.networkHandler.onCustomPayload(CustomPayloadC2SPacket.CODEC.decode(announcement));
     return this;
-  }
-
-  public int receivedSettings() {
-    channel.flushOutbound();
-    int count = 0;
-    for (final Object message : channel.outboundMessages()) {
-      if (message instanceof CustomPayloadS2CPacket packet
-          && packet.payload().getId().equals(SETTINGS)) {
-        count++;
-      }
-    }
-    return count;
   }
 
   public List<HeatBand> receivedBands() {

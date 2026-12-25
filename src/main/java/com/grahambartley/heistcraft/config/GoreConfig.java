@@ -13,8 +13,6 @@ public record GoreConfig(boolean dismembermentEnabled, boolean playersCanBeMaime
   static final ConfigSection SECTION =
       ConfigSection.world("gore", DISMEMBERMENT_ENABLED, PLAYERS_CAN_BE_MAIMED);
 
-  public static final GoreConfig DEFAULT = from(Setting::defaultValue);
-
   static GoreConfig from(final SettingReader settings) {
     return new GoreConfig(settings.get(DISMEMBERMENT_ENABLED), settings.get(PLAYERS_CAN_BE_MAIMED));
   }

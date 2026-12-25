@@ -36,8 +36,6 @@ public record BuiltInLockConfig(
           BUILT_IN_STARTS_LOCKED,
           VAULT_DOOR_SECONDS);
 
-  public static final BuiltInLockConfig DEFAULT = from(Setting::defaultValue);
-
   static BuiltInLockConfig from(final SettingReader settings) {
     return new BuiltInLockConfig(
         settings.get(BUILT_IN_LOCKS_ENABLED),

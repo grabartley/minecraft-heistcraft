@@ -16,8 +16,6 @@ public record SlidingDoorConfig(boolean slidingDoorsEnabled, AutomaticDoorConfig
               AutomaticDoorConfig.DETECTION_DISTANCE)
           .jsonKey("slidingDoors");
 
-  public static final SlidingDoorConfig DEFAULT = from(Setting::defaultValue);
-
   static SlidingDoorConfig from(final SettingReader settings) {
     return new SlidingDoorConfig(
         settings.get(SLIDING_DOORS_ENABLED), AutomaticDoorConfig.from(settings));

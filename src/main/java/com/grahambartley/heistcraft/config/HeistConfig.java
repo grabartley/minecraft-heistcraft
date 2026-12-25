@@ -49,8 +49,6 @@ public record HeistConfig(
           Stream.concat(SETTINGS.stream(), CrewShares.BY_CREW_SIZE.stream())
               .toArray(Setting<?>[]::new));
 
-  public static final HeistConfig DEFAULT = from(Setting::defaultValue);
-
   static HeistConfig from(final SettingReader settings) {
     return new HeistConfig(
         settings.get(CREW_MAX_SIZE),

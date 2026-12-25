@@ -29,6 +29,15 @@ class UnversionedSettingsTest {
         read("{'configScreenHintShown': " + shown + ", 'heatHud': false}"));
   }
 
+  @ParameterizedTest(name = "{0} is read as {1}")
+  @CsvSource({"20.7,20", "0.9,0", "-3.5,-3", "20.0,20.0", "20,20"})
+  @DisplayName("a fraction is dropped from a number, wherever it was saved")
+  void aFractionIsDropped(final String saved, final String read) {
+    final String file = "{'a': %1$s, 'b': {'c': {'d': %1$s}}, 'e': [%1$s]}";
+
+    assertEquals(json(file.formatted(read)), read(file.formatted(saved)));
+  }
+
   @Test
   @DisplayName("a hint flag that is not a switch is dropped")
   void aBrokenHintFlagIsDropped() {

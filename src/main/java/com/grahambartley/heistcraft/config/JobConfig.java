@@ -13,8 +13,6 @@ public record JobConfig(boolean villageChestsOwned, int grudgeFadePerDay) {
   static final ConfigSection SECTION =
       ConfigSection.world("jobs", VILLAGE_CHESTS_OWNED, GRUDGE_FADE_PER_DAY);
 
-  public static final JobConfig DEFAULT = from(Setting::defaultValue);
-
   static JobConfig from(final SettingReader settings) {
     return new JobConfig(settings.get(VILLAGE_CHESTS_OWNED), settings.get(GRUDGE_FADE_PER_DAY));
   }

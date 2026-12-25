@@ -1,11 +1,12 @@
 package com.grahambartley.heistcraft.config;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.google.gson.JsonPrimitive;
 import com.grahambartley.heistcraft.lock.LockMetal;
 import com.grahambartley.shared.config.api.ConfigFiles;
 import com.grahambartley.shared.config.api.ConfigValues;
@@ -16,8 +17,6 @@ import java.lang.reflect.RecordComponent;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -33,52 +32,59 @@ class HeistCraftConfigTest {
 
   private static final String EVERY_VALUE_CHANGED = "/config/unversioned-server-config.json";
 
+  private static final Map<String, String> FIELDS =
+      Map.ofEntries(
+          Map.entry("advancements.advancementGoalXp", "advancements.goalXp"),
+          Map.entry("advancements.advancementChallengeXp", "advancements.challengeXp"),
+          Map.entry("camouflage.camouflageCopiesTinted", "camouflage.copiesTinted"),
+          Map.entry("camouflage.camouflageHidesLock", "camouflage.hidesLock"),
+          Map.entry("camouflage.camouflagePickByHand", "camouflage.pickByHand"),
+          Map.entry("heists.crewShareScale.1", "heists.crewShares.percents.1"),
+          Map.entry("heists.crewShareScale.2", "heists.crewShares.percents.2"),
+          Map.entry("heists.crewShareScale.3", "heists.crewShares.percents.3"),
+          Map.entry("heists.crewShareScale.4", "heists.crewShares.percents.4"),
+          Map.entry("heists.crewShareScale.5", "heists.crewShares.percents.5"),
+          Map.entry("knocking.knockingEnabled", "knocking.knocks.enabled"),
+          Map.entry("knocking.knockRadius", "knocking.knocks.radius"),
+          Map.entry("knocking.knockVolume", "knocking.knocks.volume"),
+          Map.entry("knocking.doorbellsEnabled", "knocking.doorbells.enabled"),
+          Map.entry("knocking.doorbellRadius", "knocking.doorbells.radius"),
+          Map.entry("knocking.doorbellVolume", "knocking.doorbells.volume"),
+          Map.entry("knocking.doorbellCooldown", "knocking.doorbells.cooldownTicks"),
+          Map.entry("locks.minigameEnabled", "locks.picking.minigameEnabled"),
+          Map.entry("locks.pickDurations.gold", "locks.picking.durations.goldTicks"),
+          Map.entry("locks.pickDurations.copper", "locks.picking.durations.copperTicks"),
+          Map.entry("locks.pickDurations.iron", "locks.picking.durations.ironTicks"),
+          Map.entry("locks.pickDurations.diamond", "locks.picking.durations.diamondTicks"),
+          Map.entry("slidingDoors.automaticOpeningEnabled", "slidingDoors.automatic.enabled"),
+          Map.entry(
+              "slidingDoors.automaticDetectionDistance",
+              "slidingDoors.automatic.detectionDistance"));
+
   @TempDir Path folder;
 
-  static Stream<RecordComponent> sections() {
-    return Arrays.stream(HeistCraftConfig.class.getRecordComponents());
-  }
-
   static Stream<Arguments> savedOptions() {
-    return changedFile().entrySet().stream()
-        .flatMap(
-            section ->
-                section.getValue().getAsJsonObject().keySet().stream()
-                    .map(key -> Arguments.of(section.getKey(), key)));
+    return saved(changedFile()).entrySet().stream()
+        .map(option -> Arguments.of(option.getKey(), option.getValue()));
   }
 
-  @ParameterizedTest
-  @MethodSource("sections")
-  @DisplayName("every option of a section loads the value a server saved for it")
-  void everySavedValueLoads(final RecordComponent section) throws IOException {
-    final Map<String, String> loaded = options(section, load(changedFile()));
-    final List<String> saved = new ArrayList<>();
-    collect(changedFile().get(section.getName()), saved);
+  @Test
+  @DisplayName("a file with every option changed fills every field")
+  void everySavedValueLoads() throws IOException {
+    final Map<String, String> expected = new TreeMap<>();
+    saved(changedFile())
+        .forEach((option, value) -> expected.put(field(option), value.getAsString()));
 
-    assertEquals(saved.stream().sorted().toList(), loaded.values().stream().sorted().toList());
-    options(section, HeistCraftConfig.DEFAULT)
-        .forEach((option, value) -> assertNotEquals(value, loaded.get(option), option));
+    assertEquals(expected, changedFields(load(changedFile())));
   }
 
-  @ParameterizedTest(name = "{0}.{1}")
+  @ParameterizedTest(name = "{0}")
   @MethodSource("savedOptions")
-  @DisplayName("an option left out of the file is the only one to use its default")
-  void aMissingOptionUsesItsDefault(final String section, final String key) throws IOException {
-    final JsonObject file = changedFile();
-    final List<String> removed = new ArrayList<>();
-    collect(file.getAsJsonObject(section).remove(key), removed);
-
-    final Map<String, String> everyOption = options(load(changedFile()));
-    final Map<String, String> loaded = options(load(file));
-    final Map<String, String> defaults = options(HeistCraftConfig.DEFAULT);
-    final List<String> moved =
-        loaded.keySet().stream()
-            .filter(option -> !loaded.get(option).equals(everyOption.get(option)))
-            .toList();
-
+  @DisplayName("an option saved on its own changes its own field and no other")
+  void aSavedOptionLoadsIntoItsOwnField(final String option, final JsonPrimitive value)
+      throws IOException {
     assertEquals(
-        removed.stream().sorted().toList(), moved.stream().map(everyOption::get).sorted().toList());
-    moved.forEach(option -> assertEquals(defaults.get(option), loaded.get(option), option));
+        Map.of(field(option), value.getAsString()), changedFields(load(only(option, value))));
   }
 
   @Test
@@ -115,26 +121,51 @@ class HeistCraftConfigTest {
     }
   }
 
-  private static void collect(final JsonElement saved, final List<String> values) {
-    if (saved instanceof JsonObject object) {
-      object.asMap().values().forEach(value -> collect(value, values));
-    } else if (saved.isJsonArray()) {
-      saved.getAsJsonArray().forEach(value -> collect(value, values));
-    } else {
-      values.add(saved.getAsString());
+  private static JsonObject only(final String option, final JsonPrimitive value) {
+    JsonElement nested = value;
+    for (final String key : List.of(option.split("\\.")).reversed()) {
+      final JsonObject parent = new JsonObject();
+      parent.add(key, nested);
+      nested = parent;
     }
+    return nested.getAsJsonObject();
   }
 
-  private static Map<String, String> options(final HeistCraftConfig config) {
-    final Map<String, String> found = new TreeMap<>();
-    collect("", config, found);
+  private static String field(final String option) {
+    return FIELDS.getOrDefault(option, option);
+  }
+
+  private static Map<String, JsonPrimitive> saved(final JsonObject file) {
+    final Map<String, JsonPrimitive> found = new TreeMap<>();
+    file.asMap().forEach((section, options) -> collect(section, options, found));
     return found;
   }
 
-  private static Map<String, String> options(
-      final RecordComponent section, final HeistCraftConfig config) {
+  private static void collect(
+      final String path, final JsonElement saved, final Map<String, JsonPrimitive> found) {
+    switch (saved) {
+      case final JsonObject section ->
+          section.asMap().forEach((key, value) -> collect(path + "." + key, value, found));
+      case final JsonArray values -> {
+        for (int index = 0; index < values.size(); index++) {
+          collect(path + "." + (index + 1), values.get(index), found);
+        }
+      }
+      default -> found.put(path, saved.getAsJsonPrimitive());
+    }
+  }
+
+  private static Map<String, String> changedFields(final HeistCraftConfig config) {
+    final Map<String, String> changed = fields(config);
+    fields(HeistCraftConfig.DEFAULT).forEach(changed::remove);
+    return changed;
+  }
+
+  private static Map<String, String> fields(final HeistCraftConfig config) {
     final Map<String, String> found = new TreeMap<>();
-    collect(section.getName(), read(section, config), found);
+    for (final RecordComponent section : HeistCraftConfig.class.getRecordComponents()) {
+      collect(section.getName(), read(section, config), found);
+    }
     return found;
   }
 
@@ -148,7 +179,7 @@ class HeistCraftConfigTest {
       }
       case final List<?> values -> {
         for (int index = 0; index < values.size(); index++) {
-          collect(path + "." + index, values.get(index), found);
+          collect(path + "." + (index + 1), values.get(index), found);
         }
       }
       case final LockMetal metal -> found.put(path, metal.metal());

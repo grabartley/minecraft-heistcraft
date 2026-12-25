@@ -12,8 +12,6 @@ public record CamouflageConfig(boolean hidesLock, boolean pickByHand, boolean co
   static final ConfigSection SECTION =
       ConfigSection.world("camouflage", HIDES_LOCK, PICK_BY_HAND, COPIES_TINTED);
 
-  public static final CamouflageConfig DEFAULT = from(Setting::defaultValue);
-
   static CamouflageConfig from(final SettingReader settings) {
     return new CamouflageConfig(
         settings.get(HIDES_LOCK), settings.get(PICK_BY_HAND), settings.get(COPIES_TINTED));

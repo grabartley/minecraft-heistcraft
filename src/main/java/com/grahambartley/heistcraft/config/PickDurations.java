@@ -14,8 +14,6 @@ public record PickDurations(int goldTicks, int copperTicks, int ironTicks, int d
   public static final Setting<Integer> IRON = duration(PickTier.IRON, 100);
   public static final Setting<Integer> DIAMOND = duration(PickTier.DIAMOND, 160);
 
-  public static final PickDurations DEFAULT = from(Setting::defaultValue);
-
   static PickDurations from(final SettingReader settings) {
     return new PickDurations(
         settings.get(GOLD), settings.get(COPPER), settings.get(IRON), settings.get(DIAMOND));

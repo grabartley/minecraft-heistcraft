@@ -26,8 +26,6 @@ public record WantedConfig(
           WANTED_DECAY_DAYS,
           BOUNTY_INTERVAL_MINUTES);
 
-  public static final WantedConfig DEFAULT = from(Setting::defaultValue);
-
   static WantedConfig from(final SettingReader settings) {
     return new WantedConfig(
         settings.get(WANTED_ENABLED),

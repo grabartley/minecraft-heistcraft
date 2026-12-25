@@ -1,6 +1,6 @@
 # ADR 0065: Vault rarity is read by the placement as chunks generate
 
-- **Status:** Accepted
+- **Status:** Accepted, amended by [ADR 0123](0123-settings-are-declared-once-on-the-shared-config-module.md), whose shared config module loads the config before the server starts
 - **Date:** 2026-11-01
 
 ## Context

@@ -4,6 +4,8 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.Optional;
 
 final class UnversionedSettings {
@@ -15,10 +17,33 @@ final class UnversionedSettings {
   private UnversionedSettings() {}
 
   static Optional<JsonObject> read(final JsonObject file) {
-    final JsonObject settings = file.deepCopy();
+    final JsonObject settings = wholeNumbers(file).getAsJsonObject();
     nameSharesByCrewSize(settings);
     askForTheHintUntilShown(settings);
     return Optional.of(settings);
+  }
+
+  private static JsonElement wholeNumbers(final JsonElement saved) {
+    return switch (saved) {
+      case final JsonObject section -> {
+        final JsonObject whole = new JsonObject();
+        section.asMap().forEach((key, value) -> whole.add(key, wholeNumbers(value)));
+        yield whole;
+      }
+      case final JsonArray list -> {
+        final JsonArray whole = new JsonArray();
+        list.forEach(value -> whole.add(wholeNumbers(value)));
+        yield whole;
+      }
+      case final JsonPrimitive value when value.isNumber() -> withoutFraction(value);
+      default -> saved;
+    };
+  }
+
+  private static JsonPrimitive withoutFraction(final JsonPrimitive number) {
+    final BigDecimal exact = number.getAsBigDecimal();
+    final BigDecimal whole = exact.setScale(0, RoundingMode.DOWN);
+    return exact.compareTo(whole) == 0 ? number : new JsonPrimitive(whole);
   }
 
   private static void nameSharesByCrewSize(final JsonObject settings) {

@@ -11,6 +11,8 @@ import com.grahambartley.heistcraft.MinecraftBootstrapExtension;
 import com.grahambartley.heistcraft.config.PickDurations;
 import com.grahambartley.heistcraft.lock.DoorLock;
 import com.grahambartley.heistcraft.lock.LockMetal;
+import com.grahambartley.heistcraft.vault.twin.TwinKeyholeBlockEntity;
+import com.grahambartley.heistcraft.vault.twin.TwinKeyholes;
 import java.util.UUID;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.server.MinecraftServer;
@@ -79,6 +81,16 @@ class PickAttemptsTest {
     targetNeeding(picks);
 
     assertEquals(ticks, ticksToPick(metal));
+  }
+
+  @Test
+  @DisplayName("a player alone takes two diamond picks to open a twin lock")
+  void aTwinLockTakesAPlayerAloneTwoDiamondPicks() {
+    TwinKeyholes.register();
+    when(world.getBlockEntity(ANCHOR))
+        .thenReturn(new TwinKeyholeBlockEntity(ANCHOR, TwinKeyholes.block().getDefaultState()));
+
+    assertEquals(100, ticksToPick(LockMetal.DIAMOND));
   }
 
   @Test

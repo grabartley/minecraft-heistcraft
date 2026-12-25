@@ -222,7 +222,7 @@ public final class StealthWeaponsGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 80)
-  public void aFibreWireKillsAnUnawareGuardInFortyTicksWithoutHeat(final TestContext context) {
+  public void aFibreWireKillsAnUnawareGuardWithoutHeat(final TestContext context) {
     final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.WAYSTATION, LockMetal.GOLD);
     final ServerPlayerEntity attacker = attacker(context, StealthWeapons.fibreWire());
     final CountingOrderEntity guard = context.spawnEntity(VaultEnemies.TURNKEY, ATTACKER.south());
@@ -243,7 +243,7 @@ public final class StealthWeaponsGameTest implements FabricGameTest {
               context,
               STRUGGLE_TICKS + 1,
               () -> !guard.isAlive(),
-              "The guard should die once the wire has been held for 40 ticks",
+              "The guard should die while the wire is held",
               () -> {
                 context.assertEquals(
                     attacker.getMainHandStack().getDamage(), 1, "wear on the wire");

@@ -2,13 +2,13 @@
 
 This lists the models of the heist props and where each part goes. [ADR 0099](../adr/0099-heist-props-are-plain-models-in-parts.md) says why they are plain models in parts.
 
-The Blockbench projects are not in this repository. They live in the art folder, `~/blockbench/heistcraft/models/props`. Each project exports to one JSON file under `src/main/resources/assets/heistcraft/models/`. To change one:
+The Blockbench projects are not in this repository. They live in the art folder, `~/blockbench/heistcraft`, with the props under `models/props`. Each prop project exports to one JSON file under `src/main/resources/assets/heistcraft/models/`. To change one:
 
 1. Edit the project through the bbmodel MCP, then export it with `bbmodel_export_java_block`, version `1.9.0`.
 2. In the JSON, write vanilla textures with the `minecraft:` prefix.
 3. Copy the JSON into the repository. `.gitignore` keeps every `.bbmodel` out.
 
-The game allows a cube to reach from -16 to 32 on each axis and to turn by 22.5 or 45 degrees about one axis. Look at a changed prop in the running game, since nothing checks its file.
+The game allows a cube to reach from -16 to 32 on each axis and to turn by 22.5 or 45 degrees about one axis. Look at a changed prop in the running game.
 
 All numbers below are in model units, 16 to a block. North is the front of every model. A position is where the model's 8, 8, 8 goes. Block models without a position sit in their block as they are.
 
@@ -34,7 +34,7 @@ These export to `models/block/`. A project ending in `_item` exports to `models/
 
 The board hangs on the wall to its south. `portcullis_winch` stands still. `portcullis_winch_crank` is the axle, the drum with its chain, the ratchet wheel and the crank. It sits in the same space as the board and spins about the x axis through 8, 8, 8. A positive turn in Blockbench winds the chain in and raises the gate.
 
-Its motion clips are in `animation/door/`.
+Its motion clips are in `animation/door/`. Their project is in the art folder, under `models/doors`.
 
 | Clip | Motion |
 |---|---|
@@ -66,7 +66,7 @@ The chest is drawn in five metals. `prize_chest`, `prize_chest_lid` and `prize_c
 
 Draw both at full brightness, on a translucent layer. The rings reach 4.8 past the block on each side. Most prize chests stand against a wall, so the back of the rings is hidden inside it.
 
-The clips are in `animation/prize_chest.animation.json`.
+The clips are in `animation/prize_chest.animation.json`. Their project is `models/prize_chest_clips.bbmodel` in the art folder. It exports the clips only, not a model.
 
 The clips use the Bedrock format, which mirrors some signs. For the true motion, flip the sign of a rotation about x or y and of a position along x, and leave the rest as they are. So the lid's -90 about x in the file is a turn of +90 that lifts its front edge. `MotionClip`, which plays the door clips, reads one bone on one channel. These clips move up to four bones, so whatever draws the chest has to read each bone by name.
 

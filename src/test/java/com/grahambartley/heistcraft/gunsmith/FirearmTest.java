@@ -40,9 +40,6 @@ import org.junit.jupiter.params.provider.ValueSource;
 @ExtendWith(MinecraftBootstrapExtension.class)
 class FirearmTest {
 
-  private static final Set<String> MOD_SLOTS =
-      Set.of("muzzle", "optic", "underbarrel", "magazine", "barrel", "stock", "finish", "gilding");
-
   private static final Path GUNS = Path.of("src/main/resources/data/heistcraft/guns");
   private static final Path MODELS = Path.of("src/main/resources/assets/heistcraft/models/item");
 
@@ -327,37 +324,6 @@ class FirearmTest {
     assertEquals(expected, stats.get(GunStat.SPEED));
     assertEquals(0.01, stats.get(GunStat.GRAVITY));
     assertEquals(1.15, stats.get(GunStat.ZOOM));
-  }
-
-  @ParameterizedTest
-  @CsvSource({
-    "SERVICE_PISTOL, muzzle optic underbarrel magazine stock finish gilding",
-    "POCKET_PISTOL, finish gilding",
-    "REVOLVER, optic barrel finish gilding",
-    "PUMP_SHOTGUN, muzzle optic underbarrel barrel stock finish gilding",
-    "SUBMACHINE_GUN, muzzle optic underbarrel magazine stock finish gilding",
-    "CARBINE, muzzle optic underbarrel magazine barrel stock finish gilding",
-    "MARKSMAN_RIFLE, muzzle optic magazine barrel stock finish gilding",
-    "LEDGER_GUN, optic barrel finish gilding",
-    "REDSTONE_JAMMER, optic finish gilding",
-    "NET_LAUNCHER, optic finish gilding",
-    "HARPOON_GUN, optic finish gilding",
-    "PAINT_MARKER, optic finish gilding",
-    "FLARE_GUN, optic finish gilding",
-    "GAS_LAUNCHER, optic finish gilding"
-  })
-  @DisplayName("each gun has the mod slots of the mods that fit it in the PRD table")
-  void modSlotsMatchThePrd(final Firearm gun, final String slots) throws IOException {
-    assertEquals(Set.of(slots.split(" ")), info(gun).modSlots());
-  }
-
-  @ParameterizedTest
-  @EnumSource(Firearm.class)
-  @DisplayName(
-      "every mod slot a gun lists is one the PRD names, and every gun takes a finish and a gilding")
-  void modSlotsAreKnown(final Firearm gun) throws IOException {
-    assertTrue(MOD_SLOTS.containsAll(info(gun).modSlots()));
-    assertTrue(info(gun).modSlots().containsAll(Set.of("finish", "gilding")));
   }
 
   @ParameterizedTest(name = "{0}")

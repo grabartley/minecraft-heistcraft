@@ -99,7 +99,7 @@ public final class CheckOpenDoorGoal extends Goal {
     for (final BlockPos pos : BlockPos.iterateOutwards(feet, REACH, RISE, REACH)) {
       if (isOpenDoor(pos)
           && pos.getSquaredDistance(feet) > OWN_DOOR_SQUARED
-          && !isAGuardAt(pos)
+          && !isAGuardPassing(pos)
           && canSee(pos)
           && mob.site().filter(site -> site.contains(pos)).isPresent()) {
         return Optional.of(pos.toImmutable());
@@ -108,13 +108,19 @@ public final class CheckOpenDoorGoal extends Goal {
     return Optional.empty();
   }
 
-  private boolean isAGuardAt(final BlockPos pos) {
+  private boolean isAGuardPassing(final BlockPos pos) {
     return !mob.getWorld()
         .getEntitiesByClass(
             CountingOrderEntity.class,
             new Box(pos).expand(AT_THE_DOOR),
-            guard -> guard != mob && guard.isAlive() && !guard.isLying())
+            guard -> guard != mob && isOnTheMove(guard))
         .isEmpty();
+  }
+
+  private static boolean isOnTheMove(final CountingOrderEntity guard) {
+    return guard.isAlive()
+        && !guard.isLying()
+        && (guard.shiftBreak().isPresent() || guard.getNavigation().isFollowingPath());
   }
 
   private boolean isOpenDoor(final BlockPos pos) {

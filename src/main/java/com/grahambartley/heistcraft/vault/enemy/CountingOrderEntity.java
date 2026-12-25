@@ -55,6 +55,7 @@ public abstract class CountingOrderEntity extends IllagerEntity {
   private static final String KEY_BOUNTY_PARTY = "bounty_party";
   private static final String KEY_QUARRY = "bounty_quarry";
   private static final String KEY_SHIFT_BREAK = "vault_shift_break";
+  private static final String KEY_LEFT_FROM = "vault_left_from";
   private static final int TICKS_PER_SECOND = 20;
 
   private static final float MOVING_LIMB_SPEED = 0.08f;
@@ -84,6 +85,7 @@ public abstract class CountingOrderEntity extends IllagerEntity {
   private UUID bountyParty;
   private UUID quarry;
   private ShiftBreak shiftBreak;
+  private BlockPos leftFrom;
   private int fallen;
   private int feelsPocketFor;
 
@@ -407,10 +409,8 @@ public abstract class CountingOrderEntity extends IllagerEntity {
     return post == null ? List.of() : List.of(post);
   }
 
-  final BlockPos home() {
-    return patrolStops().stream()
-        .min(Comparator.comparingDouble(stop -> stop.getSquaredDistance(getPos())))
-        .orElse(post());
+  protected BlockPos station() {
+    return post();
   }
 
   public final Optional<ShiftBreak> shiftBreak() {
@@ -419,6 +419,11 @@ public abstract class CountingOrderEntity extends IllagerEntity {
 
   final void takeShiftBreak(final ShiftBreak taken) {
     shiftBreak = taken;
+    leftFrom = station();
+  }
+
+  final BlockPos leftFrom() {
+    return leftFrom;
   }
 
   final void cutShiftBreakShort() {
@@ -429,6 +434,7 @@ public abstract class CountingOrderEntity extends IllagerEntity {
 
   final void endShiftBreak() {
     shiftBreak = null;
+    leftFrom = null;
   }
 
   public final boolean isInsideSite() {
@@ -458,7 +464,9 @@ public abstract class CountingOrderEntity extends IllagerEntity {
         new SearchPlan() {
           @Override
           public BlockPos home() {
-            return CountingOrderEntity.this.home();
+            return patrolStops().stream()
+                .min(Comparator.comparingDouble(stop -> stop.getSquaredDistance(getPos())))
+                .orElse(post());
           }
 
           @Override
@@ -550,6 +558,7 @@ public abstract class CountingOrderEntity extends IllagerEntity {
     }
     if (shiftBreak != null) {
       nbt.putLong(KEY_SHIFT_BREAK, shiftBreak.startedAt());
+      nbt.put(KEY_LEFT_FROM, NbtHelper.fromBlockPos(leftFrom));
     }
   }
 
@@ -568,7 +577,11 @@ public abstract class CountingOrderEntity extends IllagerEntity {
     if (nbt.containsUuid(KEY_BOUNTY_PARTY) && nbt.containsUuid(KEY_QUARRY)) {
       joinBountyParty(nbt.getUuid(KEY_BOUNTY_PARTY), nbt.getUuid(KEY_QUARRY));
     }
-    shiftBreak =
-        nbt.contains(KEY_SHIFT_BREAK) ? new ShiftBreak(nbt.getLong(KEY_SHIFT_BREAK)) : null;
+    if (nbt.contains(KEY_SHIFT_BREAK)) {
+      shiftBreak = new ShiftBreak(nbt.getLong(KEY_SHIFT_BREAK));
+      leftFrom = NbtHelper.toBlockPos(nbt, KEY_LEFT_FROM).orElseGet(this::station);
+    } else {
+      endShiftBreak();
+    }
   }
 }

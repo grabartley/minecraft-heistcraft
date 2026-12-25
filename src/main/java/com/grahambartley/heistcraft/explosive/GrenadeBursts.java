@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.explosive;
 
+import com.grahambartley.heistcraft.hearing.RainCover;
 import com.grahambartley.heistcraft.sight.Sight;
 import com.grahambartley.heistcraft.sound.ExplosiveSoundEvents;
 import com.grahambartley.heistcraft.sound.SoundCue;
@@ -19,6 +20,7 @@ import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.hit.HitResult;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.RaycastContext;
@@ -152,6 +154,7 @@ public final class GrenadeBursts {
 
   private static void play(
       final ServerWorld world, final Vec3d at, final SoundEvent sound, final int radius) {
-    SoundPlayer.shared().at(world, at, SoundCue.player(sound, 1.0f, 1.0f).reaching(radius));
+    final int reach = (int) RainCover.heardAt(world, BlockPos.ofFloored(at), radius);
+    SoundPlayer.shared().at(world, at, SoundCue.player(sound, 1.0f, 1.0f).reaching(reach));
   }
 }

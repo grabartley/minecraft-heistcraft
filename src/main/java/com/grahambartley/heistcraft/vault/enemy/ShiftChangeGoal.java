@@ -110,12 +110,12 @@ public final class ShiftChangeGoal extends GuardErrandGoal {
   }
 
   private Optional<BlockPos> back() {
-    final BlockPos home = mob.home();
-    if (mob.getBlockPos().getSquaredDistance(home) <= BACK_WITHIN_SQUARED) {
+    final BlockPos leftFrom = mob.leftFrom();
+    if (mob.getBlockPos().getSquaredDistance(leftFrom) <= BACK_WITHIN_SQUARED) {
       mob.endShiftBreak();
       return Optional.empty();
     }
-    return Optional.of(home);
+    return Optional.of(leftFrom);
   }
 
   private BlockPos awayFromPost() {
@@ -150,7 +150,7 @@ public final class ShiftChangeGoal extends GuardErrandGoal {
   }
 
   private Stream<BlockPos> strolls() {
-    final Vec3d post = mob.post().toBottomCenterPos();
+    final Vec3d post = mob.leftFrom().toBottomCenterPos();
     return Stream.generate(() -> FuzzyTargeting.findFrom(mob, STROLL_ACROSS, STROLL_UP, post))
         .limit(STROLLS_TRIED)
         .filter(Objects::nonNull)
@@ -158,6 +158,6 @@ public final class ShiftChangeGoal extends GuardErrandGoal {
   }
 
   private double fromPost(final BlockPos place) {
-    return place.getSquaredDistance(mob.post());
+    return place.getSquaredDistance(mob.leftFrom());
   }
 }

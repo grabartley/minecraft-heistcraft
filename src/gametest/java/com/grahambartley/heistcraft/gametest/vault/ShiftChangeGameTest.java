@@ -26,6 +26,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtHelper;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.test.AfterBatch;
@@ -185,13 +186,16 @@ public final class ShiftChangeGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = WALK, tickLimit = LIMIT)
-  public void aGuardWalksOffToTheBarracksAndBackToHisPost(final TestContext context) {
+  public void aGuardWalksOffToTheBarracksAndBackToWhereHeLeft(final TestContext context) {
     final VaultTestRig rig = garrisoned(context).withBarracks(MIDDLE.east(2));
     guardAt(context, rig, LEFT);
     guardAt(context, rig, LEFT.north());
+    VaultGarrison.enemies(context.getWorld(), rig.site())
+        .forEach(guard -> guard.refreshPositionAndAngles(guard.post().south(2), 0.0f, 0.0f));
     final ServerPlayerEntity player = bystander(context);
     changeShift(context, rig);
     final CountingOrderEntity guard = onBreak(context, rig).iterator().next();
+    final BlockPos leftFrom = guard.getBlockPos();
     final ShiftChangeGoal goal = ownGoal(guard, ShiftChangeGoal.class);
     context.assertTrue(goal.canStart(), "A guard on a shift change should walk off");
     goal.start();
@@ -209,9 +213,9 @@ public final class ShiftChangeGameTest implements FabricGameTest {
           context.assertTrue(goal.shouldContinue(), "He still has to walk back");
           goal.tick();
           context.assertTrue(
-              guard.getNavigation().getTargetPos().isWithinDistance(guard.post(), 1.5),
-              "He should walk back to his post");
-          guard.refreshPositionAndAngles(guard.post(), 0.0f, 0.0f);
+              guard.getNavigation().getTargetPos().isWithinDistance(leftFrom, 1.5),
+              "He should walk back to where he left his round");
+          guard.refreshPositionAndAngles(leftFrom, 0.0f, 0.0f);
           context.assertFalse(goal.shouldContinue(), "He is back");
           context.assertTrue(guard.shiftBreak().isEmpty(), "His shift change is over");
           rig.finish(player);
@@ -294,25 +298,30 @@ public final class ShiftChangeGameTest implements FabricGameTest {
     final VaultTestRig rig = garrisoned(context);
     final NbtCompound saved = guardAt(context, rig, LEFT).writeNbt(new NbtCompound());
     saved.putLong("vault_shift_break", 1234L);
+    saved.put("vault_left_from", NbtHelper.fromBlockPos(new BlockPos(5, 6, 7)));
     final TurnkeyEntity reloaded = VaultEnemies.TURNKEY.create(context.getWorld());
     reloaded.readNbt(saved);
+    final NbtCompound savedAgain = reloaded.writeNbt(new NbtCompound());
     context.assertEquals(
-        1234L,
-        reloaded.writeNbt(new NbtCompound()).getLong("vault_shift_break"),
-        "when the shift change he is on began");
+        saved.get("vault_left_from"), savedAgain.get("vault_left_from"), "where he goes back to");
+    context.assertEquals(
+        1234L, savedAgain.getLong("vault_shift_break"), "when the shift change he is on began");
     context.assertTrue(reloaded.shiftBreak().isPresent(), "He should still be on it");
     rig.finish();
   }
 
   @GameTest(templateName = TEMPLATE, batchId = "shift-change-door", tickLimit = LIMIT)
-  public void aDoorAnotherGuardIsWalkingThroughIsNotFoundOpen(final TestContext context) {
+  public void aDoorIsNotFoundOpenOnlyWhileAnotherGuardWalksThroughIt(final TestContext context) {
     final VaultTestRig rig = garrisoned(context);
     openDoorAt(context, RIGHT);
     final TurnkeyEntity watching = guardAt(context, rig, LEFT);
-    final TurnkeyEntity walking = guardAt(context, rig, RIGHT.west());
+    final TurnkeyEntity other = guardAt(context, rig, RIGHT.west());
+    context.assertTrue(
+        new CheckOpenDoorGoal(watching).canStart(), "A guard standing by does not hide the door");
+    other.getNavigation().startMovingTo(watching, 1.0);
     context.assertFalse(
         new CheckOpenDoorGoal(watching).canStart(), "A guard is walking through that door");
-    walking.discard();
+    other.discard();
     context.assertTrue(
         new CheckOpenDoorGoal(watching).canStart(), "Nobody is, so the door was left open");
     rig.finish();

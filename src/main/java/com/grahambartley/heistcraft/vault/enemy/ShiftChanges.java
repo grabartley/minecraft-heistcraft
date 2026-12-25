@@ -39,8 +39,7 @@ public final class ShiftChanges {
 
   public static void second(final ServerWorld world, final VaultSite site) {
     clockOf(world)
-        .running(world.getTime())
-        .filter(change -> change.at(world.getTime()) != ShiftBreak.Phase.WALK_BACK)
+        .beginning(world.getTime())
         .filter(change -> takesPart(site, change) && isAnyoneNear(world, site))
         .ifPresent(change -> begin(world, site, change));
   }
@@ -91,9 +90,8 @@ public final class ShiftChanges {
   private static boolean isAlertedOrSearching(
       final ServerWorld world, final CountingOrderEntity guard) {
     final Watcher watcher = Watcher.of(guard);
-    return HeistWatchers.CHANNEL.playersIn(watcher, world).stream()
-        .anyMatch(
-            player -> guard.alertedTo(player) || HeistWatchers.CHANNEL.searches(watcher, player));
+    return HeistWatchers.CHANNEL.searchesAnyone(watcher, world)
+        || HeistWatchers.CHANNEL.playersIn(watcher, world).stream().anyMatch(guard::alertedTo);
   }
 
   private static boolean isBusy(final Goal goal) {

@@ -6,7 +6,7 @@ public record ShiftBreak(long startedAt) {
   private static final long STANDS_EMPTY_TICKS = 200L;
   private static final long WALKS_BACK_TICKS = 200L;
   private static final long WALKS_BACK_AFTER_TICKS = WALKS_OFF_TICKS + STANDS_EMPTY_TICKS;
-  static final long LASTS_TICKS = WALKS_BACK_AFTER_TICKS + WALKS_BACK_TICKS;
+  private static final long LASTS_TICKS = WALKS_BACK_AFTER_TICKS + WALKS_BACK_TICKS;
 
   public Phase at(final long now) {
     final long elapsed = now - startedAt;

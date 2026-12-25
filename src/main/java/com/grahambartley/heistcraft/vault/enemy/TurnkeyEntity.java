@@ -80,6 +80,11 @@ public final class TurnkeyEntity extends CountingOrderEntity {
   }
 
   @Override
+  protected BlockPos station() {
+    return getBlockPos();
+  }
+
+  @Override
   public EnemyStride stride() {
     return STRIDE;
   }

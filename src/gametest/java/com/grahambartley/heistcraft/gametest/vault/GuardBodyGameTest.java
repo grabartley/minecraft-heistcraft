@@ -18,6 +18,8 @@ import com.grahambartley.heistcraft.vault.enemy.VaultEnemies;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
 import com.grahambartley.shared.animation.api.ClipChannel;
 import com.grahambartley.shared.animation.api.PlayerClips;
+import java.util.Iterator;
+import java.util.stream.Stream;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
@@ -79,23 +81,39 @@ public final class GuardBodyGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = "guard-bodies-rubber-round", tickLimit = LIMIT)
-  public void aRubberRoundKnocksAGuardOut(final TestContext context) {
+  public void aRubberRoundFromAnyGunKnocksAGuardOut(final TestContext context) {
     final VaultTestRig rig = rig(context);
-    final ServerPlayerEntity player = player(context, LEFT);
+    knockOutWithEach(
+        context,
+        rig,
+        player(context, LEFT),
+        Stream.of(Round.RUBBER_PISTOL, Round.RUBBER_SHELL)
+            .flatMap(round -> FirearmTestSupport.everyGunLoadedWith(round).stream())
+            .iterator());
+  }
+
+  private static void knockOutWithEach(
+      final TestContext context,
+      final VaultTestRig rig,
+      final ServerPlayerEntity player,
+      final Iterator<ItemStack> guns) {
+    if (!guns.hasNext()) {
+      rig.finish(player);
+      return;
+    }
+    final ItemStack gun = guns.next();
     final CountingOrderEntity guard = guard(context, rig, NEAR_LEFT);
     guard.setHealth(1.0f);
-    FirearmTestSupport.fireAt(
-        context,
-        player,
-        FirearmTestSupport.loaded(Firearm.SERVICE_PISTOL, Round.RUBBER_PISTOL),
-        guard,
-        FirearmTestSupport.BODY);
+    FirearmTestSupport.fireAt(context, player, gun, guard, FirearmTestSupport.BODY);
     when(
         context,
         SEARCH_TICKS,
         () -> guard.bodyState() == BodyState.KNOCKED_OUT,
-        "A guard dropped by a rubber round should be knocked out",
-        () -> rig.finish(player));
+        "A guard dropped by a rubber round should be knocked out by " + gun,
+        () -> {
+          guard.discard();
+          knockOutWithEach(context, rig, player, guns);
+        });
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)

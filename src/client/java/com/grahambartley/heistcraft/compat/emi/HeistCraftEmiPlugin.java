@@ -18,6 +18,7 @@ import dev.emi.emi.api.EmiPlugin;
 import dev.emi.emi.api.EmiRegistry;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import net.minecraft.item.DyeItem;
@@ -74,7 +75,7 @@ public final class HeistCraftEmiPlugin implements EmiPlugin {
     for (final RecipeViewerInfo info : RecipeViewerInfo.forDoors(registered)) {
       registry.addRecipe(recipes.info(info));
     }
-    for (final RecipeViewerInfo info : accessories.get()) {
+    for (final RecipeViewerInfo info : gunsmithing.shown(accessories.get())) {
       registry.addRecipe(recipes.info(info));
     }
     for (final CraftingExample example : DoorDyeingExamples.forDoors(registered, dyes, stacks)) {
@@ -95,6 +96,11 @@ public final class HeistCraftEmiPlugin implements EmiPlugin {
   }
 
   private void registerGunsmithing(final EmiRegistry registry) {
+    final Set<Item> hidden = gunsmithing.hidden().get();
+    if (!hidden.isEmpty()) {
+      registry.removeEmiStacks(
+          stack -> stack.getKey() instanceof Item item && hidden.contains(item));
+    }
     final List<GunsmithingDisplay> displays = gunsmithing.displays().get();
     if (displays.isEmpty()) {
       return;

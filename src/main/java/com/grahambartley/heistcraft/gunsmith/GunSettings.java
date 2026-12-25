@@ -9,6 +9,9 @@ import com.grahambartley.shared.guns.api.GunStat;
 import com.grahambartley.shared.guns.api.GunStats;
 import java.util.function.Supplier;
 import net.minecraft.item.ItemStack;
+import net.minecraft.network.packet.s2c.common.SynchronizeTagsS2CPacket;
+import net.minecraft.network.packet.s2c.play.SynchronizeRecipesS2CPacket;
+import net.minecraft.registry.tag.TagPacketSerializer;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.world.World;
@@ -46,11 +49,18 @@ public final class GunSettings {
   }
 
   private static void showWhatCanBeMade(final MinecraftServer server) {
+    final SynchronizeTagsS2CPacket tags =
+        new SynchronizeTagsS2CPacket(
+            TagPacketSerializer.serializeTags(server.getCombinedDynamicRegistries()));
+    final SynchronizeRecipesS2CPacket recipes =
+        new SynchronizeRecipesS2CPacket(server.getRecipeManager().sortedValues());
     for (final ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
       if (player.currentScreenHandler instanceof GunsmithScreenHandler) {
         player.closeHandledScreen();
       }
+      player.networkHandler.sendPacket(tags);
+      player.networkHandler.sendPacket(recipes);
+      player.getRecipeBook().sendInitRecipesPacket(player);
     }
-    server.getPlayerManager().onDataPacksReloaded();
   }
 }

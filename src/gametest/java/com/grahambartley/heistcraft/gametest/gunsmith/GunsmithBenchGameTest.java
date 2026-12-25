@@ -1,6 +1,8 @@
 package com.grahambartley.heistcraft.gametest.gunsmith;
 
 import com.grahambartley.heistcraft.config.GunConfig;
+import com.grahambartley.heistcraft.gametest.AdvancementTestSupport;
+import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
 import com.grahambartley.heistcraft.gametest.TestSettings;
 import com.grahambartley.heistcraft.gunsmith.Firearm;
 import com.grahambartley.heistcraft.gunsmith.GunMod;
@@ -291,6 +293,27 @@ public final class GunsmithBenchGameTest implements FabricGameTest {
                   result(handler).isOf(Items.SHEARS), "The bench should still mend other things");
             });
     context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = "gunsmith-guns-toggled")
+  public void turningGunsOffClosesTheBenchAndKeepsAnAdvancementJustEarned(
+      final TestContext context) {
+    final ServerPlayerEntity player =
+        ConnectedTestPlayer.join(context).standingAt(context, BENCH.south()).player();
+    bench(context, player);
+    AdvancementTestSupport.earn(player, AdvancementTestSupport.entry(context, "root"));
+    TestSettings.of(GunConfig.GUNS_ENABLED, false)
+        .during(
+            context,
+            () -> {
+              context.assertFalse(
+                  player.currentScreenHandler instanceof GunsmithScreenHandler,
+                  "The bench should close, since its list is out of date");
+              context.assertTrue(
+                  AdvancementTestSupport.earned(context, player, "root"),
+                  "The advancement should still be earned");
+            });
+    ConnectedTestPlayer.finish(context, player);
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH)

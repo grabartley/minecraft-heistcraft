@@ -20,11 +20,14 @@ import java.util.stream.Stream;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.constants.RecipeTypes;
+import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import mezz.jei.api.registration.IVanillaCategoryExtensionRegistration;
+import mezz.jei.api.runtime.IJeiRuntime;
 import net.minecraft.item.DyeItem;
+import net.minecraft.item.ItemStack;
 import net.minecraft.recipe.CraftingRecipe;
 import net.minecraft.recipe.RecipeEntry;
 import net.minecraft.text.Text;
@@ -99,7 +102,7 @@ public final class HeistCraftJeiPlugin implements IModPlugin {
     for (final RecipeViewerInfo info : RecipeViewerInfo.forDoors(registered)) {
       registration.addIngredientInfo(info.item(), info.lines().toArray(Text[]::new));
     }
-    for (final RecipeViewerInfo info : accessories.get()) {
+    for (final RecipeViewerInfo info : gunsmithing.shown(accessories.get())) {
       registration.addIngredientInfo(info.item(), info.lines().toArray(Text[]::new));
     }
     final List<RecipeEntry<CraftingRecipe>> examples =
@@ -114,6 +117,14 @@ public final class HeistCraftJeiPlugin implements IModPlugin {
     final List<GunsmithingDisplay> displays = gunsmithing.displays().get();
     if (!displays.isEmpty()) {
       registration.addRecipes(GunsmithingJeiCategory.TYPE, displays);
+    }
+  }
+
+  @Override
+  public void onRuntimeAvailable(final IJeiRuntime runtime) {
+    final List<ItemStack> hidden = gunsmithing.hidden().get().stream().map(stacks::of).toList();
+    if (!hidden.isEmpty()) {
+      runtime.getIngredientManager().removeIngredientsAtRuntime(VanillaTypes.ITEM_STACK, hidden);
     }
   }
 }

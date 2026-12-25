@@ -26,15 +26,16 @@ public final class GunBeams {
 
   private static void laser(final GunEvents.Beam beam) {
     Provocations.culprit(beam.holder())
-        .ifPresent(player -> giveAway(player, beam.from(), beam.to()));
+        .ifPresent(player -> giveAway(player, beam.from(), beam.from(), beam.to()));
   }
 
   private static void tracer(final GunEvents.Tracer tracer) {
     Provocations.culprit(tracer.shooter())
-        .ifPresent(player -> giveAway(player, tracer.from(), tracer.to()));
+        .ifPresent(player -> giveAway(player, player.getEyePos(), tracer.from(), tracer.to()));
   }
 
-  private static void giveAway(final ServerPlayerEntity player, final Vec3d from, final Vec3d to) {
+  private static void giveAway(
+      final ServerPlayerEntity player, final Vec3d source, final Vec3d from, final Vec3d to) {
     player
         .getServerWorld()
         .getEntitiesByClass(
@@ -44,7 +45,7 @@ public final class GunBeams {
         .forEach(
             guard -> {
               HeistWatchers.alert(guard, player);
-              HeistWatchers.CHANNEL.saw(Watcher.of(guard), player, from);
+              HeistWatchers.CHANNEL.saw(Watcher.of(guard), player, source);
             });
   }
 

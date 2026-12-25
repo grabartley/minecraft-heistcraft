@@ -23,6 +23,7 @@ import com.grahambartley.shared.guns.api.GunInfo;
 import com.grahambartley.shared.guns.api.GunShooting;
 import com.grahambartley.shared.guns.api.GunStat;
 import com.grahambartley.shared.guns.api.GunStats;
+import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.stream.Stream;
@@ -80,18 +81,23 @@ public final class GunfireGameTest implements FabricGameTest {
     checkRange(context, Stream.of(Firearm.values()).map(FirearmTestSupport::loaded).iterator());
   }
 
-  @GameTest(templateName = TEMPLATE, batchId = "gunfire-subsonic-range", tickLimit = LIMIT)
+  @GameTest(templateName = TEMPLATE, batchId = "gunfire-subsonic-range", tickLimit = 400)
   public void aSubsonicRoundIsHeardAtHalfItsGunsRange(final TestContext context) {
     final ServerPlayerEntity shooter = robber(context);
-    final ItemStack pistol =
-        FirearmTestSupport.loaded(Firearm.SERVICE_PISTOL, Round.SUBSONIC_PISTOL);
-    final ItemStack rifle = FirearmTestSupport.loaded(Firearm.MARKSMAN_RIFLE, Round.SUBSONIC_RIFLE);
-    context.assertEquals(
-        statsHolding(shooter, pistol).get(GunStat.HEARD_AT), 24.0, "a subsonic pistol's range");
-    context.assertEquals(
-        statsHolding(shooter, rifle).get(GunStat.HEARD_AT), 40.0, "a subsonic rifle's range");
+    final List<ItemStack> guns = new ArrayList<>();
+    for (final Round round : List.of(Round.SUBSONIC_PISTOL, Round.SUBSONIC_RIFLE)) {
+      for (final ItemStack gun : FirearmTestSupport.everyGunLoadedWith(round)) {
+        final double heard = statsHolding(shooter, gun).get(GunStat.HEARD_AT);
+        final ItemStack plain = new ItemStack(gun.getItem());
+        context.assertEquals(
+            heard,
+            statsHolding(shooter, plain).get(GunStat.HEARD_AT) * 0.5,
+            "how far a subsonic round is heard from " + gun);
+        guns.add(gun);
+      }
+    }
     ConnectedTestPlayer.leaveWithoutFinishing(context, shooter);
-    checkRange(context, List.of(pistol, rifle).iterator());
+    checkRange(context, guns.iterator());
   }
 
   @GameTest(templateName = TEMPLATE, batchId = "gunfire-breaching-range", tickLimit = LIMIT)

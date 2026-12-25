@@ -22,6 +22,7 @@ import com.grahambartley.heistcraft.vault.disguise.ConcealedGuns;
 import com.grahambartley.heistcraft.vault.enemy.VaultEnemies;
 import com.grahambartley.heistcraft.vault.enemy.VaultNoise;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
+import com.grahambartley.shared.awareness.api.Watcher;
 import com.grahambartley.shared.guns.api.FittedMods;
 import com.grahambartley.shared.guns.api.GunEvents;
 import com.grahambartley.shared.guns.api.GunLight;
@@ -35,6 +36,7 @@ import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 
 public final class WeaponModGameTest implements FabricGameTest {
 
@@ -117,6 +119,33 @@ public final class WeaponModGameTest implements FabricGameTest {
               "A guard who sees a tracer's path should be alerted to the player who fired it",
               () -> rig.finish(player));
         });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = "tracer-source", tickLimit = LIMIT)
+  public void aGuardWhoSeesATracerPassLooksForWhereItWasFiredFrom(final TestContext context) {
+    final VaultTestRig rig = WatcherScene.rig(context);
+    final ServerPlayerEntity player = facingEast(context, BEHIND_THE_GUARD);
+    final MobEntity guard =
+        VaultEnemySupport.stationed(context, rig, VaultEnemies.TURNKEY, WatcherScene.MIDDLE);
+    guard.setAiDisabled(true);
+    guard.setHeadYaw(EAST);
+    final Vec3d passing = guard.getEyePos().add(1.5, 0.0, 0.0);
+    GunEvents.TRACER
+        .invoker()
+        .flew(
+            new GunEvents.Tracer(
+                player,
+                FirearmTestSupport.loaded(Firearm.CARBINE, Round.TRACER_RIFLE),
+                new ItemStack(Gunsmithing.round(Round.TRACER_RIFLE)),
+                passing,
+                passing.add(1.0, 0.0, 0.0)));
+    context.assertTrue(
+        HeistWatchers.alertedTo(guard, player), "The guard should be alerted by the path");
+    context.assertEquals(
+        HeistWatchers.CHANNEL.lastSighting(Watcher.of(guard), player).orElseThrow().at(),
+        player.getEyePos(),
+        "where the guard looks for the shooter");
+    rig.finish(player);
   }
 
   private static void shoot(

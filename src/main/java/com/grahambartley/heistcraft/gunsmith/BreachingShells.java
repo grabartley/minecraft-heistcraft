@@ -47,13 +47,24 @@ public final class BreachingShells {
         && from.isInRange(at, REACH);
   }
 
+  static boolean mayBreach(
+      final ServerWorld world,
+      final LivingEntity shooter,
+      final BlockPos struck,
+      final BlockPos anchor) {
+    return !(shooter instanceof PlayerEntity player)
+        || world.canPlayerModifyAt(player, struck) && world.canPlayerModifyAt(player, anchor);
+  }
+
   private static void hit(final GunEvents.BlockHit hit) {
     if (!breaches(hit.round(), hit.from(), hit.hit().getPos())
         || !(hit.shooter().getWorld() instanceof ServerWorld world)
         || !world.getBlockState(hit.hit().getBlockPos()).isIn(BREACHABLE_DOORS)) {
       return;
     }
-    LockAnchor.of(world, hit.hit().getBlockPos())
+    final BlockPos struck = hit.hit().getBlockPos();
+    LockAnchor.of(world, struck)
+        .filter(anchor -> mayBreach(world, hit.shooter(), struck, anchor))
         .ifPresent(
             anchor -> {
               DoorLocks.store(world)
@@ -93,8 +104,9 @@ public final class BreachingShells {
       final ServerWorld world, final BlockPos anchor, final LivingEntity opener) {
     final Optional<DoorStructure> structure = DoorStructures.at(world, anchor);
     if (structure.isPresent()) {
-      if (!DoorStructureToggle.isOpen(world, structure.get())) {
-        DoorStructureToggle.setOpen(world, structure.get(), true, opener);
+      if (!DoorStructureToggle.isOpen(world, structure.get())
+          && !DoorStructureToggle.setOpen(world, structure.get(), true, opener)) {
+        DoorStructureToggle.tellIfNoRoomToSwing(world, structure.get(), opener);
       }
       return;
     }

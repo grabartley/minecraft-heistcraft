@@ -6,9 +6,11 @@ import com.grahambartley.shared.guns.api.GunItem;
 import com.mojang.serialization.MapCodec;
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.MapColor;
 import net.minecraft.block.enums.NoteBlockInstrument;
@@ -45,6 +47,8 @@ public final class Gunsmithing {
   private static final Map<Firearm, Item> GUNS = new EnumMap<>(Firearm.class);
   private static final Map<Round, Item> ROUNDS = new EnumMap<>(Round.class);
   private static final Map<GunMod, Item> MODS = new EnumMap<>(GunMod.class);
+
+  private static volatile Set<Item> forGuns;
 
   private Gunsmithing() {}
 
@@ -94,6 +98,9 @@ public final class Gunsmithing {
                 return GunsmithingRecipe.PACKET_CODEC;
               }
             });
+    final Set<Item> items = new HashSet<>(all());
+    items.remove(benchItem);
+    forGuns = Set.copyOf(items);
   }
 
   public static AbstractBlock.Settings settings() {
@@ -117,8 +124,12 @@ public final class Gunsmithing {
     return List.copyOf(items);
   }
 
+  public static Set<Item> forGuns() {
+    return require(forGuns);
+  }
+
   public static boolean isForGuns(final Item item) {
-    return item != benchItem() && all().contains(item);
+    return forGuns().contains(item);
   }
 
   public static GunsmithBenchBlock bench() {

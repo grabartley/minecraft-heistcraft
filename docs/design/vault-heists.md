@@ -264,7 +264,7 @@ An illager guild. It gives raids a reason, and the mobs build on what players al
 
 **Clerk.** Bank only. Hides from a player he sees or has noticed, and stays frightened for five seconds after, so you can come up behind him. He calls out when he sees a crime. A hurried shuffle with papers clutched. Drops them and dives to hide, then peeks and trembles.
 
-**Bailiff.** Armoured heavy with a tower shield, and the slow, unstoppable threat of the Bank. Once he is alerted to you, or at Alarm, he walks after you, always a few steps behind, and his awareness does not fade while he chases. He has a long follow range, keeps your last known position, and turns slowly, so getting behind his shield takes work. A shield bash with a wind up can be dodged. Long planted strides with the shield swaying, and each step is a plate clank you hear through walls. He falls like a wall.
+**Bailiff.** Armoured heavy with a tower shield, and the slow, unstoppable threat of the Bank. Once he is alerted to you, or at Alarm, he walks after you, always a few steps behind, and his awareness does not fade while he chases. He has a long follow range, keeps your last known position, and turns slowly, so getting behind his shield takes work. Only armour-piercing rounds go through it. A shield bash with a wind up can be dodged. Long planted strides with the shield swaying, and each step is a plate clank you hear through walls. He falls like a wall.
 
 **The Auditor.** Black Treasury boss. Reads what you stole and scales to it. A stately walk, ability wind ups with clear tells, and a reaction at each phase change.
 
@@ -299,7 +299,7 @@ A master locksmith sells the honest starter kit: a stethoscope and Waystation ma
 - **Caltrops.** Thrown, they lie on the ground and slow any mob or player who walks over them.
 - **Ammo.** Each kind of round changes the shot it is fired in, on every gun it fits. The damage, the guns and the recipe of each are in the [PRD](../prd.md). See [ADR 0125](../adr/0125-ammo-is-data-and-the-breaching-shell-acts-on-the-block-it-hits.md).
 	- **Rubber rounds.** They knock a guard out for two minutes instead of killing him, and never take a player below 1 health.
-	- **Breaching shell.** Fired at a wooden or iron door from within 4 blocks, it breaks a lock fitted to it and swings the door open. A lock built into the door is undone and stays. A sealed vault door shrugs it off.
+	- **Breaching shell.** Fired at a wooden or iron door from within 4 blocks, it breaks a lock fitted to it and swings the door open, if the door has room to swing. A lock built into the door is undone and stays. A sealed vault door shrugs it off.
 - **Gun oil.** Hold use with the oil in the main hand and a gun in the other for 3 seconds to clear all the gun's wear, so it cannot jam until it is dirty again. A bottle cleans 16 times. Anything in `c:tools/gun_cleaning` does the same.
 - **Weapon mods.** Drop a mod on a gun in the inventory to fit it. It shows on the gun, and a mod already in that slot is handed back. A gun alone in the Gunsmith's Bench lists its mods, and picking one takes it off with its wear. Every mod, the guns it fits and what it changes is in the [PRD](../prd.md). Some are made at the bench. The Fence will sell the rest, but does not yet. See [ADR 0120](../adr/0120-a-fitted-mod-is-a-part-placed-by-data.md).
 	- **Laser sight.** A guard who sees the beam is alerted to whoever holds the gun. The beam is off while the holder sprints.

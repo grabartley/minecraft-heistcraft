@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.compat;
 
+import com.grahambartley.heistcraft.gunsmith.AmmoType;
 import com.grahambartley.heistcraft.gunsmith.Firearm;
 import com.grahambartley.heistcraft.gunsmith.GunMod;
 import com.grahambartley.heistcraft.gunsmith.GunPart;
@@ -7,7 +8,6 @@ import com.grahambartley.heistcraft.gunsmith.Gunsmithing;
 import com.grahambartley.heistcraft.gunsmith.Round;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import net.minecraft.item.Item;
 import net.minecraft.text.Text;
 
@@ -89,29 +89,16 @@ public final class GunsmithInfo {
     return switch (round.kind()) {
       case DART -> List.of(DART_KEY);
       case JAMMER_DART, NET, HARPOON, PAINT, FLARE -> List.of(GADGET_ROUND_KEY);
-      default -> loadedKeys(round);
+      default -> loadedKeys(round.type());
     };
   }
 
-  private static List<String> loadedKeys(final Round round) {
-    final List<String> keys = new ArrayList<>();
-    effectOf(round).ifPresent(effect -> keys.add(VARIANT_KEY + "." + effect));
-    keys.add(round.standard() ? ROUND_KEY : VARIANT_KEY);
-    if (round.silver()) {
-      keys.add(SILVER_KEY);
-    }
-    return List.copyOf(keys);
-  }
-
-  private static Optional<String> effectOf(final Round round) {
-    return switch (round) {
-      case SUBSONIC_PISTOL, SUBSONIC_RIFLE -> Optional.of("subsonic");
-      case HOLLOW_POINT_PISTOL, HOLLOW_POINT_RIFLE -> Optional.of("hollow_point");
-      case ARMOUR_PIERCING_RIFLE -> Optional.of("armour_piercing");
-      case RUBBER_PISTOL, RUBBER_SHELL -> Optional.of("rubber");
-      case BREACHING_SHELL -> Optional.of("breaching");
-      case TRACER_RIFLE -> Optional.of("tracer");
-      default -> Optional.empty();
+  private static List<String> loadedKeys(final AmmoType type) {
+    return switch (type) {
+      case STANDARD -> List.of(ROUND_KEY);
+      case SILVER -> List.of(VARIANT_KEY, SILVER_KEY);
+      case SUBSONIC, HOLLOW_POINT, ARMOUR_PIERCING, RUBBER, BREACHING, TRACER ->
+          List.of(VARIANT_KEY + "." + type.id(), VARIANT_KEY);
     };
   }
 

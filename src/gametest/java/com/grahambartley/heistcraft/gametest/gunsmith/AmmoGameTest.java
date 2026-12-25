@@ -18,16 +18,19 @@ import com.grahambartley.heistcraft.gunsmith.Firearm;
 import com.grahambartley.heistcraft.gunsmith.Gunsmithing;
 import com.grahambartley.heistcraft.gunsmith.Round;
 import com.grahambartley.heistcraft.gunsmith.RoundKind;
+import com.grahambartley.heistcraft.vault.enemy.BailiffEntity;
 import com.grahambartley.heistcraft.vault.enemy.VaultEnemies;
 import com.grahambartley.shared.guns.api.GunContents;
 import com.grahambartley.shared.guns.api.GunInfo;
 import com.grahambartley.shared.guns.api.GunStat;
 import com.grahambartley.shared.guns.api.GunStats;
 import java.util.Collection;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.entity.DamageUtil;
 import net.minecraft.entity.EntityType;
@@ -53,6 +56,8 @@ public final class AmmoGameTest implements FabricGameTest {
   private static final int JOIN_PROTECTION_TICKS = 62;
   private static final int CLEANING_TICKS = 60;
   private static final int LIMIT = 120;
+  private static final int TOO_HUNGRY_TO_HEAL = 10;
+  private static final float BARELY_ALIVE = 1.25F;
   private static final double CLOSE = 1.0e-3;
   private static final double WHOLE = 1.0;
   private static final double QUARTER = 0.25;
@@ -197,7 +202,7 @@ public final class AmmoGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = PLAYER_BATCH, tickLimit = LIMIT)
-  public void aRubberRoundLeavesAPlayerAtOneHealth(final TestContext context) {
+  public void aRubberRoundFromAnyGunLeavesAPlayerAtOneHealth(final TestContext context) {
     final ServerPlayerEntity shooter = shooter(context);
     final ServerPlayerEntity target =
         ConnectedTestPlayer.join(context, "rubber-target")
@@ -205,18 +210,56 @@ public final class AmmoGameTest implements FabricGameTest {
             .inSurvival()
             .ticking()
             .player();
+    target.getHungerManager().setFoodLevel(TOO_HUNGRY_TO_HEAL);
+    final Iterator<ItemStack> guns =
+        Stream.of(Round.RUBBER_PISTOL, Round.RUBBER_SHELL)
+            .flatMap(round -> FirearmTestSupport.everyGunLoadedWith(round).stream())
+            .iterator();
+    context.waitAndRun(JOIN_PROTECTION_TICKS, () -> spareWithEach(context, shooter, target, guns));
+  }
+
+  private static void spareWithEach(
+      final TestContext context,
+      final ServerPlayerEntity shooter,
+      final ServerPlayerEntity target,
+      final Iterator<ItemStack> guns) {
+    if (!guns.hasNext()) {
+      ConnectedTestPlayer.finish(context, target);
+      return;
+    }
+    final ItemStack gun = guns.next();
+    target.setHealth(BARELY_ALIVE);
+    fireAt(context, shooter, gun, target, BODY);
     context.waitAndRun(
-        JOIN_PROTECTION_TICKS,
+        FLIGHT_TICKS,
         () -> {
-          target.setHealth(2.0F);
-          fireAt(context, shooter, loaded(Firearm.REVOLVER, Round.RUBBER_PISTOL), target, BODY);
-          context.waitAndRun(
+          context.assertTrue(target.isAlive(), "a rubber round kills nobody");
+          context.assertEquals(target.getHealth(), 1.0F, "the health of a player shot by " + gun);
+          spareWithEach(context, shooter, target, guns);
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = "ammo-shield", tickLimit = LIMIT)
+  public void onlyAnArmourPiercingRoundGoesThroughARaisedShield(final TestContext context) {
+    final ServerPlayerEntity shooter = shooter(context);
+    final BailiffEntity bailiff = (BailiffEntity) roomy(context, VaultEnemies.BAILIFF);
+    bailiff.setBodyYaw(180.0F);
+    bailiff.setHeadYaw(180.0F);
+    context.assertTrue(bailiff.isShieldUp(), "The Bailiff starts with his shield up");
+    fireAt(context, shooter, loaded(Firearm.MARKSMAN_RIFLE, Round.RIFLE), bailiff, BODY);
+    context.waitAndRun(
+        FLIGHT_TICKS,
+        () -> {
+          context.assertEquals(
+              bailiff.getHealth(), ROOMY_HEALTH, "the health of a Bailiff who blocked");
+          final ItemStack piercing = loaded(Firearm.MARKSMAN_RIFLE, Round.ARMOUR_PIERCING_RIFLE);
+          fireAt(context, shooter, piercing, bailiff, BODY);
+          when(
+              context,
               FLIGHT_TICKS,
-              () -> {
-                context.assertTrue(target.isAlive(), "a rubber round kills nobody");
-                context.assertEquals(target.getHealth(), 1.0F, "the health of the player shot");
-                ConnectedTestPlayer.finish(context, target);
-              });
+              () -> bailiff.getHealth() < ROOMY_HEALTH,
+              "An armour piercing round should go through the shield",
+              context::complete);
         });
   }
 

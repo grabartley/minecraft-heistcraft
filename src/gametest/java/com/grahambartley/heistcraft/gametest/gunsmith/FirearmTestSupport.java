@@ -12,6 +12,7 @@ import com.grahambartley.shared.guns.api.GunShooting;
 import com.grahambartley.shared.guns.api.GunStat;
 import java.util.List;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 import net.minecraft.command.argument.EntityAnchorArgumentType;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.EntityType;
@@ -86,6 +87,13 @@ public final class FirearmTestSupport {
         .findFirst()
         .map(round -> loaded(gun, round))
         .orElseGet(() -> loaded(gun, new ItemStack(Explosives.grenade(Grenade.SLEEP_GAS))));
+  }
+
+  public static List<ItemStack> everyGunLoadedWith(final Round round) {
+    return Stream.of(Firearm.values())
+        .filter(gun -> gun.rounds() == round.kind())
+        .map(gun -> loaded(gun, round))
+        .toList();
   }
 
   public static ItemStack loaded(final Firearm gun, final Round round) {

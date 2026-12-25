@@ -13,15 +13,21 @@ The shared guns library fires the shot, holds the wear and jams on the gun, and 
 
 **A round is a `gun_ammo` file.** Its stat changes and effects apply to whatever gun it is loaded in, so no code asks which gun fired it. Pistol, rifle and shell versions are separate items, because the library matches a round to a gun by item.
 
-**The breaching shell and the tracer listen to the library's events.** `BreachingShells` acts when a slug strikes a block, not when the trigger is pulled, so a shot that misses the door does nothing. `GunBeams` treats a tracer's path as it treats a laser sight's beam, with the same test for whether a guard sees it.
+**The breaching shell and the tracer listen to the library's events.** `BreachingShells` acts when a slug strikes a block, not when the trigger is pulled, so a shot that misses the door does nothing. `GunBeams` treats a tracer's path as it treats a laser sight's beam, with the same test for whether a guard sees it. A guard who sees a tracer goes to the shooter, not to the piece of the path he saw.
 
 **A tag names the doors a breaching shell opens.** `heistcraft:breachable_doors` holds wooden and iron doors. The sealed vault doors are other blocks and are not in it.
 
 **A lock built into a door is undone, never broken.** The lock is part of the block, so it stays on the door and can be locked again. A fitted lock is destroyed whatever `dropLockOnBreak` says, since the shell broke it on purpose.
 
+**A door with no room to swing still loses its lock.** It stays shut and the shooter is told why, by the same rule and message as opening it by hand.
+
+**Protected ground stays protected.** A player breaches a door only where they could break its blocks, so spawn protection covers it. They need no key and no right to the lock.
+
+**The Bailiff's shield asks which round hit it.** He blocks with his own shield rules, not the vanilla ones the library reads, so `BailiffEntity` lets armour-piercing rounds through itself.
+
 **Jam settings are stats.** `GunSettings` writes them over the stats of HeistCraft's own guns as each shot reads them, on the server and the client. A change applies to the next shot, and other mods' guns keep their own numbers.
 
-**`gunsEnabled` filters what can be made or bought.** The bench, the recipe viewers and the Fence each ask whether an item belongs to guns before they offer it. The recipes stay loaded, so turning guns back on needs no reload. A player at the bench when it changes has the screen closed, because its list would be out of date.
+**`gunsEnabled` filters what can be made or bought.** The bench, the recipe viewers and the Fence each ask whether an item belongs to guns before they offer it. EMI and JEI also drop the items from their item lists. The recipes stay loaded on the server, which sends them to every client again when the setting changes, because that is what makes the recipe viewers refresh. A player at the bench when it changes has the screen closed, because its list would be out of date.
 
 ## Consequences
 

@@ -10,6 +10,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -28,7 +29,9 @@ class RoundTest {
     assertEquals(Round.SLEEP_DART, Round.of(RoundKind.DART).get(0));
     for (final RoundKind kind : RoundKind.values()) {
       final long expected = kind == RoundKind.GAS ? 0 : 1;
-      assertEquals(expected, Round.of(kind).stream().filter(Round::standard).count());
+      assertEquals(
+          expected,
+          Round.of(kind).stream().filter(round -> round.type() == AmmoType.STANDARD).count());
     }
   }
 
@@ -63,16 +66,14 @@ class RoundTest {
 
   @ParameterizedTest
   @EnumSource(Round.class)
-  @DisplayName("exactly the silver rounds are silver, and their name says so")
-  void silver(final Round round) {
-    assertEquals(round.id().startsWith("silver_"), round.silver());
-  }
-
-  @ParameterizedTest
-  @EnumSource(Round.class)
-  @DisplayName("exactly the hollow points are hollow points, and their name says so")
-  void hollowPoint(final Round round) {
-    assertEquals(round.id().startsWith("hollow_point_"), round.hollowPoint());
+  @DisplayName("a round's name starts with its ammo type, unless it is standard")
+  void type(final Round round) {
+    final AmmoType named =
+        Stream.of(AmmoType.values())
+            .filter(type -> round.id().startsWith(type.id() + "_"))
+            .findFirst()
+            .orElse(AmmoType.STANDARD);
+    assertEquals(named, round.type());
   }
 
   @ParameterizedTest

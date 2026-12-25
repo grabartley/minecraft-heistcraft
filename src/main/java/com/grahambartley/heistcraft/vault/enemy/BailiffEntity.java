@@ -1,5 +1,7 @@
 package com.grahambartley.heistcraft.vault.enemy;
 
+import com.grahambartley.heistcraft.gunsmith.EffectRounds;
+import com.grahambartley.heistcraft.gunsmith.Round;
 import com.grahambartley.heistcraft.hearing.FaceShotGoal;
 import com.grahambartley.heistcraft.sound.EnemySoundEvents;
 import net.minecraft.entity.Entity;
@@ -135,7 +137,10 @@ public final class BailiffEntity extends CountingOrderEntity {
 
   private boolean blocks(final DamageSource source) {
     final Vec3d from = source.getPosition();
-    if (from == null || !isShieldUp() || source.isIn(DamageTypeTags.BYPASSES_SHIELD)) {
+    if (from == null
+        || !isShieldUp()
+        || source.isIn(DamageTypeTags.BYPASSES_SHIELD)
+        || EffectRounds.isRound(source.getSource(), Round.ARMOUR_PIERCING_RIFLE)) {
       return false;
     }
     final Vec3d facing = facing();

@@ -1,6 +1,5 @@
 package com.grahambartley.heistcraft.door;
 
-import com.grahambartley.heistcraft.block.BaseDoorBlock;
 import com.grahambartley.heistcraft.structure.DoorStructure;
 import com.grahambartley.heistcraft.structure.DoorStructureToggle;
 import com.grahambartley.heistcraft.structure.DoorStructures;
@@ -25,20 +24,11 @@ public final class MultiBlockOpenHandler implements DoorInteractionHandler {
         .orElse(ActionResult.PASS);
   }
 
-  private static boolean reportsItsOwn(final ServerWorld world, final DoorStructure structure) {
-    return world.getBlockState(structure.origin()).getBlock() instanceof BaseDoorBlock door
-        && door.reportsItsOwnRefusals();
-  }
-
   private static ActionResult refuse(
       final ServerWorld world,
       final DoorStructure structure,
       final DoorInteractionContext context) {
-    if (!DoorStructureToggle.isOpen(world, structure)
-        && !reportsItsOwn(world, structure)
-        && !DoorStructureToggle.hasRoomToSwing(world, structure)) {
-      DoorStructureToggle.tellNoRoomToSwing(context.player());
-    }
+    DoorStructureToggle.tellIfNoRoomToSwing(world, structure, context.player());
     return ActionResult.FAIL;
   }
 }

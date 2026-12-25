@@ -8,6 +8,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 import com.grahambartley.heistcraft.HeistCraft;
@@ -24,14 +25,19 @@ import com.grahambartley.heistcraft.gunsmith.recipe.GunsmithingDisplay;
 import com.grahambartley.heistcraft.lock.KeyCopyingRecipe;
 import com.grahambartley.heistcraft.registry.DoorKind;
 import com.grahambartley.heistcraft.registry.RegisteredDoor;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Function;
 import mezz.jei.api.constants.RecipeTypes;
+import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.recipe.category.extensions.vanilla.crafting.IExtendableCraftingRecipeCategory;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import mezz.jei.api.registration.IVanillaCategoryExtensionRegistration;
+import mezz.jei.api.runtime.IIngredientManager;
+import mezz.jei.api.runtime.IJeiRuntime;
 import net.minecraft.item.DyeItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemConvertible;
@@ -60,6 +66,7 @@ class HeistCraftJeiPluginTest {
 
   private final RecordingExampleStacks stacks = new RecordingExampleStacks();
   private List<GunsmithingDisplay> displays = List.of();
+  private Set<Item> hidden = Set.of();
 
   @Test
   @DisplayName("gunsmithing recipes go to the Gunsmithing category, with the bench as its catalyst")
@@ -171,6 +178,41 @@ class HeistCraftJeiPluginTest {
     verify(crafting).addExtension(eq(KeyCopyingRecipe.class), any(KeyCopyingJeiExtension.class));
   }
 
+  @Test
+  @DisplayName("with guns on, nothing is taken out of the item list")
+  void gunsOn() {
+    final IJeiRuntime runtime = mock(IJeiRuntime.class);
+
+    plugin(List.of()).onRuntimeAvailable(runtime);
+
+    verifyNoInteractions(runtime);
+  }
+
+  @Test
+  @DisplayName("with guns off, their items leave the item list and lose their info pages")
+  void gunsOff() {
+    final IRecipeRegistration registration = mock(IRecipeRegistration.class);
+    final IJeiRuntime runtime = mock(IJeiRuntime.class);
+    final IIngredientManager ingredients = mock(IIngredientManager.class);
+    when(runtime.getIngredientManager()).thenReturn(ingredients);
+    final ArgumentCaptor<Collection<ItemStack>> removed = ArgumentCaptor.captor();
+    final RecipeViewerInfo gun =
+        new RecipeViewerInfo("gun", new Item(new Item.Settings()), List.of(Text.literal("gun")));
+    final RecipeViewerInfo other =
+        new RecipeViewerInfo(
+            "other", new Item(new Item.Settings()), List.of(Text.literal("other")));
+    hidden = Set.of(gun.item());
+
+    final HeistCraftJeiPlugin plugin = plugin(List.of(), List.of(gun, other));
+    plugin.registerRecipes(registration);
+    plugin.onRuntimeAvailable(runtime);
+
+    verify(registration).addIngredientInfo(other.item(), other.lines().toArray(Text[]::new));
+    verifyNoMoreInteractions(registration);
+    verify(ingredients).removeIngredientsAtRuntime(eq(VanillaTypes.ITEM_STACK), removed.capture());
+    assertEquals(List.of(stacks.of(gun.item())), removed.getValue());
+  }
+
   private HeistCraftJeiPlugin plugin(final List<RegisteredDoor> doors) {
     return plugin(doors, List.of());
   }
@@ -183,6 +225,6 @@ class HeistCraftJeiPluginTest {
         dyes,
         stacks,
         List::of,
-        new GunsmithingSource(() -> BENCH, () -> displays));
+        new GunsmithingSource(() -> BENCH, () -> displays, () -> hidden));
   }
 }

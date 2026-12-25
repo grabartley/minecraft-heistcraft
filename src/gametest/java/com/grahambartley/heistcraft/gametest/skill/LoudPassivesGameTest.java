@@ -326,6 +326,34 @@ public final class LoudPassivesGameTest implements FabricGameTest {
         });
   }
 
+  @GameTest(templateName = TEMPLATE, batchId = "loud-breaching-unlocked", tickLimit = LIMIT)
+  public void breachingAnUnlockedDoorBreaksTheLockWithNoRushOrClock(final TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerPlayerEntity player =
+        player(context, "breacher", IN_FRONT_OF_WARD_DOOR, FIRST_THROUGH_THE_DOOR);
+    LockTestSupport.placeVanillaDoor(context, WARD_DOOR);
+    LockTestSupport.fit(context, WARD_DOOR, false);
+    FirearmTestSupport.fireAtBlock(
+        context,
+        player,
+        FirearmTestSupport.loaded(Firearm.PUMP_SHOTGUN, Round.BREACHING_SHELL),
+        WARD_DOOR);
+    when(
+        context,
+        FirearmTestSupport.FLIGHT_TICKS,
+        () -> DoorTestSupport.isOpen(context, WARD_DOOR),
+        "The shell should swing the door open",
+        () -> {
+          context.assertTrue(
+              DoorLocks.store(context.getWorld()).get(context.getAbsolutePos(WARD_DOOR)).isEmpty(),
+              "The shell should break the lock");
+          context.assertFalse(DoorwayRush.isOn(player), "Nothing was forced, so no rush");
+          context.assertTrue(
+              rig.site().run().clocks().isEmpty(), "Nothing was forced, so no clock");
+          rig.finish(player);
+        });
+  }
+
   @GameTest(templateName = TEMPLATE, batchId = "loud-breaching-vault", tickLimit = LIMIT)
   public void aBreachingShellDoesNothingToASealedVaultDoor(final TestContext context) {
     final VaultTestRig rig = rig(context);

@@ -250,6 +250,7 @@ public final class ConnectedTestPlayer implements AutoCloseable {
   }
 
   public void forgetReceived() {
+    channel.flushOutbound();
     channel.outboundMessages().clear();
   }
 

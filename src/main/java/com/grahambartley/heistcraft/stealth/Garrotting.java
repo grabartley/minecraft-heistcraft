@@ -24,6 +24,7 @@ import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
@@ -48,8 +49,7 @@ public final class Garrotting {
                     && StealthTargets.creature(entity)
                 ? use(player, hand, entity)
                 : ActionResult.PASS);
-    ServerTickEvents.END_SERVER_TICK.register(
-        server -> List.copyOf(STRUGGLES.values()).forEach(Garrotting::carryOn));
+    ServerTickEvents.START_WORLD_TICK.register(Garrotting::tick);
     ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> leave(handler.getPlayer()));
     ServerLifecycleEvents.SERVER_STOPPING.register(
         server -> List.copyOf(STRUGGLES.values()).forEach(Garrotting::end));
@@ -107,6 +107,12 @@ public final class Garrotting {
     return !attacker.hasVehicle()
         && !victim.hasVehicle()
         && Reach.gap(attacker.getBoundingBox(), victim.getBoundingBox()) <= Struggle.REACH;
+  }
+
+  private static void tick(final ServerWorld world) {
+    List.copyOf(STRUGGLES.values()).stream()
+        .filter(struggle -> struggle.attacker().getWorld() == world)
+        .forEach(Garrotting::carryOn);
   }
 
   private static void carryOn(final Struggle struggle) {

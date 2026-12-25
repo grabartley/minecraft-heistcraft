@@ -13,7 +13,7 @@ final class EnemyCueEffects {
   private EnemyCueEffects() {}
 
   static void play(final CountingOrderEntity enemy, final EnemyCue cue) {
-    if (enemy.isSilent()) {
+    if (enemy.isSilent() || enemy.isCarried()) {
       return;
     }
     switch (cue) {

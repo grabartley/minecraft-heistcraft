@@ -21,7 +21,7 @@ The shared library can also put an attribute modifier on a player straight from 
 
 **Cuts to one number multiply, and stop at 80%.** `Cuts` holds the rule. The picking game applies it after every other ease, so the limit holds whatever eased the lock first.
 
-**A takedown asks whether anyone catches the body.** The cosh and the fibre wire live in `stealth`, which must not know about vault guards. They fire `TakedownEvents.DROPPED` and `BodyCatching` in the vault answers. A caught guard makes no thwack and no rustle of leather.
+**A takedown asks whether anyone catches the body.** The cosh and the fibre wire live in `stealth`, which must not know about vault guards. They fire `TakedownEvents.DROPPED` and `BodyCatching` in the vault answers. A caught guard makes no thwack and no rustle of leather, and the clips of a carried guard play no sounds, so his keys stay quiet as he falls. The wire finishes at the start of the world tick, so a client hears of the death and of the carrier together. At the end of the tick the death goes out first, and the keys clatter before the carrier is known.
 
 **A stun is told who caused it.** The cosh, the dart and the gas cloud pass the attacker to `Stuns`, which asks for the length. A gas cloud only stores its thrower's id, so the thrower is looked up when a creature breathes it in.
 

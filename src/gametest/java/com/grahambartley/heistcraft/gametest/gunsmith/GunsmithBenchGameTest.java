@@ -16,6 +16,7 @@ import com.grahambartley.shared.guns.api.GunContents;
 import com.grahambartley.shared.guns.api.GunInfo;
 import com.grahambartley.shared.guns.api.GunStats;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.entity.ItemEntity;
@@ -221,6 +222,24 @@ public final class GunsmithBenchGameTest implements FabricGameTest {
         handler.picked() == 1 && result(handler).isOf(rifle) && result(handler).getCount() == 6,
         "The output should change to 6 rifle rounds");
     context.assertFalse(handler.onButtonClick(player, 2), "Only listed matches can be picked");
+    context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH)
+  public void twoIronIngotsListTheModsTheyMakeToPickFrom(final TestContext context) {
+    final ServerPlayerEntity player = player(context);
+    final GunsmithScreenHandler handler = bench(context, player);
+    grid(handler, Items.IRON_INGOT, Items.IRON_INGOT);
+    final Set<Item> mods =
+        Set.of(Gunsmithing.mod(GunMod.FOLDING_STOCK), Gunsmithing.mod(GunMod.CHOKE));
+    context.assertTrue(
+        listed(handler).size() == 2 && Set.copyOf(listed(handler)).equals(mods),
+        "The folding stock and the choke should both be listed");
+    for (int pick = 1; pick >= 0; pick--) {
+      context.assertTrue(handler.onButtonClick(player, pick), "Picking a listed mod should work");
+      context.assertTrue(
+          result(handler).isOf(listed(handler).get(pick)), "Each pick should make its own mod");
+    }
     context.complete();
   }
 

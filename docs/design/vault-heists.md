@@ -62,7 +62,7 @@ Each structure keeps one shared heat value, 0 to 100. You read it from bells, th
 
 A heard shot raises the vault to at least Stirring, wherever it was fired from. If it was fired inside that vault it then adds its own heat: 10 from a pistol, revolver or submachine gun, at most once a second for each shooter, and 15 from anything heavier. A breaching shell is heard at 80 blocks whatever gun fires it, and goes straight to Alarm if it is, wherever it was fired from. So does any explosion, heard or not. A wind charge is a gust, not an explosion, so it does not. A shot nothing hears adds nothing, and from Alarm up no shot adds any heat. The Deep Reserve has no guards, so its sculk sensors do the hearing, by the same distances and for the same heat. A heard shot also makes the sculk grow, at most once a second for each shooter with the lighter guns, as with heat.
 
-A gun with no muzzle flash, such as one with a flash hider, is hard to place. A Counting Order member more than 16 blocks away, which is as far as any of them can see, does nothing about the shot. The vault still hears it, and it still adds its heat.
+A gun with no muzzle flash, such as one with a flash hider, is hard to place. A Counting Order member more than 16 blocks away who does not see the shooter does nothing about the shot. The vault still hears it, and it still adds its heat.
 
 Nothing reacts to the sound of a suppressed shot, however close. Gadget guns and darts count as suppressed. A guard who sees the shot, is hit by it, or finds a body or blood still reacts as usual.
 

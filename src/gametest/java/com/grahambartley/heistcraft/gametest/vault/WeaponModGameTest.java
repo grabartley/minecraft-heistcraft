@@ -40,7 +40,11 @@ public final class WeaponModGameTest implements FabricGameTest {
   private static final String TEMPLATE = VaultTestRig.TEMPLATE;
   private static final int LIMIT = 200;
   private static final int A_FEW_REPORTS = 20;
+  private static final int NOON = 6000;
+  private static final double CLEAR_OF_THE_PAD = 40.0;
   private static final float EAST = -90.0f;
+  private static final float WEST = 90.0f;
+  private static final float UP_AT_THE_PLAYER = -28.0f;
   private static final BlockPos BEHIND_THE_GUARD = new BlockPos(1, 1, 1);
 
   private static ItemStack with(
@@ -154,6 +158,32 @@ public final class WeaponModGameTest implements FabricGameTest {
           ConnectedTestPlayer.leaveWithoutFinishing(context, player);
           context.complete();
         });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = "weapon-mod-flash-hider-seen", tickLimit = LIMIT)
+  public void aGuardWhoSeesTheShooterPlacesAShotWithNoFlash(final TestContext context) {
+    context.setTime(NOON);
+    final ServerPlayerEntity player = robber(context);
+    player.setNoGravity(true);
+    player.requestTeleport(player.getX(), player.getY() + CLEAR_OF_THE_PAD, player.getZ());
+    final MobEntity watching = guardAbove(context, player, -8.0);
+    watching.refreshPositionAndAngles(
+        player.getX() + 14.0, watching.getY(), watching.getZ(), WEST, UP_AT_THE_PLAYER);
+    watching.setHeadYaw(WEST);
+    final MobEntity turned = guardAbove(context, player, -8.0);
+    turned.refreshPositionAndAngles(
+        player.getX() + 14.0, turned.getY(), turned.getZ() + 1.0, EAST, 0.0f);
+    turned.setHeadYaw(EAST);
+    context.assertFalse(
+        watching.isInRange(player, 16.0) || turned.isInRange(player, 16.0),
+        "Both guards should stand more than 16 blocks away");
+    fire(player, with(player, Firearm.CARBINE, GunMod.FLASH_HIDER), 32.0);
+    context.assertTrue(heardShot(watching), "A guard who sees the shooter should place the shot");
+    context.assertFalse(heardShot(turned), "A guard looking away should not place it");
+    watching.discard();
+    turned.discard();
+    ConnectedTestPlayer.leaveWithoutFinishing(context, player);
+    context.complete();
   }
 
   @GameTest(templateName = TEMPLATE, batchId = "weapon-mod-vault-noise", tickLimit = LIMIT)

@@ -23,7 +23,7 @@ Three of the mods also reach into the awareness rules. A laser gives its holder 
 
 **Which mods conceal a gun is an item tag, `heistcraft:conceals_gun`.** Once the gun is fired or aimed it stays in the open until it is put away. This is kept per gun held and never saved, so putting it away for a moment is enough to hide it again.
 
-**A gun with no muzzle flash is not placed from afar.** A Counting Order member more than 16 blocks away, which is as far as any of them can see, does nothing about the shot. The vault still hears it and still heats up, but its guards are not sent anywhere. The rule reads the gun's `flash` stat rather than the mod, so any gun with no flash gets it. A suppressed gun never reaches this rule, since nothing reacts to its sound at all.
+**A gun with no muzzle flash is not placed from afar.** A Counting Order member more than 16 blocks away who does not see the shooter does nothing about the shot. The vault still hears it and still heats up, but its guards are not sent anywhere. The rule reads the gun's `flash` stat rather than the mod, so any gun with no flash gets it. A suppressed gun never reaches this rule, since nothing reacts to its sound at all.
 
 **A worn suppressor is an item of its own.** It still fits, so a gun does not lose its suppressor in the middle of a fight, but it changes nothing.
 

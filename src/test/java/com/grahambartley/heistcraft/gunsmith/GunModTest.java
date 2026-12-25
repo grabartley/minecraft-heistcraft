@@ -242,9 +242,7 @@ class GunModTest {
   }
 
   @ParameterizedTest
-  @EnumSource(
-      value = GunMod.class,
-      names = {"NETHERITE_FINISH", "CAMO_FINISH", "ENGRAVED_FINISH"})
+  @EnumSource(value = GunMod.class, mode = EnumSource.Mode.MATCH_ANY, names = ".*_FINISH")
   @DisplayName("the Gilding Kit decides every texture a finish changes, so gold covers any finish")
   void gildingCoversTheFinish(final GunMod finish) throws IOException {
     final Set<String> left = new HashSet<>(swaps(finish.id()));

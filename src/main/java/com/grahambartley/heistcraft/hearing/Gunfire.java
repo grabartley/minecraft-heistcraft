@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.hearing;
 
+import com.grahambartley.heistcraft.awareness.HeistWatchers;
 import com.grahambartley.heistcraft.hearing.Earshot.Listener;
 import com.grahambartley.heistcraft.stun.Stuns;
 import com.grahambartley.heistcraft.vault.enemy.CountingOrderEntity;
@@ -68,7 +69,9 @@ public final class Gunfire {
 
   private static boolean canPlaceWithoutFlash(final MobEntity mob, final LivingEntity shooter) {
     return !(mob instanceof CountingOrderEntity)
-        || mob.isInRange(shooter, PLACED_WITHOUT_FLASH_WITHIN);
+        || mob.isInRange(shooter, PLACED_WITHOUT_FLASH_WITHIN)
+        || shooter instanceof ServerPlayerEntity player
+            && HeistWatchers.sighting(mob, player).isPresent();
   }
 
   private static double loudest(final LivingEntity shooter, final double heardAt) {

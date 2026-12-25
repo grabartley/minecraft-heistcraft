@@ -16,6 +16,7 @@ final class HeistDeedsEdit {
   int skillExperience;
   boolean openedDepositBox;
   boolean coverBlown;
+  boolean lastStood;
 
   HeistDeedsEdit(final HeistDeeds deeds) {
     this.boxes = deeds.boxes();
@@ -28,6 +29,7 @@ final class HeistDeedsEdit {
     this.skillExperience = deeds.skillExperience();
     this.openedDepositBox = deeds.openedDepositBox();
     this.coverBlown = deeds.coverBlown();
+    this.lastStood = deeds.lastStood();
   }
 
   HeistDeeds toDeeds() {
@@ -41,6 +43,7 @@ final class HeistDeedsEdit {
         deaths,
         skillExperience,
         openedDepositBox,
-        coverBlown);
+        coverBlown,
+        lastStood);
   }
 }

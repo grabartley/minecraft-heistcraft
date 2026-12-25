@@ -61,6 +61,7 @@ public final class Downed {
   public static void register() {
     DownedLimits.register();
     Reviving.register();
+    LastStand.register();
     AfterProtection.onDamage((victim, source, amount) -> !spares(victim, source));
     ServerLivingEntityEvents.AFTER_DEATH.register(
         (entity, source) -> {

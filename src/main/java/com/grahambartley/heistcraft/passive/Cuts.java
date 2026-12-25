@@ -15,4 +15,8 @@ public final class Cuts {
             .mapToDouble(share -> 1.0 - Math.clamp(share, 0.0, 1.0))
             .reduce(1.0, (a, b) -> a * b));
   }
+
+  public static double after(final double usual, final double alreadyCut, final double left) {
+    return Math.max(alreadyCut * left, Math.min(alreadyCut, usual * LEAST_LEFT));
+  }
 }

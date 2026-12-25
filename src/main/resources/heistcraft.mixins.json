@@ -9,6 +9,7 @@
 		"CarryingSprintMixin",
 		"ChorusFruitWardMixin",
 		"ChunkRegionVaultGuardMixin",
+		"DamageTakenMixin",
 		"DoorOpeningMixin",
 		"DoorRemovalMixin",
 		"DownedMovementMixin",

@@ -8,6 +8,7 @@ import com.grahambartley.heistcraft.lock.LockMetal;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 
 class DrillRulesTest {
@@ -46,10 +47,11 @@ class DrillRulesTest {
     assertFalse(DrillRules.guards(144.1, DrillRules.MUSCLE_GUARD_RADIUS));
   }
 
-  @Test
-  @DisplayName("the drill is through once it has run for drillSeconds")
-  void through() {
-    assertFalse(DrillRules.isThrough(179, 180));
-    assertTrue(DrillRules.isThrough(180, 180));
+  @ParameterizedTest
+  @CsvSource({"180, 1, 180", "180, 0.9, 162", "180, 0.8, 144", "180, 0.7, 126", "31, 0.9, 28"})
+  @DisplayName("the drill is through once it has run for its share of drillSeconds")
+  void through(final int drillSeconds, final double timeShare, final int needed) {
+    assertFalse(DrillRules.isThrough(needed - 1, drillSeconds, timeShare));
+    assertTrue(DrillRules.isThrough(needed, drillSeconds, timeShare));
   }
 }

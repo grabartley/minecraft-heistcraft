@@ -21,8 +21,9 @@ public final class DrillRules {
     return squaredDistance <= (double) radius * radius;
   }
 
-  public static boolean isThrough(final int seconds, final int drillSeconds) {
-    return seconds >= drillSeconds;
+  public static boolean isThrough(
+      final int seconds, final int drillSeconds, final double timeShare) {
+    return seconds >= Math.round(drillSeconds * timeShare);
   }
 
   public static boolean makesNoise(final int seconds) {

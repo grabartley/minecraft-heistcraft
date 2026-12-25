@@ -24,7 +24,8 @@ public final class SovereignKeyItem extends Item implements SealedDoorTool {
       final ServerPlayerEntity player,
       final ItemStack held,
       final BlockHitResult hit) {
-    return SealedDoorKeys.open(
-        world, anchor, player, held, metal -> metal == LockMetal.NETHERITE, ONLY_NETHERITE_KEY);
+    return SealedDoorKeys.turn(
+            world, anchor, player, held, metal -> metal == LockMetal.NETHERITE, ONLY_NETHERITE_KEY)
+        .result();
   }
 }

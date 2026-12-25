@@ -42,6 +42,16 @@ public final class LockUseEvents {
                 }
               });
 
+  public static final Event<Opened> FORCED =
+      EventFactory.createArrayBacked(
+          Opened.class,
+          listeners ->
+              (world, pos, intruder) -> {
+                for (final Opened listener : listeners) {
+                  listener.onOpened(world, pos, intruder);
+                }
+              });
+
   private LockUseEvents() {}
 
   @FunctionalInterface

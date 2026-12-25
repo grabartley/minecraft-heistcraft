@@ -191,7 +191,7 @@ public class StickyBombEntity extends StickingPropEntity {
     discard();
     stuckBlock()
         .filter(block -> weak.test(world.getBlockState(block)))
-        .ifPresent(block -> BreachingChargeEntity.openWall(world, block, weak));
+        .ifPresent(block -> BreachingChargeEntity.openWall(world, block, weak, getOwner()));
     Blasts.explode(world, this, getOwner(), getPos(), Blasts.STICKY_BOMB_POWER);
   }
 

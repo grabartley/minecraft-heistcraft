@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.mixin;
 
 import com.grahambartley.heistcraft.downed.Downed;
+import com.grahambartley.heistcraft.downed.LastStand;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.entity.LivingEntity;
@@ -22,6 +23,9 @@ public abstract class DownedNotDeadMixin {
                   "Lnet/minecraft/entity/LivingEntity;tryUseTotem(Lnet/minecraft/entity/damage/DamageSource;)Z"))
   private boolean heistcraft$goDownInstead(
       final LivingEntity victim, final DamageSource source, final Operation<Boolean> totem) {
+    if (LastStand.takes(victim, source)) {
+      return true;
+    }
     if (totem.call(victim, source)) {
       Downed.savedByTotem(victim);
       return true;

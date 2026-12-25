@@ -9,8 +9,9 @@ public final class DownedSoundEvents {
 
   public static final SoundEvent DOWNED = event("player.downed");
   public static final SoundEvent REVIVED = event("player.revived");
+  public static final SoundEvent LAST_STAND = event("player.last_stand");
 
-  public static final List<SoundEvent> ALL = List.of(DOWNED, REVIVED);
+  public static final List<SoundEvent> ALL = List.of(DOWNED, REVIVED, LAST_STAND);
 
   private DownedSoundEvents() {}
 

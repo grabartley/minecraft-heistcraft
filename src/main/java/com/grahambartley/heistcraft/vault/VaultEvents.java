@@ -177,6 +177,16 @@ public final class VaultEvents {
                 }
               });
 
+  public static final Event<WallBlownOpen> WALL_BLOWN_OPEN =
+      EventFactory.createArrayBacked(
+          WallBlownOpen.class,
+          listeners ->
+              (world, wall, intruder) -> {
+                for (final WallBlownOpen listener : listeners) {
+                  listener.onWallBlownOpen(world, wall, intruder);
+                }
+              });
+
   private VaultEvents() {}
 
   @FunctionalInterface
@@ -231,6 +241,12 @@ public final class VaultEvents {
   public interface FixtureFound {
 
     void onFixtureFound(ServerWorld world, VaultSite site, VaultFixture fixture, BlockPos pos);
+  }
+
+  @FunctionalInterface
+  public interface WallBlownOpen {
+
+    void onWallBlownOpen(ServerWorld world, BlockPos wall, ServerPlayerEntity intruder);
   }
 
   @FunctionalInterface

@@ -37,7 +37,7 @@ public final class VaultLootSupport {
 
   private VaultLootSupport() {}
 
-  static ItemStack bagOf(final ItemStack... loot) {
+  public static ItemStack bagOf(final ItemStack... loot) {
     final ItemStack bag = new ItemStack(LootBags.item());
     bag.set(DataComponentTypes.BUNDLE_CONTENTS, new BundleContentsComponent(List.of(loot)));
     return bag;

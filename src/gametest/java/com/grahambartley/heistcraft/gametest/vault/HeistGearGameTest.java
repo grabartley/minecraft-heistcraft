@@ -457,7 +457,8 @@ public final class HeistGearGameTest implements FabricGameTest {
         BreachingChargeEntity.openWall(
             context.getWorld(),
             context.getAbsolutePos(MIDDLE),
-            state -> state.isOf(Blocks.CRACKED_STONE_BRICKS));
+            state -> state.isOf(Blocks.CRACKED_STONE_BRICKS),
+            null);
     context.assertTrue(opened.size() == 2, "Both weak blocks should open, not " + opened.size());
     context.expectBlock(Blocks.AIR, MIDDLE);
     context.expectBlock(Blocks.AIR, MIDDLE.up());

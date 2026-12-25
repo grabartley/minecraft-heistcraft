@@ -21,9 +21,9 @@ The shared guns library fires the shot, holds the wear and jams on the gun, and 
 
 **A door with no room to swing still loses its lock.** It stays shut and the shooter is told why, by the same rule and message as opening it by hand.
 
-**Protected ground stays protected.** A player breaches a door only where they could break its blocks, so spawn protection covers it. They need no key and no right to the lock.
+**Protected ground stays protected.** A player breaches a door only where they could break its blocks. `BreakRights` checks spawn protection and the player's game mode, then asks other mods through the event that fires before a block is broken, so a land claim protects a door too. It then tells them the block was not broken, since the door stays. The player needs no key and no right to the lock.
 
-**The Bailiff's shield asks which round hit it.** He blocks with his own shield rules, not the vanilla ones the library reads, so `BailiffEntity` lets armour-piercing rounds through itself.
+**The Bailiff's shield asks the library whether a shot goes through shields.** He blocks with his own shield rules, not the vanilla ones the library handles. `BailiffEntity` names no round, so any gun, round or gun mod that goes through a vanilla shield goes through his.
 
 **Jam settings are stats.** `GunSettings` writes them over the stats of HeistCraft's own guns as each shot reads them, on the server and the client. A change applies to the next shot, and other mods' guns keep their own numbers.
 

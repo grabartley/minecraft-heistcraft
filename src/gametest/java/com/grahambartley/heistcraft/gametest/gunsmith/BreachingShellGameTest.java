@@ -19,6 +19,8 @@ import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.GameMode;
 
 public final class BreachingShellGameTest implements FabricGameTest {
 
@@ -113,6 +115,37 @@ public final class BreachingShellGameTest implements FabricGameTest {
           context.assertTrue(
               DoorStructureToggle.isOpen(context.getWorld(), door), "The door should stay open");
           ConnectedTestPlayer.finish(context, breacher.player());
+        });
+  }
+
+  @GameTest(
+      templateName = FirearmTestSupport.TEMPLATE,
+      batchId = "breaching-protected-door",
+      tickLimit = LIMIT)
+  public void onlyAPlayerWhoCouldBreakTheDoorBreachesIt(final TestContext context) {
+    final ServerPlayerEntity breacher = breacher(context).player();
+    final DoorStructure door = lockedDoor(context);
+    breacher.changeGameMode(GameMode.ADVENTURE);
+
+    breach(context, breacher, door);
+
+    context.waitAndRun(
+        FirearmTestSupport.FLIGHT_TICKS,
+        () -> {
+          context.assertTrue(
+              DoorLocks.store(context.getWorld()).get(door.origin()).isPresent(),
+              "The lock should survive a player who may not break the door");
+          context.assertFalse(
+              DoorStructureToggle.isOpen(context.getWorld(), door), "The door should stay shut");
+          breacher.changeGameMode(GameMode.SURVIVAL);
+          FirearmTestSupport.drawThenFire(
+              context,
+              breacher,
+              FirearmTestSupport.loaded(Firearm.PUMP_SHOTGUN, Round.BREACHING_SHELL),
+              () -> Vec3d.ofCenter(door.positionsWhen(false).get(0)),
+              () ->
+                  whenTheLockBreaks(
+                      context, door, () -> ConnectedTestPlayer.finish(context, breacher)));
         });
   }
 }

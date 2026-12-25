@@ -4,15 +4,18 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 import com.grahambartley.heistcraft.MinecraftBootstrapExtension;
+import com.grahambartley.heistcraft.protection.TestBreakers;
+import java.util.Optional;
+import java.util.stream.Stream;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.GameMode;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -52,18 +55,31 @@ class BreachingShellsTest {
             new ItemStack(Gunsmithing.round(round)), MUZZLE, MUZZLE.add(0.0, 0.0, 1.0)));
   }
 
-  @ParameterizedTest(name = "door hit {0}, lock {1}")
-  @CsvSource({"true, true, true", "false, true, false", "true, false, false"})
-  @DisplayName(
-      "a player breaches only a door they may change, both where it is hit and at its lock")
-  void protectedDoors(final boolean struckOpen, final boolean lockOpen, final boolean breaches) {
+  @ParameterizedTest(name = "{0}, door hit {1}, lock {2}")
+  @CsvSource({
+    "SURVIVAL, true, true, true",
+    "SURVIVAL, false, true, false",
+    "SURVIVAL, true, false, false",
+    "ADVENTURE, true, true, false"
+  })
+  @DisplayName("a player breaches only a door they could break, where it is hit and at its lock")
+  void protectedDoors(
+      final GameMode mode,
+      final boolean struckOpen,
+      final boolean lockOpen,
+      final boolean allowed) {
     final BlockPos struck = new BlockPos(1, 65, 0);
     final BlockPos lock = new BlockPos(0, 64, 0);
-    final ServerWorld world = mock(ServerWorld.class);
-    final PlayerEntity player = mock(PlayerEntity.class);
-    when(world.canPlayerModifyAt(player, struck)).thenReturn(struckOpen);
-    when(world.canPlayerModifyAt(player, lock)).thenReturn(lockOpen);
-    assertEquals(breaches, BreachingShells.mayBreach(world, player, struck, lock));
+    final ServerPlayerEntity player = TestBreakers.playing(mode);
+    final ServerWorld world =
+        TestBreakers.worldLetting(
+            player,
+            Stream.of(
+                    struckOpen ? Optional.of(struck) : Optional.<BlockPos>empty(),
+                    lockOpen ? Optional.of(lock) : Optional.<BlockPos>empty())
+                .flatMap(Optional::stream)
+                .toArray(BlockPos[]::new));
+    assertEquals(allowed, BreachingShells.mayBreach(world, player, struck, lock));
   }
 
   @Test

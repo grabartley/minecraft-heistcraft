@@ -7,6 +7,7 @@ import com.grahambartley.heistcraft.lock.DoorLockBroadcaster;
 import com.grahambartley.heistcraft.lock.DoorLocks;
 import com.grahambartley.heistcraft.lock.LockAnchor;
 import com.grahambartley.heistcraft.lock.LockUseEvents;
+import com.grahambartley.heistcraft.protection.BreakRights;
 import com.grahambartley.heistcraft.sound.SoundCue;
 import com.grahambartley.heistcraft.sound.SoundPlayer;
 import com.grahambartley.heistcraft.structure.DoorStructure;
@@ -22,6 +23,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.tag.TagKey;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
@@ -52,8 +54,8 @@ public final class BreachingShells {
       final LivingEntity shooter,
       final BlockPos struck,
       final BlockPos anchor) {
-    return !(shooter instanceof PlayerEntity player)
-        || world.canPlayerModifyAt(player, struck) && world.canPlayerModifyAt(player, anchor);
+    return !(shooter instanceof ServerPlayerEntity player)
+        || BreakRights.has(world, player, struck) && BreakRights.couldBreak(world, player, anchor);
   }
 
   private static void hit(final GunEvents.BlockHit hit) {

@@ -3,6 +3,7 @@ package com.grahambartley.heistcraft.vault.kit.glass;
 import com.grahambartley.heistcraft.hold.HeldAim;
 import com.grahambartley.heistcraft.hold.TargetHolds;
 import com.grahambartley.heistcraft.network.GlassCutPayload;
+import com.grahambartley.heistcraft.protection.BreakRights;
 import com.grahambartley.heistcraft.sound.KitSoundEvents;
 import com.grahambartley.heistcraft.sound.SoundCue;
 import com.grahambartley.heistcraft.sound.SoundPlayer;
@@ -61,7 +62,7 @@ public final class GlassCutting {
     final BlockPos pos = hit.getBlockPos();
     final BlockState state = world.getBlockState(pos);
     final int needed = GlassCutRules.ticksFor(state);
-    if (needed <= GlassCutRules.NOT_CUTTABLE || !mayCut(player, world, pos)) {
+    if (needed <= GlassCutRules.NOT_CUTTABLE || !BreakRights.has(world, player, pos)) {
       return false;
     }
     if (HOLDS
@@ -109,7 +110,7 @@ public final class GlassCutting {
 
   private static void finish(final ServerPlayerEntity player, final GlassCut cut) {
     final ServerWorld world = player.getServerWorld();
-    if (!mayCut(player, world, cut.pos()) || !takeOut(world, player, cut.pos())) {
+    if (!BreakRights.has(world, player, cut.pos()) || !takeOut(world, player, cut.pos())) {
       player.stopUsingItem();
       return;
     }
@@ -125,12 +126,7 @@ public final class GlassCutting {
       final ServerWorld world, final ServerPlayerEntity player, final BlockPos pos) {
     final BlockState state = world.getBlockState(pos);
     final BlockEntity blockEntity = world.getBlockEntity(pos);
-    if (!PlayerBlockBreakEvents.BEFORE
-        .invoker()
-        .beforeBlockBreak(world, player, pos, state, blockEntity)) {
-      PlayerBlockBreakEvents.CANCELED
-          .invoker()
-          .onBlockBreakCanceled(world, player, pos, state, blockEntity);
+    if (!BreakRights.startBreaking(world, player, pos)) {
       return false;
     }
     if (state.getBlock() instanceof CuttableGlass glass) {
@@ -143,12 +139,6 @@ public final class GlassCutting {
     PlayerBlockBreakEvents.AFTER.invoker().afterBlockBreak(world, player, pos, state, blockEntity);
     Hush.quietly(player, () -> player.getInventory().offerOrDrop(glass));
     return true;
-  }
-
-  private static boolean mayCut(
-      final ServerPlayerEntity player, final ServerWorld world, final BlockPos pos) {
-    return world.canPlayerModifyAt(player, pos)
-        && !player.isBlockBreakingRestricted(world, pos, player.interactionManager.getGameMode());
   }
 
   private static boolean stillOn(final ServerPlayerEntity player, final GlassCut cut) {

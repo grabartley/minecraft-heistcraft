@@ -22,6 +22,7 @@ import net.minecraft.network.ClientConnection;
 import net.minecraft.network.NetworkSide;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.packet.CustomPayload;
+import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.c2s.common.CustomPayloadC2SPacket;
 import net.minecraft.network.packet.c2s.common.SyncedClientOptions;
 import net.minecraft.network.packet.s2c.common.CustomPayloadS2CPacket;
@@ -186,6 +187,11 @@ public final class ConnectedTestPlayer implements AutoCloseable {
         .filter(GameMessageS2CPacket.class::isInstance)
         .map(message -> ((GameMessageS2CPacket) message).content())
         .toList();
+  }
+
+  public boolean received(final Class<? extends Packet<?>> packet) {
+    channel.flushOutbound();
+    return channel.outboundMessages().stream().anyMatch(packet::isInstance);
   }
 
   public boolean toldOfDeath(final LivingEntity entity) {

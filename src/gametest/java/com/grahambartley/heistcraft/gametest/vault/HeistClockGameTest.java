@@ -205,7 +205,7 @@ public final class HeistClockGameTest implements FabricGameTest {
     rig.finish(player);
   }
 
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  @GameTest(templateName = TEMPLATE, batchId = "heist-clock-breached", tickLimit = LIMIT)
   public void aLockedDoorOpenedByABreachingShellStartsIt(final TestContext context) {
     final VaultTestRig rig = rig(context);
     final ServerPlayerEntity player = survivor(context, IN_FRONT_OF_THE_DOOR).player();

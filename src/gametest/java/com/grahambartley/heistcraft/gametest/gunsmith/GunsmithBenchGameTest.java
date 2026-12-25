@@ -28,6 +28,8 @@ import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.network.packet.s2c.common.SynchronizeTagsS2CPacket;
+import net.minecraft.network.packet.s2c.play.SynchronizeRecipesS2CPacket;
 import net.minecraft.recipe.RecipeType;
 import net.minecraft.recipe.input.CraftingRecipeInput;
 import net.minecraft.registry.tag.BlockTags;
@@ -296,12 +298,14 @@ public final class GunsmithBenchGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = "gunsmith-guns-toggled")
-  public void turningGunsOffClosesTheBenchAndKeepsAnAdvancementJustEarned(
+  public void turningGunsOffClosesTheBenchTellsClientsAndKeepsAnAdvancementJustEarned(
       final TestContext context) {
-    final ServerPlayerEntity player =
-        ConnectedTestPlayer.join(context).standingAt(context, BENCH.south()).player();
+    final ConnectedTestPlayer client =
+        ConnectedTestPlayer.join(context).standingAt(context, BENCH.south());
+    final ServerPlayerEntity player = client.player();
     bench(context, player);
     AdvancementTestSupport.earn(player, AdvancementTestSupport.entry(context, "root"));
+    client.forgetReceived();
     TestSettings.of(GunConfig.GUNS_ENABLED, false)
         .during(
             context,
@@ -309,6 +313,10 @@ public final class GunsmithBenchGameTest implements FabricGameTest {
               context.assertFalse(
                   player.currentScreenHandler instanceof GunsmithScreenHandler,
                   "The bench should close, since its list is out of date");
+              context.assertTrue(
+                  client.received(SynchronizeTagsS2CPacket.class)
+                      && client.received(SynchronizeRecipesS2CPacket.class),
+                  "The client should be sent the tags and recipes its recipe viewer reloads on");
               context.assertTrue(
                   AdvancementTestSupport.earned(context, player, "root"),
                   "The advancement should still be earned");

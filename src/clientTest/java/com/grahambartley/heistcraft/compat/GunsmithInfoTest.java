@@ -86,12 +86,9 @@ class GunsmithInfoTest {
     "SHELL, heistcraft.info.round",
     "SLEEP_DART, heistcraft.info.round_dart",
     "JAMMER_DART, heistcraft.info.round_gadget",
-    "NET, heistcraft.info.round_gadget",
-    "SUBSONIC_PISTOL, heistcraft.info.round_variant",
-    "ARMOUR_PIERCING_RIFLE, heistcraft.info.round_variant",
-    "BREACHING_SHELL, heistcraft.info.round_variant"
+    "NET, heistcraft.info.round_gadget"
   })
-  @DisplayName("standard rounds and variants each get their own line")
+  @DisplayName("standard rounds, darts and gadget rounds each get their own line")
   void rounds(final Round round, final String key) {
     assertEquals(List.of(key), GunsmithInfo.keysFor(round));
   }
@@ -102,5 +99,24 @@ class GunsmithInfoTest {
   void silver(final Round round) {
     assertEquals(
         List.of(GunsmithInfo.VARIANT_KEY, GunsmithInfo.SILVER_KEY), GunsmithInfo.keysFor(round));
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+    "SUBSONIC_PISTOL, subsonic",
+    "SUBSONIC_RIFLE, subsonic",
+    "HOLLOW_POINT_PISTOL, hollow_point",
+    "HOLLOW_POINT_RIFLE, hollow_point",
+    "ARMOUR_PIERCING_RIFLE, armour_piercing",
+    "RUBBER_PISTOL, rubber",
+    "RUBBER_SHELL, rubber",
+    "BREACHING_SHELL, breaching",
+    "TRACER_RIFLE, tracer"
+  })
+  @DisplayName("a special round first says what it does")
+  void variants(final Round round, final String effect) {
+    assertEquals(
+        List.of("heistcraft.info.round_variant." + effect, GunsmithInfo.VARIANT_KEY),
+        GunsmithInfo.keysFor(round));
   }
 }

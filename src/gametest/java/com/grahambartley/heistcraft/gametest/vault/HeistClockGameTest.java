@@ -2,11 +2,18 @@ package com.grahambartley.heistcraft.gametest.vault;
 
 import com.grahambartley.heistcraft.gametest.AdvancementTestSupport;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
+import com.grahambartley.heistcraft.gametest.DoorTestSupport;
+import com.grahambartley.heistcraft.gametest.TestWaits;
 import com.grahambartley.heistcraft.gametest.crew.CrewTestSupport;
+import com.grahambartley.heistcraft.gametest.gunsmith.FirearmTestSupport;
 import com.grahambartley.heistcraft.gametest.lock.LockTestSupport;
+import com.grahambartley.heistcraft.gametest.lock.MinigameTestSupport;
+import com.grahambartley.heistcraft.gunsmith.Firearm;
+import com.grahambartley.heistcraft.gunsmith.Round;
 import com.grahambartley.heistcraft.keyhole.KeyholeSwitches;
 import com.grahambartley.heistcraft.keyhole.KeyholeUse;
 import com.grahambartley.heistcraft.lock.DoorLocks;
+import com.grahambartley.heistcraft.lock.LockItems;
 import com.grahambartley.heistcraft.lock.LockMetal;
 import com.grahambartley.heistcraft.vault.VaultEvents;
 import com.grahambartley.heistcraft.vault.VaultTypes;
@@ -38,6 +45,8 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.test.AfterBatch;
+import net.minecraft.test.BeforeBatch;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.Hand;
@@ -55,9 +64,11 @@ public final class HeistClockGameTest implements FabricGameTest {
 
   private static final String TEMPLATE = VaultTestRig.TEMPLATE;
   private static final String BATCH = "heist-clock";
+  private static final String PICKED_BATCH = "heist-clock-picked";
   private static final int LIMIT = 160;
   private static final int A_SECOND_PASSES = 22;
   private static final int LONGEST_DRILLING = 1000;
+  private static final int LONGEST_PICK = 20;
   private static final float BLAST = 2.0f;
   private static final int EMERALDS = 7;
   private static final int HEAT_AT_ALARM = 60;
@@ -68,6 +79,7 @@ public final class HeistClockGameTest implements FabricGameTest {
   private static final BlockPos CREW_BOX = new BlockPos(4, 1, 7);
   private static final BlockPos BETWEEN_THE_KEYHOLES = new BlockPos(4, 1, 6);
   private static final BlockPos LOCKED_DOOR = new BlockPos(2, 1, 7);
+  private static final BlockPos IN_FRONT_OF_THE_DOOR = LOCKED_DOOR.north(2);
   private static final BlockPos PLATE = new BlockPos(2, 1, 2);
   private static final BlockPos BESIDE_THE_DRILL = new BlockPos(5, 1, 2);
   private static final BlockPos GUARD_POST = new BlockPos(6, 1, 2);
@@ -191,6 +203,56 @@ public final class HeistClockGameTest implements FabricGameTest {
     context.assertTrue(context.getBlockState(LOCKED_DOOR).isAir(), "The door should blow open");
     assertRunning(context, rig, player, "Blowing a locked door open");
     rig.finish(player);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = "heist-clock-breached", tickLimit = LIMIT)
+  public void aLockedDoorOpenedByABreachingShellStartsIt(final TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerPlayerEntity player = survivor(context, IN_FRONT_OF_THE_DOOR).player();
+    lockedDoor(context);
+    FirearmTestSupport.fireAtBlock(
+        context,
+        player,
+        FirearmTestSupport.loaded(Firearm.PUMP_SHOTGUN, Round.BREACHING_SHELL),
+        LOCKED_DOOR);
+    TestWaits.when(
+        context,
+        FirearmTestSupport.FLIGHT_TICKS,
+        () -> DoorTestSupport.isOpen(context, LOCKED_DOOR),
+        "The shell should swing the door open",
+        () -> {
+          assertRunning(context, rig, player, "Breaching a locked door");
+          rig.finish(player);
+        });
+  }
+
+  @BeforeBatch(batchId = PICKED_BATCH)
+  public void pickQuickly(final ServerWorld world) {
+    MinigameTestSupport.picking(world, false);
+  }
+
+  @AfterBatch(batchId = PICKED_BATCH)
+  public void pickAsUsual(final ServerWorld world) {
+    MinigameTestSupport.restore();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = PICKED_BATCH, tickLimit = LIMIT)
+  public void aFinishedPickStartsIt(final TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerPlayerEntity player = survivor(context, IN_FRONT_OF_THE_DOOR).player();
+    lockedDoor(context);
+    player.setStackInHand(Hand.MAIN_HAND, new ItemStack(LockItems.lockpick()));
+    VaultLootSupport.use(context, player, LOCKED_DOOR);
+    assertNotStarted(context, rig, "Putting a pick in a lock");
+    TestWaits.when(
+        context,
+        LONGEST_PICK,
+        () -> !isLocked(context),
+        "The lock should be picked",
+        () -> {
+          assertRunning(context, rig, player, "Picking a lock");
+          rig.finish(player);
+        });
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)

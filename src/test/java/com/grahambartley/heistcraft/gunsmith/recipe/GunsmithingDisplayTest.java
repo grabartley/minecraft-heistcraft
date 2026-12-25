@@ -1,11 +1,15 @@
 package com.grahambartley.heistcraft.gunsmith.recipe;
 
+import static com.grahambartley.heistcraft.config.ConfigFixtures.with;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonParser;
 import com.grahambartley.heistcraft.MinecraftBootstrapExtension;
+import com.grahambartley.heistcraft.config.GunConfig;
+import com.grahambartley.heistcraft.gunsmith.Firearm;
+import com.grahambartley.heistcraft.gunsmith.Gunsmithing;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -138,7 +142,7 @@ class GunsmithingDisplayTest {
             Identifier.of("heistcraft", "gunsmithing/b"),
             recipe(new ItemStack(Items.TORCH), Items.COAL));
     final List<GunsmithingDisplay> shown =
-        GunsmithingDisplay.makeable(List.of(second, silver, first));
+        GunsmithingDisplay.makeable(List.of(second, silver, first), GunConfig.DEFAULT);
     assertEquals(
         List.of(first.id(), second.id()), shown.stream().map(GunsmithingDisplay::id).toList());
     assertFalse(GunsmithingDisplay.of(silver).canBeMade());
@@ -154,5 +158,27 @@ class GunsmithingDisplayTest {
     output.setCount(1);
     display.output().setCount(2);
     assertEquals(6, display.output().getCount());
+  }
+
+  @ParameterizedTest(name = "guns enabled {0}")
+  @ValueSource(booleans = {true, false})
+  @DisplayName("with guns off only recipes that make something else are shown")
+  void gunsOff(final boolean enabled) {
+    final RecipeEntry<GunsmithingRecipe> torch =
+        new RecipeEntry<>(
+            Identifier.of("heistcraft", "gunsmithing/a"),
+            recipe(new ItemStack(Items.TORCH), Items.STICK));
+    Gunsmithing.register();
+    final RecipeEntry<GunsmithingRecipe> pistol =
+        new RecipeEntry<>(
+            Identifier.of("heistcraft", "gunsmithing/b"),
+            recipe(new ItemStack(Gunsmithing.gun(Firearm.SERVICE_PISTOL)), Items.STICK));
+    assertEquals(
+        enabled ? List.of(torch.id(), pistol.id()) : List.of(torch.id()),
+        GunsmithingDisplay.makeable(
+                List.of(torch, pistol), with(GunConfig.GUNS_ENABLED, enabled).guns())
+            .stream()
+            .map(GunsmithingDisplay::id)
+            .toList());
   }
 }

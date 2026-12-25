@@ -40,10 +40,11 @@ does what. Stick to the plan and each of you earns a bonus as you get away.
 to 24 blocks away and be on the roof in under a second. The vault room cannot be mined or blown open. Pick the lock on
 its door, or mount a thermal drill on it and hold the room until it cuts through. The Black Treasury opens only to a
 Sovereign Key, forged from Seals found in the Deep Reserve.
-- **Arm yourself.** Build guns from parts at the Gunsmith's Bench and make your own rounds and shells to feed them,
-from hollow points to tracers. Drop sights, suppressors, bigger magazines and other mods on a gun to fit them, and
-they show on it. A shot to the head hits harder, a bad wound can cost an arm or a leg, and a worn gun is mended at an
-anvil. Throw frag, flash, smoke and sleep gas grenades, and set off sticky bombs from afar with a detonator.
+- **Arm yourself.** Build guns from parts at the Gunsmith's Bench and make your own rounds and shells to feed them.
+Subsonic rounds are quieter, rubber ones knock guards out, tracers show your crew where to shoot, and a breaching shell
+blows the lock off a door. Drop sights, suppressors, bigger magazines and other mods on a gun to fit them, and they
+show on it. A shot to the head hits harder, and a bad wound can cost an arm or a leg. A dirty gun can jam, so clean it
+with gun oil. Throw frag, flash, smoke and sleep gas grenades, and set off sticky bombs from afar with a detonator.
 - **Go quietly.** Come up behind someone who has not noticed you. A cosh knocks them out, a fibre wire kills without a
 sound, and a throwing knife hits twice as hard and can be picked back up. A tranquilliser pistol puts them to sleep
 from across the room. Or leave them standing, and lift a staff key, some emeralds or a lockpick from their pocket.
@@ -298,7 +299,12 @@ with no restart.
 | `downedEnabled` | On | Off means a player in a crew dies in a vault as anywhere else, and is never downed |
 | `skillsEnabled` | On | Off means no skill works and robbing earns no skill experience. What players have learned is kept for when it is turned on again |
 | `skillXpScale` | 100 | How much skill experience robbing pays, from 10 to 500% |
+| `gunsEnabled` | On | Off takes guns, ammo and gun mods out of the Gunsmith's Bench, the recipe viewers and the Fence's stock. Guns players already have still work |
 | `gunDamage` | 100 | How hard HeistCraft's guns hit, from 10 to 500% |
+| `gunJamsEnabled` | On | Off means HeistCraft's guns never jam |
+| `gunCleanShots` | 60 | How many shots a clean gun fires before it can jam, from 10 to 500 |
+| `gunJamStart` | 2 | The chance of a jam on the first shot after that, from 0 to 50%. It rises 1% with each shot |
+| `gunJamMax` | 15 | The highest the chance of a jam gets, from 0 to 90%, and never below `gunJamStart` |
 | `explosivesBreakBlocks` | On | Off stops grenades and sticky bombs breaking blocks outside a vault |
 | `explosivesBreakBlocksInWard` | Off | On lets grenades and sticky bombs break blocks inside a vault. The vault room and its door never break |
 | `wantedEnabled` | On | Off means no wanted levels, no bounty parties, and guards treat every player as a stranger |
@@ -445,7 +451,12 @@ Anyone can do that, and run `help`, `status` and the `crew` commands, but only a
 /heistcraft skills skillXpScale <10..500>
 /heistcraft skills points <player> <amount>
 /heistcraft skills reset <player>
+/heistcraft guns gunsEnabled <true|false>
 /heistcraft guns gunDamage <10..500>
+/heistcraft guns gunJamsEnabled <true|false>
+/heistcraft guns gunCleanShots <10..500>
+/heistcraft guns gunJamStart <0..50>
+/heistcraft guns gunJamMax <0..90>
 /heistcraft guns explosivesBreakBlocks <true|false>
 /heistcraft guns explosivesBreakBlocksInWard <true|false>
 /heistcraft wanted wantedEnabled <true|false>

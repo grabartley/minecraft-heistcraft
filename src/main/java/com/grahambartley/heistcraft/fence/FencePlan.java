@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.fence;
 
 import com.grahambartley.heistcraft.config.FenceConfig;
+import com.grahambartley.heistcraft.config.GunConfig;
 import com.grahambartley.heistcraft.config.VaultConfig;
 import com.grahambartley.heistcraft.vault.VaultType;
 import com.grahambartley.heistcraft.vault.kit.gear.GearSale;
@@ -40,6 +41,7 @@ public final class FencePlan {
       final int level,
       final VaultConfig vaults,
       final FenceConfig fence,
+      final GunConfig guns,
       final Map<RegistryKey<VaultType>, VaultType> types,
       final int wantedLevel) {
     final boolean stolenMoneyHolds = stolenMoneyRuleHolds(vaults, fence);
@@ -49,8 +51,7 @@ public final class FencePlan {
         .filter(deal -> deal.level() <= level)
         .filter(deal -> deal.good() != FenceGood.THERMAL_DRILL || sellsDrills(vaults))
         .filter(deal -> deal.good() != FenceGood.LAUNDERED_EMERALDS || stolenMoneyHolds)
-        .filter(
-            deal -> vaults.vaultsEnabled() || deal.gear().filter(GearSale::needsVaults).isEmpty())
+        .filter(deal -> deal.gear().stream().allMatch(gear -> gear.isSold(vaults, guns)))
         .map(deal -> scaled(deal, fence.fencePriceScale()))
         .toList();
   }

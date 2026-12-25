@@ -12,6 +12,7 @@ import com.grahambartley.shared.guns.api.GunShooting;
 import com.grahambartley.shared.guns.api.GunStat;
 import java.util.List;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 import net.minecraft.command.argument.EntityAnchorArgumentType;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.EntityType;
@@ -88,6 +89,13 @@ public final class FirearmTestSupport {
         .orElseGet(() -> loaded(gun, new ItemStack(Explosives.grenade(Grenade.SLEEP_GAS))));
   }
 
+  public static List<ItemStack> everyGunLoadedWith(final Round round) {
+    return Stream.of(Firearm.values())
+        .filter(gun -> gun.rounds() == round.kind())
+        .map(gun -> loaded(gun, round))
+        .toList();
+  }
+
   public static ItemStack loaded(final Firearm gun, final Round round) {
     return loaded(gun, new ItemStack(Gunsmithing.round(round)));
   }
@@ -154,6 +162,21 @@ public final class FirearmTestSupport {
       final LivingEntity target,
       final double height) {
     lookAt(shooter, target, height);
+    fire(context, shooter, gun);
+  }
+
+  public static void fireAtBlock(
+      final TestContext context,
+      final ServerPlayerEntity shooter,
+      final ItemStack gun,
+      final BlockPos block) {
+    shooter.lookAt(
+        EntityAnchorArgumentType.EntityAnchor.EYES, Vec3d.ofCenter(context.getAbsolutePos(block)));
+    fire(context, shooter, gun);
+  }
+
+  private static void fire(
+      final TestContext context, final ServerPlayerEntity shooter, final ItemStack gun) {
     shooter.setStackInHand(Hand.MAIN_HAND, gun);
     context.assertEquals(
         GunShooting.fire(context.getWorld(), shooter, Hand.MAIN_HAND, 0.0F, null),

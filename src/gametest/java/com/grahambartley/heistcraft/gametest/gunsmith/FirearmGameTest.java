@@ -47,7 +47,6 @@ import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.test.TestFunction;
 import net.minecraft.util.Hand;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.GameMode;
 
 public final class FirearmGameTest implements FabricGameTest {
@@ -101,7 +100,7 @@ public final class FirearmGameTest implements FabricGameTest {
   private static float afterArmour(final MobEntity target, final double blow) {
     return DamageUtil.getDamageLeft(
         target,
-        MathHelper.ceil(blow),
+        (float) blow,
         target.getDamageSources().generic(),
         (float) target.getArmor(),
         (float) target.getAttributeValue(EntityAttributes.GENERIC_ARMOR_TOUGHNESS));

@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.gore;
 
+import com.grahambartley.heistcraft.gunsmith.AmmoType;
 import com.grahambartley.heistcraft.gunsmith.Firearm;
 import com.grahambartley.heistcraft.gunsmith.Round;
 import org.jetbrains.annotations.Nullable;
@@ -29,7 +30,7 @@ public record GunWound(double limbChance, double headChance, boolean scattered) 
       @Nullable final Round round,
       final double distance,
       final int pellets) {
-    if (round != null && round.hollowPoint()) {
+    if (round != null && round.type() == AmmoType.HOLLOW_POINT) {
       return HOLLOW_POINT_LIMB_CHANCE;
     }
     final boolean closeBlast =

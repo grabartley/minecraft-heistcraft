@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.structure;
 
+import com.grahambartley.heistcraft.block.BaseDoorBlock;
 import com.grahambartley.heistcraft.block.StructureBlock;
 import com.grahambartley.heistcraft.door.SilentDoors;
 import com.grahambartley.heistcraft.frame.RefusalFeedback;
@@ -33,6 +34,21 @@ public final class DoorStructureToggle {
 
   public static void tellNoRoomToSwing(final Entity player) {
     RefusalFeedback.give(player, RefusalReason.NO_ROOM_TO_SWING);
+  }
+
+  public static void tellIfNoRoomToSwing(
+      final ServerWorld world, final DoorStructure structure, final Entity opener) {
+    if (!isOpen(world, structure)
+        && !reportsItsOwnRefusals(world, structure)
+        && !hasRoomToSwing(world, structure)) {
+      tellNoRoomToSwing(opener);
+    }
+  }
+
+  private static boolean reportsItsOwnRefusals(
+      final ServerWorld world, final DoorStructure structure) {
+    return world.getBlockState(structure.origin()).getBlock() instanceof BaseDoorBlock door
+        && door.reportsItsOwnRefusals();
   }
 
   public static boolean flip(

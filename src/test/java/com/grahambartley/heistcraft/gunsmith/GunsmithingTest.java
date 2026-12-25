@@ -120,13 +120,14 @@ class GunsmithingTest {
         1
             + GunPart.values().length
             + Firearm.values().length
-            + 1
+            + 2
             + Round.values().length
             + GunMod.values().length;
     assertSame(Gunsmithing.benchItem(), all.get(0));
     assertEquals(expected, all.size());
     assertEquals(expected, new HashSet<>(all).size());
     assertTrue(all.contains(Gunsmithing.speedloader()));
+    assertTrue(all.contains(Gunsmithing.gunOil()));
   }
 
   @Test

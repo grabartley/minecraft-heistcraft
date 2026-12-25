@@ -861,11 +861,9 @@ public final class ExplosivesGameTest implements FabricGameTest {
     final BlockPos outside = VaultTestRig.OUTSIDE.east();
     context.setBlockState(inside, Blocks.DIRT);
     context.setBlockState(outside, Blocks.DIRT);
-    final ExplosiveBlockRule everything =
-        new ExplosiveBlockRule(sites, new GunConfig(100, true, true));
+    final ExplosiveBlockRule everything = new ExplosiveBlockRule(sites, breaking(true));
     final ExplosiveBlockRule defaults = new ExplosiveBlockRule(sites, GunConfig.DEFAULT);
-    final ExplosiveBlockRule nothing =
-        new ExplosiveBlockRule(sites, new GunConfig(100, false, false));
+    final ExplosiveBlockRule nothing = new ExplosiveBlockRule(sites, breaking(false));
     for (final BlockPos vault :
         List.of(context.getAbsolutePos(VaultTestRig.SHELL), rig.door().origin())) {
       context.assertFalse(
@@ -1124,5 +1122,18 @@ public final class ExplosivesGameTest implements FabricGameTest {
             .isEmpty(),
         "No grenade should be thrown");
     ConnectedTestPlayer.finish(context, player);
+  }
+
+  private static GunConfig breaking(final boolean blocks) {
+    final GunConfig usual = GunConfig.DEFAULT;
+    return new GunConfig(
+        usual.gunsEnabled(),
+        usual.gunDamage(),
+        usual.gunJamsEnabled(),
+        usual.gunCleanShots(),
+        usual.gunJamStart(),
+        usual.gunJamMax(),
+        blocks,
+        blocks);
   }
 }

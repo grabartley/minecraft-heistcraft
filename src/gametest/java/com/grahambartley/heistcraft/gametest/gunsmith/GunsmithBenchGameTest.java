@@ -1,5 +1,9 @@
 package com.grahambartley.heistcraft.gametest.gunsmith;
 
+import com.grahambartley.heistcraft.config.GunConfig;
+import com.grahambartley.heistcraft.gametest.AdvancementTestSupport;
+import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
+import com.grahambartley.heistcraft.gametest.TestSettings;
 import com.grahambartley.heistcraft.gunsmith.Firearm;
 import com.grahambartley.heistcraft.gunsmith.GunMod;
 import com.grahambartley.heistcraft.gunsmith.GunPart;
@@ -24,6 +28,8 @@ import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.network.packet.s2c.common.SynchronizeTagsS2CPacket;
+import net.minecraft.network.packet.s2c.play.SynchronizeRecipesS2CPacket;
 import net.minecraft.recipe.RecipeType;
 import net.minecraft.recipe.input.CraftingRecipeInput;
 import net.minecraft.registry.tag.BlockTags;
@@ -265,6 +271,57 @@ public final class GunsmithBenchGameTest implements FabricGameTest {
         "Only the two spare gunpowder should be left");
     context.assertTrue(result(handler).isEmpty(), "Gunpowder alone makes nothing");
     context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = "gunsmith-guns-off")
+  public void withGunsOffTheBenchMakesNoGunsRoundsOrMods(final TestContext context) {
+    TestSettings.of(GunConfig.GUNS_ENABLED, false)
+        .during(
+            context,
+            () -> {
+              final GunsmithScreenHandler handler = bench(context, player(context));
+              roundParts(handler, 1);
+              context.assertTrue(result(handler).isEmpty(), "No rounds should be made");
+              handler.getSlot(GRID + 8).setStack(ItemStack.EMPTY);
+              handler.getSlot(GRID + 3).setStack(ItemStack.EMPTY);
+              context.assertTrue(result(handler).isEmpty(), "No gun spring should be made");
+              handler.getSlot(GRID + 5).setStack(ItemStack.EMPTY);
+              final ItemStack worn = new ItemStack(Items.SHEARS);
+              worn.setDamage(200);
+              put(handler, GRID, worn);
+              put(handler, GRID + 1, new ItemStack(Items.IRON_INGOT, 1));
+              put(handler, GRID + 2, new ItemStack(Items.IRON_INGOT, 1));
+              context.assertTrue(
+                  result(handler).isOf(Items.SHEARS), "The bench should still mend other things");
+            });
+    context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = "gunsmith-guns-toggled")
+  public void turningGunsOffClosesTheBenchTellsClientsAndKeepsAnAdvancementJustEarned(
+      final TestContext context) {
+    final ConnectedTestPlayer client =
+        ConnectedTestPlayer.join(context).standingAt(context, BENCH.south());
+    final ServerPlayerEntity player = client.player();
+    bench(context, player);
+    AdvancementTestSupport.earn(player, AdvancementTestSupport.entry(context, "root"));
+    client.forgetReceived();
+    TestSettings.of(GunConfig.GUNS_ENABLED, false)
+        .during(
+            context,
+            () -> {
+              context.assertFalse(
+                  player.currentScreenHandler instanceof GunsmithScreenHandler,
+                  "The bench should close, since its list is out of date");
+              context.assertTrue(
+                  client.received(SynchronizeTagsS2CPacket.class)
+                      && client.received(SynchronizeRecipesS2CPacket.class),
+                  "The client should be sent the tags and recipes its recipe viewer reloads on");
+              context.assertTrue(
+                  AdvancementTestSupport.earned(context, player, "root"),
+                  "The advancement should still be earned");
+            });
+    ConnectedTestPlayer.finish(context, player);
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH)

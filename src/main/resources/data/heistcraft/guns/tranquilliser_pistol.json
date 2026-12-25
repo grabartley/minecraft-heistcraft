@@ -5,6 +5,7 @@
   "ammo": "#heistcraft:sleep_darts",
   "water": "jam",
   "failure": "jam",
+  "trigger_controls": "press",
   "repair": "minecraft:iron_ingot",
   "reload_steps": [
     {

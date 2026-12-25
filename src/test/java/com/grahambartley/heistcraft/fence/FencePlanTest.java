@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.heistcraft.config.FenceConfig;
+import com.grahambartley.heistcraft.config.GunConfig;
 import com.grahambartley.heistcraft.config.VaultConfig;
 import com.grahambartley.heistcraft.vault.ShippedVaultTypes;
 import com.grahambartley.heistcraft.vault.VaultType;
@@ -26,14 +27,28 @@ class FencePlanTest {
   private static final VaultConfig ON = VaultConfig.DEFAULT;
   private static final VaultConfig OFF = with(VaultConfig.VAULTS_ENABLED, false).vaults();
 
+  private static final List<String> GUN_GEAR =
+      List.of(
+          "FLARE_GUN",
+          "TRANQUILLISER_PISTOL",
+          "PAINT_MARKER",
+          "REDSTONE_JAMMER",
+          "NET_LAUNCHER",
+          "HARPOON_GUN",
+          "GAS_LAUNCHER");
+
   private static List<FenceGood> goods(final int level, final VaultConfig vaults) {
-    return FencePlan.deals(level, vaults, FenceConfig.DEFAULT, ShippedVaultTypes.all(), 0).stream()
+    return FencePlan.deals(
+            level, vaults, FenceConfig.DEFAULT, GunConfig.DEFAULT, ShippedVaultTypes.all(), 0)
+        .stream()
         .map(FenceDeal::good)
         .toList();
   }
 
   private static List<String> sold(final int level, final VaultConfig vaults) {
-    return FencePlan.deals(level, vaults, FenceConfig.DEFAULT, ShippedVaultTypes.all(), 0).stream()
+    return FencePlan.deals(
+            level, vaults, FenceConfig.DEFAULT, GunConfig.DEFAULT, ShippedVaultTypes.all(), 0)
+        .stream()
         .map(deal -> deal.gear().map(GearSale::name).orElse(deal.good().name()))
         .toList();
   }
@@ -83,7 +98,12 @@ class FencePlanTest {
   void fenceOff() {
     final List<FenceDeal> deals =
         FencePlan.deals(
-            5, ON, with(FenceConfig.FENCE_ENABLED, false).fence(), ShippedVaultTypes.all(), 0);
+            5,
+            ON,
+            with(FenceConfig.FENCE_ENABLED, false).fence(),
+            GunConfig.DEFAULT,
+            ShippedVaultTypes.all(),
+            0);
     assertEquals(31, deals.size());
     assertTrue(deals.stream().noneMatch(deal -> deal.good() == FenceGood.LAUNDERED_EMERALDS));
   }
@@ -112,7 +132,8 @@ class FencePlanTest {
   @DisplayName("heist gear is sold at the PRD level and price, throwables in packs")
   void gearLevels(final GearSale gear, final int level, final int count, final int emeralds) {
     final FenceDeal deal =
-        FencePlan.deals(5, ON, FenceConfig.DEFAULT, ShippedVaultTypes.all(), 0).stream()
+        FencePlan.deals(5, ON, FenceConfig.DEFAULT, GunConfig.DEFAULT, ShippedVaultTypes.all(), 0)
+            .stream()
             .filter(sold -> sold.gear().equals(Optional.of(gear)))
             .findFirst()
             .orElseThrow();
@@ -155,7 +176,12 @@ class FencePlanTest {
   void noLaundering() {
     assertTrue(
         FencePlan.deals(
-                1, ON, with(FenceConfig.STOLEN_ONLY, false).fence(), ShippedVaultTypes.all(), 0)
+                1,
+                ON,
+                with(FenceConfig.STOLEN_ONLY, false).fence(),
+                GunConfig.DEFAULT,
+                ShippedVaultTypes.all(),
+                0)
             .stream()
             .noneMatch(deal -> deal.good() == FenceGood.LAUNDERED_EMERALDS));
   }
@@ -165,7 +191,12 @@ class FencePlanTest {
   void pricesScale() {
     final List<FenceDeal> dear =
         FencePlan.deals(
-            5, ON, with(FenceConfig.FENCE_PRICE_SCALE, 400).fence(), ShippedVaultTypes.all(), 0);
+            5,
+            ON,
+            with(FenceConfig.FENCE_PRICE_SCALE, 400).fence(),
+            GunConfig.DEFAULT,
+            ShippedVaultTypes.all(),
+            0);
     assertTrue(
         dear.stream().allMatch(deal -> deal.emeralds() <= FencePlan.MOST_EMERALDS_IN_A_SLOT));
     assertEquals(FencePlan.STOLEN_PER_LAUNDERED_EMERALD, dear.get(0).emeralds());
@@ -175,7 +206,8 @@ class FencePlanTest {
   @DisplayName("the Bank map comes before the Deep Reserve map, and that before the Treasury")
   void mapsClimb() {
     final List<RegistryKey<VaultType>> maps =
-        FencePlan.deals(5, ON, FenceConfig.DEFAULT, ShippedVaultTypes.all(), 0).stream()
+        FencePlan.deals(5, ON, FenceConfig.DEFAULT, GunConfig.DEFAULT, ShippedVaultTypes.all(), 0)
+            .stream()
             .flatMap(deal -> deal.survey().stream())
             .toList();
     assertEquals(
@@ -192,7 +224,8 @@ class FencePlanTest {
   @DisplayName("within a level goods come before maps, so the Signet leads level 5")
   void goodsBeforeMaps() {
     final List<FenceDeal> top =
-        FencePlan.deals(5, ON, FenceConfig.DEFAULT, ShippedVaultTypes.all(), 0).stream()
+        FencePlan.deals(5, ON, FenceConfig.DEFAULT, GunConfig.DEFAULT, ShippedVaultTypes.all(), 0)
+            .stream()
             .filter(deal -> deal.level() == 5)
             .toList();
     assertEquals(
@@ -210,7 +243,7 @@ class FencePlanTest {
     types.put(VaultTypes.MINT, mint);
     assertEquals(
         List.of(VaultTypes.MINT, VaultTypes.key("zinc_works")),
-        FencePlan.deals(1, ON, FenceConfig.DEFAULT, types, 0).stream()
+        FencePlan.deals(1, ON, FenceConfig.DEFAULT, GunConfig.DEFAULT, types, 0).stream()
             .flatMap(deal -> deal.survey().stream())
             .toList());
   }
@@ -224,6 +257,7 @@ class FencePlanTest {
                 1,
                 ON,
                 with(FenceConfig.FENCE_PRICE_SCALE, priceScale).fence(),
+                GunConfig.DEFAULT,
                 ShippedVaultTypes.all(),
                 wantedLevel)
             .stream()
@@ -238,5 +272,24 @@ class FencePlanTest {
   @DisplayName("a player nobody wants is not offered a wanted notice")
   void noNoticeForTheClean() {
     assertFalse(goods(5, ON).contains(FenceGood.WANTED_NOTICE));
+  }
+
+  @Test
+  @DisplayName("with guns off a Fence sells no gun of any kind, and everything else as usual")
+  void gunsOff() {
+    final List<String> usual = sold(5, ON);
+    final List<String> left =
+        FencePlan.deals(
+                5,
+                ON,
+                FenceConfig.DEFAULT,
+                with(GunConfig.GUNS_ENABLED, false).guns(),
+                ShippedVaultTypes.all(),
+                0)
+            .stream()
+            .map(deal -> deal.gear().map(GearSale::name).orElse(deal.good().name()))
+            .toList();
+    assertEquals(usual.stream().filter(name -> !GUN_GEAR.contains(name)).toList(), left);
+    assertTrue(usual.containsAll(GUN_GEAR));
   }
 }

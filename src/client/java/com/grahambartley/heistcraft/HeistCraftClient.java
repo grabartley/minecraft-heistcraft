@@ -48,6 +48,7 @@ import com.grahambartley.heistcraft.client.render.siren.VaultSiren;
 import com.grahambartley.heistcraft.client.render.stealth.StealthRenderers;
 import com.grahambartley.heistcraft.client.skill.SkillClient;
 import com.grahambartley.heistcraft.gate.GateLevers;
+import com.grahambartley.heistcraft.gunsmith.GunSettings;
 import com.grahambartley.heistcraft.hatch.ModHatches;
 import com.grahambartley.heistcraft.menu.ModScreenHandlers;
 import com.grahambartley.heistcraft.network.ModNetworkingClient;
@@ -117,6 +118,7 @@ public class HeistCraftClient implements ClientModInitializer {
     VaultSiren.register();
     CrewClient.register();
     SkillClient.register(() -> SyncedConfig.current().skills());
+    GunSettings.useClientSettings(() -> SyncedConfig.current().guns());
     BodyHandling.register();
     ReviveHold.register();
     PocketHold.register();

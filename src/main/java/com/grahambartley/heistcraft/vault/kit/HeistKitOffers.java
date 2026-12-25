@@ -31,6 +31,7 @@ public final class HeistKitOffers {
         HeistKitPlan.deals(
             config.vaults(),
             config.fence(),
+            config.guns(),
             VaultTypes.all(locksmith.getWorld().getRegistryManager()));
     offers.removeIf(
         offer ->

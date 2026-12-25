@@ -997,7 +997,7 @@ Modern guns keep Nightborn's model of ammo and wear on the item, without priming
 | Hollow point | Pistol and rifle rounds | 125% damage to a target with no armour, 75% to one with any. Twice the limb roll chance |
 | Armour piercing | Rifle rounds | The target's armour counts as a quarter. Shields do not block it |
 | Rubber | Pistol rounds and shells | 50% damage. A mob brought to 0 health is knocked out for 120 seconds instead of dying. A player cannot be killed by it and is left at 1 health |
-| Breaching shell | Shells | One slug, 10 damage. A wooden or iron door hit within 4 blocks loses its lock, which breaks, and swings open (LOCK-20). Never a sealed vault door. Heard at 80 |
+| Breaching shell | Shells | One slug, 10 damage. A wooden or iron door hit within 4 blocks loses its lock, which breaks, and swings open if it has room to (LOCK-20). Never a sealed vault door. Heard at 80 |
 | Tracer | Rifle rounds | Draws its path for 2 seconds. A watcher who sees the path (AWARE-3) is alerted to the shooter (AWARE-6) |
 | Silver | All | Counts as silver for Nightborn through `c:ammunition/silver` (LINK-4) |
 
@@ -1008,7 +1008,7 @@ Modern guns keep Nightborn's model of ammo and wear on the item, without priming
 | AMMO-3 | Reload is a rebindable key, R by default, which reloads any gun that is not full, or a second press of attack on an empty gun (AIM-12). Reloading takes rounds of the gun's loaded type first, then any type that fits. A partial reload keeps the chambered round, so the gun holds one more |
 | AMMO-4 | A player cannot sprint while reloading. Sprinting stops a reload, and a reload of rounds by hand keeps the rounds already loaded. Firing stops a by-hand reload |
 | AMMO-5 | A reload takes from a chest rig first, then any carried item in the `c:ammo_carriers` tag, such as Nightborn's cartridge box, then the inventory |
-| AMMO-6 | The first `gunCleanShots` shots after cleaning, 60 by default, never jam. After that each shot may jam, at `gunJamStart` 2% rising by 1% a shot to `gunJamMax` 15%. A jam clicks, and attack clears it in 20 ticks. `gunJamsEnabled` turns jams off |
+| AMMO-6 | The first `gunCleanShots` shots after cleaning, 60 by default, never jam. After that each shot may jam, at `gunJamStart` 2% rising by 1% a shot to `gunJamMax` 15%. A jam clicks, and one press of attack clears it in 20 ticks. `gunJamsEnabled` turns jams off |
 | AMMO-7 | Gun oil is made from a glass bottle, a kelp and a coal, with 16 uses. Held in the main hand with the gun in the other hand, holding use for 60 ticks clears all wear, for one use. Any item in the `c:tools/gun_cleaning` tag, such as Nightborn's cleaning kit, does the same |
 | AMMO-8 | A suppressor lasts 150 shots, then becomes a worn suppressor that does nothing until it is rebuilt at the bench with 2 iron ingots |
 | AMMO-9 | A gun that goes fully under water jams on its next shot. Rain does nothing |
@@ -1399,7 +1399,7 @@ The player crafts a lock in a metal, which arrives with one matching key. They a
 | LOCK-17 | A dropped lock retains its UUID, so every existing key still operates it after it is applied to another door |
 | LOCK-18 | A configuration option destroys the lock instead of dropping it when a locked door is broken |
 | LOCK-19 | Breaking any part of a multi-block door drops exactly one lock, not one per block |
-| LOCK-20 | Every removal route behaves identically, including breaking, replacement, explosion, command, and piston, except a breaching shell. A piston destroys a door, so its lock drops. A piston moves a trapdoor, so its lock moves with it. A breaching shell (5.8) destroys a fitted lock whatever `dropLockOnBreak` is set to. On a wooden or iron door the shell hits (5.8) that has a built-in lock, it unlocks the lock and swings the door open, and the lock stays |
+| LOCK-20 | Every removal route behaves identically, including breaking, replacement, explosion, command, and piston, except a breaching shell. A piston destroys a door, so its lock drops. A piston moves a trapdoor, so its lock moves with it. A breaching shell (5.8) destroys a fitted lock whatever `dropLockOnBreak` is set to. On a wooden or iron door the shell hits (5.8) that has a built-in lock, it unlocks the lock and swings the door open, and the lock stays. A door with no room to swing still loses its lock, stays shut, and the shooter is told why. A player breaches only a door they could break, so spawn protection, adventure mode and another mod's land claims all protect it |
 | LOCK-21 | Breaking in creative mode drops nothing, matching vanilla |
 
 **Not supported:** ownership, trust lists, or transfer; revoking a key that has been given away or stolen; locking a container, a chest, or anything that is not a door, a trapdoor, or a keyhole switch, other than the locks a vault puts on its own deposit boxes; a lock surviving its door's removal.

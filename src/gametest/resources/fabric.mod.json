@@ -15,6 +15,8 @@
       "com.grahambartley.heistcraft.gametest.explosive.ExplosivesGameTest",
       "com.grahambartley.heistcraft.gametest.gore.DismembermentGameTest",
       "com.grahambartley.heistcraft.gametest.gunsmith.FirearmGameTest",
+      "com.grahambartley.heistcraft.gametest.gunsmith.AmmoGameTest",
+      "com.grahambartley.heistcraft.gametest.gunsmith.BreachingShellGameTest",
       "com.grahambartley.heistcraft.gametest.gunsmith.GunsmithBenchGameTest",
       "com.grahambartley.heistcraft.gametest.stealth.StealthWeaponsGameTest",
       "com.grahambartley.heistcraft.gametest.gadget.RedstoneJamGameTest",

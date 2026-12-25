@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.explosive;
 
+import static com.grahambartley.heistcraft.config.ConfigFixtures.with;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.grahambartley.heistcraft.config.GunConfig;
@@ -31,7 +32,14 @@ class ExplosiveBlockRuleTest {
     assertEquals(
         expected,
         ExplosiveBlockRule.breaks(
-            vaultProof, warded, new GunConfig(100, breakBlocks, breakInWard)));
+            vaultProof,
+            warded,
+            with(
+                    GunConfig.EXPLOSIVES_BREAK_BLOCKS,
+                    breakBlocks,
+                    GunConfig.EXPLOSIVES_BREAK_BLOCKS_IN_WARD,
+                    breakInWard)
+                .guns()));
   }
 
   @ParameterizedTest(name = "warded {0} -> {1}")

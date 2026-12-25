@@ -1,0 +1,8 @@
+{
+  "items": "heistcraft:tracer_rifle_round",
+  "effects": {
+    "tracer": {
+      "ticks": 40
+    }
+  }
+}

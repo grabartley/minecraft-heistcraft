@@ -14,17 +14,22 @@ import com.grahambartley.heistcraft.awareness.HeistWatchers;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
 import com.grahambartley.heistcraft.gametest.gunsmith.FirearmTestSupport;
 import com.grahambartley.heistcraft.gunsmith.Firearm;
+import com.grahambartley.heistcraft.gunsmith.GunMod;
 import com.grahambartley.heistcraft.gunsmith.Gunsmithing;
 import com.grahambartley.heistcraft.gunsmith.Round;
+import com.grahambartley.heistcraft.gunsmith.RoundKind;
 import com.grahambartley.heistcraft.lock.LockMetal;
 import com.grahambartley.heistcraft.vault.VaultType;
 import com.grahambartley.heistcraft.vault.VaultTypes;
+import com.grahambartley.shared.guns.api.FittedMods;
 import com.grahambartley.shared.guns.api.GunInfo;
 import com.grahambartley.shared.guns.api.GunShooting;
 import com.grahambartley.shared.guns.api.GunStat;
 import com.grahambartley.shared.guns.api.GunStats;
+import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Stream;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
@@ -47,6 +52,16 @@ public final class GunfireGameTest implements FabricGameTest {
   private static final int SHOTS_IN_A_SECOND = 10;
   private static final int TICKS_BETWEEN = 2;
   private static final float AT_THE_FLOOR = 90.0f;
+  private static final Map<GunMod, List<Firearm>> SUPPRESSED_GUNS =
+      Map.of(
+          GunMod.SUPPRESSOR,
+          List.of(
+              Firearm.SERVICE_PISTOL,
+              Firearm.SUBMACHINE_GUN,
+              Firearm.CARBINE,
+              Firearm.MARKSMAN_RIFLE),
+          GunMod.HEAVY_SUPPRESSOR,
+          List.of(Firearm.CARBINE, Firearm.MARKSMAN_RIFLE));
   private static final BlockPos BESIDE = SHOOTER.east();
   private static final BlockPos WARD_LEFT = new BlockPos(1, 1, 7);
   private static final BlockPos SENSOR = new BlockPos(6, 1, 2);
@@ -78,6 +93,51 @@ public final class GunfireGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = "gunfire-range", tickLimit = 400)
   public void everyGunIsHeardToItsRangeAndNoFurther(final TestContext context) {
     checkRange(context, Stream.of(Firearm.values()).map(FirearmTestSupport::loaded).iterator());
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = "gunfire-subsonic-range", tickLimit = 400)
+  public void aSubsonicRoundIsHeardAtHalfItsGunsRange(final TestContext context) {
+    final ServerPlayerEntity shooter = robber(context);
+    final List<ItemStack> guns = new ArrayList<>();
+    for (final Round round : List.of(Round.SUBSONIC_PISTOL, Round.SUBSONIC_RIFLE)) {
+      for (final ItemStack gun : FirearmTestSupport.everyGunLoadedWith(round)) {
+        final double heard = statsHolding(shooter, gun).get(GunStat.HEARD_AT);
+        final ItemStack plain = new ItemStack(gun.getItem());
+        context.assertEquals(
+            heard,
+            statsHolding(shooter, plain).get(GunStat.HEARD_AT) * 0.5,
+            "how far a subsonic round is heard from " + gun);
+        guns.add(gun);
+      }
+    }
+    ConnectedTestPlayer.leaveWithoutFinishing(context, shooter);
+    checkRange(context, guns.iterator());
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = "gunfire-suppressed-subsonic", tickLimit = 400)
+  public void aSuppressedSubsonicShotCarriesFourBlocksAndNobodyReacts(final TestContext context) {
+    final ServerPlayerEntity shooter = robber(context);
+    final List<ItemStack> guns = new ArrayList<>();
+    SUPPRESSED_GUNS.forEach(
+        (suppressor, fits) ->
+            fits.forEach(
+                firearm -> {
+                  final ItemStack gun =
+                      FirearmTestSupport.loaded(
+                          firearm,
+                          firearm.rounds() == RoundKind.RIFLE
+                              ? Round.SUBSONIC_RIFLE
+                              : Round.SUBSONIC_PISTOL);
+                  FittedMods.fit(shooter, gun, new ItemStack(Gunsmithing.mod(suppressor)))
+                      .orElseThrow();
+                  context.assertEquals(
+                      statsHolding(shooter, gun).get(GunStat.HEARD_AT),
+                      4.0,
+                      "blocks a %s with a %s is heard at".formatted(firearm.id(), suppressor.id()));
+                  guns.add(gun);
+                }));
+    ConnectedTestPlayer.leaveWithoutFinishing(context, shooter);
+    checkRange(context, guns.iterator());
   }
 
   @GameTest(templateName = TEMPLATE, batchId = "gunfire-breaching-range", tickLimit = LIMIT)

@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.vault.kit;
 
 import com.grahambartley.heistcraft.config.FenceConfig;
+import com.grahambartley.heistcraft.config.GunConfig;
 import com.grahambartley.heistcraft.config.VaultConfig;
 import com.grahambartley.heistcraft.vault.VaultType;
 import com.grahambartley.heistcraft.vault.kit.gear.GearSale;
@@ -29,6 +30,7 @@ public final class HeistKitPlan {
   public static List<KitDeal> deals(
       final VaultConfig config,
       final FenceConfig fence,
+      final GunConfig guns,
       final Map<RegistryKey<VaultType>, VaultType> vaults) {
     final List<KitDeal> deals = new ArrayList<>();
     final boolean noFence = noFenceCanBeFound(config, fence);
@@ -47,7 +49,10 @@ public final class HeistKitPlan {
       deals.add(KitDeal.tool(KitItem.THERMAL_DRILL, THERMAL_DRILL_EMERALDS, DRILL_STOCK));
     }
     if (noFence) {
-      Arrays.stream(GearSale.values()).map(KitDeal::gear).forEach(deals::add);
+      Arrays.stream(GearSale.values())
+          .filter(gear -> gear.isSold(config, guns))
+          .map(KitDeal::gear)
+          .forEach(deals::add);
     }
     vaults.entrySet().stream()
         .filter(vault -> vault.getValue().generates(config))

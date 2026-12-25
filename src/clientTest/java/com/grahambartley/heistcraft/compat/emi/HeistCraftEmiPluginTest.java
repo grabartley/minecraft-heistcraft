@@ -28,20 +28,25 @@ import dev.emi.emi.api.recipe.EmiRecipe;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import dev.emi.emi.api.render.EmiRenderable;
 import dev.emi.emi.api.stack.EmiIngredient;
+import dev.emi.emi.api.stack.EmiStack;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.function.Predicate;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.recipe.CraftingRecipe;
 import net.minecraft.recipe.RecipeEntry;
 import net.minecraft.recipe.RecipeManager;
 import net.minecraft.recipe.RecipeType;
+import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentMatchers;
 
 @ExtendWith(MinecraftBootstrapExtension.class)
 class HeistCraftEmiPluginTest {
@@ -50,6 +55,10 @@ class HeistCraftEmiPluginTest {
   private static final Identifier KEY_COPY_ID = Identifier.of("heistcraft", "iron_key_copy");
 
   private static final Item BENCH = new Item(new Item.Settings());
+  private static final RecipeViewerInfo GUN_PAGE =
+      new RecipeViewerInfo("gun", new Item(new Item.Settings()), List.of(Text.literal("gun")));
+  private static final RecipeViewerInfo OTHER_PAGE =
+      new RecipeViewerInfo("other", new Item(new Item.Settings()), List.of(Text.literal("other")));
 
   private static RegisteredDoor dyedDoor;
   private static RecipeEntry<CraftingRecipe> keyCopying;
@@ -59,6 +68,7 @@ class HeistCraftEmiPluginTest {
   private final List<GunsmithingDisplay> gunsmithingShown = new ArrayList<>();
   private final List<EmiRecipeCategory> categories = new ArrayList<>();
   private List<GunsmithingDisplay> displays = List.of();
+  private Set<Item> hidden = Set.of();
   private final EmiIngredient benchStack = mock(EmiIngredient.class);
   private final List<Item> workstations = new ArrayList<>();
   private final List<Identifier> categoryIds = new ArrayList<>();
@@ -173,6 +183,29 @@ class HeistCraftEmiPluginTest {
     verify(registry, never()).addCategory(any());
   }
 
+  @Test
+  @DisplayName("with guns on, nothing is taken out of the item list")
+  void gunsOn() {
+    final EmiRegistry registry = registryWith(List.of());
+
+    plugin(List.of(), List.of(GUN_PAGE, OTHER_PAGE)).register(registry);
+
+    verify(registry, never()).removeEmiStacks(ArgumentMatchers.<Predicate<EmiStack>>any());
+    assertEquals(List.of(GUN_PAGE, OTHER_PAGE), infoPages);
+  }
+
+  @Test
+  @DisplayName("with guns off, their items leave the item list and lose their info pages")
+  void gunsOff() {
+    final EmiRegistry registry = registryWith(List.of());
+    hidden = Set.of(GUN_PAGE.item());
+
+    plugin(List.of(), List.of(GUN_PAGE, OTHER_PAGE)).register(registry);
+
+    verify(registry).removeEmiStacks(ArgumentMatchers.<Predicate<EmiStack>>any());
+    assertEquals(List.of(OTHER_PAGE), infoPages);
+  }
+
   private static GunsmithingDisplay display(final Identifier id) {
     return new GunsmithingDisplay(id, List.of(), ItemStack.EMPTY, Optional.empty());
   }
@@ -223,7 +256,7 @@ class HeistCraftEmiPluginTest {
           }
         },
         List::of,
-        new GunsmithingSource(() -> BENCH, () -> displays));
+        new GunsmithingSource(() -> BENCH, () -> displays, () -> hidden));
   }
 
   private static EmiRegistry registryWith(final List<RecipeEntry<CraftingRecipe>> recipes) {

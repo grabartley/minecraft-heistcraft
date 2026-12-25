@@ -1,5 +1,7 @@
 package com.grahambartley.heistcraft.gunsmith.recipe;
 
+import com.grahambartley.heistcraft.config.GunConfig;
+import com.grahambartley.heistcraft.gunsmith.GunSettings;
 import com.grahambartley.heistcraft.gunsmith.Gunsmithing;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -69,13 +71,14 @@ public record GunsmithingDisplay(
             .map(rounds -> Text.translatable(UP_TO_KEY, most)));
   }
 
-  public static List<GunsmithingDisplay> all(final RecipeManager recipes) {
-    return makeable(recipes.listAllOfType(Gunsmithing.recipeType()));
+  public static List<GunsmithingDisplay> all(final RecipeManager recipes, final GunConfig guns) {
+    return makeable(recipes.listAllOfType(Gunsmithing.recipeType()), guns);
   }
 
   public static List<GunsmithingDisplay> makeable(
-      final List<RecipeEntry<GunsmithingRecipe>> entries) {
+      final List<RecipeEntry<GunsmithingRecipe>> entries, final GunConfig guns) {
     return entries.stream()
+        .filter(entry -> GunSettings.canBeMade(entry.value().result(), guns))
         .sorted(Comparator.comparing(RecipeEntry::id))
         .map(GunsmithingDisplay::of)
         .filter(GunsmithingDisplay::canBeMade)

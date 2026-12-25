@@ -1,0 +1,22 @@
+{
+  "values": [
+    "#minecraft:wooden_doors",
+    "minecraft:iron_door",
+    "heistcraft:barn_door",
+    "heistcraft:saloon_door",
+    "heistcraft:screen_door",
+    "heistcraft:shoji_door",
+    "heistcraft:windowed_door",
+    "heistcraft:keep_door",
+    "heistcraft:porthole_door",
+    "heistcraft:bookshelf_door",
+    "heistcraft:dutch_door",
+    "heistcraft:pet_door",
+    "heistcraft:drawbridge_door",
+    "heistcraft:barred_door",
+    "heistcraft:wrought_iron_door",
+    "heistcraft:portcullis_door",
+    "heistcraft:roller_shutter_door",
+    "heistcraft:vault_door"
+  ]
+}

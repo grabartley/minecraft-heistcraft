@@ -6,9 +6,11 @@ import com.grahambartley.shared.guns.api.GunItem;
 import com.mojang.serialization.MapCodec;
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.MapColor;
 import net.minecraft.block.enums.NoteBlockInstrument;
@@ -29,19 +31,24 @@ public final class Gunsmithing {
   public static final Identifier BENCH_ID = id(BENCH_NAME);
   public static final Identifier RECIPE_ID = id("gunsmithing");
   public static final String SPEEDLOADER_NAME = "speedloader";
+  public static final String GUN_OIL_NAME = "gun_oil";
   public static final float STRENGTH = 2.5f;
   public static final int ROUND_STACK = 64;
   public static final int SPEEDLOADER_STACK = 16;
+  public static final int GUN_OIL_USES = 16;
 
   private static volatile GunsmithBenchBlock bench;
   private static volatile Item benchItem;
   private static volatile Item speedloader;
+  private static volatile Item gunOil;
   private static volatile RecipeType<GunsmithingRecipe> recipeType;
   private static volatile RecipeSerializer<GunsmithingRecipe> recipeSerializer;
   private static final Map<GunPart, Item> PARTS = new EnumMap<>(GunPart.class);
   private static final Map<Firearm, Item> GUNS = new EnumMap<>(Firearm.class);
   private static final Map<Round, Item> ROUNDS = new EnumMap<>(Round.class);
   private static final Map<GunMod, Item> MODS = new EnumMap<>(GunMod.class);
+
+  private static volatile Set<Item> forGuns;
 
   private Gunsmithing() {}
 
@@ -59,6 +66,7 @@ public final class Gunsmithing {
       GUNS.put(gun, item(gun.id(), new GunItem(id(gun.id()), gun.settings())));
     }
     speedloader = item(SPEEDLOADER_NAME, new Item(new Item.Settings().maxCount(SPEEDLOADER_STACK)));
+    gunOil = item(GUN_OIL_NAME, new Item(new Item.Settings().maxDamage(GUN_OIL_USES)));
     for (final Round round : Round.values()) {
       ROUNDS.put(round, item(round.id(), new Item(new Item.Settings().maxCount(ROUND_STACK))));
     }
@@ -90,6 +98,9 @@ public final class Gunsmithing {
                 return GunsmithingRecipe.PACKET_CODEC;
               }
             });
+    final Set<Item> items = new HashSet<>(all());
+    items.remove(benchItem);
+    forGuns = Set.copyOf(items);
   }
 
   public static AbstractBlock.Settings settings() {
@@ -107,9 +118,18 @@ public final class Gunsmithing {
     items.addAll(require(PARTS).values());
     items.addAll(require(GUNS).values());
     items.add(speedloader());
+    items.add(gunOil());
     items.addAll(require(ROUNDS).values());
     items.addAll(require(MODS).values());
     return List.copyOf(items);
+  }
+
+  public static Set<Item> forGuns() {
+    return require(forGuns);
+  }
+
+  public static boolean isForGuns(final Item item) {
+    return forGuns().contains(item);
   }
 
   public static GunsmithBenchBlock bench() {
@@ -130,6 +150,10 @@ public final class Gunsmithing {
 
   public static Item speedloader() {
     return require(speedloader);
+  }
+
+  public static Item gunOil() {
+    return require(gunOil);
   }
 
   public static Item round(final Round round) {

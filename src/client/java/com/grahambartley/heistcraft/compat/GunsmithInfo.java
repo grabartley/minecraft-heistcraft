@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.compat;
 
+import com.grahambartley.heistcraft.gunsmith.AmmoType;
 import com.grahambartley.heistcraft.gunsmith.Firearm;
 import com.grahambartley.heistcraft.gunsmith.GunMod;
 import com.grahambartley.heistcraft.gunsmith.GunPart;
@@ -22,6 +23,7 @@ public final class GunsmithInfo {
   public static final String DART_GUN_KEY = KEY_PREFIX + "dart_gun";
   public static final String GUN_FEED_KEY = KEY_PREFIX + "gun_feed";
   public static final String SPEEDLOADER_KEY = KEY_PREFIX + "speedloader";
+  public static final String GUN_OIL_KEY = KEY_PREFIX + "gun_oil";
   public static final String ROUND_KEY = KEY_PREFIX + "round";
   public static final String DART_KEY = KEY_PREFIX + "round_dart";
   public static final String GADGET_ROUND_KEY = KEY_PREFIX + "round_gadget";
@@ -50,6 +52,7 @@ public final class GunsmithInfo {
     }
     pages.add(
         page(Gunsmithing.SPEEDLOADER_NAME, Gunsmithing.speedloader(), List.of(SPEEDLOADER_KEY)));
+    pages.add(page(Gunsmithing.GUN_OIL_NAME, Gunsmithing.gunOil(), List.of(GUN_OIL_KEY)));
     for (final Round round : Round.values()) {
       pages.add(page(round.id(), Gunsmithing.round(round), keysFor(round)));
     }
@@ -86,17 +89,17 @@ public final class GunsmithInfo {
     return switch (round.kind()) {
       case DART -> List.of(DART_KEY);
       case JAMMER_DART, NET, HARPOON, PAINT, FLARE -> List.of(GADGET_ROUND_KEY);
-      default -> loadedKeys(round);
+      default -> loadedKeys(round.type());
     };
   }
 
-  private static List<String> loadedKeys(final Round round) {
-    final List<String> keys = new ArrayList<>();
-    keys.add(round.standard() ? ROUND_KEY : VARIANT_KEY);
-    if (round.silver()) {
-      keys.add(SILVER_KEY);
-    }
-    return List.copyOf(keys);
+  private static List<String> loadedKeys(final AmmoType type) {
+    return switch (type) {
+      case STANDARD -> List.of(ROUND_KEY);
+      case SILVER -> List.of(VARIANT_KEY, SILVER_KEY);
+      case SUBSONIC, HOLLOW_POINT, ARMOUR_PIERCING, RUBBER, BREACHING, TRACER ->
+          List.of(VARIANT_KEY + "." + type.id(), VARIANT_KEY);
+    };
   }
 
   private static RecipeViewerInfo page(

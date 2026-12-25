@@ -1,5 +1,7 @@
 package com.grahambartley.heistcraft.gunsmith.menu;
 
+import com.grahambartley.heistcraft.config.GunConfig;
+import com.grahambartley.heistcraft.gunsmith.GunSettings;
 import com.grahambartley.heistcraft.gunsmith.Gunsmithing;
 import com.grahambartley.heistcraft.gunsmith.recipe.GunsmithingInput;
 import com.grahambartley.heistcraft.gunsmith.recipe.GunsmithingRecipe;
@@ -20,7 +22,9 @@ public final class BenchRecipes {
         || input.grid().stream().anyMatch(stack -> !FittedMods.list(stack).isEmpty())) {
       return List.of();
     }
+    final GunConfig guns = GunSettings.in(world);
     return world.getRecipeManager().getAllMatches(Gunsmithing.recipeType(), input, world).stream()
+        .filter(entry -> GunSettings.canBeMade(entry.value().result(), guns))
         .sorted(Comparator.comparing(RecipeEntry::id))
         .toList();
   }

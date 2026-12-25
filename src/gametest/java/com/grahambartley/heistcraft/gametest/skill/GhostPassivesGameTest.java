@@ -288,16 +288,17 @@ public final class GhostPassivesGameTest implements FabricGameTest {
     final VaultTestRig rig = rig(context);
     final ServerPlayerEntity player =
         thief(context, StealthWeapons.cosh(), "light_feet", "light_feet", "light_feet").player();
+    final long key = rig.site().key();
     final List<Integer> beats = new ArrayList<>();
     VaultEvents.NOISE.register(
         (world, site, heard) -> {
-          if (site.key() == rig.site().key()) {
+          if (site.key() == key) {
             beats.add(0);
           }
         });
     VaultEvents.HEAT_CHANGED.register(
         (world, site, source, rise) -> {
-          if (site.key() == rig.site().key()
+          if (site.key() == key
               && source.equals(Optional.of(HeatSource.LOUD_MOVEMENT))) {
             beats.set(beats.size() - 1, rise);
           }

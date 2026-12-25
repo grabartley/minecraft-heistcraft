@@ -21,7 +21,7 @@ public final class SubsonicHush {
             over(Gunsmithing.roundOf(GunContents.of(gun).chamber().getItem()), stats));
   }
 
-  static GunStats over(final Optional<Round> chambered, final GunStats stats) {
+  public static GunStats over(final Optional<Round> chambered, final GunStats stats) {
     final boolean subsonic =
         chambered.filter(round -> round.type() == AmmoType.SUBSONIC).isPresent();
     return subsonic && stats.flag(GunStat.SUPPRESSED)

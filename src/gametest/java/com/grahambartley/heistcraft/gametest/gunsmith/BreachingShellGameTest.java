@@ -16,6 +16,9 @@ import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.test.AfterBatch;
+import net.minecraft.test.BeforeBatch;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.math.BlockPos;
@@ -25,9 +28,42 @@ import net.minecraft.world.GameMode;
 
 public final class BreachingShellGameTest implements FabricGameTest {
 
+  private static final String NO_ROOM_BATCH = "breaching-no-room";
+  private static final String OPEN_DOOR_BATCH = "breaching-open-door";
+  private static final String PROTECTED_DOOR_BATCH = "breaching-protected-door";
   private static final int LIMIT = 60;
   private static final String STYLE = "windowed_door";
   private static final String NO_ROOM_KEY = "heistcraft.refusal.no_room_to_swing";
+
+  @BeforeBatch(batchId = NO_ROOM_BATCH)
+  public void holdSteadyForNoRoom(final ServerWorld world) {
+    FirearmTestSupport.holdSteady();
+  }
+
+  @AfterBatch(batchId = NO_ROOM_BATCH)
+  public void letGoAfterNoRoom(final ServerWorld world) {
+    FirearmTestSupport.letGo();
+  }
+
+  @BeforeBatch(batchId = OPEN_DOOR_BATCH)
+  public void holdSteadyForOpenDoor(final ServerWorld world) {
+    FirearmTestSupport.holdSteady();
+  }
+
+  @AfterBatch(batchId = OPEN_DOOR_BATCH)
+  public void letGoAfterOpenDoor(final ServerWorld world) {
+    FirearmTestSupport.letGo();
+  }
+
+  @BeforeBatch(batchId = PROTECTED_DOOR_BATCH)
+  public void holdSteadyForProtectedDoor(final ServerWorld world) {
+    FirearmTestSupport.holdSteady();
+  }
+
+  @AfterBatch(batchId = PROTECTED_DOOR_BATCH)
+  public void letGoAfterProtectedDoor(final ServerWorld world) {
+    FirearmTestSupport.letGo();
+  }
 
   private static ConnectedTestPlayer breacher(final TestContext context) {
     return ConnectedTestPlayer.join(context)
@@ -76,10 +112,7 @@ public final class BreachingShellGameTest implements FabricGameTest {
         then);
   }
 
-  @GameTest(
-      templateName = FirearmTestSupport.TEMPLATE,
-      batchId = "breaching-no-room",
-      tickLimit = LIMIT)
+  @GameTest(templateName = FirearmTestSupport.TEMPLATE, batchId = NO_ROOM_BATCH, tickLimit = LIMIT)
   public void aDoorWithNoRoomToSwingLosesItsLockAndSaysWhyItStaysShut(final TestContext context) {
     final ConnectedTestPlayer breacher = breacher(context);
     final DoorStructure door = lockedDoor(context);
@@ -107,7 +140,7 @@ public final class BreachingShellGameTest implements FabricGameTest {
 
   @GameTest(
       templateName = FirearmTestSupport.TEMPLATE,
-      batchId = "breaching-open-door",
+      batchId = OPEN_DOOR_BATCH,
       tickLimit = LIMIT)
   public void anOpenDoorLosesItsLockAndStaysOpen(final TestContext context) {
     final ConnectedTestPlayer breacher = breacher(context);
@@ -128,7 +161,7 @@ public final class BreachingShellGameTest implements FabricGameTest {
 
   @GameTest(
       templateName = FirearmTestSupport.TEMPLATE,
-      batchId = "breaching-protected-door",
+      batchId = PROTECTED_DOOR_BATCH,
       tickLimit = LIMIT)
   public void onlyAPlayerWhoCouldBreakTheDoorBreachesIt(final TestContext context) {
     final ServerPlayerEntity breacher = breacher(context).player();

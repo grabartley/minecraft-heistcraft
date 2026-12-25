@@ -13,7 +13,7 @@ public final class TakedownEvents {
           listeners ->
               (attacker, target) -> {
                 for (final Dropped listener : listeners) {
-                  if (listener.isCaught(attacker, target)) {
+                  if (listener.tryCatch(attacker, target)) {
                     return true;
                   }
                 }
@@ -24,6 +24,6 @@ public final class TakedownEvents {
 
   @FunctionalInterface
   public interface Dropped {
-    boolean isCaught(ServerPlayerEntity attacker, LivingEntity target);
+    boolean tryCatch(ServerPlayerEntity attacker, LivingEntity target);
   }
 }

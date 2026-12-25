@@ -153,8 +153,8 @@ public abstract class CountingOrderEntity extends IllagerEntity {
     dataTracker.set(CARRIER, id);
   }
 
-  public boolean canBePickpocketed() {
-    return true;
+  public final boolean canBePickpocketed() {
+    return getType().isIn(GUARDS);
   }
 
   public final void feelPocketPicked() {

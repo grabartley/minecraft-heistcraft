@@ -11,10 +11,10 @@ public final class BodyCatching {
   private BodyCatching() {}
 
   public static void register() {
-    TakedownEvents.DROPPED.register(BodyCatching::catches);
+    TakedownEvents.DROPPED.register(BodyCatching::tryCatch);
   }
 
-  static boolean catches(final ServerPlayerEntity attacker, final LivingEntity target) {
+  private static boolean tryCatch(final ServerPlayerEntity attacker, final LivingEntity target) {
     if (!attacker.isSneaking()
         || !(target instanceof CountingOrderEntity guard)
         || !guard.isGuard()

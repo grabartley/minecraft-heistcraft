@@ -29,6 +29,7 @@ The shared library can also put an attribute modifier on a player straight from 
 
 - A skill whose number changes needs only its data file changed. A new passive needs a method in `passive` and a call in its rule.
 - Every online player's attributes are checked each tick. This is a few lookups and writes nothing unless a skill changed.
+- Working out a player's skills takes about a microsecond, too long to repeat for every guard near a sneaking player. The awareness scan reads the sneaking range once for each player.
 - A short sprint can add no heat at all, or one heat straight away, depending on where it falls on the clock.
 - Sleep gas thrown by a player who has since logged out lasts the usual time.
 - A guard wired outside a vault leaves no body, so there is nothing to catch there.

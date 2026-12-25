@@ -15,7 +15,7 @@ A separate body entity was the other choice. It would copy the guard's model, cl
 
 **A carried body is moved by the server to its carrier each tick, not ridden.** Riding would put a guard in the passenger list, where sneaking lets go of a mount and other mods look for pets and boats. The guard syncs the id of his carrier, and the client draws him on the shoulder from that.
 
-**The carrying flag is the speed modifier.** Vanilla already syncs attribute modifiers to every client, so the 60% speed, the ban on sprinting and the empty hands all read one value, and there is no second flag to fall out of step.
+**The carrying flag is the speed modifier.** Vanilla already syncs attribute modifiers to every client, so the carrying speed ([ADR 0121](0121-passive-skills-are-read-where-their-rule-lives.md)), the ban on sprinting and the empty hands all read one value, and there is no second flag to fall out of step.
 
 **A carrier's items stay in the inventory.** The hands only read as empty, so nothing is dropped or moved, and nothing can be lost if the server stops.
 

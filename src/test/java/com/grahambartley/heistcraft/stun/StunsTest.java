@@ -10,10 +10,13 @@ import static org.mockito.Mockito.when;
 
 import com.grahambartley.heistcraft.MinecraftBootstrapExtension;
 import com.grahambartley.heistcraft.skill.SkilledPlayers;
+import com.grahambartley.shared.guns.api.GunEvents;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ai.brain.Brain;
 import net.minecraft.entity.ai.pathing.EntityNavigation;
+import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.Vec3d;
 import org.junit.jupiter.api.BeforeAll;
@@ -53,6 +56,17 @@ class StunsTest {
   @DisplayName("a creature knocked out by a player stays out by that player's skill")
   void knockOut(final int rank, final long ticks) {
     Stuns.knockOut(mob, SkilledPlayers.knowing("long_night", rank));
+    verify(mob).setAttached(any(), eq(NOW + ticks));
+  }
+
+  @ParameterizedTest(name = "Long Night {0}")
+  @CsvSource({"0, 2400", "1, 3600"})
+  @DisplayName("a creature subdued by a round stays out by the shooter's skill")
+  void subdue(final int rank, final long ticks) {
+    final ServerPlayerEntity shooter = SkilledPlayers.knowing("long_night", rank);
+    final DamageSource shot = mock(DamageSource.class);
+    when(shot.getAttacker()).thenReturn(shooter);
+    GunEvents.SUBDUED.invoker().subdued(mob, shot);
     verify(mob).setAttached(any(), eq(NOW + ticks));
   }
 

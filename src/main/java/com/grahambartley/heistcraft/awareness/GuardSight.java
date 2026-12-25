@@ -36,7 +36,15 @@ public final class GuardSight {
   }
 
   public static double rangeTo(final double base, final PlayerEntity player) {
-    return SightRange.of(GhostPassives.sightRange(player, base), player);
+    return rangeTo(base, player, visibleWithin(player));
+  }
+
+  static double rangeTo(final double base, final PlayerEntity player, final double visibleWithin) {
+    return SightRange.of(Math.min(base, visibleWithin), player);
+  }
+
+  static double visibleWithin(final PlayerEntity player) {
+    return GhostPassives.sightRange(player, SightRange.FULL);
   }
 
   public static boolean sees(final LivingEntity watcher, final Vec3d point, final double within) {

@@ -9,9 +9,11 @@ import static org.mockito.Mockito.when;
 
 import com.grahambartley.heistcraft.MinecraftBootstrapExtension;
 import com.grahambartley.heistcraft.skill.SkilledPlayers;
+import com.grahambartley.heistcraft.stealth.TakedownEvents;
 import com.grahambartley.heistcraft.vault.enemy.CountingOrderEntity;
 import com.grahambartley.heistcraft.vault.enemy.GuardBody;
 import net.minecraft.server.network.ServerPlayerEntity;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -19,6 +21,11 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 @ExtendWith(MinecraftBootstrapExtension.class)
 class BodyCatchingTest {
+
+  @BeforeAll
+  static void register() {
+    BodyCatching.register();
+  }
 
   @ParameterizedTest(name = "Dead Weight {0}, sneaking {1}, a guard {2}, lying {3}")
   @CsvSource({
@@ -38,7 +45,7 @@ class BodyCatchingTest {
     when(guard.isLying()).thenReturn(lying);
     when(guard.body()).thenReturn(body);
 
-    assertFalse(BodyCatching.catches(attacker, guard));
+    assertFalse(TakedownEvents.DROPPED.invoker().tryCatch(attacker, guard));
     verify(body, never()).pickUp(any());
   }
 }

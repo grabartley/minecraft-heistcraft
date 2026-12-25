@@ -143,7 +143,7 @@ public final class Garrotting {
     Hush.quietly(victim, () -> choke(struggle));
     breakOff(struggle);
     if (!victim.isAlive()) {
-      TakedownEvents.DROPPED.invoker().isCaught(attacker, victim);
+      TakedownEvents.DROPPED.invoker().tryCatch(attacker, victim);
     }
   }
 

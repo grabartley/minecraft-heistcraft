@@ -4,7 +4,9 @@ import com.grahambartley.heistcraft.explosive.ExplosiveCloud;
 import com.grahambartley.heistcraft.explosive.ExplosiveClouds;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
 import com.grahambartley.heistcraft.gametest.TestWaits;
+import com.grahambartley.heistcraft.gametest.gunsmith.FirearmTestSupport;
 import com.grahambartley.heistcraft.gametest.vault.VaultTestRig;
+import com.grahambartley.heistcraft.gunsmith.Firearm;
 import com.grahambartley.heistcraft.lock.LockMetal;
 import com.grahambartley.heistcraft.network.RangedSoundPayload;
 import com.grahambartley.heistcraft.skill.HeistSkills;
@@ -51,6 +53,7 @@ public final class GhostPassivesGameTest implements FabricGameTest {
   private static final float AWAY_FROM_THE_PLAYER = -90.0f;
   private static final BlockPos PLAYER = new BlockPos(3, 1, 2);
   private static final BlockPos TARGET = new BlockPos(5, 1, 2);
+  private static final BlockPos BESIDE = new BlockPos(3, 1, 5);
   private static final BlockPos BYSTANDER = new BlockPos(4, 1, 1);
   private static final String PUT_DOWN = "heistcraft.body.put_down";
 
@@ -79,7 +82,12 @@ public final class GhostPassivesGameTest implements FabricGameTest {
 
   private static <M extends MobEntity> M target(
       final TestContext context, final EntityType<M> type) {
-    final M mob = context.spawnEntity(type, TARGET);
+    return target(context, type, TARGET);
+  }
+
+  private static <M extends MobEntity> M target(
+      final TestContext context, final EntityType<M> type, final BlockPos at) {
+    final M mob = context.spawnEntity(type, at);
     mob.setAiDisabled(true);
     mob.setYaw(AWAY_FROM_THE_PLAYER);
     mob.setBodyYaw(AWAY_FROM_THE_PLAYER);
@@ -232,6 +240,7 @@ public final class GhostPassivesGameTest implements FabricGameTest {
             .player();
     final CowEntity coshed = target(context, EntityType.COW);
     final CowEntity gassed = target(context, EntityType.COW);
+    final CowEntity darted = target(context, EntityType.COW, BESIDE);
     ExplosiveClouds.affect(
         context.getWorld(),
         ExplosiveCloud.opened(
@@ -246,7 +255,23 @@ public final class GhostPassivesGameTest implements FabricGameTest {
         () -> {
           player.attack(coshed);
           context.assertEquals(Stuns.knockedOutFor(coshed), 3600L, "ticks the coshed cow is out");
-          ConnectedTestPlayer.finish(context, player);
+          FirearmTestSupport.fireAt(
+              context,
+              player,
+              FirearmTestSupport.loaded(Firearm.TRANQUILLISER_PISTOL),
+              darted,
+              FirearmTestSupport.BODY);
+          TestWaits.when(
+              context,
+              FirearmTestSupport.FLIGHT_TICKS,
+              () -> Stuns.isAsleep(darted),
+              "The dart should put the cow to sleep",
+              () -> {
+                context.assertTrue(
+                    Stuns.asleepFor(darted) > 1800L - FirearmTestSupport.FLIGHT_TICKS,
+                    "The darted cow should sleep for 1800 ticks, not " + Stuns.asleepFor(darted));
+                ConnectedTestPlayer.finish(context, player);
+              });
         });
   }
 
@@ -298,8 +323,7 @@ public final class GhostPassivesGameTest implements FabricGameTest {
         });
     VaultEvents.HEAT_CHANGED.register(
         (world, site, source, rise) -> {
-          if (site.key() == key
-              && source.equals(Optional.of(HeatSource.LOUD_MOVEMENT))) {
+          if (site.key() == key && source.equals(Optional.of(HeatSource.LOUD_MOVEMENT))) {
             beats.set(beats.size() - 1, rise);
           }
         });

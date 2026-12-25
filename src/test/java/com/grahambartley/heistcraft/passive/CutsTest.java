@@ -18,7 +18,9 @@ class CutsTest {
         Arguments.of(List.of(0.5, 0.5), 0.25),
         Arguments.of(List.of(0.8), 0.2),
         Arguments.of(List.of(0.75, 0.75), 0.2),
-        Arguments.of(List.of(1.0), 0.2));
+        Arguments.of(List.of(1.0), 0.2),
+        Arguments.of(List.of(-0.5), 1.0),
+        Arguments.of(List.of(1.5, 1.5), 0.2));
   }
 
   @ParameterizedTest(name = "{0} leaves {1}")

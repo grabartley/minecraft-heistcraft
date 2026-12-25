@@ -52,11 +52,6 @@ public final class BailiffEntity extends CountingOrderEntity {
   }
 
   @Override
-  public boolean canBePickpocketed() {
-    return false;
-  }
-
-  @Override
   protected void initDataTracker(final DataTracker.Builder builder) {
     super.initDataTracker(builder);
     builder.add(FACING_SHOT, false);

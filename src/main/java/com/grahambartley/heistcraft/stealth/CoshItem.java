@@ -46,7 +46,7 @@ public class CoshItem extends ClubItem {
     Provocations.struck(attacker, target);
     Stuns.knockOut(target, attacker);
     attacker.getMainHandStack().damage(1, attacker, EquipmentSlot.MAINHAND);
-    if (!TakedownEvents.DROPPED.invoker().isCaught(attacker, target)) {
+    if (!TakedownEvents.DROPPED.invoker().tryCatch(attacker, target)) {
       SoundPlayer.shared()
           .at(
               attacker.getWorld(),

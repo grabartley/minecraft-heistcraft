@@ -227,13 +227,16 @@ public final class VaultEnemyGameTest implements FabricGameTest {
     final ServerPlayerEntity player = survivor(context, MIDDLE);
     final BailiffEntity bailiff = stationed(context, rig, VaultEnemies.BAILIFF, RIGHT);
     context.waitAndRun(
-        2, () -> bailiff.damage(player.getDamageSources().playerAttack(player), 1.0f));
-    when(
-        context,
-        40,
-        () -> player.equals(bailiff.getTarget()),
-        "A struck Bailiff should turn on the player",
-        () -> rig.finish(player));
+        2,
+        () -> {
+          bailiff.damage(player.getDamageSources().playerAttack(player), 1.0f);
+          when(
+              context,
+              38,
+              () -> player.equals(bailiff.getTarget()),
+              "A struck Bailiff should turn on the player",
+              () -> rig.finish(player));
+        });
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)

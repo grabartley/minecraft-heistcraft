@@ -70,6 +70,7 @@ public final class HeistGearGameTest implements FabricGameTest {
   private static final BlockPos SHRUNK_SITE_CORNER = new BlockPos(0, 0, 1);
   private static final int ROLLS = 400;
   private static final int MAX_TICKS_TO_LAND = 40;
+  private static final int CALTROPS_BITE_WITHIN = 40;
   private static final List<String> RECIPES =
       List.of(
           "noisemaker",
@@ -134,16 +135,16 @@ public final class HeistGearGameTest implements FabricGameTest {
           zombie.refreshPositionAndAngles(
               caltrops.getX(), caltrops.getY() + 1.0, caltrops.getZ(), 0.0f, 0.0f);
           zombie.move(MovementType.SELF, new Vec3d(0.0, -2.0, 0.0));
-        });
-    TestWaits.when(
-        context,
-        50,
-        () -> zombie.hasStatusEffect(StatusEffects.SLOWNESS),
-        "A creature standing in caltrops should be slowed",
-        () -> {
-          context.expectEntityHasEffect(
-              zombie, StatusEffects.SLOWNESS, CaltropsField.SLOWNESS_AMPLIFIER);
-          context.complete();
+          TestWaits.when(
+              context,
+              CALTROPS_BITE_WITHIN,
+              () -> zombie.hasStatusEffect(StatusEffects.SLOWNESS),
+              "A creature standing in caltrops should be slowed",
+              () -> {
+                context.expectEntityHasEffect(
+                    zombie, StatusEffects.SLOWNESS, CaltropsField.SLOWNESS_AMPLIFIER);
+                context.complete();
+              });
         });
   }
 

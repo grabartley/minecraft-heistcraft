@@ -16,6 +16,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.network.ClientConnection;
 import net.minecraft.network.NetworkSide;
 import net.minecraft.network.RegistryByteBuf;
@@ -43,6 +44,12 @@ public final class ConnectedTestPlayer implements AutoCloseable {
 
   private static final String PLAYER_NAME = "sync-test-player";
   private static final Identifier CHANNEL_ANNOUNCEMENT = Identifier.ofVanilla("register");
+
+  private static final List<ServerPlayerEntity> TICKING = new ArrayList<>();
+
+  static {
+    ServerTickEvents.END_SERVER_TICK.register(server -> tickPlayers());
+  }
 
   private final MinecraftServer server;
   private final ServerPlayerEntity player;
@@ -230,6 +237,16 @@ public final class ConnectedTestPlayer implements AutoCloseable {
   public ConnectedTestPlayer inSurvival() {
     player.changeGameMode(GameMode.SURVIVAL);
     return this;
+  }
+
+  public ConnectedTestPlayer ticking() {
+    TICKING.add(player);
+    return this;
+  }
+
+  private static void tickPlayers() {
+    TICKING.removeIf(ServerPlayerEntity::isRemoved);
+    List.copyOf(TICKING).forEach(ServerPlayerEntity::playerTick);
   }
 
   public void forgetReceived() {

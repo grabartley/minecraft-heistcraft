@@ -461,14 +461,9 @@ public final class DismembermentGameTest implements FabricGameTest {
             ConnectedTestPlayer.join(context, name)
                 .standingAt(context, TARGET)
                 .inSurvival()
+                .ticking()
                 .player(),
             luck);
-    context.runAtEveryTick(
-        () -> {
-          if (!target.isRemoved()) {
-            target.playerTick();
-          }
-        });
     context.runAtTick(PLAYER_READY, () -> body.accept(target));
   }
 

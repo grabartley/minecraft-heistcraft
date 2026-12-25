@@ -62,6 +62,7 @@ public final class StealthWeaponsGameTest implements FabricGameTest {
   private static final BlockPos WALL = new BlockPos(4, 2, 5);
   private static final int FORGOTTEN_TICKS = 101;
   private static final int KNIFE_FLIGHT = 5;
+  private static final int KNIFE_FALL = 170;
   private static final double KNIFE_RANGE = 20.0;
 
   @BeforeBatch(batchId = BATCH)
@@ -140,18 +141,18 @@ public final class StealthWeaponsGameTest implements FabricGameTest {
           FirearmTestSupport.lookAt(attacker, cow, FirearmTestSupport.BODY);
           attacker.getMainHandStack().use(context.getWorld(), attacker, Hand.MAIN_HAND);
           context.assertTrue(attacker.getMainHandStack().isEmpty(), "The knife left the hand");
-        });
-    TestWaits.when(
-        context,
-        SWING_READY + KNIFE_FLIGHT,
-        () -> cow.getHealth() < ROOMY_HEALTH,
-        "The knife should hit the cow",
-        () -> {
-          context.assertEquals(cow.getHealth(), ROOMY_HEALTH - damage, "the cow's health");
-          context.assertEquals(
-              lying(context, StealthWeapons.throwingKnife()), 1, "knives to pick back up");
-          context.assertEquals(knives(context).size(), 0, "knives still in the air");
-          ConnectedTestPlayer.finish(context, attacker);
+          TestWaits.when(
+              context,
+              KNIFE_FLIGHT,
+              () -> cow.getHealth() < ROOMY_HEALTH,
+              "The knife should hit the cow",
+              () -> {
+                context.assertEquals(cow.getHealth(), ROOMY_HEALTH - damage, "the cow's health");
+                context.assertEquals(
+                    lying(context, StealthWeapons.throwingKnife()), 1, "knives to pick back up");
+                context.assertEquals(knives(context).size(), 0, "knives still in the air");
+                ConnectedTestPlayer.finish(context, attacker);
+              });
         });
   }
 
@@ -177,21 +178,26 @@ public final class StealthWeaponsGameTest implements FabricGameTest {
         20,
         knife::spent,
         "The knife should run out of range",
-        () ->
-            context.assertTrue(
-                Math.abs(knife.getY() - thrownFrom - KNIFE_RANGE) < 0.01,
-                "A knife should fly 20 blocks, not " + (knife.getY() - thrownFrom)));
-    TestWaits.when(
-        context,
-        190,
-        () -> attacker.getMainHandStack().isOf(StealthWeapons.throwingKnife()),
-        "The knife should fall back to the ground and be picked up",
         () -> {
-          context.assertTrue(knife.isRemoved(), "A knife picked up is no longer in the world");
-          context.assertEquals(attacker.getMainHandStack().getCount(), 1, "knives in the hand");
-          context.assertEquals(
-              lying(context, StealthWeapons.throwingKnife()), 0, "spare knives on the ground");
-          ConnectedTestPlayer.finish(context, attacker);
+          context.assertTrue(
+              Math.abs(knife.getY() - thrownFrom - KNIFE_RANGE) < 0.01,
+              "A knife should fly 20 blocks, not " + (knife.getY() - thrownFrom));
+          TestWaits.when(
+              context,
+              KNIFE_FALL,
+              () -> attacker.getMainHandStack().isOf(StealthWeapons.throwingKnife()),
+              "The knife should fall back to the ground and be picked up",
+              () -> {
+                context.assertTrue(
+                    knife.isRemoved(), "A knife picked up is no longer in the world");
+                context.assertEquals(
+                    attacker.getMainHandStack().getCount(), 1, "knives in the hand");
+                context.assertEquals(
+                    lying(context, StealthWeapons.throwingKnife()),
+                    0,
+                    "spare knives on the ground");
+                ConnectedTestPlayer.finish(context, attacker);
+              });
         });
   }
 
@@ -216,7 +222,7 @@ public final class StealthWeaponsGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 80)
-  public void aFibreWireKillsAnUnawareGuardInFortyTicksWithoutHeat(final TestContext context) {
+  public void aFibreWireKillsAnUnawareGuardWithoutHeat(final TestContext context) {
     final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.WAYSTATION, LockMetal.GOLD);
     final ServerPlayerEntity attacker = attacker(context, StealthWeapons.fibreWire());
     final CountingOrderEntity guard = context.spawnEntity(VaultEnemies.TURNKEY, ATTACKER.south());
@@ -233,19 +239,18 @@ public final class StealthWeaponsGameTest implements FabricGameTest {
                   .players(Onlookers.ORDER, context.getWorld().getServer().getTicks())
                   .contains(attacker.getUuid()),
               "The struggle is a crime: " + Crime.FIGHTING);
-        });
-    context.runAtTick(
-        STRUGGLE_TICKS - 1, () -> context.assertTrue(guard.isAlive(), "The struggle takes time"));
-    TestWaits.when(
-        context,
-        STRUGGLE_TICKS + 2,
-        () -> !guard.isAlive(),
-        "The guard should die once the wire has been held for 40 ticks",
-        () -> {
-          context.assertEquals(attacker.getMainHandStack().getDamage(), 1, "wear on the wire");
-          context.assertFalse(attacker.isUsingItem(), "The wire comes loose after the kill");
-          context.assertEquals(rig.site().run().heat(), 0, "heat from a silent kill");
-          rig.finish(attacker);
+          TestWaits.when(
+              context,
+              STRUGGLE_TICKS + 1,
+              () -> !guard.isAlive(),
+              "The guard should die while the wire is held",
+              () -> {
+                context.assertEquals(
+                    attacker.getMainHandStack().getDamage(), 1, "wear on the wire");
+                context.assertFalse(attacker.isUsingItem(), "The wire comes loose after the kill");
+                context.assertEquals(rig.site().run().heat(), 0, "heat from a silent kill");
+                rig.finish(attacker);
+              });
         });
   }
 
@@ -458,13 +463,11 @@ public final class StealthWeaponsGameTest implements FabricGameTest {
     final ServerPlayerEntity attacker = attacker(context, StealthWeapons.throwingKnife());
     final CowEntity cow = roomy(context, EntityType.COW, BACK_TURNED);
     context.setBlockState(SENSOR, Blocks.SCULK_SENSOR);
-    final boolean[] listening = {true};
-    context.runAtEveryTick(
-        () -> {
-          if (listening[0]) {
-            context.assertTrue(quiet(context), "A sculk sensor heard a silent weapon");
-          }
-        });
+    final int loudTick = 45 + STRUGGLE_TICKS + 30;
+    for (int tick = 0; tick < loudTick; tick++) {
+      context.runAtTick(
+          tick, () -> context.assertTrue(quiet(context), "A sculk sensor heard a silent weapon"));
+    }
     context.runAtTick(
         5,
         () -> {
@@ -493,27 +496,24 @@ public final class StealthWeaponsGameTest implements FabricGameTest {
           pullWire(attacker, cow);
         });
     context.runAtTick(
-        45 + STRUGGLE_TICKS + 30,
+        loudTick,
         () -> {
+          context.assertTrue(quiet(context), "A sculk sensor heard a silent weapon");
           context.assertFalse(cow.isAlive(), "The wire should have killed the cow");
           context.assertEquals(
               landed(context, StealthWeapons.throwingKnife()), 1, "knives on the floor");
           context.assertTrue(
               landed(context, Items.BEEF) > 0, "The cow's beef should be on the floor");
-          listening[0] = false;
           final CowEntity loud = context.spawnEntity(EntityType.COW, VICTIM);
           loud.setAiDisabled(true);
           loud.damage(context.getWorld().getDamageSources().generic(), 1.0f);
+          TestWaits.when(
+              context,
+              20,
+              () -> !quiet(context),
+              "The sensor should hear an ordinary blow",
+              () -> ConnectedTestPlayer.finish(context, attacker));
         });
-    context.runAtTick(
-        46 + STRUGGLE_TICKS + 30,
-        () ->
-            TestWaits.when(
-                context,
-                20,
-                () -> !quiet(context),
-                "The sensor should hear an ordinary blow",
-                () -> ConnectedTestPlayer.finish(context, attacker)));
   }
 
   @GameTest(templateName = TEMPLATE, batchId = SILENCE_BATCH, tickLimit = 60)

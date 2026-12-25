@@ -35,14 +35,9 @@ final class StealthTestSupport {
         ConnectedTestPlayer.join(context, "stealth-attacker")
             .inSurvival()
             .standingAt(context, ATTACKER)
+            .ticking()
             .player();
     attacker.setStackInHand(Hand.MAIN_HAND, new ItemStack(weapon));
-    context.runAtEveryTick(
-        () -> {
-          if (!attacker.isRemoved()) {
-            attacker.playerTick();
-          }
-        });
     return attacker;
   }
 

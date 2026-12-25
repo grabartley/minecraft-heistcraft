@@ -1,0 +1,9 @@
+{
+  "items": "heistcraft:flash_hider",
+  "slot": "muzzle",
+  "changes": {
+    "flash": {
+      "set": 0
+    }
+  }
+}

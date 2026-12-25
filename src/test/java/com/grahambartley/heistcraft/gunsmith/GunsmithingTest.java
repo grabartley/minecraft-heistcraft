@@ -59,6 +59,13 @@ class GunsmithingTest {
   }
 
   @ParameterizedTest
+  @EnumSource(GunMod.class)
+  @DisplayName("every weapon mod is an item under its own name")
+  void modsRegister(final GunMod mod) {
+    assertSame(Gunsmithing.mod(mod), Registries.ITEM.get(Gunsmithing.id(mod.id())));
+  }
+
+  @ParameterizedTest
   @EnumSource(Firearm.class)
   @DisplayName("every gun is a shared-library gun item that wears out after its durability")
   void gunsRegister(final Firearm gun) {
@@ -110,7 +117,12 @@ class GunsmithingTest {
   void allListsEveryItemOnce() {
     final List<Item> all = Gunsmithing.all();
     final int expected =
-        1 + GunPart.values().length + Firearm.values().length + 1 + Round.values().length;
+        1
+            + GunPart.values().length
+            + Firearm.values().length
+            + 1
+            + Round.values().length
+            + GunMod.values().length;
     assertSame(Gunsmithing.benchItem(), all.get(0));
     assertEquals(expected, all.size());
     assertEquals(expected, new HashSet<>(all).size());

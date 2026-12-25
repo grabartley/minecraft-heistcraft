@@ -1,0 +1,12 @@
+{
+  "items": "heistcraft:choke",
+  "slot": "muzzle",
+  "changes": {
+    "cone": {
+      "multiply": 0.6
+    },
+    "moving_spread": {
+      "multiply": 0.6
+    }
+  }
+}

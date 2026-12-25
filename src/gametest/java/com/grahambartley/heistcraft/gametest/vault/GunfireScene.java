@@ -7,6 +7,9 @@ import com.grahambartley.heistcraft.gunsmith.Gunsmithing;
 import com.grahambartley.heistcraft.hearing.HeardNoises;
 import com.grahambartley.heistcraft.vault.enemy.VaultEnemies;
 import com.grahambartley.shared.guns.api.GunEvents;
+import com.grahambartley.shared.guns.api.GunInfo;
+import com.grahambartley.shared.guns.api.GunStat;
+import com.grahambartley.shared.guns.api.GunStats;
 import java.util.stream.Stream;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ai.goal.Goal;
@@ -91,15 +94,24 @@ final class GunfireScene {
       final Firearm gun,
       final ItemStack round,
       final double heardAt) {
+    fire(shooter, new ItemStack(Gunsmithing.gun(gun)), round, heardAt);
+  }
+
+  static void fire(final ServerPlayerEntity shooter, final ItemStack gun, final double heardAt) {
+    fire(shooter, gun, ItemStack.EMPTY, heardAt);
+  }
+
+  private static void fire(
+      final ServerPlayerEntity shooter,
+      final ItemStack gun,
+      final ItemStack round,
+      final double heardAt) {
+    shooter.setStackInHand(Hand.MAIN_HAND, gun);
+    final GunStats stats =
+        GunInfo.held(shooter, Hand.MAIN_HAND).orElseThrow().stats().with(GunStat.HEARD_AT, heardAt);
     GunEvents.FIRED
         .invoker()
         .fired(
-            new GunEvents.Shot(
-                shooter,
-                Hand.MAIN_HAND,
-                new ItemStack(Gunsmithing.gun(gun)),
-                round,
-                null,
-                heardAt));
+            new GunEvents.Shot(shooter, Hand.MAIN_HAND, gun, round, null, heardAt, false, stats));
   }
 }

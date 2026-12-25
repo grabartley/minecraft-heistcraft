@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.gametest.gunsmith;
 
 import com.grahambartley.heistcraft.gunsmith.Firearm;
+import com.grahambartley.heistcraft.gunsmith.GunMod;
 import com.grahambartley.heistcraft.gunsmith.GunPart;
 import com.grahambartley.heistcraft.gunsmith.GunsmithBenchBlock;
 import com.grahambartley.heistcraft.gunsmith.Gunsmithing;
@@ -15,6 +16,7 @@ import com.grahambartley.shared.guns.api.GunContents;
 import com.grahambartley.shared.guns.api.GunInfo;
 import com.grahambartley.shared.guns.api.GunStats;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.entity.ItemEntity;
@@ -184,7 +186,8 @@ public final class GunsmithBenchGameTest implements FabricGameTest {
         slot(handler, GRID + 1).getCount() == 1,
         "Only one of the two short barrels should be used");
     context.assertTrue(
-        slot(handler, GunsmithScreenHandler.RESULT).isEmpty(), "One barrel alone makes nothing");
+        slot(handler, GunsmithScreenHandler.RESULT).isOf(Gunsmithing.mod(GunMod.SHORT_BARREL_KIT)),
+        "The barrel left over should show only the kit it makes alone");
     context.complete();
   }
 
@@ -219,6 +222,24 @@ public final class GunsmithBenchGameTest implements FabricGameTest {
         handler.picked() == 1 && result(handler).isOf(rifle) && result(handler).getCount() == 6,
         "The output should change to 6 rifle rounds");
     context.assertFalse(handler.onButtonClick(player, 2), "Only listed matches can be picked");
+    context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH)
+  public void twoIronIngotsListTheModsTheyMakeToPickFrom(final TestContext context) {
+    final ServerPlayerEntity player = player(context);
+    final GunsmithScreenHandler handler = bench(context, player);
+    grid(handler, Items.IRON_INGOT, Items.IRON_INGOT);
+    final Set<Item> mods =
+        Set.of(Gunsmithing.mod(GunMod.FOLDING_STOCK), Gunsmithing.mod(GunMod.CHOKE));
+    context.assertTrue(
+        listed(handler).size() == 2 && Set.copyOf(listed(handler)).equals(mods),
+        "The folding stock and the choke should both be listed");
+    for (int pick = 1; pick >= 0; pick--) {
+      context.assertTrue(handler.onButtonClick(player, pick), "Picking a listed mod should work");
+      context.assertTrue(
+          result(handler).isOf(listed(handler).get(pick)), "Each pick should make its own mod");
+    }
     context.complete();
   }
 
@@ -337,6 +358,44 @@ public final class GunsmithBenchGameTest implements FabricGameTest {
           ItemStack.areItemsAndComponentsEqual(slot(handler, GRID + 4), plain),
           firearm + " should be as it was");
     }
+    context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH)
+  public void aDroppedModFitsSwapsOrIsRefusedAndKeepsItsWear(final TestContext context) {
+    final ServerPlayerEntity player = player(context);
+    final GunsmithScreenHandler handler = bench(context, player);
+    final int held = handler.slots.size() - PlayerInventory.getHotbarSize();
+    player.setStackInHand(Hand.MAIN_HAND, new ItemStack(Gunsmithing.gun(Firearm.SERVICE_PISTOL)));
+    final ItemStack suppressor = new ItemStack(Gunsmithing.mod(GunMod.SUPPRESSOR));
+    suppressor.setDamage(40);
+
+    handler.setCursorStack(suppressor.copy());
+    handler.onSlotClick(held, 0, SlotActionType.PICKUP, player);
+    context.assertTrue(handler.getCursorStack().isEmpty(), "Dropping a suppressor fits it");
+
+    final ItemStack choke = new ItemStack(Gunsmithing.mod(GunMod.CHOKE));
+    handler.setCursorStack(choke.copy());
+    handler.onSlotClick(held, 0, SlotActionType.PICKUP, player);
+    context.assertTrue(
+        ItemStack.areItemsAndComponentsEqual(handler.getCursorStack(), choke),
+        "A pistol refuses a choke, which stays on the cursor");
+
+    handler.setCursorStack(new ItemStack(Gunsmithing.mod(GunMod.COMPENSATOR)));
+    handler.onSlotClick(held, 0, SlotActionType.PICKUP, player);
+    context.assertTrue(
+        ItemStack.areItemsAndComponentsEqual(handler.getCursorStack(), suppressor),
+        "A compensator swaps in and hands the suppressor back with its wear");
+
+    handler.onSlotClick(held, 0, SlotActionType.PICKUP, player);
+    handler.setCursorStack(ItemStack.EMPTY);
+    put(handler, GRID + 4, player.getMainHandStack().copy());
+    player.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
+    context.assertTrue(handler.onButtonClick(player, handler.button(0)), "The mod comes off");
+    context.assertTrue(
+        player.getInventory().main.stream()
+            .anyMatch(stack -> ItemStack.areItemsAndComponentsEqual(stack, suppressor)),
+        "The bench gives the suppressor back with its wear");
     context.complete();
   }
 

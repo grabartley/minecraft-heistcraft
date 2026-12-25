@@ -1,0 +1,17 @@
+{
+  "type": "heistcraft:gunsmithing",
+  "ingredients": [
+    {
+      "item": "heistcraft:worn_suppressor"
+    },
+    {
+      "item": "minecraft:iron_ingot"
+    },
+    {
+      "item": "minecraft:iron_ingot"
+    }
+  ],
+  "result": {
+    "id": "heistcraft:suppressor"
+  }
+}

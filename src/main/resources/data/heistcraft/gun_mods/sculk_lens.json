@@ -1,0 +1,14 @@
+{
+  "items": "heistcraft:sculk_lens",
+  "slot": "optic",
+  "changes": {
+    "zoom": {
+      "set": 2
+    }
+  },
+  "effects": {
+    "outline": {
+      "range": 16
+    }
+  }
+}

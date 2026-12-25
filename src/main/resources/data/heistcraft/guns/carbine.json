@@ -52,13 +52,42 @@
     "heard_at": 64
   },
   "mod_slots": {
-    "muzzle": [],
-    "optic": [],
-    "underbarrel": [],
-    "magazine": [],
-    "barrel": [],
-    "stock": [],
-    "finish": [],
+    "muzzle": [
+      "heistcraft:suppressor",
+      "heistcraft:heavy_suppressor",
+      "heistcraft:worn_suppressor",
+      "heistcraft:compensator",
+      "heistcraft:flash_hider"
+    ],
+    "optic": [
+      "heistcraft:red_dot",
+      "heistcraft:scope_4x",
+      "heistcraft:sculk_lens"
+    ],
+    "underbarrel": [
+      "heistcraft:laser_sight",
+      "heistcraft:flashlight",
+      "heistcraft:weapon_grip",
+      "heistcraft:bayonet"
+    ],
+    "magazine": [
+      "heistcraft:extended_magazine",
+      "heistcraft:drum_magazine",
+      "heistcraft:quick_release_magazine"
+    ],
+    "barrel": [
+      "heistcraft:long_barrel_kit",
+      "heistcraft:match_grade_barrel"
+    ],
+    "stock": [
+      "heistcraft:padded_stock",
+      "heistcraft:marksman_stock"
+    ],
+    "finish": [
+      "heistcraft:netherite_finish",
+      "heistcraft:camo_finish",
+      "heistcraft:engraved_finish"
+    ],
     "gilding": ["heistcraft:gilding_kit"]
   }
 }

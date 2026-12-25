@@ -1,0 +1,44 @@
+{
+  "on_guns": {
+    "heistcraft:revolver": {
+      "model": "heistcraft:item/fitted/revolver_long_barrel",
+      "moves_muzzle": [
+        0,
+        0,
+        -3.96
+      ]
+    },
+    "heistcraft:ledger_gun": {
+      "model": "heistcraft:item/fitted/ledger_gun_long_barrel",
+      "moves_muzzle": [
+        0,
+        0,
+        -3.96
+      ]
+    },
+    "heistcraft:pump_shotgun": {
+      "model": "heistcraft:item/fitted/pump_shotgun_long_barrel",
+      "moves_muzzle": [
+        0,
+        0,
+        -3.86
+      ]
+    },
+    "heistcraft:marksman_rifle": {
+      "model": "heistcraft:item/fitted/marksman_rifle_long_barrel",
+      "moves_muzzle": [
+        0,
+        0,
+        -4.76
+      ]
+    },
+    "heistcraft:carbine": {
+      "model": "heistcraft:item/fitted/carbine_long_barrel",
+      "moves_muzzle": [
+        0,
+        0,
+        -5.36
+      ]
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "model": "heistcraft:item/choke",
+  "moves_muzzle": [
+    0,
+    0,
+    -3.2
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "items": "heistcraft:extended_magazine",
+  "slot": "magazine",
+  "changes": {
+    "capacity": {
+      "multiply": 1.5
+    }
+  },
+  "on_guns": {
+    "heistcraft:marksman_rifle": {
+      "capacity": {
+        "set": 8
+      }
+    }
+  }
+}

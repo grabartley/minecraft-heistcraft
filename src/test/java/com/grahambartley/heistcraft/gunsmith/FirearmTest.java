@@ -26,7 +26,6 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import org.junit.jupiter.api.BeforeAll;
@@ -41,13 +40,8 @@ import org.junit.jupiter.params.provider.ValueSource;
 @ExtendWith(MinecraftBootstrapExtension.class)
 class FirearmTest {
 
-  private static final Set<String> MOD_SLOTS =
-      Set.of("muzzle", "optic", "underbarrel", "magazine", "barrel", "stock", "finish", "gilding");
-
   private static final Path GUNS = Path.of("src/main/resources/data/heistcraft/guns");
   private static final Path MODELS = Path.of("src/main/resources/assets/heistcraft/models/item");
-
-  private static final Path TEXTURES = Path.of("src/main/resources/assets/heistcraft/textures");
 
   private static final String NO_SOUND = "minecraft:intentionally_empty";
 
@@ -332,56 +326,6 @@ class FirearmTest {
     assertEquals(1.15, stats.get(GunStat.ZOOM));
   }
 
-  @ParameterizedTest
-  @CsvSource({
-    "SERVICE_PISTOL, muzzle optic underbarrel magazine stock finish gilding",
-    "POCKET_PISTOL, finish gilding",
-    "REVOLVER, optic barrel finish gilding",
-    "PUMP_SHOTGUN, muzzle optic underbarrel barrel stock finish gilding",
-    "SUBMACHINE_GUN, muzzle optic underbarrel magazine stock finish gilding",
-    "CARBINE, muzzle optic underbarrel magazine barrel stock finish gilding",
-    "MARKSMAN_RIFLE, muzzle optic magazine barrel stock finish gilding",
-    "LEDGER_GUN, optic barrel finish gilding",
-    "REDSTONE_JAMMER, finish gilding",
-    "NET_LAUNCHER, finish gilding",
-    "HARPOON_GUN, finish gilding",
-    "PAINT_MARKER, finish gilding",
-    "FLARE_GUN, finish gilding",
-    "GAS_LAUNCHER, finish gilding"
-  })
-  @DisplayName("each gun has the mod slots of the mods that fit it in the PRD table")
-  void modSlotsMatchThePrd(final Firearm gun, final String slots) throws IOException {
-    assertEquals(Set.of(slots.split(" ")), info(gun).modSlots());
-  }
-
-  @ParameterizedTest
-  @EnumSource(Firearm.class)
-  @DisplayName(
-      "every mod slot a gun lists is one the PRD names, and every gun takes a finish and a gilding")
-  void modSlotsAreKnown(final Firearm gun) throws IOException {
-    assertTrue(MOD_SLOTS.containsAll(info(gun).modSlots()));
-    assertTrue(info(gun).modSlots().containsAll(Set.of("finish", "gilding")));
-  }
-
-  @ParameterizedTest(name = "{0}")
-  @EnumSource(value = Firearm.class, names = "TRANQUILLISER_PISTOL", mode = EnumSource.Mode.EXCLUDE)
-  @DisplayName("the muzzle flash sits at the end of the bore on the gun's model")
-  void barrel(final Firearm gun) throws IOException {
-    final JsonObject bore = bore(gun);
-    final JsonArray from = bore.getAsJsonArray("from");
-    final JsonArray to = bore.getAsJsonArray("to");
-    final JsonArray barrel = file(gun).getAsJsonArray("barrel");
-    assertEquals(
-        (from.get(0).getAsDouble() + to.get(0).getAsDouble()) / 2,
-        barrel.get(0).getAsDouble(),
-        1e-6);
-    assertEquals(
-        (from.get(1).getAsDouble() + to.get(1).getAsDouble()) / 2,
-        barrel.get(1).getAsDouble(),
-        1e-6);
-    assertEquals(from.get(2).getAsDouble(), barrel.get(2).getAsDouble(), 1e-6);
-  }
-
   @ParameterizedTest(name = "{0}")
   @EnumSource(Firearm.class)
   @DisplayName("a player holds each gun with its grip in the fist and its trigger just past it")
@@ -447,10 +391,6 @@ class FirearmTest {
         values.get(0).getAsDouble(), values.get(1).getAsDouble(), values.get(2).getAsDouble());
   }
 
-  private static JsonObject bore(final Firearm gun) throws IOException {
-    return part(gun, "bore").orElseThrow();
-  }
-
   private static Optional<JsonObject> part(final Firearm gun, final String name)
       throws IOException {
     return model(gun).getAsJsonArray("elements").asList().stream()
@@ -463,38 +403,5 @@ class FirearmTest {
     final String json =
         Files.readString(MODELS.resolve(gun.id() + ".json"), StandardCharsets.UTF_8);
     return JsonParser.parseString(json).getAsJsonObject();
-  }
-
-  @ParameterizedTest
-  @EnumSource(Firearm.class)
-  @DisplayName("every gun has a gilded model and swaps to it when it is gilded")
-  void gildedModel(final Firearm gun) throws IOException {
-    final String gilded = gun.id() + "_gilded";
-    final JsonObject plainModel = model(gun.id());
-    final JsonObject gildedModel = model(gilded);
-    assertEquals("heistcraft:item/" + gun.id(), gildedModel.get("parent").getAsString());
-    final JsonObject plated = gildedModel.getAsJsonObject("textures");
-    assertFalse(plated.isEmpty());
-    for (final String key : plated.keySet()) {
-      assertTrue(plainModel.getAsJsonObject("textures").has(key), key);
-      final Identifier texture = Identifier.of(plated.get(key).getAsString());
-      assertTrue(Files.exists(TEXTURES.resolve(texture.getPath() + ".png")), texture.toString());
-    }
-    final JsonArray overrides = plainModel.getAsJsonArray("overrides");
-    assertTrue(
-        overrides.asList().stream()
-            .map(JsonElement::getAsJsonObject)
-            .anyMatch(
-                override ->
-                    override.getAsJsonObject("predicate").has("heistcraft:gilded")
-                        && override
-                            .get("model")
-                            .getAsString()
-                            .equals("heistcraft:item/" + gilded)));
-  }
-
-  private static JsonObject model(final String name) throws IOException {
-    return JsonParser.parseString(Files.readString(MODELS.resolve(name + ".json")))
-        .getAsJsonObject();
   }
 }

@@ -1,8 +1,0 @@
-{
-  "parent": "heistcraft:item/net_launcher",
-  "textures": {
-    "3": "heistcraft:item/arms/gilded_bright_steel",
-    "4": "heistcraft:item/arms/gilded_gunmetal",
-    "10": "heistcraft:item/arms/gold"
-  }
-}

@@ -1,7 +1,0 @@
-{
-  "parent": "heistcraft:item/ledger_gun",
-  "textures": {
-    "1": "heistcraft:item/arms/gold",
-    "3": "heistcraft:item/arms/gilded_bright_steel"
-  }
-}

@@ -1,0 +1,42 @@
+{
+  "slots": {
+    "muzzle": {
+      "at": [
+        8,
+        11.9,
+        -10.1
+      ],
+      "on_muzzle": true
+    },
+    "optic": {
+      "at": [
+        8,
+        13,
+        14
+      ]
+    },
+    "underbarrel": {
+      "at": [
+        8,
+        8.6,
+        0
+      ]
+    },
+    "barrel": {
+      "at": [
+        8,
+        11.9,
+        10
+      ],
+      "standard": "heistcraft:item/fitted/pump_shotgun_barrel"
+    },
+    "stock": {
+      "at": [
+        8,
+        9.4,
+        22
+      ],
+      "standard": "heistcraft:item/fitted/pump_shotgun_stock"
+    }
+  }
+}

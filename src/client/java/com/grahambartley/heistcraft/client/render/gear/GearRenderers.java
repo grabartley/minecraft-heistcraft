@@ -28,6 +28,5 @@ public final class GearRenderers {
     ClothLook.register(UniqueItems.tollKeepersCap(), CAP_GREEN);
     ClothLook.register(UniqueItems.harbourMastersCoat(), COAT_NAVY);
     ClothLook.register(UniqueItems.bankersWaistcoat(), WAISTCOAT_WINE);
-    GildedGuns.register();
   }
 }

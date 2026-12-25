@@ -1037,6 +1037,8 @@ Every gun has mod slots. A fitted mod shows on the gun's model in first and thir
 | MOD-2 | Mod effects multiply the gun's stats and stack across slots |
 | MOD-3 | A mod marked bench-made is crafted at the bench. The rest come only from the Fence or vault boxes |
 
+The Auditor's Ledger Gun takes every mod the revolver does. The tranquilliser pistol and the fun and utility guns take a red dot and finishes.
+
 | Slot | Mod | Effect | Fits | Source |
 |---|---|---|---|---|
 | Muzzle | Suppressor | No reaction to the sound (QUIET-1). Players hear it at 8 blocks, or 12 from a rifle. 95% damage. Wears out after 150 shots | Service pistol, SMG, carbine, marksman rifle | Fence |
@@ -1074,7 +1076,7 @@ The Gunsmith's Bench makes guns, parts, ammo and bench-made mods, and takes mods
 | BENCH-3 | Its recipes are shapeless: the items can go in any slots. It makes parts, guns, ammo, speedloaders, bench-made mods, stealth weapons, fun guns, explosives and gear marked "at the bench". When the grid matches more than one recipe, every match is listed beside the output slot, as a stonecutter lists its recipes, and the player picks one |
 | BENCH-4 | Shift-clicking the output makes as many of the picked recipe (BENCH-3) as the grid allows, as a crafting table does, so a stack of rounds is one click |
 | BENCH-5 | Mods are fitted in the inventory (MOD-1) and taken off in the grid (MOD-4). The bench has no mod slots |
-| BENCH-6 | A worn suppressor is rebuilt in the grid with 2 iron ingots |
+| BENCH-6 | A worn suppressor is rebuilt in the grid with 2 iron ingots, into an ordinary suppressor. A worn heavy suppressor comes back as an ordinary one too |
 | BENCH-7 | Every bench recipe is data, of the `heistcraft:gunsmithing` recipe type, so a data pack can change it. EMI and JEI show them under one Gunsmithing category, written once (UI-8) |
 
 | Part | Made from | Also from |

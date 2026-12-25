@@ -3,6 +3,7 @@ package com.grahambartley.heistcraft.compat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.grahambartley.heistcraft.gunsmith.Firearm;
+import com.grahambartley.heistcraft.gunsmith.GunMod;
 import com.grahambartley.heistcraft.gunsmith.GunPart;
 import com.grahambartley.heistcraft.gunsmith.Round;
 import java.util.List;
@@ -21,6 +22,19 @@ class GunsmithInfoTest {
     assertEquals(
         List.of(part.crafted() ? GunsmithInfo.PART_KEY : GunsmithInfo.RARE_PART_KEY),
         GunsmithInfo.keysFor(part));
+  }
+
+  @ParameterizedTest
+  @EnumSource(GunMod.class)
+  @DisplayName("a weapon mod says what it does, how it is fitted, and where it comes from")
+  void mods(final GunMod mod) {
+    final String source =
+        mod == GunMod.WORN_SUPPRESSOR
+            ? "heistcraft.info.gun_mod.worn"
+            : mod.crafted() ? "heistcraft.info.gun_mod.bench" : "heistcraft.info.gun_mod.rare";
+    assertEquals(
+        List.of("heistcraft.hint." + mod.id(), "heistcraft.info.gun_mod", source),
+        GunsmithInfo.keysFor(mod));
   }
 
   @ParameterizedTest

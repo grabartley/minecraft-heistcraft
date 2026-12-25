@@ -1,0 +1,11 @@
+{
+  "type": "heistcraft:gunsmithing",
+  "ingredients": [
+    {
+      "item": "heistcraft:long_barrel"
+    }
+  ],
+  "result": {
+    "id": "heistcraft:long_barrel_kit"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "slots": {
+    "muzzle": {
+      "at": [
+        8,
+        11,
+        -11.1
+      ],
+      "on_muzzle": true
+    },
+    "optic": {
+      "at": [
+        8,
+        12.2,
+        11
+      ],
+      "standard": "heistcraft:item/fitted/marksman_rifle_optic"
+    },
+    "magazine": {
+      "at": [
+        8,
+        8,
+        13.7
+      ],
+      "standard": "heistcraft:item/fitted/marksman_rifle_magazine"
+    },
+    "barrel": {
+      "at": [
+        8,
+        11,
+        8
+      ],
+      "standard": "heistcraft:item/fitted/marksman_rifle_barrel"
+    },
+    "stock": {
+      "at": [
+        8,
+        8.8,
+        22
+      ],
+      "standard": "heistcraft:item/fitted/marksman_rifle_stock"
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "on_guns": {
+    "heistcraft:service_pistol": {
+      "model": "heistcraft:item/fitted/service_pistol_folding_stock"
+    },
+    "heistcraft:submachine_gun": {
+      "model": "heistcraft:item/fitted/submachine_gun_folding_stock"
+    },
+    "heistcraft:pump_shotgun": {
+      "model": "heistcraft:item/fitted/pump_shotgun_folding_stock"
+    }
+  }
+}

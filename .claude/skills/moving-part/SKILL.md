@@ -39,7 +39,7 @@ Enemies play vanilla `Animation` clips, with no library. To give an enemy clips:
 
 1. Rebuild its rig in the bbmodel MCP from its model class: x is `-javaX`, y is `24 - javaY`, and z stays. Put the six limbs under a `whole` group with its origin at the feet.
 2. Author clips named after `EnemyClip`: `idle`, `idle_one`, `idle_two`, `walk`, `run`, `windup`, `action`, `react`, `hit`, `knocked_out`, `sleeping`, `carried`, `death`. Leave out what the enemy never does. End `death`, `knocked_out` and `sleeping` lying down and centred on the feet, as the body stays there. Keep `death` to 1 second, as outside a vault the game removes the body then.
-3. Run `bbmodel_validate_animations`, review poses, then `bbmodel_export_bedrock_animation` to `assets/heistcraft/animation/enemy/<enemy>.animation.json`. Copy the project to `tools/models/`.
+3. Run `bbmodel_validate_animations`, review poses, then `bbmodel_export_bedrock_animation` to `assets/heistcraft/animation/enemy/<enemy>.animation.json`. Keep the project in `~/blockbench/heistcraft/models`. Never commit a `.bbmodel`.
 4. Extend `ClipEnemyModel`. Build the parts on `wholeBody(modelData)`, take 24 off each top level pivot's y, and pass the limb distance of one stride cycle, which keeps the feet from sliding.
 5. Wind ups use `setWindingUp`, and swings use `handSwinging`, so melee enemies need no overrides: use `WindUpMeleeGoal`, with the `windup` clip as long as its wind up. Override `cuesWindUp`, `cuesAction`, `cuesReact` and `cuesRun` for anything else, from tracked data, an entity status or a vanilla synced field.
 

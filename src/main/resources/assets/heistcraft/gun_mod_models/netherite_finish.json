@@ -1,0 +1,10 @@
+{
+  "textures": {
+    "heistcraft:item/arms/gunmetal": "minecraft:block/netherite_block",
+    "heistcraft:item/arms/steel": "minecraft:block/netherite_block",
+    "heistcraft:item/arms/knurl": "minecraft:block/netherite_block",
+    "heistcraft:item/arms/gold": "minecraft:block/netherite_block",
+    "heistcraft:item/arms/polymer": "heistcraft:item/arms/black_paint",
+    "heistcraft:item/arms/bright_steel": "heistcraft:item/arms/steel"
+  }
+}

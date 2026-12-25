@@ -3,6 +3,7 @@ package com.grahambartley.heistcraft.hearing;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import net.minecraft.util.math.BlockPos;
 import org.junit.jupiter.api.DisplayName;
@@ -44,5 +45,20 @@ class HeardNoiseTest {
     final HeardNoise next = HeardNoise.gunshot(THERE, 100L);
     assertSame(next, HeardNoise.gunshot(HERE, 100L).orShotAtOnce(next));
     assertSame(next, HeardNoise.noise(HERE, 100L).orShotAtOnce(next));
+  }
+
+  @Test
+  @DisplayName("a gunshot nobody could place is still a gunshot, only without a place to go to")
+  void anUnplacedGunshot() {
+    final HeardNoise shot = HeardNoise.gunshot(HERE, 100L);
+    assertTrue(shot.placed());
+    assertFalse(shot.unplaced().placed());
+    assertTrue(shot.unplaced().isGunshotWithin(100L, 200));
+  }
+
+  @Test
+  void anUnplacedGunshotDoesNotHideANoiseInTheSameTick() {
+    final HeardNoise noise = HeardNoise.noise(THERE, 100L);
+    assertSame(noise, HeardNoise.gunshot(HERE, 100L).unplaced().orShotAtOnce(noise));
   }
 }

@@ -18,7 +18,7 @@
 
 **The extra chance changes when the prize is taken, not when it is rolled.** A player who walks past an open chest and leaves has not had a prize.
 
-**The Gilding Kit has a slot of its own.** Every gun lists a `gilding` slot that only the kit fits. The bench and the drop already work on any slot a gun lists, so this needs no new code there, and it uses none of the slots real mods use. The gold is a second model for each gun, picked by a model predicate.
+**The Gilding Kit has a slot of its own.** Every gun lists a `gilding` slot that only the kit fits. The bench and the drop already work on any slot a gun lists, so this needs no new code there, and it uses none of the slots real mods use. The gold is drawn as a finish, see [ADR 0120](0120-a-fitted-mod-is-a-part-placed-by-data.md).
 
 **Worn uniques are not in the vanilla armour tags.** Those tags allow trims, which their models would not draw. They are not in the enchanting tags either, and a cauldron does not wash the dye off them. The Heist Mask works the same way.
 
@@ -27,5 +27,5 @@
 - With `perPlayerLoot` off the vault has one prize. The first player to come near rolls it with their own extra chance, and the first player to take from it has theirs changed. The chest remembers whose prize has been counted, so one prize never counts twice.
 - A data pack that put uniques in a prize table must move them to the vault type. A unique left in a prize table would be handed out on top of the new roll.
 - The loot condition `heistcraft:skeleton_key_enabled` is gone, because the vault type names the setting now. A data pack with its own copy of the old Black Treasury table must drop that condition.
-- A new gun needs a gilded model and the `gilding` slot, or the kit will not fit it.
+- A new gun needs the `gilding` slot, or the kit will not fit it.
 - A prize chest that was opened before this keeps the items it already rolled. One that was not opened rolls the new way.

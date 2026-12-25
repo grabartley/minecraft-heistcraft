@@ -1,0 +1,18 @@
+{
+  "items": "heistcraft:drum_magazine",
+  "slot": "magazine",
+  "changes": {
+    "capacity": {
+      "multiply": 2
+    },
+    "reload_ticks": {
+      "multiply": 1.5
+    },
+    "empty_reload_ticks": {
+      "multiply": 1.5
+    },
+    "holder_speed": {
+      "multiply": 0.9
+    }
+  }
+}

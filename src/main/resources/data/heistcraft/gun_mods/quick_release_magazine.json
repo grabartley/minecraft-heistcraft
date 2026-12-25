@@ -1,0 +1,12 @@
+{
+  "items": "heistcraft:quick_release_magazine",
+  "slot": "magazine",
+  "changes": {
+    "reload_ticks": {
+      "multiply": 0.7
+    },
+    "empty_reload_ticks": {
+      "multiply": 0.7
+    }
+  }
+}

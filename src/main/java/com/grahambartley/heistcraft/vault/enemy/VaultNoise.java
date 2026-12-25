@@ -33,10 +33,17 @@ public final class VaultNoise {
   }
 
   public static void hear(final ServerWorld world, final VaultSite site, final HeardNoise heard) {
+    if (!heard.placed() && last(world, site).isPresent()) {
+      return;
+    }
     LAST.merge(DimensionKey.of(world, site), heard, HeardNoise::orShotAtOnce);
   }
 
   public static Optional<HeardNoise> last(final ServerWorld world, final VaultSite site) {
+    return remembered(world, site).filter(HeardNoise::placed);
+  }
+
+  private static Optional<HeardNoise> remembered(final ServerWorld world, final VaultSite site) {
     return Optional.ofNullable(LAST.get(DimensionKey.of(world, site)))
         .filter(heard -> world.getTime() - heard.tick() <= FORGOTTEN_AFTER_TICKS);
   }
@@ -51,7 +58,7 @@ public final class VaultNoise {
 
   private static void onBandChanged(
       final ServerWorld world, final VaultSite site, final HeatBand from, final HeatBand to) {
-    if (to == HeatBand.STIRRING && last(world, site).isEmpty()) {
+    if (to == HeatBand.STIRRING && remembered(world, site).isEmpty()) {
       nearestPlayer(world, site, site.entrance()).ifPresent(pos -> hear(world, site, pos));
     }
   }

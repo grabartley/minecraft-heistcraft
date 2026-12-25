@@ -1,0 +1,8 @@
+{
+  "model": "heistcraft:item/suppressor",
+  "moves_muzzle": [
+    0,
+    0,
+    -7
+  ]
+}

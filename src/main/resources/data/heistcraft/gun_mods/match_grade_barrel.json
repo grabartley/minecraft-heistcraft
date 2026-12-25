@@ -1,0 +1,9 @@
+{
+  "items": "heistcraft:match_grade_barrel",
+  "slot": "barrel",
+  "changes": {
+    "aimed_spread": {
+      "multiply": 0.5
+    }
+  }
+}

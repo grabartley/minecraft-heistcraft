@@ -1,8 +1,0 @@
-{
-  "parent": "heistcraft:item/redstone_jammer",
-  "textures": {
-    "1": "heistcraft:item/arms/gilded_gunmetal",
-    "4": "heistcraft:item/arms/gilded_bright_steel",
-    "7": "heistcraft:item/arms/gold"
-  }
-}

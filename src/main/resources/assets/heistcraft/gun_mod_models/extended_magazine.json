@@ -1,0 +1,16 @@
+{
+  "on_guns": {
+    "heistcraft:carbine": {
+      "model": "heistcraft:item/fitted/carbine_extended_magazine"
+    },
+    "heistcraft:service_pistol": {
+      "model": "heistcraft:item/fitted/service_pistol_extended_magazine"
+    },
+    "heistcraft:submachine_gun": {
+      "model": "heistcraft:item/fitted/submachine_gun_extended_magazine"
+    },
+    "heistcraft:marksman_rifle": {
+      "model": "heistcraft:item/fitted/marksman_rifle_extended_magazine"
+    }
+  }
+}

@@ -2959,13 +2959,5 @@
         0.51
       ]
     }
-  },
-  "overrides": [
-    {
-      "predicate": {
-        "heistcraft:gilded": 1
-      },
-      "model": "heistcraft:item/paint_marker_gilded"
-    }
-  ]
+  }
 }

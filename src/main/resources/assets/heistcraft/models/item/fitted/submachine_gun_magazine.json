@@ -1,0 +1,148 @@
+{
+  "gui_light": "side",
+  "textures": {
+    "0": "heistcraft:item/arms/steel",
+    "1": "heistcraft:item/arms/gunmetal",
+    "particle": "heistcraft:item/arms/steel"
+  },
+  "elements": [
+    {
+      "name": "magazine",
+      "from": [
+        6.9,
+        4,
+        6.4
+      ],
+      "to": [
+        9.1,
+        8,
+        9.6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            2.2,
+            4
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            3.2,
+            4
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            2.2,
+            4
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            3.2,
+            4
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            2.2,
+            3.2
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            2.2,
+            3.2
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "mag_base",
+      "from": [
+        6.8,
+        3.5,
+        6.3
+      ],
+      "to": [
+        9.2,
+        4,
+        9.7
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            2.4,
+            0.5
+          ],
+          "texture": "#1"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            3.4,
+            0.5
+          ],
+          "texture": "#1"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            2.4,
+            0.5
+          ],
+          "texture": "#1"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            3.4,
+            0.5
+          ],
+          "texture": "#1"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            2.4,
+            3.4
+          ],
+          "texture": "#1"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            2.4,
+            3.4
+          ],
+          "texture": "#1"
+        }
+      }
+    }
+  ]
+}

@@ -43,9 +43,19 @@
     "heard_at": 56
   },
   "mod_slots": {
-    "optic": [],
-    "barrel": [],
-    "finish": [],
+    "optic": [
+      "heistcraft:red_dot",
+      "heistcraft:scope_4x"
+    ],
+    "barrel": [
+      "heistcraft:long_barrel_kit",
+      "heistcraft:short_barrel_kit"
+    ],
+    "finish": [
+      "heistcraft:netherite_finish",
+      "heistcraft:camo_finish",
+      "heistcraft:engraved_finish"
+    ],
     "gilding": ["heistcraft:gilding_kit"]
   }
 }

@@ -1,0 +1,15 @@
+{
+  "items": "heistcraft:long_barrel_kit",
+  "slot": "barrel",
+  "changes": {
+    "true_range": {
+      "multiply": 1.3
+    },
+    "spent_range": {
+      "multiply": 1.3
+    },
+    "heard_at": {
+      "add": 8
+    }
+  }
+}

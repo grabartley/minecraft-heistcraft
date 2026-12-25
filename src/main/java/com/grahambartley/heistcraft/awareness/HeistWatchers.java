@@ -53,6 +53,7 @@ public final class HeistWatchers {
   public static void register() {
     AwarenessScan.register();
     Provocations.register();
+    GunBeams.register();
     StunEvents.SLEPT.register(HeistWatchers::forget);
     StunEvents.KNOCKED_OUT.register(HeistWatchers::forget);
     StunEvents.BLINDED.register(HeistWatchers::blinded);

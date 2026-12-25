@@ -1,0 +1,20 @@
+{
+  "on_guns": {
+    "heistcraft:carbine": {
+      "model": "heistcraft:item/fitted/carbine_match_grade_barrel",
+      "moves_muzzle": [
+        0,
+        0,
+        0.04
+      ]
+    },
+    "heistcraft:marksman_rifle": {
+      "model": "heistcraft:item/fitted/marksman_rifle_match_grade_barrel",
+      "moves_muzzle": [
+        0,
+        0,
+        0.04
+      ]
+    }
+  }
+}

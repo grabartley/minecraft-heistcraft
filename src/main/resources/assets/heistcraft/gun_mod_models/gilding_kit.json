@@ -1,0 +1,13 @@
+{
+  "textures": {
+    "heistcraft:item/arms/gunmetal": "heistcraft:item/arms/gilded_gunmetal",
+    "heistcraft:item/arms/steel": "heistcraft:item/arms/gilded_steel",
+    "heistcraft:item/arms/bright_steel": "heistcraft:item/arms/gilded_bright_steel",
+    "heistcraft:item/arms/knurl": "heistcraft:item/arms/gilded_knurl",
+    "heistcraft:item/arms/brass": "heistcraft:item/arms/gold",
+    "heistcraft:item/arms/gold": "heistcraft:item/arms/gold",
+    "heistcraft:item/arms/polymer": "heistcraft:item/arms/polymer",
+    "minecraft:block/dark_oak_planks": "minecraft:block/dark_oak_planks",
+    "minecraft:block/spruce_planks": "minecraft:block/spruce_planks"
+  }
+}

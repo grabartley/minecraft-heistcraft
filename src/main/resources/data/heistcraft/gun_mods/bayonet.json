@@ -1,0 +1,9 @@
+{
+  "items": "heistcraft:bayonet",
+  "slot": "underbarrel",
+  "changes": {
+    "bash_damage": {
+      "set": 6
+    }
+  }
+}

@@ -58,7 +58,12 @@
     "empty_reload_ticks": 40
   },
   "mod_slots": {
-    "finish": [],
+    "optic": ["heistcraft:red_dot"],
+    "finish": [
+      "heistcraft:netherite_finish",
+      "heistcraft:camo_finish",
+      "heistcraft:engraved_finish"
+    ],
     "gilding": ["heistcraft:gilding_kit"]
   },
   "sounds": {

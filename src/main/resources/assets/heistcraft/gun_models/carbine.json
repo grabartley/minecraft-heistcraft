@@ -1,0 +1,50 @@
+{
+  "slots": {
+    "muzzle": {
+      "at": [
+        8,
+        11.2,
+        -9.1
+      ],
+      "on_muzzle": true
+    },
+    "optic": {
+      "at": [
+        8,
+        14,
+        11
+      ]
+    },
+    "underbarrel": {
+      "at": [
+        8,
+        9.4,
+        2.5
+      ]
+    },
+    "magazine": {
+      "at": [
+        8,
+        7,
+        12
+      ],
+      "standard": "heistcraft:item/fitted/carbine_magazine"
+    },
+    "barrel": {
+      "at": [
+        8,
+        11.2,
+        -2
+      ],
+      "standard": "heistcraft:item/fitted/carbine_barrel"
+    },
+    "stock": {
+      "at": [
+        8,
+        11.6,
+        22
+      ],
+      "standard": "heistcraft:item/fitted/carbine_stock"
+    }
+  }
+}

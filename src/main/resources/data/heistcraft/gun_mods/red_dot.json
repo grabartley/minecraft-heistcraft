@@ -1,0 +1,9 @@
+{
+  "items": "heistcraft:red_dot",
+  "slot": "optic",
+  "changes": {
+    "aimed_spread": {
+      "multiply": 0.7
+    }
+  }
+}

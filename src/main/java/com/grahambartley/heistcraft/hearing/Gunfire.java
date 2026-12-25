@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.hearing;
 
+import com.grahambartley.heistcraft.awareness.HeistWatchers;
 import com.grahambartley.heistcraft.hearing.Earshot.Listener;
 import com.grahambartley.heistcraft.stun.Stuns;
 import com.grahambartley.heistcraft.vault.enemy.CountingOrderEntity;
@@ -8,6 +9,7 @@ import com.grahambartley.heistcraft.vault.heat.VaultSculkEars;
 import com.grahambartley.heistcraft.vault.result.HeistRecorder;
 import com.grahambartley.heistcraft.vault.seal.VaultWards;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
+import com.grahambartley.shared.awareness.api.SightRange;
 import com.grahambartley.shared.guns.api.GunEvents;
 import com.grahambartley.shared.guns.api.GunInfo;
 import com.grahambartley.shared.guns.api.GunStat;
@@ -25,6 +27,7 @@ import net.minecraft.util.math.Vec3d;
 
 public final class Gunfire {
 
+  private static final double PLACED_WITHOUT_FLASH_WITHIN = SightRange.FULL;
   private static final OncePerTick<Hearers> SEARCHES = new OncePerTick<>();
 
   private Gunfire() {}
@@ -53,8 +56,22 @@ public final class Gunfire {
             known -> known.reach() >= heardAt,
             () -> search(world, shooter, loudest(shooter, heardAt)));
     final HeardNoise heard = HeardNoise.gunshot(shooter.getBlockPos(), world.getTime());
-    ShotReactions.start(world, hearers.mobs().within(heardAt), heard);
-    ShotNoise.heard(world, shot, heard, hearers.sites().within(heardAt));
+    final boolean flashed = shot.stats().get(GunStat.FLASH) > 0.0;
+    ShotReactions.start(
+        world,
+        hearers.mobs().within(heardAt).stream()
+            .filter(mob -> flashed || canPlaceWithoutFlash(mob, shooter))
+            .toList(),
+        heard);
+    ShotNoise.heard(
+        world, shot, flashed ? heard : heard.unplaced(), hearers.sites().within(heardAt));
+  }
+
+  private static boolean canPlaceWithoutFlash(final MobEntity mob, final LivingEntity shooter) {
+    return !(mob instanceof CountingOrderEntity)
+        || mob.isInRange(shooter, PLACED_WITHOUT_FLASH_WITHIN)
+        || shooter instanceof ServerPlayerEntity player
+            && HeistWatchers.sighting(mob, player).isPresent();
   }
 
   private static double loudest(final LivingEntity shooter, final double heardAt) {

@@ -2299,13 +2299,5 @@
         0.62
       ]
     }
-  },
-  "overrides": [
-    {
-      "predicate": {
-        "heistcraft:gilded": 1
-      },
-      "model": "heistcraft:item/flare_gun_gilded"
-    }
-  ]
+  }
 }

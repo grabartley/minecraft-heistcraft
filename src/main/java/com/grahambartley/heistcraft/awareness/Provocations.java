@@ -114,7 +114,7 @@ public final class Provocations {
     return VaultSites.of(player.getServerWorld()).activeAt(at);
   }
 
-  private static Optional<ServerPlayerEntity> culprit(final Entity entity) {
+  static Optional<ServerPlayerEntity> culprit(final Entity entity) {
     return entity instanceof ServerPlayerEntity player
             && player.getWorld() instanceof ServerWorld
             && WatcherSight.seeable(player)

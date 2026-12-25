@@ -1,0 +1,42 @@
+{
+  "slots": {
+    "muzzle": {
+      "at": [
+        8,
+        11.1,
+        -4.1
+      ],
+      "on_muzzle": true
+    },
+    "optic": {
+      "at": [
+        8,
+        13.6,
+        13
+      ]
+    },
+    "underbarrel": {
+      "at": [
+        8,
+        7.6,
+        2.65
+      ]
+    },
+    "magazine": {
+      "at": [
+        8,
+        1,
+        10
+      ],
+      "standard": "heistcraft:item/fitted/submachine_gun_magazine"
+    },
+    "stock": {
+      "at": [
+        8,
+        11,
+        20
+      ],
+      "standard": "heistcraft:item/fitted/submachine_gun_stock"
+    }
+  }
+}

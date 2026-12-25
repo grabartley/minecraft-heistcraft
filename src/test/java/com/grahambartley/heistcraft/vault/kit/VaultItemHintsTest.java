@@ -4,11 +4,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.heistcraft.EnglishText;
+import com.grahambartley.heistcraft.gunsmith.GunMod;
 import java.util.Optional;
 import net.minecraft.util.Identifier;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class VaultItemHintsTest {
@@ -43,6 +45,13 @@ class VaultItemHintsTest {
   void everyHeistItemHasAHint(final String path) {
     final String key = VaultItemHints.keyFor(Identifier.of("heistcraft", path)).orElseThrow();
     assertTrue(EnglishText.hasTextFor(key), "No shipped text for " + key);
+  }
+
+  @ParameterizedTest
+  @EnumSource(GunMod.class)
+  @DisplayName("every weapon mod carries a hint")
+  void everyWeaponModHasAHint(final GunMod mod) {
+    assertTrue(VaultItemHints.keyFor(Identifier.of("heistcraft", mod.id())).isPresent());
   }
 
   @Test

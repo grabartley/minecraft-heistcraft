@@ -3132,13 +3132,5 @@
         0.578
       ]
     }
-  },
-  "overrides": [
-    {
-      "predicate": {
-        "heistcraft:gilded": 1
-      },
-      "model": "heistcraft:item/redstone_jammer_gilded"
-    }
-  ]
+  }
 }

@@ -23,6 +23,7 @@ class VaultRunEditTest {
   private static final HeistDeeds DEEDS = HeistDeeds.NONE.withEmeralds(13).withDown();
   private static final PickedPocket POCKET = new PickedPocket(Set.of(SHARE), true);
   private static final BlockPos BELL = new BlockPos(1, 2, 3);
+  private static final ShiftTurns TURNS = new ShiftTurns(14L, 15);
 
   private static VaultRun distinctRun() {
     return new VaultRun(
@@ -49,7 +50,8 @@ class VaultRunEditTest {
         Set.of(BOX),
         Map.of(BOX, DEEDS),
         Map.of(QUIET, POCKET),
-        Optional.of(HELD));
+        Optional.of(HELD),
+        TURNS);
   }
 
   @Test
@@ -81,6 +83,7 @@ class VaultRunEditTest {
     assertEquals(Map.of(BOX, DEEDS), run.deeds());
     assertEquals(Map.of(QUIET, POCKET), run.pockets());
     assertEquals(Optional.of(HELD), run.heatRaisedBy());
+    assertEquals(TURNS, run.shiftTurns());
   }
 
   @Test

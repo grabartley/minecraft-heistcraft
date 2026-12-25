@@ -51,11 +51,15 @@ abstract class GuardErrandGoal extends Goal {
 
   protected final void setOff() {
     sinceRepath = 0;
-    final Path path = mob.getNavigation().findPathTo(to.getX(), to.getY(), to.getZ(), 1);
+    mob.getNavigation().startMovingAlong(pathTo(to).orElse(null), speed);
+  }
+
+  protected final Optional<Path> pathTo(final BlockPos place) {
+    final Path path = mob.getNavigation().findPathTo(place.getX(), place.getY(), place.getZ(), 1);
     if (path != null) {
       stopAtTheWayOut(path);
     }
-    mob.getNavigation().startMovingAlong(path, speed);
+    return Optional.ofNullable(path);
   }
 
   private void stopAtTheWayOut(final Path path) {

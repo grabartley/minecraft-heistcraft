@@ -30,7 +30,8 @@ public final class HeardNoises {
     lureGuards(world, pos, LURED_WITHIN);
   }
 
-  public static void lureGuards(final ServerWorld world, final BlockPos pos, final double within) {
+  public static void lureGuards(final ServerWorld world, final BlockPos pos, final double heardAt) {
+    final double within = RainCover.heardAt(world, pos, heardAt);
     tell(
         world.getEntitiesByClass(
             CountingOrderEntity.class,

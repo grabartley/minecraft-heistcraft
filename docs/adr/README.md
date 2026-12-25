@@ -124,6 +124,7 @@ The engineering standards for every mod in this family are the [shared mod stand
 | [0121](0121-passive-skills-are-read-where-their-rule-lives.md) | Passive skills are read where their rule lives |
 | [0122](0122-tests-settle-nearby-chunks-before-placing-a-structure.md) | Tests settle nearby chunks before placing a structure |
 | [0123](0123-settings-are-declared-once-on-the-shared-config-module.md) | Settings are declared once on the shared config module |
+| [0124](0124-shift-changes-follow-the-clock-and-rain-shortens-the-gun-stat.md) | Shift changes follow the clock, and rain shortens the gun stat |
 
 ## Writing A New Record
 

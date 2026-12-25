@@ -47,6 +47,8 @@
       "com.grahambartley.heistcraft.gametest.vault.GuardBodyGameTest",
       "com.grahambartley.heistcraft.gametest.vault.GunfireGameTest",
       "com.grahambartley.heistcraft.gametest.vault.GunfireReactionGameTest",
+      "com.grahambartley.heistcraft.gametest.vault.RainCoverGameTest",
+      "com.grahambartley.heistcraft.gametest.vault.ShiftChangeGameTest",
       "com.grahambartley.heistcraft.gametest.vault.PickpocketingGameTest",
       "com.grahambartley.heistcraft.gametest.vault.VaultLootGameTest",
       "com.grahambartley.heistcraft.gametest.vault.VaultUniqueGameTest",

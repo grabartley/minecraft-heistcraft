@@ -119,6 +119,25 @@ class VaultRunTest {
   }
 
   @Test
+  @DisplayName("a run counts the shift changes it took part in until it is re-armed")
+  void shiftChanges() {
+    final VaultRun changed = VaultRun.quiet().withShiftChanged(40L).withShiftChanged(900L);
+    assertEquals(new ShiftTurns(900L, 2), changed.shiftTurns());
+    assertEquals(ShiftTurns.NONE, changed.rearmed().shiftTurns());
+  }
+
+  @Test
+  @DisplayName("shift changes are saved, and a run saved without any still loads")
+  void shiftChangesAreSaved() {
+    final VaultRun changed = VaultRun.quiet().withShiftChanged(40L);
+    final JsonObject saved =
+        VaultRun.CODEC.encodeStart(JsonOps.INSTANCE, changed).getOrThrow().getAsJsonObject();
+    assertEquals(changed, VaultRun.CODEC.parse(JsonOps.INSTANCE, saved).getOrThrow());
+    saved.remove("shift_turns");
+    assertEquals(VaultRun.quiet(), VaultRun.CODEC.parse(JsonOps.INSTANCE, saved).getOrThrow());
+  }
+
+  @Test
   @DisplayName("re-arming keeps heat and clears everything the last run counted")
   void rearmed() {
     final VaultRun rearmed =

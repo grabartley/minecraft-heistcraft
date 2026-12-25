@@ -58,7 +58,8 @@ most of all. Guards in earshot come running for a gunshot, and out in the world 
 Guards who find a body or fresh blood raise it too, so carry the fallen out of sight. As heat climbs a bell rings,
 the guards come out, and in the end the vault's own trap starts, such as a flood or lava. Once the alarm rings,
 only tripwires and being seen looting push the heat higher. Throw a noisemaker to draw guards off their posts,
-scatter caltrops to slow whoever follows, and wear a heist mask to hide your name tag from strangers. Wear a
+scatter caltrops to slow whoever follows, and wear a heist mask to hide your name tag from strangers. Pick your moment
+too: rain muffles noise outdoors, and half the guards leave their posts for a while at dawn and dusk. Wear a
 Counting Order uniform and guards take you for staff, until they grow suspicious or see a crime.
 - **Mind your name.** Commit a crime where the Order can see your face and you become wanted, shown by small bells beside your
 hotbar. Guards notice you sooner unless you wear a mask or a disguise, then more of them answer an alarm you raise, and in

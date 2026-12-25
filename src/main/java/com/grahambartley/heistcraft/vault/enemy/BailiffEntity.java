@@ -64,6 +64,7 @@ public final class BailiffEntity extends CountingOrderEntity {
     goalSelector.add(2, new FaceShotGoal(this, pursuit::huntsNobody, this::readyHimself));
     goalSelector.add(3, pursuit);
     goalSelector.add(4, searchGoal());
+    goalSelector.add(5, new ShiftChangeGoal(this));
     targetSelector.add(1, new RevengeGoal(this));
     targetSelector.add(
         2, new ActiveTargetGoal<>(this, PlayerEntity.class, 10, false, false, this::chases));

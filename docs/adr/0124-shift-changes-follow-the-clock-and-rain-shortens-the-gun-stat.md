@@ -31,4 +31,4 @@ Rain makes every heard-at range 75% as far. Guards, villagers, animals, monsters
 - A guard with a long way to the barracks turns back before he gets there. In a small vault with no barracks he may end up close to his post.
 - A guard who is walking back when his 30 seconds end arrives late. If he cannot get back at all he gives up and takes up his usual duties where he is.
 - A player who holds a door open beside a guard is not reported for that door until the guard moves on.
-- The heard-at figure a gun shows drops while its holder stands in the rain.
+- Anything that reads the heard-at stat of a gun held in the rain gets the shortened distance. No screen shows that stat.

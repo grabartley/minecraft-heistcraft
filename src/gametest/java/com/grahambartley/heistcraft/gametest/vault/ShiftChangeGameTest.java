@@ -3,6 +3,7 @@ package com.grahambartley.heistcraft.gametest.vault;
 import static com.grahambartley.heistcraft.gametest.vault.GunfireScene.ownGoal;
 import static com.grahambartley.heistcraft.gametest.vault.VaultEnemySupport.stationed;
 
+import com.grahambartley.heistcraft.awareness.HeistWatchers;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
 import com.grahambartley.heistcraft.gametest.TestWaits;
 import com.grahambartley.heistcraft.hearing.HeardNoises;
@@ -19,6 +20,7 @@ import com.grahambartley.heistcraft.vault.enemy.VaultGarrison;
 import com.grahambartley.heistcraft.vault.site.VaultFixture;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
@@ -46,6 +48,7 @@ public final class ShiftChangeGameTest implements FabricGameTest {
   private static final String TURNS = "shift-change-turns";
   private static final String WALK = "shift-change-walk";
   private static final String BUSY = "shift-change-busy";
+  private static final String ALERTED = "shift-change-alerted";
   private static final String ALARM = "shift-change-alarm";
   private static final String NOBODY_NEAR = "shift-change-nobody-near";
   private static final long NOON = 6_000L;
@@ -110,6 +113,13 @@ public final class ShiftChangeGameTest implements FabricGameTest {
     context.getWorld().setTimeOfDay(DUSK);
     ShiftChanges.tick(context.getWorld());
     ShiftChanges.second(context.getWorld(), rig.site());
+  }
+
+  private static NbtCompound onAShiftChange(final CountingOrderEntity guard) {
+    final NbtCompound saved = guard.writeNbt(new NbtCompound());
+    saved.putLong("vault_shift_break", 1234L);
+    saved.put("vault_left_from", NbtHelper.fromBlockPos(new BlockPos(5, 6, 7)));
+    return saved;
   }
 
   private static void openDoorAt(final TestContext context, final BlockPos pos) {
@@ -248,6 +258,31 @@ public final class ShiftChangeGameTest implements FabricGameTest {
     rig.finish(player);
   }
 
+  @BeforeBatch(batchId = ALERTED)
+  public void beforeAlerted(final ServerWorld world) {
+    standStillAtNoon(world);
+  }
+
+  @AfterBatch(batchId = ALERTED)
+  public void afterAlerted(final ServerWorld world) {
+    moveOnAgain(world);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = ALERTED, tickLimit = LIMIT)
+  public void guardsAlertedToAPlayerSkipTheShiftChange(final TestContext context) {
+    final VaultTestRig rig = garrisoned(context);
+    final List<TurnkeyEntity> guards =
+        List.of(guardAt(context, rig, LEFT), guardAt(context, rig, RIGHT));
+    final ServerPlayerEntity player = bystander(context);
+    player.changeGameMode(GameMode.SURVIVAL);
+    guards.forEach(guard -> HeistWatchers.alert(guard, player));
+    guards.forEach(guard -> guard.setTarget(null));
+    changeShift(context, rig);
+    context.assertEquals(1, changesTaken(rig), "shift changes the structure had");
+    context.assertTrue(onBreak(context, rig).isEmpty(), "Alerted guards stay on the player");
+    rig.finish(player);
+  }
+
   @BeforeBatch(batchId = ALARM)
   public void beforeAlarm(final ServerWorld world) {
     standStillAtNoon(world);
@@ -299,9 +334,7 @@ public final class ShiftChangeGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = "shift-change-saved", tickLimit = LIMIT)
   public void aGuardOnAShiftChangeIsStillOnItAfterAReload(final TestContext context) {
     final VaultTestRig rig = garrisoned(context);
-    final NbtCompound saved = guardAt(context, rig, LEFT).writeNbt(new NbtCompound());
-    saved.putLong("vault_shift_break", 1234L);
-    saved.put("vault_left_from", NbtHelper.fromBlockPos(new BlockPos(5, 6, 7)));
+    final NbtCompound saved = onAShiftChange(guardAt(context, rig, LEFT));
     final TurnkeyEntity reloaded = VaultEnemies.TURNKEY.create(context.getWorld());
     reloaded.readNbt(saved);
     final NbtCompound savedAgain = reloaded.writeNbt(new NbtCompound());
@@ -346,6 +379,10 @@ public final class ShiftChangeGameTest implements FabricGameTest {
     final TurnkeyEntity other = guardAt(context, rig, RIGHT.west());
     context.assertTrue(
         new CheckOpenDoorGoal(watching).canStart(), "A guard standing by does not hide the door");
+    other.readNbt(onAShiftChange(other));
+    context.assertTrue(
+        new CheckOpenDoorGoal(watching).canStart(),
+        "Nor does one who stands by it on his shift change");
     other.getNavigation().startMovingTo(watching, 1.0);
     context.assertFalse(
         new CheckOpenDoorGoal(watching).canStart(), "A guard is walking through that door");

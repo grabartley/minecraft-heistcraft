@@ -1,10 +1,10 @@
 package com.grahambartley.heistcraft.vault.enemy;
 
+import com.grahambartley.heistcraft.time.GameDays;
 import java.util.Optional;
 
 final class ShiftClock {
 
-  private static final long TICKS_PER_DAY = 24_000L;
   private static final long DUSK = 13_000L;
   private static final long CHANGES_PER_DAY = 2L;
   private static final long BEGINS_WITHIN_TICKS = 20L;
@@ -34,12 +34,12 @@ final class ShiftClock {
   }
 
   private static long latestChange(final long timeOfDay) {
-    final long dawn = Math.floorDiv(timeOfDay, TICKS_PER_DAY) * CHANGES_PER_DAY;
-    return Math.floorMod(timeOfDay, TICKS_PER_DAY) >= DUSK ? dawn + 1 : dawn;
+    final long dawn = Math.floorDiv(timeOfDay, GameDays.TICKS_PER_DAY) * CHANGES_PER_DAY;
+    return Math.floorMod(timeOfDay, GameDays.TICKS_PER_DAY) >= DUSK ? dawn + 1 : dawn;
   }
 
   private static long timeOf(final long change) {
-    final long dawn = Math.floorDiv(change, CHANGES_PER_DAY) * TICKS_PER_DAY;
+    final long dawn = Math.floorDiv(change, CHANGES_PER_DAY) * GameDays.TICKS_PER_DAY;
     return Math.floorMod(change, CHANGES_PER_DAY) == 0 ? dawn : dawn + DUSK;
   }
 }

@@ -118,9 +118,7 @@ public final class CheckOpenDoorGoal extends Goal {
   }
 
   private static boolean isOnTheMove(final CountingOrderEntity guard) {
-    return guard.isAlive()
-        && !guard.isLying()
-        && (guard.shiftBreak().isPresent() || guard.getNavigation().isFollowingPath());
+    return guard.isAlive() && !guard.isLying() && guard.getNavigation().isFollowingPath();
   }
 
   private boolean isOpenDoor(final BlockPos pos) {

@@ -6,6 +6,7 @@ import com.grahambartley.heistcraft.vault.heat.HeatBand;
 import com.grahambartley.heistcraft.vault.roll.InteriorRoll;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
+import com.grahambartley.heistcraft.vault.world.InteriorRebuild;
 import com.grahambartley.shared.awareness.api.AwarenessSearchGoal;
 import com.grahambartley.shared.awareness.api.Watcher;
 import java.util.HashMap;
@@ -40,7 +41,7 @@ public final class ShiftChanges {
   public static void second(final ServerWorld world, final VaultSite site) {
     clockOf(world)
         .beginning(world.getTime())
-        .filter(change -> takesPart(site, change) && isAnyoneNear(world, site))
+        .filter(change -> takesPart(site, change) && InteriorRebuild.playerNearby(world, site))
         .ifPresent(change -> begin(world, site, change));
   }
 
@@ -52,10 +53,6 @@ public final class ShiftChanges {
     return site.run().garrisoned()
         && !site.run().band().atLeast(HeatBand.ALARM)
         && !site.run().shiftTurns().tookPartIn(change.startedAt());
-  }
-
-  private static boolean isAnyoneNear(final ServerWorld world, final VaultSite site) {
-    return world.getPlayers().stream().anyMatch(player -> site.nearby(player.getBlockPos()));
   }
 
   private static void begin(
@@ -73,7 +70,7 @@ public final class ShiftChanges {
     }
   }
 
-  private static boolean isFree(final ServerWorld world, final CountingOrderEntity guard) {
+  static boolean isFree(final ServerWorld world, final CountingOrderEntity guard) {
     return guard.isAlive()
         && !guard.isLying()
         && guard.bountyParty().isEmpty()

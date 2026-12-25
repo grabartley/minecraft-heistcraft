@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.hearing;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -16,6 +17,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -58,6 +60,14 @@ class RainCoverTest {
       final Biome.Precipitation falls,
       final double expected) {
     assertEquals(expected, RainCover.heardAt(world(raining, underTheSky, falls), AT, 80.0));
+  }
+
+  @Test
+  @DisplayName("in clear weather a gun keeps the very stats it came with")
+  void leavesStatsAloneInClearWeather() {
+    final GunStats stats = GunStats.DEFAULTS.with(GunStat.HEARD_AT, 40.0);
+    final LivingEntity shooter = shooterIn(world(false, true, Biome.Precipitation.RAIN));
+    assertSame(stats, RainCover.over(shooter, ItemStack.EMPTY, stats));
   }
 
   @ParameterizedTest(name = "{0} blocks away, raining {1}: heard {2}")

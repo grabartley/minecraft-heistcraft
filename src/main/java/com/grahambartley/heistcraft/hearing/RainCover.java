@@ -24,12 +24,10 @@ public final class RainCover {
   }
 
   static GunStats over(final LivingEntity holder, final ItemStack gun, final GunStats stats) {
-    return stats.with(
-        GunStat.HEARD_AT,
-        heardAt(
-            holder.getWorld(),
-            BlockPos.ofFloored(holder.getEyePos()),
-            stats.get(GunStat.HEARD_AT)));
+    final double range = stats.get(GunStat.HEARD_AT);
+    final double heardAt =
+        heardAt(holder.getWorld(), BlockPos.ofFloored(holder.getEyePos()), range);
+    return heardAt == range ? stats : stats.with(GunStat.HEARD_AT, heardAt);
   }
 
   private static boolean covers(final World world, final BlockPos madeAt) {

@@ -1553,7 +1553,7 @@
   "heistcraft.hint.heavy_suppressor": "守卫听不到枪声，伤害降低10%。射击300次后磨损",
   "heistcraft.hint.worn_suppressor": "没有作用，用2个铁锭才能修复",
   "heistcraft.hint.compensator": "后坐力降低40%，但枪声会多传8格",
-  "heistcraft.hint.flash_hider": "没有枪口火光，16格以外的守卫不知道你在哪里开枪",
+  "heistcraft.hint.flash_hider": "没有枪口火光，16格以外看不见你的守卫不知道你在哪里开枪",
   "heistcraft.hint.choke": "弹丸散布收窄40%",
   "heistcraft.hint.red_dot": "瞄准时散布降低30%",
   "heistcraft.hint.scope_4x": "瞄准时放大4倍",

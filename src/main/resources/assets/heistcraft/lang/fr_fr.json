@@ -1553,7 +1553,7 @@
   "heistcraft.hint.heavy_suppressor": "Les gardes n'entendent pas le tir, pour 10 % de dégâts en moins. S'use après 300 tirs",
   "heistcraft.hint.worn_suppressor": "Ne fait rien tant qu'il n'est pas remis en état avec 2 lingots de fer",
   "heistcraft.hint.compensator": "40 % de recul en moins, mais s'entend 8 blocs plus loin",
-  "heistcraft.hint.flash_hider": "Pas de flamme au tir : à plus de 16 blocs, les gardes ne savent pas d'où vous tirez",
+  "heistcraft.hint.flash_hider": "Pas de flamme au tir : à plus de 16 blocs, les gardes qui ne vous voient pas ne savent pas d'où vous tirez",
   "heistcraft.hint.choke": "Resserre la gerbe de plombs de 40 %",
   "heistcraft.hint.red_dot": "30 % de dispersion en moins en visant",
   "heistcraft.hint.scope_4x": "Grossit 4 fois en visant",

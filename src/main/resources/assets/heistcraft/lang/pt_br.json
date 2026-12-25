@@ -1553,7 +1553,7 @@
   "heistcraft.hint.heavy_suppressor": "Os guardas não ouvem o tiro, com 10% menos dano. Gasta depois de 300 tiros",
   "heistcraft.hint.worn_suppressor": "Não faz nada até ser refeito com 2 barras de ferro",
   "heistcraft.hint.compensator": "40% menos recuo, mas é ouvido 8 blocos mais longe",
-  "heistcraft.hint.flash_hider": "Sem clarão no cano: guardas a mais de 16 blocos não sabem de onde você atirou",
+  "heistcraft.hint.flash_hider": "Sem clarão no cano: guardas a mais de 16 blocos que não veem você não sabem de onde você atirou",
   "heistcraft.hint.choke": "Junta os chumbos em um cone 40% mais fechado",
   "heistcraft.hint.red_dot": "30% menos dispersão ao mirar",
   "heistcraft.hint.scope_4x": "Amplia 4 vezes ao mirar",

@@ -1553,7 +1553,7 @@
   "heistcraft.hint.heavy_suppressor": "Los guardias no oyen el disparo, con un 10 % menos de daño. Se gasta tras 300 disparos",
   "heistcraft.hint.worn_suppressor": "No hace nada hasta que se repara con 2 lingotes de hierro",
   "heistcraft.hint.compensator": "40 % menos de retroceso, pero se oye 8 bloques más lejos",
-  "heistcraft.hint.flash_hider": "Sin fogonazo: los guardias a más de 16 bloques no saben desde dónde has disparado",
+  "heistcraft.hint.flash_hider": "Sin fogonazo: los guardias a más de 16 bloques que no te ven no saben desde dónde has disparado",
   "heistcraft.hint.choke": "Junta los perdigones en un cono un 40 % más cerrado",
   "heistcraft.hint.red_dot": "30 % menos de dispersión al apuntar",
   "heistcraft.hint.scope_4x": "Amplía 4 veces al apuntar",

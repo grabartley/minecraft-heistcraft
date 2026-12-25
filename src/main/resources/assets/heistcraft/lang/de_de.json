@@ -1553,7 +1553,7 @@
   "heistcraft.hint.heavy_suppressor": "Wachen hören den Schuss nicht, 10 % weniger Schaden. Nach 300 Schüssen verschlissen",
   "heistcraft.hint.worn_suppressor": "Wirkt erst wieder, wenn er mit 2 Eisenbarren überholt wird",
   "heistcraft.hint.compensator": "40 % weniger Rückstoß, aber 8 Blöcke weiter zu hören",
-  "heistcraft.hint.flash_hider": "Kein Mündungsfeuer: Wachen über 16 Blöcke entfernt wissen nicht, woher der Schuss kam",
+  "heistcraft.hint.flash_hider": "Kein Mündungsfeuer: Wachen über 16 Blöcke entfernt, die dich nicht sehen, wissen nicht, woher der Schuss kam",
   "heistcraft.hint.choke": "Bündelt die Schrotkugeln in einem 40 % engeren Kegel",
   "heistcraft.hint.red_dot": "30 % weniger Streuung beim Zielen",
   "heistcraft.hint.scope_4x": "Vergrößert beim Zielen vierfach",

@@ -1553,7 +1553,7 @@
   "heistcraft.hint.heavy_suppressor": "Hides the shot's sound from guards, for 10% less damage. Wears out after 300 shots",
   "heistcraft.hint.worn_suppressor": "Does nothing until it is rebuilt with 2 iron ingots",
   "heistcraft.hint.compensator": "40% less recoil, but heard 8 blocks further",
-  "heistcraft.hint.flash_hider": "No muzzle flash, so guards over 16 blocks away can't tell where you shot from",
+  "heistcraft.hint.flash_hider": "No muzzle flash, so guards over 16 blocks away who can't see you don't know where you shot from",
   "heistcraft.hint.choke": "Packs the pellets into a cone 40% tighter",
   "heistcraft.hint.red_dot": "30% less spread while aiming",
   "heistcraft.hint.scope_4x": "Zooms in 4 times while aiming",

@@ -67,6 +67,7 @@ public final class ClerkEntity extends CountingOrderEntity {
         new FleeEntityGoal<>(
             this, PlayerEntity.class, HIDES_FROM, HIDE_SPEED, BOLT_SPEED, this::isFrightenedOf));
     goalSelector.add(4, searchGoal());
+    goalSelector.add(5, new ShiftChangeGoal(this));
     goalSelector.add(9, new LookAroundGoal(this));
   }
 

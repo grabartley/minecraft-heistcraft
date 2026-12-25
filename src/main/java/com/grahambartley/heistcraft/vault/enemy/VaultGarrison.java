@@ -40,6 +40,7 @@ public final class VaultGarrison {
     VaultEvents.ARMED.register((world, site) -> dismiss(world, site, guard -> true));
     VaultEvents.RETIRED.register((world, site) -> dismiss(world, site, guard -> true));
     VaultNoise.register();
+    ShiftChanges.register();
   }
 
   public static boolean bellringerRunning(final ServerWorld world, final VaultSite site) {
@@ -56,6 +57,13 @@ public final class VaultGarrison {
         CountingOrderEntity.class,
         Box.from(site.bounds()),
         guard -> guard.site().filter(home -> home.key() == site.key()).isPresent());
+  }
+
+  static List<BlockPos> guardPosts(final VaultSite site) {
+    return POSTS.keySet().stream()
+        .filter(fixture -> fixture != VaultFixture.BOSS_POST)
+        .flatMap(fixture -> site.fixtures(fixture).stream())
+        .toList();
   }
 
   private static void onEntered(

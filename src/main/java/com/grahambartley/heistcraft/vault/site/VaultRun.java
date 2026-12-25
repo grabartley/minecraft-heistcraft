@@ -41,7 +41,8 @@ public record VaultRun(
     Set<UUID> bonusesPaid,
     Map<UUID, HeistDeeds> deeds,
     Map<UUID, PickedPocket> pockets,
-    Optional<UUID> heatRaisedBy) {
+    Optional<UUID> heatRaisedBy,
+    ShiftTurns shiftTurns) {
 
   public static final long NO_FAILSAFE = -1L;
   public static final long NEVER_STARTED = -1L;
@@ -127,7 +128,8 @@ public record VaultRun(
                               Set.of(),
                               Map.of(),
                               Map.of(),
-                              Optional.empty())));
+                              Optional.empty(),
+                              ShiftTurns.NONE)));
 
   public static final Codec<VaultRun> CODEC =
       RecordCodecBuilder.create(
@@ -158,7 +160,10 @@ public record VaultRun(
                           .forGetter(VaultRun::pockets),
                       Uuids.CODEC
                           .optionalFieldOf("heat_raised_by")
-                          .forGetter(VaultRun::heatRaisedBy))
+                          .forGetter(VaultRun::heatRaisedBy),
+                      ShiftTurns.CODEC
+                          .optionalFieldOf("shift_turns", ShiftTurns.NONE)
+                          .forGetter(VaultRun::shiftTurns))
                   .apply(instance, VaultRun::withLaterFields));
 
   public static VaultRun quiet() {
@@ -186,7 +191,8 @@ public record VaultRun(
         Set.of(),
         Map.of(),
         Map.of(),
-        Optional.empty());
+        Optional.empty(),
+        ShiftTurns.NONE);
   }
 
   public boolean failsafeRunning() {
@@ -311,6 +317,10 @@ public record VaultRun(
 
   public VaultRun withGarrisoned(final boolean updated) {
     return edited(edit -> edit.garrisoned = updated);
+  }
+
+  public VaultRun withShiftChanged(final long startedAt) {
+    return edited(edit -> edit.shiftTurns = shiftTurns.after(startedAt));
   }
 
   public VaultRun withShare(final UUID player) {
@@ -459,7 +469,8 @@ public record VaultRun(
       final Set<UUID> paid,
       final Map<UUID, HeistDeeds> done,
       final Map<UUID, PickedPocket> picked,
-      final Optional<UUID> raiser) {
+      final Optional<UUID> raiser,
+      final ShiftTurns turns) {
     return edited(
         edit -> {
           edit.wardSeconds = seconds;
@@ -470,6 +481,7 @@ public record VaultRun(
           edit.deeds = done;
           edit.pockets = picked;
           edit.heatRaisedBy = raiser;
+          edit.shiftTurns = turns;
         });
   }
 
@@ -502,6 +514,7 @@ public record VaultRun(
           edit.deeds = Map.of();
           edit.pockets = Map.of();
           edit.heatRaisedBy = Optional.empty();
+          edit.shiftTurns = ShiftTurns.NONE;
         });
   }
 

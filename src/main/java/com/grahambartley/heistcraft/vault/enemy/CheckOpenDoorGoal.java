@@ -18,6 +18,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.RaycastContext;
 
@@ -27,6 +28,7 @@ public final class CheckOpenDoorGoal extends Goal {
   private static final int REACH = 7;
   private static final int RISE = 2;
   private static final int OWN_DOOR_SQUARED = 9;
+  private static final double AT_THE_DOOR = 2.0;
   private static final double CLOSES_SQUARED = 6.25;
   private static final double SPEED = 1.0;
   private static final double SIGHT_SLACK_SQUARED = 3.0;
@@ -97,12 +99,26 @@ public final class CheckOpenDoorGoal extends Goal {
     for (final BlockPos pos : BlockPos.iterateOutwards(feet, REACH, RISE, REACH)) {
       if (isOpenDoor(pos)
           && pos.getSquaredDistance(feet) > OWN_DOOR_SQUARED
+          && !isAGuardPassing(pos)
           && canSee(pos)
           && mob.site().filter(site -> site.contains(pos)).isPresent()) {
         return Optional.of(pos.toImmutable());
       }
     }
     return Optional.empty();
+  }
+
+  private boolean isAGuardPassing(final BlockPos pos) {
+    return !mob.getWorld()
+        .getEntitiesByClass(
+            CountingOrderEntity.class,
+            new Box(pos).expand(AT_THE_DOOR),
+            guard -> guard != mob && isOnTheMove(guard))
+        .isEmpty();
+  }
+
+  private static boolean isOnTheMove(final CountingOrderEntity guard) {
+    return guard.isAlive() && !guard.isLying() && guard.getNavigation().isFollowingPath();
   }
 
   private boolean isOpenDoor(final BlockPos pos) {

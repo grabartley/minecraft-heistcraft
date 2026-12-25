@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.vault.kit.gear;
 
 import com.grahambartley.heistcraft.hearing.HeardNoises;
+import com.grahambartley.heistcraft.hearing.RainCover;
 import com.grahambartley.heistcraft.sound.SoundCue;
 import com.grahambartley.heistcraft.sound.SoundPlayer;
 import com.grahambartley.heistcraft.thrown.ThrownPropEntity;
@@ -93,7 +94,7 @@ public class NoisemakerEntity extends ThrownPropEntity {
                   SoundCategory.PLAYERS,
                   1.0f,
                   NoisemakerRing.highNoteAt(ringingFor) ? HIGH_PITCH : LOW_PITCH,
-                  (int) HeardNoises.LURED_WITHIN));
+                  (int) RainCover.heardAt(world, getBlockPos(), HeardNoises.LURED_WITHIN)));
       HeardNoises.lureGuards(world, getBlockPos());
     }
     ringingFor++;

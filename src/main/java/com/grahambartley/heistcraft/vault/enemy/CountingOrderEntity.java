@@ -16,6 +16,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Stream;
 import net.minecraft.block.BlockState;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityDimensions;
 import net.minecraft.entity.EntityPose;
 import net.minecraft.entity.EntityType;
@@ -23,11 +24,13 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.goal.PrioritizedGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.pathing.MobNavigation;
+import net.minecraft.entity.ai.pathing.PathNodeType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.mob.IllagerEntity;
+import net.minecraft.entity.vehicle.VehicleEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtHelper;
 import net.minecraft.registry.RegistryKeys;
@@ -54,6 +57,8 @@ public abstract class CountingOrderEntity extends IllagerEntity {
   private static final String KEY_CALLED_OUT = "vault_called_out";
   private static final String KEY_BOUNTY_PARTY = "bounty_party";
   private static final String KEY_QUARRY = "bounty_quarry";
+  private static final String KEY_SHIFT_BREAK = "vault_shift_break";
+  private static final String KEY_LEFT_FROM = "vault_left_from";
   private static final int TICKS_PER_SECOND = 20;
 
   private static final float MOVING_LIMB_SPEED = 0.08f;
@@ -82,6 +87,8 @@ public abstract class CountingOrderEntity extends IllagerEntity {
   private BlockPos post;
   private UUID bountyParty;
   private UUID quarry;
+  private ShiftBreak shiftBreak;
+  private BlockPos leftFrom;
   private int fallen;
   private int feelsPocketFor;
 
@@ -90,6 +97,7 @@ public abstract class CountingOrderEntity extends IllagerEntity {
     super(type, world);
     setPersistent();
     setCanPickUpLoot(false);
+    setPathfindingPenalty(PathNodeType.UNPASSABLE_RAIL, 0.0f);
     if (getNavigation() instanceof MobNavigation navigation) {
       navigation.setCanPathThroughDoors(true);
       navigation.setCanEnterOpenDoors(true);
@@ -405,6 +413,39 @@ public abstract class CountingOrderEntity extends IllagerEntity {
     return post == null ? List.of() : List.of(post);
   }
 
+  protected BlockPos station() {
+    return post();
+  }
+
+  public final Optional<ShiftBreak> shiftBreak() {
+    return Optional.ofNullable(shiftBreak);
+  }
+
+  final void takeShiftBreak(final ShiftBreak taken) {
+    shiftBreak = taken;
+    leftFrom = station();
+  }
+
+  final BlockPos leftFrom() {
+    return leftFrom;
+  }
+
+  final void cutShiftBreakShort() {
+    if (shiftBreak != null) {
+      shiftBreak = shiftBreak.cutShort(getWorld().getTime());
+    }
+  }
+
+  final void endShiftBreak() {
+    shiftBreak = null;
+    leftFrom = null;
+  }
+
+  @Override
+  protected boolean canStartRiding(final Entity vehicle) {
+    return !(vehicle instanceof VehicleEntity) && super.canStartRiding(vehicle);
+  }
+
   public final boolean isInsideSite() {
     return site().map(site -> site.contains(getBlockPos())).orElse(true);
   }
@@ -524,6 +565,10 @@ public abstract class CountingOrderEntity extends IllagerEntity {
       nbt.putUuid(KEY_BOUNTY_PARTY, bountyParty);
       nbt.putUuid(KEY_QUARRY, quarry);
     }
+    if (shiftBreak != null) {
+      nbt.putLong(KEY_SHIFT_BREAK, shiftBreak.startedAt());
+      nbt.put(KEY_LEFT_FROM, NbtHelper.fromBlockPos(leftFrom));
+    }
   }
 
   @Override
@@ -540,6 +585,12 @@ public abstract class CountingOrderEntity extends IllagerEntity {
     body.read(nbt);
     if (nbt.containsUuid(KEY_BOUNTY_PARTY) && nbt.containsUuid(KEY_QUARRY)) {
       joinBountyParty(nbt.getUuid(KEY_BOUNTY_PARTY), nbt.getUuid(KEY_QUARRY));
+    }
+    if (nbt.contains(KEY_SHIFT_BREAK)) {
+      shiftBreak = new ShiftBreak(nbt.getLong(KEY_SHIFT_BREAK));
+      leftFrom = NbtHelper.toBlockPos(nbt, KEY_LEFT_FROM).orElseGet(this::station);
+    } else {
+      endShiftBreak();
     }
   }
 }

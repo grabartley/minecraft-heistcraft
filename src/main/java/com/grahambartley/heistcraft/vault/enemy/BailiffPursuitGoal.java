@@ -38,11 +38,15 @@ public final class BailiffPursuitGoal extends Goal {
 
   @Override
   public boolean canStart() {
-    return keeps(mob.getTarget()) || alarmTarget().isPresent() || !isOnPost() && !searching();
+    return keeps(mob.getTarget()) || alarmTarget().isPresent() || !isOnPost() && !isElsewhere();
   }
 
   boolean huntsNobody() {
     return mob.getTarget() == null && alarmTarget().isEmpty();
+  }
+
+  private boolean isElsewhere() {
+    return mob.shiftBreak().isPresent() || searching();
   }
 
   private boolean searching() {

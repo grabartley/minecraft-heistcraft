@@ -1,7 +1,7 @@
 package com.grahambartley.heistcraft.vault.heat;
 
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
 import com.grahambartley.heistcraft.config.VaultConfig;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.vault.enemy.VaultGarrison;
 import com.grahambartley.heistcraft.vault.site.VaultRun;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
@@ -21,7 +21,7 @@ public final class HeatCooling {
     if (run.heat() <= 0) {
       return;
     }
-    final VaultConfig config = ServerConfigHolder.current().vaults();
+    final VaultConfig config = WorldConfig.current().vaults();
     if (HeatRules.resets(
         world.getTime(), run.lastInsideTick(), config.heatResetMinutes(), anyoneInside)) {
       VaultHeat.setHeat(world, site, 0);

@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.fence;
 
+import static com.grahambartley.heistcraft.config.ConfigFixtures.with;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -16,7 +17,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class FenceDealTest {
 
-  private static final VaultConfig VAULTS = VaultConfig.DEFAULT.withVaultsEnabled(true);
+  private static final VaultConfig VAULTS = VaultConfig.DEFAULT;
 
   @ParameterizedTest
   @CsvSource({"1,34,10", "2,60,60", "3,60,80", "4,60,100", "1,8,3", "1,12,4", "2,28,28", "3,20,27"})
@@ -81,7 +82,7 @@ class FenceDealTest {
         FencePlan.deals(
             1,
             VAULTS,
-            FenceConfig.DEFAULT.withFencePriceScale(priceScale),
+            with(FenceConfig.FENCE_PRICE_SCALE, priceScale).fence(),
             ShippedVaultTypes.all(),
             0);
     final List<FenceDeal> gear =

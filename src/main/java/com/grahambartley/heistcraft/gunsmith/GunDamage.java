@@ -2,7 +2,7 @@ package com.grahambartley.heistcraft.gunsmith;
 
 import com.grahambartley.heistcraft.HeistCraft;
 import com.grahambartley.heistcraft.config.GunConfig;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.passive.LoudPassives;
 import com.grahambartley.heistcraft.skill.DoorwayRush;
 import com.grahambartley.heistcraft.skill.SkillGround;
@@ -24,7 +24,7 @@ public final class GunDamage {
                 hit.shooter(),
                 hit.target(),
                 hit.gun(),
-                scaled(hit.gun(), damage, ServerConfigHolder.current().guns())));
+                scaled(hit.gun(), damage, WorldConfig.current().guns())));
   }
 
   public static double scaled(final ItemStack gun, final double damage, final GunConfig config) {

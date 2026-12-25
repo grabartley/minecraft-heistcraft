@@ -2,6 +2,7 @@ package com.grahambartley.heistcraft.gametest.vault;
 
 import com.grahambartley.heistcraft.config.VaultConfig;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
+import com.grahambartley.heistcraft.gametest.TestSettings;
 import com.grahambartley.heistcraft.gametest.lock.LockTestSupport;
 import com.grahambartley.heistcraft.lock.DoorLocks;
 import com.grahambartley.heistcraft.lock.LockFeedback;
@@ -79,8 +80,7 @@ public final class VaultRelicGameTest implements FabricGameTest {
   public void aSkeletonKeyTurnedOffDoesNothing(TestContext context) {
     final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.MINT, LockMetal.IRON);
     final ServerPlayerEntity player = holder(context, new ItemStack(VaultItems.skeletonKey()));
-    VaultLootSupport.withVaults(
-        vaults -> vaults.withSkeletonKeyEnabled(false), () -> rig.use(player));
+    TestSettings.of(VaultConfig.SKELETON_KEY_ENABLED, false).during(context, () -> rig.use(player));
     context.assertTrue(rig.lock().locked(), "It stays locked with Skeleton Keys off");
     context.assertTrue(player.getMainHandStack().isOf(VaultItems.skeletonKey()), "Key kept");
     rig.finish(player);
@@ -133,7 +133,7 @@ public final class VaultRelicGameTest implements FabricGameTest {
     final BlockPos bench = new BlockPos(5, 1, 1);
     context.setBlockState(bench, Locksmiths.bench());
     final ServerPlayerEntity player = holder(context, new ItemStack(VaultItems.seal()));
-    final int required = VaultConfig.DEFAULT_SEALS_REQUIRED;
+    final int required = VaultConfig.SEALS_REQUIRED.defaultValue();
     VaultLootSupport.use(context, player, bench);
     context.assertTrue(
         player.getInventory().count(VaultItems.seal()) == 1, "Too few Seals forge nothing");

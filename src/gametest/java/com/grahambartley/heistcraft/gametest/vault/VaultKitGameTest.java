@@ -1,8 +1,11 @@
 package com.grahambartley.heistcraft.gametest.vault;
 
+import com.grahambartley.heistcraft.config.FenceConfig;
+import com.grahambartley.heistcraft.config.VaultConfig;
 import com.grahambartley.heistcraft.gametest.AdvancementTestSupport;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
 import com.grahambartley.heistcraft.gametest.LocksmithTestSupport;
+import com.grahambartley.heistcraft.gametest.TestSettings;
 import com.grahambartley.heistcraft.gametest.lock.LockTestSupport;
 import com.grahambartley.heistcraft.lock.LockItems;
 import com.grahambartley.heistcraft.lock.LockMetal;
@@ -134,43 +137,50 @@ public final class VaultKitGameTest implements FabricGameTest {
     final VillagerEntity master =
         LocksmithTestSupport.locksmith(context, STALL, LocksmithTrades.MASTER);
 
-    VaultLootSupport.withVaultsAndNoFence(
-        vaults -> vaults.withVaultsEnabled(false),
-        () -> {
-          LocksmithTestSupport.trade(player, master);
-          context.assertTrue(onlyPicksSoldBy(master), "Vaults off should sell only the picks");
-          player.closeHandledScreen();
-        });
+    TestSettings.of(FenceConfig.FENCE_ENABLED, false)
+        .and(VaultConfig.VAULTS_ENABLED, false)
+        .during(
+            context,
+            () -> {
+              LocksmithTestSupport.trade(player, master);
+              context.assertTrue(onlyPicksSoldBy(master), "Vaults off should sell only the picks");
+              player.closeHandledScreen();
+            });
 
-    VaultLootSupport.withVaultsAndNoFence(
-        vaults -> vaults.withVaultsEnabled(true).withBankEnabled(false),
-        () -> {
-          LocksmithTestSupport.trade(player, master);
-          context.assertTrue(
-              kitSoldBy(master).stream().anyMatch(sold -> sold.isOf(VaultKit.thermalDrill())),
-              "A master should sell the drill");
-          context.assertTrue(
-              kitSoldBy(master).stream().anyMatch(sold -> sold.isOf(VaultKit.stethoscope())),
-              "A master should sell the stethoscope");
-          context.assertTrue(
-              kitSoldBy(master).stream().anyMatch(sold -> sold.isOf(VaultKit.ropeCutters())),
-              "A master should sell the cutters");
-          context.assertTrue(
-              surveysSoldBy(master).contains(SurveyTarget.of(VaultTypes.WAYSTATION)),
-              "A structure that generates has a map");
-          context.assertFalse(
-              surveysSoldBy(master).contains(SurveyTarget.of(VaultTypes.BANK)),
-              "A structure turned off has no map");
-          player.closeHandledScreen();
-        });
+    TestSettings.of(FenceConfig.FENCE_ENABLED, false)
+        .and(VaultConfig.VAULTS_ENABLED, true)
+        .and(VaultConfig.BANK_ENABLED, false)
+        .during(
+            context,
+            () -> {
+              LocksmithTestSupport.trade(player, master);
+              context.assertTrue(
+                  kitSoldBy(master).stream().anyMatch(sold -> sold.isOf(VaultKit.thermalDrill())),
+                  "A master should sell the drill");
+              context.assertTrue(
+                  kitSoldBy(master).stream().anyMatch(sold -> sold.isOf(VaultKit.stethoscope())),
+                  "A master should sell the stethoscope");
+              context.assertTrue(
+                  kitSoldBy(master).stream().anyMatch(sold -> sold.isOf(VaultKit.ropeCutters())),
+                  "A master should sell the cutters");
+              context.assertTrue(
+                  surveysSoldBy(master).contains(SurveyTarget.of(VaultTypes.WAYSTATION)),
+                  "A structure that generates has a map");
+              context.assertFalse(
+                  surveysSoldBy(master).contains(SurveyTarget.of(VaultTypes.BANK)),
+                  "A structure turned off has no map");
+              player.closeHandledScreen();
+            });
 
-    VaultLootSupport.withVaultsAndNoFence(
-        vaults -> vaults.withVaultsEnabled(false),
-        () -> {
-          LocksmithTestSupport.trade(player, master);
-          context.assertTrue(onlyPicksSoldBy(master), "Vaults off again should clear the kit");
-          player.closeHandledScreen();
-        });
+    TestSettings.of(FenceConfig.FENCE_ENABLED, false)
+        .and(VaultConfig.VAULTS_ENABLED, false)
+        .during(
+            context,
+            () -> {
+              LocksmithTestSupport.trade(player, master);
+              context.assertTrue(onlyPicksSoldBy(master), "Vaults off again should clear the kit");
+              player.closeHandledScreen();
+            });
     ConnectedTestPlayer.finish(context, player);
   }
 
@@ -189,31 +199,34 @@ public final class VaultKitGameTest implements FabricGameTest {
             HeistGear.caltrops(),
             HeistGear.wireKit());
 
-    VaultLootSupport.withVaults(
-        vaults -> vaults.withVaultsEnabled(true),
-        () -> {
-          LocksmithTestSupport.trade(player, master);
-          context.assertTrue(
-              kitSoldBy(master).stream().noneMatch(sold -> gear.contains(sold.getItem())),
-              "With a Fence about, a master should sell no heist gear");
-          player.closeHandledScreen();
-        });
+    TestSettings.of(VaultConfig.VAULTS_ENABLED, true)
+        .during(
+            context,
+            () -> {
+              LocksmithTestSupport.trade(player, master);
+              context.assertTrue(
+                  kitSoldBy(master).stream().noneMatch(sold -> gear.contains(sold.getItem())),
+                  "With a Fence about, a master should sell no heist gear");
+              player.closeHandledScreen();
+            });
 
-    VaultLootSupport.withVaultsAndNoFence(
-        vaults -> vaults.withVaultsEnabled(true),
-        () -> {
-          LocksmithTestSupport.trade(player, master);
-          for (final Item item : gear) {
-            context.assertTrue(
-                kitSoldBy(master).stream().anyMatch(sold -> sold.isOf(item)),
-                "With no Fence, a master should sell " + item);
-          }
-          context.assertTrue(
-              kitSoldBy(master).stream()
-                  .anyMatch(sold -> sold.isOf(HeistGear.caltrops()) && sold.getCount() == 8),
-              "Caltrops should come in a pack of 8");
-          player.closeHandledScreen();
-        });
+    TestSettings.of(FenceConfig.FENCE_ENABLED, false)
+        .and(VaultConfig.VAULTS_ENABLED, true)
+        .during(
+            context,
+            () -> {
+              LocksmithTestSupport.trade(player, master);
+              for (final Item item : gear) {
+                context.assertTrue(
+                    kitSoldBy(master).stream().anyMatch(sold -> sold.isOf(item)),
+                    "With no Fence, a master should sell " + item);
+              }
+              context.assertTrue(
+                  kitSoldBy(master).stream()
+                      .anyMatch(sold -> sold.isOf(HeistGear.caltrops()) && sold.getCount() == 8),
+                  "Caltrops should come in a pack of 8");
+              player.closeHandledScreen();
+            });
     ConnectedTestPlayer.finish(context, player);
   }
 
@@ -223,13 +236,14 @@ public final class VaultKitGameTest implements FabricGameTest {
     final VillagerEntity expert =
         LocksmithTestSupport.locksmith(context, STALL, LocksmithTrades.EXPERT);
 
-    VaultLootSupport.withVaults(
-        vaults -> vaults.withVaultsEnabled(true),
-        () -> {
-          LocksmithTestSupport.trade(player, expert);
-          context.assertTrue(kitSoldBy(expert).isEmpty(), "An expert should sell no kit");
-          player.closeHandledScreen();
-        });
+    TestSettings.of(VaultConfig.VAULTS_ENABLED, true)
+        .during(
+            context,
+            () -> {
+              LocksmithTestSupport.trade(player, expert);
+              context.assertTrue(kitSoldBy(expert).isEmpty(), "An expert should sell no kit");
+              player.closeHandledScreen();
+            });
     ConnectedTestPlayer.finish(context, player);
   }
 
@@ -240,19 +254,21 @@ public final class VaultKitGameTest implements FabricGameTest {
         LocksmithTestSupport.locksmith(context, STALL, LocksmithTrades.MASTER);
     LocksmithTestSupport.giveEmeralds(player, PLENTY);
 
-    VaultLootSupport.withVaultsAndNoFence(
-        vaults -> vaults.withVaultsEnabled(true),
-        () -> {
-          final MerchantScreenHandler handler = LocksmithTestSupport.trade(player, master);
-          LocksmithTestSupport.choose(
-              handler,
-              sold ->
-                  sold.isOf(VaultKit.surveyMap())
-                      && SurveyTarget.of(VaultTypes.BANK)
-                          .equals(sold.get(VaultKit.surveyTarget())));
-          LocksmithTestSupport.clickTheResult(handler, player);
-          player.closeHandledScreen();
-        });
+    TestSettings.of(FenceConfig.FENCE_ENABLED, false)
+        .and(VaultConfig.VAULTS_ENABLED, true)
+        .during(
+            context,
+            () -> {
+              final MerchantScreenHandler handler = LocksmithTestSupport.trade(player, master);
+              LocksmithTestSupport.choose(
+                  handler,
+                  sold ->
+                      sold.isOf(VaultKit.surveyMap())
+                          && SurveyTarget.of(VaultTypes.BANK)
+                              .equals(sold.get(VaultKit.surveyTarget())));
+              LocksmithTestSupport.clickTheResult(handler, player);
+              player.closeHandledScreen();
+            });
 
     final ItemStack bought =
         player.getInventory().main.stream()

@@ -1,6 +1,6 @@
 package com.grahambartley.heistcraft.vault.kit;
 
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.lock.DoorLock;
 import com.grahambartley.heistcraft.lock.DoorLocks;
 import com.grahambartley.heistcraft.sound.KitSoundEvents;
@@ -51,7 +51,7 @@ public final class ThermalDrillItem extends Item implements SealedDoorTool {
     if (lock.isEmpty()) {
       return ActionResult.PASS;
     }
-    final boolean enabled = ServerConfigHolder.current().vaults().drillEnabled();
+    final boolean enabled = WorldConfig.current().vaults().drillEnabled();
     switch (DrillRules.verdict(enabled, lock.get().metal())) {
       case TURNED_OFF -> player.sendMessage(Text.translatable(TURNED_OFF_KEY), true);
       case NETHERITE -> player.sendMessage(Text.translatable(NETHERITE_KEY), true);

@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.alarm;
 
+import static com.grahambartley.heistcraft.config.ConfigFixtures.with;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.grahambartley.heistcraft.config.AlarmConfig;
@@ -29,7 +30,7 @@ class AlarmDecisionTest {
       final boolean alarmed,
       final boolean expected) {
     final AlarmConfig config =
-        AlarmConfig.DEFAULT.withAlarmsEnabled(enabled).withAlarmOnGiveUp(onGiveUp);
+        with(AlarmConfig.ALARMS_ENABLED, enabled, AlarmConfig.ALARM_ON_GIVE_UP, onGiveUp).alarms();
 
     assertEquals(expected, AlarmDecision.rings(config, alarmed, tamper));
   }

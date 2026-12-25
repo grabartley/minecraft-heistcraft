@@ -123,6 +123,7 @@ The engineering standards for every mod in this family are the [shared mod stand
 | [0120](0120-a-fitted-mod-is-a-part-placed-by-data.md) | A fitted mod is a part placed by data |
 | [0121](0121-passive-skills-are-read-where-their-rule-lives.md) | Passive skills are read where their rule lives |
 | [0122](0122-tests-settle-nearby-chunks-before-placing-a-structure.md) | Tests settle nearby chunks before placing a structure |
+| [0123](0123-settings-are-declared-once-on-the-shared-config-module.md) | Settings are declared once on the shared config module |
 
 ## Writing A New Record
 

@@ -1,11 +1,11 @@
 package com.grahambartley.heistcraft.client.lock;
 
+import static com.grahambartley.heistcraft.config.ConfigFixtures.with;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import com.grahambartley.heistcraft.MinecraftBootstrapExtension;
-import com.grahambartley.heistcraft.config.HeistCraftConfig;
 import com.grahambartley.heistcraft.config.LockConfig;
 import com.grahambartley.heistcraft.lock.DoorLock;
 import com.grahambartley.heistcraft.lock.DoorLockEntry;
@@ -104,9 +104,7 @@ class ClientLockUseTest {
     final ClientLockUse use =
         new ClientLockUse(
             locks,
-            () ->
-                HeistCraftConfig.DEFAULT.withLocks(
-                    LockConfig.DEFAULT.withLocksEnabled(locksEnabled)),
+            () -> with(LockConfig.LOCKS_ENABLED, locksEnabled),
             (stack, lockId) -> keyFits && lockId.equals(ID));
 
     assertEquals(

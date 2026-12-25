@@ -2,7 +2,7 @@ package com.grahambartley.heistcraft.hatch;
 
 import com.grahambartley.heistcraft.advancement.DoorMilestone;
 import com.grahambartley.heistcraft.advancement.ModCriteria;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.structure.DoorStructure;
 import com.grahambartley.heistcraft.structure.DoorStructures;
 import java.util.HashSet;
@@ -57,7 +57,7 @@ public final class HatchFalls {
   private static boolean fellThroughHatch(final ServerPlayerEntity player) {
     final ServerWorld world = player.getServerWorld();
     final BlockPos feet = player.getBlockPos();
-    final int reach = ServerConfigHolder.current().hatches().maxHatchSize();
+    final int reach = WorldConfig.current().hatches().maxHatchSize();
     final int climb = (int) Math.ceil(player.fallDistance) + 1;
     for (int up = 0; up <= climb; up++) {
       for (int x = -reach; x <= reach; x++) {

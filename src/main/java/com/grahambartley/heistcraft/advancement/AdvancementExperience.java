@@ -2,7 +2,7 @@ package com.grahambartley.heistcraft.advancement;
 
 import com.grahambartley.heistcraft.HeistCraft;
 import com.grahambartley.heistcraft.config.AdvancementConfig;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import net.minecraft.advancement.AdvancementEntry;
 import net.minecraft.advancement.AdvancementFrame;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -29,6 +29,6 @@ public final class AdvancementExperience {
         .ifPresent(
             display ->
                 player.addExperience(
-                    amountFor(display.getFrame(), ServerConfigHolder.current().advancements())));
+                    amountFor(display.getFrame(), WorldConfig.current().advancements())));
   }
 }

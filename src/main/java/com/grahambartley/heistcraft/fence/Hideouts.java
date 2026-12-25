@@ -2,7 +2,7 @@ package com.grahambartley.heistcraft.fence;
 
 import com.grahambartley.heistcraft.HeistCraft;
 import com.grahambartley.heistcraft.config.HeistCraftConfig;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.mixin.SinglePoolElementAccessor;
 import com.grahambartley.heistcraft.village.VillagePools;
 import java.util.ArrayList;
@@ -42,7 +42,7 @@ public final class Hideouts {
   }
 
   public static boolean enabled() {
-    final HeistCraftConfig config = ServerConfigHolder.current();
+    final HeistCraftConfig config = WorldConfig.current();
     return HideoutRule.enabled(config.vaults().vaultsEnabled(), config.fence().fenceEnabled());
   }
 
@@ -96,7 +96,7 @@ public final class Hideouts {
       return false;
     }
     return HideoutRule.rolls(
-        ServerConfigHolder.current().fence().hideoutChance(),
+        WorldConfig.current().fence().hideoutChance(),
         start.getBoundingBox().getMinX(),
         start.getBoundingBox().getMinZ());
   }

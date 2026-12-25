@@ -10,8 +10,8 @@ import com.grahambartley.heistcraft.block.entity.ModBlockEntities;
 import com.grahambartley.heistcraft.camouflage.CamouflageLooks;
 import com.grahambartley.heistcraft.camouflage.CamouflagePick;
 import com.grahambartley.heistcraft.camouflage.CamouflageSync;
-import com.grahambartley.heistcraft.command.ConfigEditRequests;
 import com.grahambartley.heistcraft.command.HeistCraftCommands;
+import com.grahambartley.heistcraft.config.HeistCraftConfig;
 import com.grahambartley.heistcraft.crew.CrewRoles;
 import com.grahambartley.heistcraft.crew.CrewSync;
 import com.grahambartley.heistcraft.door.DoorEntityAdoption;
@@ -61,7 +61,6 @@ import com.grahambartley.heistcraft.loot.ModLootConditions;
 import com.grahambartley.heistcraft.loot.WorldLoot;
 import com.grahambartley.heistcraft.menu.ModScreenHandlers;
 import com.grahambartley.heistcraft.network.ModNetworking;
-import com.grahambartley.heistcraft.network.ServerConfigSync;
 import com.grahambartley.heistcraft.plan.Blueprints;
 import com.grahambartley.heistcraft.plan.board.PlanBoards;
 import com.grahambartley.heistcraft.plan.board.PlanCommit;
@@ -104,6 +103,7 @@ public class HeistCraft implements ModInitializer {
 
   @Override
   public void onInitialize() {
+    HeistCraftConfig.SPEC.register();
     ModNetworking.registerPayloads();
     DoorStructures.register();
     DoorEntityAdoption.register();
@@ -194,7 +194,6 @@ public class HeistCraft implements ModInitializer {
                     Fences.items())
                 .flatMap(List::stream)
                 .toList());
-    ServerConfigSync.register();
     DoorLockSync.register();
     CamouflageSync.register();
     PickingSync.register();
@@ -218,7 +217,6 @@ public class HeistCraft implements ModInitializer {
     VillageThefts.register();
     HeistSkills.register();
     HeistCraftCommands.register();
-    ConfigEditRequests.register();
     LOGGER.info("HeistCraft initialized");
   }
 }

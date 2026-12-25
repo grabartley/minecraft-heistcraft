@@ -1,23 +1,21 @@
 package com.grahambartley.heistcraft.config;
 
+import com.grahambartley.shared.config.api.ConfigSection;
+import com.grahambartley.shared.config.api.Setting;
+
 public record CamouflageConfig(boolean hidesLock, boolean pickByHand, boolean copiesTinted) {
 
-  public static final boolean DEFAULT_HIDES_LOCK = true;
-  public static final boolean DEFAULT_PICK_BY_HAND = true;
-  public static final boolean DEFAULT_COPIES_TINTED = true;
+  public static final Setting<Boolean> HIDES_LOCK = Setting.bool("camouflageHidesLock", true);
+  public static final Setting<Boolean> PICK_BY_HAND = Setting.bool("camouflagePickByHand", true);
+  public static final Setting<Boolean> COPIES_TINTED = Setting.bool("camouflageCopiesTinted", true);
 
-  public static final CamouflageConfig DEFAULT =
-      new CamouflageConfig(DEFAULT_HIDES_LOCK, DEFAULT_PICK_BY_HAND, DEFAULT_COPIES_TINTED);
+  static final ConfigSection SECTION =
+      ConfigSection.world("camouflage", HIDES_LOCK, PICK_BY_HAND, COPIES_TINTED);
 
-  public CamouflageConfig withHidesLock(final boolean updated) {
-    return new CamouflageConfig(updated, pickByHand, copiesTinted);
-  }
+  public static final CamouflageConfig DEFAULT = from(Setting::defaultValue);
 
-  public CamouflageConfig withPickByHand(final boolean updated) {
-    return new CamouflageConfig(hidesLock, updated, copiesTinted);
-  }
-
-  public CamouflageConfig withCopiesTinted(final boolean updated) {
-    return new CamouflageConfig(hidesLock, pickByHand, updated);
+  static CamouflageConfig from(final SettingReader settings) {
+    return new CamouflageConfig(
+        settings.get(HIDES_LOCK), settings.get(PICK_BY_HAND), settings.get(COPIES_TINTED));
   }
 }

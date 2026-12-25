@@ -1,7 +1,7 @@
 package com.grahambartley.heistcraft.fence;
 
 import com.grahambartley.heistcraft.config.HeistCraftConfig;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.lock.LockItems;
 import com.grahambartley.heistcraft.mixin.VillagerRestockAccessor;
 import com.grahambartley.heistcraft.vault.VaultTypes;
@@ -26,7 +26,7 @@ public final class FenceOffers {
     if (fence.hasCustomer()) {
       return;
     }
-    final HeistCraftConfig config = ServerConfigHolder.current();
+    final HeistCraftConfig config = WorldConfig.current();
     final List<FenceDeal> deals =
         FencePlan.deals(
             fence.getVillagerData().getLevel(),

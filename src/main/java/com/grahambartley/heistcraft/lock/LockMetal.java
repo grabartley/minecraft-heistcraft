@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Optional;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
+import net.minecraft.text.Text;
 import net.minecraft.util.StringIdentifiable;
 
 public enum LockMetal implements StringIdentifiable {
@@ -27,6 +28,7 @@ public enum LockMetal implements StringIdentifiable {
   public static final PacketCodec<ByteBuf, LockMetal> PACKET_CODEC =
       PacketCodecs.STRING.xmap(LockMetal::named, LockMetal::metal);
 
+  private static final String LABEL_PREFIX = "heistcraft.lock.metal.";
   private static final String LOCK_SUFFIX = "_lock";
   private static final String KEY_SUFFIX = "_key";
 
@@ -43,6 +45,10 @@ public enum LockMetal implements StringIdentifiable {
   @Override
   public String asString() {
     return metal;
+  }
+
+  public Text label() {
+    return Text.translatable(LABEL_PREFIX + metal);
   }
 
   public String lockName() {

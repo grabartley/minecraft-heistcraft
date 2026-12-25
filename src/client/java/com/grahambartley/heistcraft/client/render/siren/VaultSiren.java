@@ -1,7 +1,8 @@
 package com.grahambartley.heistcraft.client.render.siren;
 
-import com.grahambartley.heistcraft.HeistCraftClient;
+import com.grahambartley.heistcraft.config.PlayerSettings;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
+import com.grahambartley.shared.config.client.api.ClientSettings;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
@@ -31,7 +32,7 @@ public final class VaultSiren {
   }
 
   public static boolean lightsOn() {
-    return HeistCraftClient.clientState().get().sirenLights();
+    return ClientSettings.value(PlayerSettings.SIREN_LIGHTS);
   }
 
   public static double roomStrength(final double worldTicks) {

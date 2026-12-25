@@ -1,7 +1,7 @@
 package com.grahambartley.heistcraft.gate;
 
 import com.grahambartley.heistcraft.block.PortcullisDoorBlock;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.frame.RefusalFeedback;
 import com.grahambartley.heistcraft.frame.RefusalReason;
 import com.grahambartley.heistcraft.structure.DoorStructure;
@@ -60,7 +60,7 @@ public class GateLeverItem extends BlockItem {
             world.getRegistryKey(),
             context.getBlockPos(),
             link.map(gate -> cellsOf(world, gate)).orElse(List.of()),
-            ServerConfigHolder.current().gateLevers().gateLeverRange());
+            WorldConfig.current().gateLevers().gateLeverRange());
     if (refusal.isPresent()) {
       RefusalFeedback.give(context.getPlayer(), refusal.get());
       return ActionResult.FAIL;

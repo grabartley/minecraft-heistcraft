@@ -1,45 +1,46 @@
 package com.grahambartley.heistcraft.config;
 
-import java.util.Optional;
+import com.grahambartley.shared.config.api.ConfigSection;
+import com.grahambartley.shared.config.api.ConfigValues;
+import com.grahambartley.shared.config.api.Setting;
+import com.grahambartley.shared.config.api.SettingUnit;
 
 public record HatchConfig(
     int minHatchSize, int maxHatchSize, boolean splitWideHatches, boolean trapdoorLocksEnabled) {
 
-  public static final int LOWEST_HATCH_SIZE = 1;
-  public static final int DEFAULT_MIN_HATCH_SIZE = LOWEST_HATCH_SIZE;
-  public static final int DEFAULT_MAX_HATCH_SIZE = 5;
-  public static final boolean DEFAULT_SPLIT_WIDE_HATCHES = true;
-  public static final boolean DEFAULT_TRAPDOOR_LOCKS_ENABLED = true;
+  private static final String MIN_ABOVE_MAX = "heistcraft.bounds.min_hatch_above_max_hatch";
 
-  public static final HatchConfig DEFAULT =
-      new HatchConfig(
-          DEFAULT_MIN_HATCH_SIZE,
-          DEFAULT_MAX_HATCH_SIZE,
-          DEFAULT_SPLIT_WIDE_HATCHES,
-          DEFAULT_TRAPDOOR_LOCKS_ENABLED);
+  public static final Setting<Integer> MIN_HATCH_SIZE =
+      Setting.integer("minHatchSize", 1, 1, Integer.MAX_VALUE)
+          .unit(SettingUnit.BLOCKS)
+          .rule(HatchConfig::sizesInOrder, MIN_ABOVE_MAX, HatchConfig::lowerMinSize);
+  public static final Setting<Integer> MAX_HATCH_SIZE =
+      Setting.integer("maxHatchSize", 5, 1, Integer.MAX_VALUE)
+          .unit(SettingUnit.BLOCKS)
+          .rule(HatchConfig::sizesInOrder, MIN_ABOVE_MAX, HatchConfig::lowerMinSize);
+  public static final Setting<Boolean> SPLIT_WIDE_HATCHES = Setting.bool("splitWideHatches", true);
+  public static final Setting<Boolean> TRAPDOOR_LOCKS_ENABLED =
+      Setting.bool("trapdoorLocksEnabled", true);
 
-  public HatchConfig {
-    maxHatchSize = Math.max(maxHatchSize, LOWEST_HATCH_SIZE);
-    minHatchSize = Math.clamp(minHatchSize, LOWEST_HATCH_SIZE, maxHatchSize);
+  static final ConfigSection SECTION =
+      ConfigSection.world(
+          "hatches", MIN_HATCH_SIZE, MAX_HATCH_SIZE, SPLIT_WIDE_HATCHES, TRAPDOOR_LOCKS_ENABLED);
+
+  public static final HatchConfig DEFAULT = from(Setting::defaultValue);
+
+  static HatchConfig from(final SettingReader settings) {
+    return new HatchConfig(
+        settings.get(MIN_HATCH_SIZE),
+        settings.get(MAX_HATCH_SIZE),
+        settings.get(SPLIT_WIDE_HATCHES),
+        settings.get(TRAPDOOR_LOCKS_ENABLED));
   }
 
-  public static Optional<BoundsViolation> violationOf(final int min, final int max) {
-    return min > max ? Optional.of(BoundsViolation.MIN_HATCH_ABOVE_MAX_HATCH) : Optional.empty();
+  private static boolean sizesInOrder(final ConfigValues values) {
+    return values.get(MIN_HATCH_SIZE) <= values.get(MAX_HATCH_SIZE);
   }
 
-  public HatchConfig withMinHatchSize(final int updated) {
-    return new HatchConfig(updated, maxHatchSize, splitWideHatches, trapdoorLocksEnabled);
-  }
-
-  public HatchConfig withMaxHatchSize(final int updated) {
-    return new HatchConfig(minHatchSize, updated, splitWideHatches, trapdoorLocksEnabled);
-  }
-
-  public HatchConfig withSplitWideHatches(final boolean updated) {
-    return new HatchConfig(minHatchSize, maxHatchSize, updated, trapdoorLocksEnabled);
-  }
-
-  public HatchConfig withTrapdoorLocksEnabled(final boolean updated) {
-    return new HatchConfig(minHatchSize, maxHatchSize, splitWideHatches, updated);
+  private static ConfigValues lowerMinSize(final ConfigValues values) {
+    return values.with(MIN_HATCH_SIZE, values.get(MAX_HATCH_SIZE));
   }
 }

@@ -3,7 +3,7 @@ package com.grahambartley.heistcraft.hatch;
 import com.grahambartley.heistcraft.advancement.DoorMilestone;
 import com.grahambartley.heistcraft.advancement.ModCriteria;
 import com.grahambartley.heistcraft.config.HatchConfig;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.frame.RefusalFeedback;
 import com.grahambartley.heistcraft.frame.RefusalReason;
 import com.grahambartley.heistcraft.frame.WorldOpeningSpace;
@@ -40,7 +40,7 @@ public class HatchItem extends BlockItem {
     if (!context.canPlace()) {
       return ActionResult.FAIL;
     }
-    final HatchConfig limits = ServerConfigHolder.current().hatches();
+    final HatchConfig limits = WorldConfig.current().hatches();
     final HatchDetection detection =
         HatchDetector.detect(new WorldOpeningSpace(world), context.getBlockPos(), limits);
     if (detection instanceof HatchDetection.Refused refused) {

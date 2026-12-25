@@ -1,7 +1,7 @@
 package com.grahambartley.heistcraft.vault.enemy;
 
 import com.grahambartley.heistcraft.awareness.KnownFaces;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.vault.VaultEvents;
 import com.grahambartley.heistcraft.vault.alarm.VaultAudience;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
@@ -116,7 +116,7 @@ public final class VaultGarrison {
   }
 
   private static int scale() {
-    return ServerConfigHolder.current().vaults().enemyScale();
+    return WorldConfig.current().vaults().enemyScale();
   }
 
   private static int playersNearby(final ServerWorld world, final VaultSite site) {

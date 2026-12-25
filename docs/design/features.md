@@ -6,7 +6,7 @@ These are the designs behind [PRD sections 5.11, 5.14 to 5.19, 5.29, 5.31 and 5.
 
 ### Everything is a setting
 
-One section per feature, as in Dogs Unleashed: a typed record, a /heistcraft branch, a headed screen group, a tooltip per setting and a status line. Defaults are what we agreed.
+One section per feature: a `/heistcraft` branch, a headed screen group, a tooltip per setting and its lines in the status output. Each setting is declared once, on the shared `config` module.
 
 | Section | Covers |
 |---|---|

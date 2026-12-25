@@ -45,7 +45,7 @@ public final class AlarmPickingGameTest implements FabricGameTest {
   @BeforeBatch(batchId = MINIGAME_BATCH)
   public void openTheMinigame(ServerWorld world) {
     listen();
-    MinigameTestSupport.picking(true);
+    MinigameTestSupport.picking(world, true);
   }
 
   @AfterBatch(batchId = MINIGAME_BATCH)
@@ -56,9 +56,7 @@ public final class AlarmPickingGameTest implements FabricGameTest {
   @BeforeBatch(batchId = TIMER_BATCH)
   public void useTheTimer(ServerWorld world) {
     listen();
-    MinigameTestSupport.picking(false);
-    LockTestSupport.applyLockConfig(
-        locks -> locks.withPicking(locks.picking().withDurations(LockTestSupport.FAST_PICKS)));
+    MinigameTestSupport.picking(world, false);
   }
 
   @AfterBatch(batchId = TIMER_BATCH)

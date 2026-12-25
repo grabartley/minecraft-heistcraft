@@ -3,8 +3,10 @@ package com.grahambartley.heistcraft.lock;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.grahambartley.heistcraft.EnglishText;
 import java.util.List;
 import java.util.Optional;
+import net.minecraft.text.TranslatableTextContent;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -38,6 +40,15 @@ class LockMetalTest {
   @DisplayName("a name no metal answers to finds nothing")
   void findsNothingForAnUnknownName(final String name) {
     assertTrue(LockMetal.byMetal(name).isEmpty());
+  }
+
+  @ParameterizedTest
+  @CsvSource({"GOLD,Gold", "COPPER,Copper", "IRON,Iron", "DIAMOND,Diamond", "NETHERITE,Netherite"})
+  @DisplayName("a metal is labelled with its English name")
+  void isLabelled(final LockMetal metal, final String label) {
+    final String key = ((TranslatableTextContent) metal.label().getContent()).getKey();
+
+    assertEquals(label, EnglishText.shipped().get(key).getAsString());
   }
 
   @Test

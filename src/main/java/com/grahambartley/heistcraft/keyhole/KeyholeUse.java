@@ -1,7 +1,7 @@
 package com.grahambartley.heistcraft.keyhole;
 
 import com.grahambartley.heistcraft.config.HeistCraftConfig;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.lock.DoorLock;
 import com.grahambartley.heistcraft.lock.KeyAccess;
 import com.grahambartley.heistcraft.lock.KeyItem;
@@ -63,7 +63,7 @@ public final class KeyholeUse {
       final KeyholeSwitchBlock block,
       final KeyholeSwitchBlockEntity entity,
       final PlayerEntity player) {
-    final HeistCraftConfig config = ServerConfigHolder.current();
+    final HeistCraftConfig config = WorldConfig.current();
     final ItemStack held = player.getMainHandStack();
     final Optional<UUID> bound = entity.lockId();
     final Optional<UUID> keyId =

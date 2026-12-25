@@ -1,6 +1,6 @@
 package com.grahambartley.heistcraft.plan;
 
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.crew.Crew;
 import com.grahambartley.heistcraft.crew.Crews;
 import com.grahambartley.heistcraft.network.GuardMarksPayload;
@@ -69,8 +69,7 @@ public final class GuardMarking {
 
   public static void mark(
       final ServerWorld world, final ServerPlayerEntity marker, final LivingEntity marked) {
-    final long ticks =
-        ServerConfigHolder.current().heists().markSeconds() * (long) TICKS_PER_SECOND;
+    final long ticks = WorldConfig.current().heists().markSeconds() * (long) TICKS_PER_SECOND;
     BOOK.mark(
         marked.getUuid(),
         new GuardMark(

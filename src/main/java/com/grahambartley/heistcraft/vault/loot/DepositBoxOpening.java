@@ -1,6 +1,6 @@
 package com.grahambartley.heistcraft.vault.loot;
 
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.vault.clock.HeistClocks;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
 import com.grahambartley.heistcraft.vault.seal.VaultWards;
@@ -45,7 +45,7 @@ public final class DepositBoxOpening {
       refuse(player, BoxAccess.EMPTY_SHELL);
       return;
     }
-    final boolean personal = ServerConfigHolder.current().vaults().perPlayerLoot();
+    final boolean personal = WorldConfig.current().vaults().perPlayerLoot();
     final UUID owner = PrizeRolling.ownerFor(player);
     final Optional<BoxShare> rolled = box.share(owner);
     final BoxAccess access =

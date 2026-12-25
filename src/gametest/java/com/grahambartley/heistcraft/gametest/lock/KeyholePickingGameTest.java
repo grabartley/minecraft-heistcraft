@@ -1,7 +1,5 @@
 package com.grahambartley.heistcraft.gametest.lock;
 
-import com.grahambartley.heistcraft.config.LockConfig;
-import com.grahambartley.heistcraft.config.PickingConfig;
 import com.grahambartley.heistcraft.gametest.AdvancementTestSupport;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
 import com.grahambartley.heistcraft.gametest.RisingTestSupport;
@@ -10,7 +8,6 @@ import com.grahambartley.heistcraft.keyhole.KeyholeSwitchBlockEntity;
 import com.grahambartley.heistcraft.lock.LockItems;
 import com.grahambartley.heistcraft.lock.LockMetal;
 import com.grahambartley.heistcraft.lock.pick.PickAttempts;
-import com.grahambartley.heistcraft.lock.pick.PuzzleAttempts;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -32,21 +29,12 @@ public final class KeyholePickingGameTest implements FabricGameTest {
 
   @BeforeBatch(batchId = BATCH)
   public void pickQuickly(ServerWorld world) {
-    PickAttempts.shared().clear();
-    PuzzleAttempts.shared().clear();
-    LockTestSupport.applyLockConfig(
-        locks ->
-            locks.withPicking(
-                locks
-                    .picking()
-                    .withDurations(LockTestSupport.FAST_PICKS)
-                    .withMinigameEnabled(false)));
+    MinigameTestSupport.picking(world, false);
   }
 
   @AfterBatch(batchId = BATCH)
   public void putThePickingConfigBack(ServerWorld world) {
-    PickAttempts.shared().clear();
-    LockTestSupport.applyLockConfig((LockConfig locks) -> locks.withPicking(PickingConfig.DEFAULT));
+    MinigameTestSupport.restore();
   }
 
   private static ServerPlayerEntity picker(final TestContext context) {

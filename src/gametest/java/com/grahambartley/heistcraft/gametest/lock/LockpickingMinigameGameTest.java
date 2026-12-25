@@ -1,7 +1,9 @@
 package com.grahambartley.heistcraft.gametest.lock;
 
 import com.grahambartley.heistcraft.config.PickTier;
+import com.grahambartley.heistcraft.config.PickingConfig;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
+import com.grahambartley.heistcraft.gametest.TestSettings;
 import com.grahambartley.heistcraft.lock.LockItems;
 import com.grahambartley.heistcraft.lock.LockMetal;
 import com.grahambartley.heistcraft.lock.pick.Lockpicks;
@@ -44,7 +46,7 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
 
   @BeforeBatch(batchId = BATCH)
   public void openTheMinigame(ServerWorld world) {
-    MinigameTestSupport.picking(true);
+    MinigameTestSupport.picking(world, true);
   }
 
   @AfterBatch(batchId = BATCH)
@@ -54,7 +56,7 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
 
   @BeforeBatch(batchId = OFF_BATCH)
   public void switchTheMinigameOff(ServerWorld world) {
-    MinigameTestSupport.picking(false);
+    MinigameTestSupport.picking(world, false);
   }
 
   @AfterBatch(batchId = OFF_BATCH)
@@ -64,7 +66,7 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
 
   @BeforeBatch(batchId = SWITCHED_BATCH)
   public void startTheSwitchedBatchOnTheMinigame(ServerWorld world) {
-    MinigameTestSupport.picking(true);
+    MinigameTestSupport.picking(world, true);
   }
 
   @AfterBatch(batchId = SWITCHED_BATCH)
@@ -87,8 +89,7 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
           context.assertTrue(
               PuzzleAttempts.shared().of(player.getUuid()).isPresent(),
               "The attempt should be open before the operator switches mode");
-          LockTestSupport.applyLockConfig(
-              locks -> locks.withPicking(locks.picking().withMinigameEnabled(false)));
+          TestSettings.set(context.getWorld(), PickingConfig.MINIGAME_ENABLED, false);
         });
     context.runAtTick(
         CHECK_TICK,

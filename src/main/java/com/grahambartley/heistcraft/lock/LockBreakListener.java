@@ -3,7 +3,7 @@ package com.grahambartley.heistcraft.lock;
 import com.grahambartley.heistcraft.attachment.DoorAttachmentListener;
 import com.grahambartley.heistcraft.attachment.DoorRemovalCause;
 import com.grahambartley.heistcraft.config.HeistCraftConfig;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import java.util.Optional;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -27,7 +27,7 @@ public final class LockBreakListener implements DoorAttachmentListener<DoorLock>
           .ifPresent(player -> LockUseEvents.FORCED.invoker().onOpened(world, pos, player));
     }
     final boolean creative = LockBreakers.consumeCreativeAt(world, pos);
-    final HeistCraftConfig config = ServerConfigHolder.current();
+    final HeistCraftConfig config = WorldConfig.current();
     if (BuiltInLocks.isBuiltIn(removed.getBlock(), config)) {
       return;
     }

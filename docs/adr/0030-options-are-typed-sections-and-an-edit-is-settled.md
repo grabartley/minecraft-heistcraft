@@ -1,6 +1,6 @@
 # ADR 0030: Options are typed sections, and an edit is settled rather than replayed
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR 0123](0123-settings-are-declared-once-on-the-shared-config-module.md)
 - **Date:** 2026-09-29
 
 ## Context

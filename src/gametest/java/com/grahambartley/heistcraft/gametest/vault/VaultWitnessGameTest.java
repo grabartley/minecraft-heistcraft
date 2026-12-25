@@ -15,7 +15,7 @@ import static com.grahambartley.heistcraft.gametest.vault.WatcherScene.rig;
 import com.grahambartley.heistcraft.awareness.CrimeLog;
 import com.grahambartley.heistcraft.awareness.HeistWatchers;
 import com.grahambartley.heistcraft.awareness.Provocations;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
 import com.grahambartley.heistcraft.gametest.lock.LockTestSupport;
 import com.grahambartley.heistcraft.lock.DoorLock;
@@ -199,7 +199,7 @@ public final class VaultWitnessGameTest implements FabricGameTest {
                 player,
                 context.getAbsolutePos(PICKED_DOOR),
                 lock,
-                ServerConfigHolder.current().locks().picking().durations()),
+                WorldConfig.current().locks().picking().durations()),
         "The player starts picking the lock");
     when(
         context,

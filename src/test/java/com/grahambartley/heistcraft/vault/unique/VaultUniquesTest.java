@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.vault.unique;
 
+import static com.grahambartley.heistcraft.config.ConfigFixtures.with;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.grahambartley.heistcraft.config.VaultConfig;
@@ -106,7 +107,7 @@ class VaultUniquesTest {
     final Map<Identifier, Integer> found =
         found(
             three(100, Optional.of(UniqueSetting.SKELETON_KEY)),
-            VaultConfig.DEFAULT.withSkeletonKeyEnabled(false),
+            with(VaultConfig.SKELETON_KEY_ENABLED, false).vaults(),
             List.of());
     assertEquals(PRIZES, total(found));
     assertEquals(75, percent(found.get(SECOND), PRIZES), ONE_POINT);

@@ -1,6 +1,6 @@
 package com.grahambartley.heistcraft.vault.twin;
 
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.lock.DoorLock;
 import com.grahambartley.heistcraft.lock.LockFeedback;
 import com.grahambartley.heistcraft.lock.LockUse;
@@ -46,7 +46,7 @@ public final class TwinKeyholeUse {
           world,
           pos,
           player,
-          LockUse.beginPicking(pos, player, lock.get(), ServerConfigHolder.current().locks()));
+          LockUse.beginPicking(pos, player, lock.get(), WorldConfig.current().locks()));
       return;
     }
     turn(world, pos, keyhole, new TwinTurn(player.getUuid(), world.getTime()), player);

@@ -8,9 +8,6 @@ import com.grahambartley.heistcraft.camouflage.CamouflageEntry;
 import com.grahambartley.heistcraft.camouflage.CamouflageLooks;
 import com.grahambartley.heistcraft.camouflage.LookGrid;
 import com.grahambartley.heistcraft.config.CamouflageConfig;
-import com.grahambartley.heistcraft.config.HeistCraftConfig;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
-import com.grahambartley.heistcraft.config.ServerConfigService;
 import com.grahambartley.heistcraft.gametest.lock.LockTestSupport;
 import com.grahambartley.heistcraft.knock.DoorKnocking;
 import com.grahambartley.heistcraft.lock.DoorLock;
@@ -23,7 +20,6 @@ import com.grahambartley.heistcraft.structure.DoorStructure;
 import com.grahambartley.heistcraft.structure.DoorStructureToggle;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.UnaryOperator;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.BlockState;
@@ -69,18 +65,6 @@ public final class CamouflageDoorGameTest implements FabricGameTest {
             Hand.MAIN_HAND,
             new BlockHitResult(
                 Vec3d.ofCenter(absolute), CamouflageTestSupport.FACING, absolute, false));
-  }
-
-  private static void withCamouflage(
-      final UnaryOperator<CamouflageConfig> change, final Runnable body) {
-    final ServerConfigService service = ServerConfigHolder.service().orElseThrow();
-    final HeistCraftConfig original = service.get();
-    try {
-      service.update(original.withCamouflage(change.apply(original.camouflage())));
-      body.run();
-    } finally {
-      service.update(original);
-    }
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
@@ -147,14 +131,15 @@ public final class CamouflageDoorGameTest implements FabricGameTest {
   public void grassCopiesOnlyWhileTintedBlocksAreAllowed(final TestContext context) {
     final BlockPos origin = DoorTestSupport.buildWall(context, CamouflageTestSupport.FACING, 1, 2);
     CamouflageTestSupport.paintJambs(context, origin, 1, 2, Blocks.GRASS_BLOCK);
-    withCamouflage(
-        camouflage -> camouflage.withCopiesTinted(false),
-        () -> {
-          final DoorStructure door = CamouflageTestSupport.place(context, origin);
-          context.assertTrue(
-              CamouflageTestSupport.lookAt(context, door.posAt(0, 0)).isOf(Blocks.STONE),
-              "grass should not copy with tinted blocks off");
-        });
+    TestSettings.of(CamouflageConfig.COPIES_TINTED, false)
+        .during(
+            context,
+            () -> {
+              final DoorStructure door = CamouflageTestSupport.place(context, origin);
+              context.assertTrue(
+                  CamouflageTestSupport.lookAt(context, door.posAt(0, 0)).isOf(Blocks.STONE),
+                  "grass should not copy with tinted blocks off");
+            });
     context.complete();
   }
 
@@ -299,14 +284,15 @@ public final class CamouflageDoorGameTest implements FabricGameTest {
   public void pickingByHandCanBeSwitchedOff(final TestContext context) {
     final DoorStructure door = CamouflageTestSupport.placeIn(context, 1, 2);
     final PlayerEntity player = DoorTestSupport.survivalPlayer(context);
-    withCamouflage(
-        camouflage -> camouflage.withPickByHand(false),
-        () -> {
-          sneakUse(context, player, door.origin(), new ItemStack(Items.BRICKS));
-          context.assertTrue(
-              CamouflageTestSupport.lookAt(context, door.origin()).isOf(Blocks.STONE),
-              "the look should not change with picking off");
-        });
+    TestSettings.of(CamouflageConfig.PICK_BY_HAND, false)
+        .during(
+            context,
+            () -> {
+              sneakUse(context, player, door.origin(), new ItemStack(Items.BRICKS));
+              context.assertTrue(
+                  CamouflageTestSupport.lookAt(context, door.origin()).isOf(Blocks.STONE),
+                  "the look should not change with picking off");
+            });
     context.complete();
   }
 

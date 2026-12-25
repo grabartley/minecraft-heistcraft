@@ -2,7 +2,7 @@ package com.grahambartley.heistcraft.locksmith;
 
 import com.grahambartley.heistcraft.HeistCraft;
 import com.grahambartley.heistcraft.config.LocksmithConfig;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.mixin.SinglePoolElementAccessor;
 import com.grahambartley.heistcraft.village.VillagePools;
 import java.util.Arrays;
@@ -37,7 +37,7 @@ public final class LocksmithShops {
 
   public static List<StructurePoolElement> placeable(
       final List<StructurePoolElement> elements, final List<?> placedSoFar) {
-    final LocksmithConfig config = ServerConfigHolder.current().locksmith();
+    final LocksmithConfig config = WorldConfig.current().locksmith();
     final boolean placed = placedSoFar.stream().anyMatch(LocksmithShops::isShopPiece);
     if (LocksmithShopRule.mayPlace(
         config.locksmithEnabled(), config.locksmithShopsEnabled(), placed)) {

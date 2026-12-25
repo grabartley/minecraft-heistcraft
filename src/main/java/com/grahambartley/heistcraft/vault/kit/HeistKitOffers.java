@@ -1,7 +1,7 @@
 package com.grahambartley.heistcraft.vault.kit;
 
 import com.grahambartley.heistcraft.config.HeistCraftConfig;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.locksmith.LocksmithTrades;
 import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.grahambartley.heistcraft.vault.kit.gear.GearSale;
@@ -26,7 +26,7 @@ public final class HeistKitOffers {
       return;
     }
     final TradeOfferList offers = locksmith.getOffers();
-    final HeistCraftConfig config = ServerConfigHolder.current();
+    final HeistCraftConfig config = WorldConfig.current();
     final List<KitDeal> deals =
         HeistKitPlan.deals(
             config.vaults(),

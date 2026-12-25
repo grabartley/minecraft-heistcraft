@@ -2,10 +2,6 @@ package com.grahambartley.heistcraft.gametest;
 
 import com.grahambartley.heistcraft.block.SlidingDoorBlock;
 import com.grahambartley.heistcraft.block.entity.SlidingDoorBlockEntity;
-import com.grahambartley.heistcraft.config.HeistCraftConfig;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
-import com.grahambartley.heistcraft.config.ServerConfigService;
-import com.grahambartley.heistcraft.config.SlidingDoorConfig;
 import com.grahambartley.heistcraft.frame.DoorOrientation;
 import com.grahambartley.heistcraft.frame.Opening;
 import com.grahambartley.heistcraft.gametest.lock.LockTestSupport;
@@ -14,7 +10,6 @@ import com.grahambartley.heistcraft.structure.DoorStructure;
 import com.grahambartley.heistcraft.structure.DoorStructurePlacer;
 import com.grahambartley.heistcraft.structure.SlidingDoorLayout;
 import com.grahambartley.heistcraft.structure.SlidingDoorToggle;
-import java.util.function.UnaryOperator;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.math.BlockPos;
@@ -103,20 +98,5 @@ public final class SlidingTestSupport {
   public static int fullSlideTicks(final TestContext context, final DoorStructure door) {
     return SlidingDoorToggle.travelTicks(
         door, context.getWorld().getBlockState(door.origin()).getBlock());
-  }
-
-  public static void withSliding(
-      final UnaryOperator<SlidingDoorConfig> change, final Runnable body) {
-    final ServerConfigService service =
-        ServerConfigHolder.service()
-            .orElseThrow(
-                () -> new IllegalStateException("A started server should have a config service"));
-    final HeistCraftConfig original = service.get();
-    try {
-      service.update(original.withSlidingDoors(change.apply(original.slidingDoors())));
-      body.run();
-    } finally {
-      service.update(original);
-    }
   }
 }

@@ -1,6 +1,6 @@
 package com.grahambartley.heistcraft.vault.loot;
 
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.loot.context.LootContext;
 import net.minecraft.loot.provider.number.LootNumberProvider;
@@ -12,7 +12,7 @@ public record SealsPerShare() implements LootNumberProvider {
 
   @Override
   public float nextFloat(final LootContext context) {
-    return ServerConfigHolder.current().vaults().sealsPerReserve();
+    return WorldConfig.current().vaults().sealsPerReserve();
   }
 
   @Override

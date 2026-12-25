@@ -1,6 +1,6 @@
 package com.grahambartley.heistcraft.gore;
 
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.explosive.Explosives;
 import com.grahambartley.heistcraft.gunsmith.Gunsmithing;
 import com.grahambartley.shared.gore.api.Blows;
@@ -29,8 +29,7 @@ public final class Dismemberment {
     }
     registered = true;
     GoreEvents.MAY_LOSE_PART.register(
-        victim ->
-            ServerConfigHolder.current().gore().allowsLostParts(victim instanceof PlayerEntity));
+        victim -> WorldConfig.current().gore().allowsLostParts(victim instanceof PlayerEntity));
     GoreEvents.SPRAY.register((victim, source, spray) -> spray.map(shown -> spray(source, shown)));
     ServerLivingEntityEvents.AFTER_DAMAGE.register(
         (victim, source, dealt, taken, blocked) -> {

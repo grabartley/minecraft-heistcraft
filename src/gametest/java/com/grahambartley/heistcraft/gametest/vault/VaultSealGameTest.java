@@ -1,8 +1,9 @@
 package com.grahambartley.heistcraft.gametest.vault;
 
+import com.grahambartley.heistcraft.config.LockConfig;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
 import com.grahambartley.heistcraft.gametest.DoorTestSupport;
-import com.grahambartley.heistcraft.gametest.lock.LockTestSupport;
+import com.grahambartley.heistcraft.gametest.TestSettings;
 import com.grahambartley.heistcraft.lock.DoorLocks;
 import com.grahambartley.heistcraft.lock.LockItems;
 import com.grahambartley.heistcraft.lock.LockMetal;
@@ -437,21 +438,23 @@ public final class VaultSealGameTest implements FabricGameTest {
     final ServerPlayerEntity player = survivor(context, VaultTestRig.OUTSIDE);
     player.setSneaking(true);
     player.setStackInHand(Hand.MAIN_HAND, new ItemStack(LockItems.lockpick()));
-    LockTestSupport.withLockConfig(
-        locks -> locks.withLocksEnabled(false).withLockpickingEnabled(false),
-        () -> {
-          rig.use(player);
-          context.assertTrue(
-              PickAttempts.shared().isPickingAt(player.getUuid(), rig.door().origin())
-                  || PuzzleAttempts.shared().isPickingAt(player.getUuid(), rig.door().origin()),
-              "A pick should start with picking turned off");
-          PickAttempts.shared().clear();
-          PuzzleAttempts.shared().close(player.getUuid());
-          player.closeHandledScreen();
-          player.setSneaking(false);
-          player.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
-          rig.use(player);
-        });
+    TestSettings.of(LockConfig.LOCKS_ENABLED, false)
+        .and(LockConfig.LOCKPICKING_ENABLED, false)
+        .during(
+            context,
+            () -> {
+              rig.use(player);
+              context.assertTrue(
+                  PickAttempts.shared().isPickingAt(player.getUuid(), rig.door().origin())
+                      || PuzzleAttempts.shared().isPickingAt(player.getUuid(), rig.door().origin()),
+                  "A pick should start with picking turned off");
+              PickAttempts.shared().clear();
+              PuzzleAttempts.shared().close(player.getUuid());
+              player.closeHandledScreen();
+              player.setSneaking(false);
+              player.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
+              rig.use(player);
+            });
     context.waitAndRun(
         4,
         () -> {

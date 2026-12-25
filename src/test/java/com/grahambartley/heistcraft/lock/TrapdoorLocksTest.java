@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.lock;
 
+import static com.grahambartley.heistcraft.config.ConfigFixtures.with;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
@@ -30,9 +31,7 @@ class TrapdoorLocksTest {
   }
 
   private static HeistCraftConfig config(final boolean locks, final boolean trapdoors) {
-    return HeistCraftConfig.DEFAULT
-        .withLocks(LockConfig.DEFAULT.withLocksEnabled(locks))
-        .withHatches(HatchConfig.DEFAULT.withTrapdoorLocksEnabled(trapdoors));
+    return with(LockConfig.LOCKS_ENABLED, locks, HatchConfig.TRAPDOOR_LOCKS_ENABLED, trapdoors);
   }
 
   @ParameterizedTest(name = "locks {0}, trapdoor locks {1}")

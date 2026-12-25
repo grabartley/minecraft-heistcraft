@@ -1,7 +1,7 @@
 package com.grahambartley.heistcraft.vault.kit;
 
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
 import com.grahambartley.heistcraft.config.VaultConfig;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.crew.CrewRoles;
 import com.grahambartley.heistcraft.crew.Role;
 import com.grahambartley.heistcraft.door.DoorPowerSettling;
@@ -54,7 +54,7 @@ public final class ThermalDrilling {
       world.breakBlock(pos, true);
       return;
     }
-    final VaultConfig config = ServerConfigHolder.current().vaults();
+    final VaultConfig config = WorldConfig.current().vaults();
     final List<ServerPlayerEntity> guards = config.drillEnabled() ? guards(world, pos) : List.of();
     showRunning(world, pos, !guards.isEmpty());
     if (guards.isEmpty()) {

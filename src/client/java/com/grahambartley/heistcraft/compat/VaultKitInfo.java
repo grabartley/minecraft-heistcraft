@@ -33,7 +33,7 @@ public final class VaultKitInfo {
         page(
             "thermal_drill",
             VaultKit.thermalDrill(),
-            Text.translatable(KEY_PREFIX + "thermal_drill.use", VaultConfig.DEFAULT_DRILL_SECONDS),
+            Text.translatable(KEY_PREFIX + "thermal_drill.use", VaultConfig.DEFAULT.drillSeconds()),
             Text.translatable(KEY_PREFIX + "thermal_drill.defend"),
             Text.translatable(KEY_PREFIX + "thermal_drill.limits"),
             Text.translatable(KEY_PREFIX + "thermal_drill.source")));

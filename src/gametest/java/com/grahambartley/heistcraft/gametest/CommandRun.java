@@ -6,6 +6,8 @@ import net.minecraft.test.TestContext;
 
 public final class CommandRun {
 
+  public static final int OPERATOR = 2;
+
   private final String command;
   private final int result;
   private final RecordingCommandSource source;

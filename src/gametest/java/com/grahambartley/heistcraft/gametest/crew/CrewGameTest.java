@@ -75,7 +75,7 @@ public final class CrewGameTest implements FabricGameTest {
 
   @BeforeBatch(batchId = BATCH)
   public void openTheMinigame(ServerWorld world) {
-    MinigameTestSupport.picking(true);
+    MinigameTestSupport.picking(world, true);
   }
 
   @AfterBatch(batchId = BATCH)

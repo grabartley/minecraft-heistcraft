@@ -2,13 +2,13 @@ package com.grahambartley.heistcraft.gametest.vault;
 
 import com.grahambartley.heistcraft.config.LockConfig;
 import com.grahambartley.heistcraft.config.PickTier;
-import com.grahambartley.heistcraft.config.PickingConfig;
 import com.grahambartley.heistcraft.gametest.AdvancementTestSupport;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
+import com.grahambartley.heistcraft.gametest.TestSettings;
 import com.grahambartley.heistcraft.gametest.lock.LockTestSupport;
+import com.grahambartley.heistcraft.gametest.lock.MinigameTestSupport;
 import com.grahambartley.heistcraft.lock.LockItems;
 import com.grahambartley.heistcraft.lock.LockMetal;
-import com.grahambartley.heistcraft.lock.pick.PickAttempts;
 import com.grahambartley.heistcraft.lock.pick.PuzzleAttempts;
 import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.grahambartley.heistcraft.vault.loot.BoxLock;
@@ -17,7 +17,6 @@ import com.grahambartley.heistcraft.vault.loot.DepositBoxBlockEntity;
 import com.grahambartley.heistcraft.vault.loot.DepositBoxKind;
 import com.grahambartley.heistcraft.vault.loot.DepositBoxes;
 import com.grahambartley.heistcraft.vault.site.HeistClock;
-import java.util.function.UnaryOperator;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.BlockState;
 import net.minecraft.item.ItemStack;
@@ -42,20 +41,12 @@ public final class BoxPickingGameTest implements FabricGameTest {
 
   @BeforeBatch(batchId = TIMER_BATCH)
   public void pickOnATimer(ServerWorld world) {
-    PickAttempts.shared().clear();
-    LockTestSupport.applyLockConfig(
-        locks ->
-            locks.withPicking(
-                locks
-                    .picking()
-                    .withDurations(LockTestSupport.FAST_PICKS)
-                    .withMinigameEnabled(false)));
+    MinigameTestSupport.picking(world, false);
   }
 
   @AfterBatch(batchId = TIMER_BATCH)
   public void pickWithTheMinigameAgain(ServerWorld world) {
-    PickAttempts.shared().clear();
-    LockTestSupport.applyLockConfig(locks -> locks.withPicking(PickingConfig.DEFAULT));
+    MinigameTestSupport.restore();
   }
 
   @GameTest(templateName = TEMPLATE, batchId = TIMER_BATCH, tickLimit = LIMIT)
@@ -153,21 +144,20 @@ public final class BoxPickingGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void withPickingOffABoxIgnoresItsLockAndRollsNone(TestContext context) {
-    boxLocksSwitchedOff(context, locks -> locks.withLockpickingEnabled(false));
+    boxLocksSwitchedOff(context, TestSettings.of(LockConfig.LOCKPICKING_ENABLED, false));
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void withLocksOffABoxIgnoresItsLockAndRollsNone(TestContext context) {
-    boxLocksSwitchedOff(context, locks -> locks.withLocksEnabled(false));
+    boxLocksSwitchedOff(context, TestSettings.of(LockConfig.LOCKS_ENABLED, false));
   }
 
-  private static void boxLocksSwitchedOff(
-      final TestContext context, final UnaryOperator<LockConfig> change) {
+  private static void boxLocksSwitchedOff(final TestContext context, final TestSettings off) {
     final VaultTestRig rig = rig(context);
     lockedBox(context);
     final ServerPlayerEntity player = survivor(context);
-    LockTestSupport.withLockConfig(
-        change,
+    off.during(
+        context,
         () -> {
           VaultLootSupport.use(context, player, BOX);
           context.assertTrue(

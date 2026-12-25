@@ -1,6 +1,8 @@
 package com.grahambartley.heistcraft.gametest.vault;
 
+import com.grahambartley.heistcraft.config.VaultConfig;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
+import com.grahambartley.heistcraft.gametest.TestSettings;
 import com.grahambartley.heistcraft.gametest.TestWaits;
 import com.grahambartley.heistcraft.lock.LockMetal;
 import com.grahambartley.heistcraft.vault.VaultTypes;
@@ -195,30 +197,32 @@ public final class VaultUniqueGameTest implements FabricGameTest {
     final VaultTestRig rig = rig(context);
     final ServerPlayerEntity first = robber(context, "unique-shared-one", BESIDE);
     final ServerPlayerEntity second = robber(context, "unique-shared-two", BESIDE);
-    VaultLootSupport.withVaults(
-        vaults -> vaults.withPerPlayerLoot(false),
-        () -> {
-          int run = 0;
-          while (UniqueLuck.extraPoints(first, VaultTypes.WAYSTATION) == 0 && run < RUNS) {
-            takePrize(context, rig, first, run++);
-            VaultLootSupport.takeOne(first);
-            first.closeHandledScreen();
-            restartChest(context);
-            VaultLootSupport.use(context, second, BOX);
-            context.assertFalse(
-                VaultLootSupport.shown(second).isEmpty(), "The second player should find the rest");
-            VaultLootSupport.takeEverything(second);
-            second.closeHandledScreen();
-            context.assertEquals(
-                UniqueLuck.extraPoints(second, VaultTypes.WAYSTATION),
-                0,
-                "points for the player who came second");
-          }
-          context.assertEquals(
-              UniqueLuck.extraPoints(first, VaultTypes.WAYSTATION),
-              ExtraChances.POINTS_PER_PRIZE,
-              "points for the player who took the prize");
-        });
+    TestSettings.of(VaultConfig.PER_PLAYER_LOOT, false)
+        .during(
+            context,
+            () -> {
+              int run = 0;
+              while (UniqueLuck.extraPoints(first, VaultTypes.WAYSTATION) == 0 && run < RUNS) {
+                takePrize(context, rig, first, run++);
+                VaultLootSupport.takeOne(first);
+                first.closeHandledScreen();
+                restartChest(context);
+                VaultLootSupport.use(context, second, BOX);
+                context.assertFalse(
+                    VaultLootSupport.shown(second).isEmpty(),
+                    "The second player should find the rest");
+                VaultLootSupport.takeEverything(second);
+                second.closeHandledScreen();
+                context.assertEquals(
+                    UniqueLuck.extraPoints(second, VaultTypes.WAYSTATION),
+                    0,
+                    "points for the player who came second");
+              }
+              context.assertEquals(
+                  UniqueLuck.extraPoints(first, VaultTypes.WAYSTATION),
+                  ExtraChances.POINTS_PER_PRIZE,
+                  "points for the player who took the prize");
+            });
     rig.finish(first, second);
   }
 

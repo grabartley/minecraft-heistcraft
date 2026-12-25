@@ -5,7 +5,7 @@ import com.grahambartley.heistcraft.awareness.HeistMasks;
 import com.grahambartley.heistcraft.awareness.HeistWatchers;
 import com.grahambartley.heistcraft.awareness.KnownFaces;
 import com.grahambartley.heistcraft.awareness.Onlookers;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.fence.Fences;
 import com.grahambartley.heistcraft.sound.DoorSoundEvents;
 import com.grahambartley.heistcraft.sound.SoundCue;
@@ -95,7 +95,7 @@ public final class WantedLevels {
   }
 
   private static boolean isOn() {
-    return ServerConfigHolder.current().wanted().wantedEnabled();
+    return WorldConfig.current().wanted().wantedEnabled();
   }
 
   private static void failsafeRan(final ServerWorld world, final VaultSite site) {

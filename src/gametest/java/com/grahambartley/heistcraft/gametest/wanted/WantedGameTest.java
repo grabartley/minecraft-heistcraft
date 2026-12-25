@@ -4,12 +4,11 @@ import static com.grahambartley.heistcraft.gametest.wanted.WantedTestSupport.see
 
 import com.grahambartley.heistcraft.awareness.Crime;
 import com.grahambartley.heistcraft.awareness.HeistWatchers;
-import com.grahambartley.heistcraft.config.HeistCraftConfig;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
-import com.grahambartley.heistcraft.config.ServerConfigService;
+import com.grahambartley.heistcraft.config.WantedConfig;
 import com.grahambartley.heistcraft.fence.FenceNotice;
 import com.grahambartley.heistcraft.fence.Fences;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
+import com.grahambartley.heistcraft.gametest.TestSettings;
 import com.grahambartley.heistcraft.gametest.mixin.MobGoalsAccessor;
 import com.grahambartley.heistcraft.gametest.vault.VaultTestRig;
 import com.grahambartley.heistcraft.lock.LockMetal;
@@ -418,20 +417,19 @@ public final class WantedGameTest implements FabricGameTest {
     final CountingOrderEntity witness = guard(context);
     sees(witness, player, Crime.FIGHTING);
     WantedClock.second(server, true);
-    final ServerConfigService service = ServerConfigHolder.service().orElseThrow();
-    final HeistCraftConfig config = service.get();
     final long time = overworld.getTimeOfDay();
+    final TestSettings.Restore off =
+        TestSettings.of(WantedConfig.WANTED_ENABLED, false).apply(overworld);
     try {
-      service.update(config.withWanted(config.wanted().withWantedEnabled(false)));
       context.assertEquals(WantedRecord.NONE, WantedLevels.of(player), "Off");
       sees(witness, player, Crime.KILLING);
       overworld.setTimeOfDay(time + 24000L * 6);
       WantedClock.second(server, false);
-      service.update(config);
+      off.close();
       WantedClock.second(server, true);
       context.assertEquals(WantedRecord.KNOWN, WantedLevels.of(player), "On again, as it was");
     } finally {
-      service.update(config);
+      off.close();
       overworld.setTimeOfDay(time);
     }
     ConnectedTestPlayer.finish(context, player);

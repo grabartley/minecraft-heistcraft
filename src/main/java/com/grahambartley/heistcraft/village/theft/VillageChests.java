@@ -1,7 +1,7 @@
 package com.grahambartley.heistcraft.village.theft;
 
 import com.grahambartley.heistcraft.HeistCraft;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import java.util.Optional;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -35,7 +35,7 @@ public final class VillageChests {
       return Optional.empty();
     }
     rememberWhereItWasFound(chest);
-    if (!ServerConfigHolder.current().jobs().villageChestsOwned()
+    if (!WorldConfig.current().jobs().villageChestsOwned()
         || !chest.getPos().equals(chest.getAttached(FOUND_AT))) {
       return Optional.empty();
     }

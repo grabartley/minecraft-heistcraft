@@ -1,8 +1,10 @@
 package com.grahambartley.heistcraft.gametest.lock;
 
+import com.grahambartley.heistcraft.config.PickDurations;
 import com.grahambartley.heistcraft.config.PickingConfig;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
 import com.grahambartley.heistcraft.gametest.DoorTestSupport;
+import com.grahambartley.heistcraft.gametest.TestSettings;
 import com.grahambartley.heistcraft.lock.DoorLock;
 import com.grahambartley.heistcraft.lock.DoorLocks;
 import com.grahambartley.heistcraft.lock.LockItems;
@@ -19,6 +21,7 @@ import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.block.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
@@ -27,6 +30,8 @@ import net.minecraft.world.GameMode;
 public final class MinigameTestSupport {
 
   private static final BlockPos STAND = new BlockPos(2, 1, 3);
+
+  private static TestSettings.Restore settings;
 
   private MinigameTestSupport() {}
 
@@ -71,22 +76,25 @@ public final class MinigameTestSupport {
             DoorTestSupport.hitOn(context, LockTestSupport.LOWER_HALF));
   }
 
-  public static void picking(final boolean minigameEnabled) {
-    PickAttempts.shared().clear();
-    PuzzleAttempts.shared().clear();
-    LockTestSupport.applyLockConfig(
-        locks ->
-            locks.withPicking(
-                locks
-                    .picking()
-                    .withDurations(LockTestSupport.FAST_PICKS)
-                    .withMinigameEnabled(minigameEnabled)));
+  public static void picking(final ServerWorld world, final boolean minigameEnabled) {
+    clearAttempts();
+    settings =
+        TestSettings.of(PickDurations.GOLD, LockTestSupport.FAST_PICKS.goldTicks())
+            .and(PickDurations.COPPER, LockTestSupport.FAST_PICKS.copperTicks())
+            .and(PickDurations.IRON, LockTestSupport.FAST_PICKS.ironTicks())
+            .and(PickDurations.DIAMOND, LockTestSupport.FAST_PICKS.diamondTicks())
+            .and(PickingConfig.MINIGAME_ENABLED, minigameEnabled)
+            .apply(world);
   }
 
   public static void restore() {
+    clearAttempts();
+    settings.close();
+  }
+
+  private static void clearAttempts() {
     PickAttempts.shared().clear();
     PuzzleAttempts.shared().clear();
-    LockTestSupport.applyLockConfig(locks -> locks.withPicking(PickingConfig.DEFAULT));
   }
 
   public static ServerPlayerEntity knownLockPicker(

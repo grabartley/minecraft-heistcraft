@@ -4,8 +4,8 @@ import com.grahambartley.heistcraft.advancement.DoorMilestone;
 import com.grahambartley.heistcraft.advancement.DoorbellGetaways;
 import com.grahambartley.heistcraft.advancement.ModCriteria;
 import com.grahambartley.heistcraft.config.DoorbellConfig;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
 import com.grahambartley.heistcraft.config.SoundReach;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.sound.ModSounds;
 import com.grahambartley.heistcraft.sound.SoundCue;
 import com.grahambartley.heistcraft.sound.SoundPlayer;
@@ -25,7 +25,7 @@ public final class DoorbellRinging {
   private DoorbellRinging() {}
 
   public static void ring(final ServerWorld world, final BlockPos pos, final PlayerEntity presser) {
-    final DoorbellConfig doorbells = ServerConfigHolder.current().knocking().doorbells();
+    final DoorbellConfig doorbells = WorldConfig.current().knocking().doorbells();
     if (!doorbells.enabled()) {
       if (presser != null) {
         presser.sendMessage(Text.translatable(DISABLED_KEY), true);
@@ -48,6 +48,6 @@ public final class DoorbellRinging {
     return RINGING.remaining(
         GlobalPos.create(world.getRegistryKey(), pos),
         world.getTime(),
-        ServerConfigHolder.current().knocking().doorbells().cooldownTicks());
+        WorldConfig.current().knocking().doorbells().cooldownTicks());
   }
 }

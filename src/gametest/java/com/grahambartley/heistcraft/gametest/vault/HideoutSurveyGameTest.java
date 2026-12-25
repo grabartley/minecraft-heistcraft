@@ -1,9 +1,9 @@
 package com.grahambartley.heistcraft.gametest.vault;
 
-import com.grahambartley.heistcraft.config.HeistCraftConfig;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
-import com.grahambartley.heistcraft.config.ServerConfigService;
+import com.grahambartley.heistcraft.config.FenceConfig;
+import com.grahambartley.heistcraft.config.VaultConfig;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
+import com.grahambartley.heistcraft.gametest.TestSettings;
 import com.grahambartley.heistcraft.vault.kit.SurveyJobs;
 import com.grahambartley.heistcraft.vault.kit.SurveyTarget;
 import com.grahambartley.heistcraft.vault.kit.VaultKit;
@@ -24,12 +24,11 @@ public final class HideoutSurveyGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = "hideout-survey", tickLimit = LONG)
   public void aHideoutSurveySkipsVillagesWithoutAHideoutAndIsKept(TestContext context) {
-    final ServerConfigService service = ServerConfigHolder.service().orElseThrow();
-    final HeistCraftConfig original = service.get();
-    service.update(
-        original
-            .withVaults(original.vaults().withVaultsEnabled(true))
-            .withFence(original.fence().withFenceEnabled(true).withHideoutChance(0)));
+    final TestSettings.Restore settings =
+        TestSettings.of(VaultConfig.VAULTS_ENABLED, true)
+            .and(FenceConfig.FENCE_ENABLED, true)
+            .and(FenceConfig.HIDEOUT_CHANCE, 0)
+            .apply(context.getWorld());
     final ServerPlayerEntity player =
         ConnectedTestPlayer.join(context).inSurvival().standingAt(context, STAND).player();
     final ItemStack map = new ItemStack(VaultKit.surveyMap());
@@ -45,7 +44,7 @@ public final class HideoutSurveyGameTest implements FabricGameTest {
                 "No hideout means no chart");
             context.assertTrue(
                 player.getMainHandStack().isOf(VaultKit.surveyMap()), "A failed survey is kept");
-            service.update(original);
+            settings.close();
             ConnectedTestPlayer.finish(context, player);
           }
         });

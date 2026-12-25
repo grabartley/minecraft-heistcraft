@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.vault;
 
+import static com.grahambartley.heistcraft.config.ConfigFixtures.with;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -20,8 +21,8 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class VaultTypeTest {
 
-  private static final VaultConfig ON = VaultConfig.DEFAULT.withVaultsEnabled(true);
-  private static final VaultConfig OFF = VaultConfig.DEFAULT.withVaultsEnabled(false);
+  private static final VaultConfig ON = VaultConfig.DEFAULT;
+  private static final VaultConfig OFF = with(VaultConfig.VAULTS_ENABLED, false).vaults();
 
   private static VaultType shipped(final String name) {
     return ShippedVaultTypes.of(VaultTypes.key(name));
@@ -79,28 +80,37 @@ class VaultTypeTest {
   @Test
   @DisplayName("each structure answers to its own toggle")
   void toggles() {
-    assertFalse(shipped("waystation").generates(ON.withWaystationEnabled(false)));
-    assertFalse(shipped("customs_house").generates(ON.withCustomsHouseEnabled(false)));
-    assertFalse(shipped("mint").generates(ON.withMintEnabled(false)));
-    assertFalse(shipped("bank").generates(ON.withBankEnabled(false)));
-    assertFalse(shipped("deep_reserve").generates(ON.withDeepReserveEnabled(false)));
-    assertFalse(shipped("black_treasury").generates(ON.withBlackTreasuryEnabled(false)));
+    assertFalse(
+        shipped("waystation").generates(with(VaultConfig.WAYSTATION_ENABLED, false).vaults()));
+    assertFalse(
+        shipped("customs_house")
+            .generates(with(VaultConfig.CUSTOMS_HOUSE_ENABLED, false).vaults()));
+    assertFalse(shipped("mint").generates(with(VaultConfig.MINT_ENABLED, false).vaults()));
+    assertFalse(shipped("bank").generates(with(VaultConfig.BANK_ENABLED, false).vaults()));
+    assertFalse(
+        shipped("deep_reserve").generates(with(VaultConfig.DEEP_RESERVE_ENABLED, false).vaults()));
+    assertFalse(
+        shipped("black_treasury")
+            .generates(with(VaultConfig.BLACK_TREASURY_ENABLED, false).vaults()));
   }
 
   @Test
   @DisplayName("the Black Treasury needs a source of Seals")
   void treasuryNeedsSeals() {
     final VaultType treasury = shipped("black_treasury");
-    assertTrue(treasury.generates(ON.withDeepReserveEnabled(false)));
-    assertTrue(treasury.generates(ON.withBankEnabled(false)));
-    assertFalse(treasury.generates(ON.withDeepReserveEnabled(false).withBankEnabled(false)));
+    assertTrue(treasury.generates(with(VaultConfig.DEEP_RESERVE_ENABLED, false).vaults()));
+    assertTrue(treasury.generates(with(VaultConfig.BANK_ENABLED, false).vaults()));
+    assertFalse(
+        treasury.generates(
+            with(VaultConfig.DEEP_RESERVE_ENABLED, false, VaultConfig.BANK_ENABLED, false)
+                .vaults()));
   }
 
   @Test
   @DisplayName("each structure reads its own rarity")
   void rarity() {
-    assertEquals(150, shipped("mint").rarityPercent(ON.withMintRarity(150)));
-    assertEquals(100, shipped("bank").rarityPercent(ON.withMintRarity(150)));
+    assertEquals(150, shipped("mint").rarityPercent(with(VaultConfig.MINT_RARITY, 150).vaults()));
+    assertEquals(100, shipped("bank").rarityPercent(with(VaultConfig.MINT_RARITY, 150).vaults()));
   }
 
   @ParameterizedTest
@@ -113,7 +123,8 @@ class VaultTypeTest {
   })
   @DisplayName("a Seal comes from a Reserve, or from the Bank when Reserves are off")
   void seals(final String name, final boolean reserves, final boolean due) {
-    assertEquals(due, shipped(name).dropsSeals(ON.withDeepReserveEnabled(reserves)));
+    assertEquals(
+        due, shipped(name).dropsSeals(with(VaultConfig.DEEP_RESERVE_ENABLED, reserves).vaults()));
   }
 
   @Test
@@ -139,9 +150,9 @@ class VaultTypeTest {
   void dataOnlyVault() {
     final VaultType vault = parsed("{\"metals\": [\"iron\"], \"survey\": {\"kit_emeralds\": 9}}");
 
-    assertTrue(vault.generates(ON.withMintEnabled(false)));
+    assertTrue(vault.generates(with(VaultConfig.MINT_ENABLED, false).vaults()));
     assertFalse(vault.generates(OFF));
-    assertEquals(100, vault.rarityPercent(ON.withMintRarity(150)));
+    assertEquals(100, vault.rarityPercent(with(VaultConfig.MINT_RARITY, 150).vaults()));
     assertFalse(vault.dropsSeals(ON));
     assertEquals(Optional.empty(), vault.failsafe());
     assertEquals(VaultType.Milestones.NONE, vault.milestones());

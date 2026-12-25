@@ -1,7 +1,7 @@
 package com.grahambartley.heistcraft.vault.failsafe;
 
 import com.grahambartley.heistcraft.HeistCraft;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.time.GameDays;
 import com.grahambartley.heistcraft.vault.VaultEvents;
 import com.grahambartley.heistcraft.vault.alarm.VaultLamps;
@@ -58,7 +58,7 @@ public final class VaultRestoration {
   }
 
   private static int rearmDays() {
-    return ServerConfigHolder.current().vaults().rearmDays();
+    return WorldConfig.current().vaults().rearmDays();
   }
 
   private static void step(final ServerWorld world) {

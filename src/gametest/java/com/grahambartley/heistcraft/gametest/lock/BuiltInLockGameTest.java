@@ -1,10 +1,10 @@
 package com.grahambartley.heistcraft.gametest.lock;
 
 import com.grahambartley.heistcraft.config.BuiltInLockConfig;
-import com.grahambartley.heistcraft.config.HeistCraftConfig;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
-import com.grahambartley.heistcraft.config.ServerConfigService;
+import com.grahambartley.heistcraft.config.LockConfig;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.gametest.DoorTestSupport;
+import com.grahambartley.heistcraft.gametest.TestSettings;
 import com.grahambartley.heistcraft.lock.DoorLock;
 import com.grahambartley.heistcraft.lock.DoorLocks;
 import com.grahambartley.heistcraft.lock.KeyItem;
@@ -21,8 +21,6 @@ import com.grahambartley.heistcraft.structure.DoorStructures;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.function.Supplier;
-import java.util.function.UnaryOperator;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
@@ -93,7 +91,7 @@ public final class BuiltInLockGameTest implements FabricGameTest {
                 LockFitting.BUILT_IN,
                 false,
                 false,
-                ServerConfigHolder.current().locks())
+                WorldConfig.current().locks())
             == LockOutcome.PICK_UNPICKABLE,
         "Netherite still cannot be picked");
     context.complete();
@@ -190,8 +188,8 @@ public final class BuiltInLockGameTest implements FabricGameTest {
         place(context, DoorTestSupport.survivalPlayer(context), doorItem(VAULT, 1));
     DoorLocks.put(context.getWorld(), anchor, lockAt(context, anchor).toggled());
 
-    LockTestSupport.withLockConfig(
-        locks -> locks.withDropLockOnBreak(false), () -> breakIt(context, anchor));
+    TestSettings.of(LockConfig.DROP_LOCK_ON_BREAK, false)
+        .during(context, () -> breakIt(context, anchor));
 
     final List<ItemStack> drops = drops(context, anchor);
     context.assertEquals(1, drops.size(), "The door itself should still come back");
@@ -205,8 +203,8 @@ public final class BuiltInLockGameTest implements FabricGameTest {
         place(context, DoorTestSupport.survivalPlayer(context), doorItem(VAULT, 1));
     final DoorLock lock = lockAt(context, anchor);
 
-    LockTestSupport.withLockConfig(
-        locks -> locks.withDropLockOnBreak(false), () -> breakIt(context, anchor));
+    TestSettings.of(LockConfig.DROP_LOCK_ON_BREAK, false)
+        .during(context, () -> breakIt(context, anchor));
 
     context.assertTrue(
         LockIdentity.matches(drops(context, anchor).get(0), lock.id()),
@@ -247,34 +245,39 @@ public final class BuiltInLockGameTest implements FabricGameTest {
 
   @GameTest(templateName = LockTestSupport.FRAME_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void withTheFeatureOffADoorPlacesBareAndTakesAPadlock(TestContext context) {
-    withBuiltInConfig(
-        builtIn -> builtIn.withBuiltInLocksEnabled(false),
-        () -> {
-          final PlayerEntity player = DoorTestSupport.survivalPlayer(context);
-          final BlockPos anchor = place(context, player, doorItem(VAULT, 1));
-          context.assertTrue(
-              DoorLocks.store(context.getWorld()).get(anchor).isEmpty(), "It should place bare");
+    TestSettings.of(BuiltInLockConfig.BUILT_IN_LOCKS_ENABLED, false)
+        .during(
+            context,
+            () -> {
+              final PlayerEntity player = DoorTestSupport.survivalPlayer(context);
+              final BlockPos anchor = place(context, player, doorItem(VAULT, 1));
+              context.assertTrue(
+                  DoorLocks.store(context.getWorld()).get(anchor).isEmpty(),
+                  "It should place bare");
 
-          player.setStackInHand(Hand.MAIN_HAND, new ItemStack(LockItems.lock(LockMetal.GOLD)));
-          use(context, player, anchor);
+              player.setStackInHand(Hand.MAIN_HAND, new ItemStack(LockItems.lock(LockMetal.GOLD)));
+              use(context, player, anchor);
 
-          context.assertTrue(
-              DoorLocks.store(context.getWorld()).get(anchor).isPresent(), "It should take one");
-        });
+              context.assertTrue(
+                  DoorLocks.store(context.getWorld()).get(anchor).isPresent(),
+                  "It should take one");
+            });
     context.complete();
   }
 
   @GameTest(templateName = LockTestSupport.FRAME_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void theStartingStateAndMetalFollowTheSettings(TestContext context) {
-    withBuiltInConfig(
-        builtIn -> builtIn.withBuiltInStartsLocked(true).withVaultDoorMetal(LockMetal.GOLD),
-        () -> {
-          final BlockPos anchor =
-              place(context, DoorTestSupport.survivalPlayer(context), doorItem(VAULT, 1));
-          context.assertTrue(lockAt(context, anchor).locked(), "It should start locked");
-          context.assertTrue(
-              lockAt(context, anchor).metal() == LockMetal.GOLD, "It should be gold");
-        });
+    TestSettings.of(BuiltInLockConfig.BUILT_IN_STARTS_LOCKED, true)
+        .and(BuiltInLockConfig.VAULT_DOOR_METAL, LockMetal.GOLD)
+        .during(
+            context,
+            () -> {
+              final BlockPos anchor =
+                  place(context, DoorTestSupport.survivalPlayer(context), doorItem(VAULT, 1));
+              context.assertTrue(lockAt(context, anchor).locked(), "It should start locked");
+              context.assertTrue(
+                  lockAt(context, anchor).metal() == LockMetal.GOLD, "It should be gold");
+            });
     context.complete();
   }
 
@@ -336,9 +339,10 @@ public final class BuiltInLockGameTest implements FabricGameTest {
   }
 
   private static BlockPos standingDoor(final TestContext context) {
-    return withBuiltInConfigReturning(
-        builtIn -> builtIn.withBuiltInLocksEnabled(false),
-        () -> place(context, DoorTestSupport.survivalPlayer(context), doorItem(VAULT, 1)));
+    return TestSettings.of(BuiltInLockConfig.BUILT_IN_LOCKS_ENABLED, false)
+        .returning(
+            context,
+            () -> place(context, DoorTestSupport.survivalPlayer(context), doorItem(VAULT, 1)));
   }
 
   private static void use(
@@ -377,30 +381,5 @@ public final class BuiltInLockGameTest implements FabricGameTest {
         .stream()
         .map(ItemEntity::getStack)
         .toList();
-  }
-
-  private static void withBuiltInConfig(
-      final UnaryOperator<BuiltInLockConfig> change, final Runnable body) {
-    withBuiltInConfigReturning(
-        change,
-        () -> {
-          body.run();
-          return null;
-        });
-  }
-
-  private static <T> T withBuiltInConfigReturning(
-      final UnaryOperator<BuiltInLockConfig> change, final Supplier<T> body) {
-    final ServerConfigService service =
-        ServerConfigHolder.service()
-            .orElseThrow(
-                () -> new IllegalStateException("A started server should have a config service"));
-    final HeistCraftConfig original = service.get();
-    try {
-      service.update(original.withBuiltInLocks(change.apply(original.builtInLocks())));
-      return body.get();
-    } finally {
-      service.update(original);
-    }
   }
 }

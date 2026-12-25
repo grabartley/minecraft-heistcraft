@@ -4,11 +4,10 @@ import com.grahambartley.heistcraft.awareness.AwarenessScan;
 import com.grahambartley.heistcraft.awareness.CrimeLog;
 import com.grahambartley.heistcraft.awareness.HeistWatchers;
 import com.grahambartley.heistcraft.awareness.Onlookers;
-import com.grahambartley.heistcraft.config.HeistCraftConfig;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
-import com.grahambartley.heistcraft.config.ServerConfigService;
+import com.grahambartley.heistcraft.config.JobConfig;
 import com.grahambartley.heistcraft.explosive.Blasts;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
+import com.grahambartley.heistcraft.gametest.TestSettings;
 import com.grahambartley.heistcraft.gametest.mixin.MobGoalsAccessor;
 import com.grahambartley.heistcraft.gametest.vault.VaultTestRig;
 import com.grahambartley.heistcraft.network.RangedSoundPayload;
@@ -433,15 +432,13 @@ public final class VillageTheftGameTest implements FabricGameTest {
     final TestVillage village = TestVillage.around(context);
     final ConnectedTestPlayer client = thief(context);
     villageChest(context, CHEST, Blocks.CHEST);
-    final ServerConfigService service = ServerConfigHolder.service().orElseThrow();
-    final HeistCraftConfig config = service.get();
-    try {
-      service.update(config.withJobs(config.jobs().withVillageChestsOwned(false)));
-      steal(context, client.player(), CHEST);
-      context.assertFalse(isStealing(client.player()), "The setting is off");
-    } finally {
-      service.update(config);
-    }
+    TestSettings.of(JobConfig.VILLAGE_CHESTS_OWNED, false)
+        .during(
+            context,
+            () -> {
+              steal(context, client.player(), CHEST);
+              context.assertFalse(isStealing(client.player()), "The setting is off");
+            });
     finish(context, village, client);
   }
 

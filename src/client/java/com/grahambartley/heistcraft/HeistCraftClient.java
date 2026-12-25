@@ -7,10 +7,8 @@ import com.grahambartley.heistcraft.client.camouflage.CamouflageModels;
 import com.grahambartley.heistcraft.client.camouflage.CamouflageTints;
 import com.grahambartley.heistcraft.client.camouflage.ClientCamouflage;
 import com.grahambartley.heistcraft.client.camouflage.ClientCamouflagePick;
-import com.grahambartley.heistcraft.client.config.ClientStateManager;
-import com.grahambartley.heistcraft.client.config.ClientStatePaths;
 import com.grahambartley.heistcraft.client.config.SettingsHint;
-import com.grahambartley.heistcraft.client.config.SyncedServerConfig;
+import com.grahambartley.heistcraft.client.config.SyncedConfig;
 import com.grahambartley.heistcraft.client.crew.CrewClient;
 import com.grahambartley.heistcraft.client.downed.ReviveHold;
 import com.grahambartley.heistcraft.client.glass.GlassCutView;
@@ -65,20 +63,9 @@ import net.minecraft.client.render.block.entity.BlockEntityRendererFactories;
 
 public class HeistCraftClient implements ClientModInitializer {
 
-  private static final SyncedServerConfig serverConfig = new SyncedServerConfig();
   private static final ClientDoorLocks doorLocks = new ClientDoorLocks();
   private static final ClientPicking picking = new ClientPicking();
   private static final ClientCamouflage camouflage = new ClientCamouflage();
-
-  private static ClientStateManager clientState;
-
-  public static ClientStateManager clientState() {
-    return clientState;
-  }
-
-  public static SyncedServerConfig serverConfig() {
-    return serverConfig;
-  }
 
   public static ClientDoorLocks doorLocks() {
     return doorLocks;
@@ -94,9 +81,7 @@ public class HeistCraftClient implements ClientModInitializer {
 
   @Override
   public void onInitializeClient() {
-    clientState = new ClientStateManager(ClientStatePaths.defaultPath());
-    clientState.load();
-    SettingsHint.register(clientState);
+    SettingsHint.register();
     ModNetworkingClient.register();
     DoorRenderLayers.register(ModDoors.doors());
     DoorRenderLayers.registerHatches(ModHatches.hatches());
@@ -131,7 +116,7 @@ public class HeistCraftClient implements ClientModInitializer {
     BlockEntityRendererFactories.register(VaultAlarmBlocks.lampEntity(), VaultLampRenderer::new);
     VaultSiren.register();
     CrewClient.register();
-    SkillClient.register(() -> serverConfig.get().skills());
+    SkillClient.register(() -> SyncedConfig.current().skills());
     BodyHandling.register();
     ReviveHold.register();
     PocketHold.register();
@@ -145,8 +130,8 @@ public class HeistCraftClient implements ClientModInitializer {
     DownedHud.register();
     BlockEntityRendererFactories.register(GateLevers.blockEntity(), GateLeverRenderer::new);
     BlockEntityRendererFactories.register(VaultKit.drillBlockEntity(), ThermalDrillRenderer::new);
-    UseBlockCallback.EVENT.register(new ClientCamouflagePick(doorLocks, serverConfig::get));
-    UseBlockCallback.EVENT.register(new ClientLockUse(doorLocks, serverConfig::get));
+    UseBlockCallback.EVENT.register(new ClientCamouflagePick(doorLocks, SyncedConfig::current));
+    UseBlockCallback.EVENT.register(new ClientLockUse(doorLocks, SyncedConfig::current));
     HandledScreens.register(ModScreenHandlers.LOCKPICKING, LockpickingScreen::new);
     HandledScreens.register(ModScreenHandlers.GUNSMITH, GunsmithScreen::new);
   }

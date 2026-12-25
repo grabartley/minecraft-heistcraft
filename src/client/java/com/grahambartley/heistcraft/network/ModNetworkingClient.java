@@ -23,9 +23,6 @@ public final class ModNetworkingClient {
 
   public static void register() {
     ClientPlayNetworking.registerGlobalReceiver(
-        SyncServerConfigPayload.ID,
-        (payload, context) -> HeistCraftClient.serverConfig().receive(payload.config()));
-    ClientPlayNetworking.registerGlobalReceiver(
         DoorLockSyncPayload.ID,
         (payload, context) ->
             HeistCraftClient.doorLocks().receive(payload.replacesEverything(), payload.entries()));
@@ -81,7 +78,6 @@ public final class ModNetworkingClient {
         (payload, context) -> ClientSoundPlayer.of(context.client()).playRanged(payload));
     ClientPlayConnectionEvents.DISCONNECT.register(
         (handler, client) -> {
-          HeistCraftClient.serverConfig().clear();
           HeistCraftClient.doorLocks().clear();
           HeistCraftClient.camouflage().clear();
           HeistCraftClient.picking().clear();

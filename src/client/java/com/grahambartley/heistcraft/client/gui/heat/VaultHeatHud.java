@@ -1,7 +1,7 @@
 package com.grahambartley.heistcraft.client.gui.heat;
 
-import com.grahambartley.heistcraft.HeistCraftClient;
 import com.grahambartley.heistcraft.client.crew.CrewClient;
+import com.grahambartley.heistcraft.config.PlayerSettings;
 import com.grahambartley.heistcraft.crew.CrewMate;
 import com.grahambartley.heistcraft.crew.CrewState;
 import com.grahambartley.heistcraft.network.CoverPayload;
@@ -9,6 +9,7 @@ import com.grahambartley.heistcraft.network.VaultHeatPayload;
 import com.grahambartley.heistcraft.vault.disguise.CoverState;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
 import com.grahambartley.heistcraft.vault.heat.QuietRun;
+import com.grahambartley.shared.config.client.api.ClientSettings;
 import java.util.List;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
@@ -69,7 +70,7 @@ public final class VaultHeatHud {
         || client.world == null
         || client.options.hudHidden
         || client.getDebugHud().shouldShowDebugHud()
-        || !HeistCraftClient.clientState().get().heatHud()) {
+        || !ClientSettings.value(PlayerSettings.HEAT_HUD)) {
       return;
     }
     final long now = client.world.getTime();

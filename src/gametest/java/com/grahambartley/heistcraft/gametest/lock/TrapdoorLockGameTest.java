@@ -1,18 +1,15 @@
 package com.grahambartley.heistcraft.gametest.lock;
 
-import com.grahambartley.heistcraft.config.HeistCraftConfig;
-import com.grahambartley.heistcraft.config.PickingConfig;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
-import com.grahambartley.heistcraft.config.ServerConfigService;
+import com.grahambartley.heistcraft.config.HatchConfig;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
 import com.grahambartley.heistcraft.gametest.DoorTestSupport;
+import com.grahambartley.heistcraft.gametest.TestSettings;
 import com.grahambartley.heistcraft.lock.DoorLock;
 import com.grahambartley.heistcraft.lock.DoorLocks;
 import com.grahambartley.heistcraft.lock.LockIdentity;
 import com.grahambartley.heistcraft.lock.LockItem;
 import com.grahambartley.heistcraft.lock.LockItems;
 import com.grahambartley.heistcraft.lock.LockMetal;
-import com.grahambartley.heistcraft.lock.pick.PickAttempts;
 import com.grahambartley.heistcraft.mixin.TrapdoorFlip;
 import java.util.Collection;
 import java.util.List;
@@ -67,20 +64,12 @@ public final class TrapdoorLockGameTest implements FabricGameTest {
 
   @BeforeBatch(batchId = PICK_BATCH)
   public void pickQuickly(ServerWorld world) {
-    PickAttempts.shared().clear();
-    LockTestSupport.applyLockConfig(
-        locks ->
-            locks.withPicking(
-                locks
-                    .picking()
-                    .withDurations(LockTestSupport.FAST_PICKS)
-                    .withMinigameEnabled(false)));
+    MinigameTestSupport.picking(world, false);
   }
 
   @AfterBatch(batchId = PICK_BATCH)
   public void putThePickingConfigBack(ServerWorld world) {
-    PickAttempts.shared().clear();
-    LockTestSupport.applyLockConfig(locks -> locks.withPicking(PickingConfig.DEFAULT));
+    MinigameTestSupport.restore();
   }
 
   @CustomTestProvider
@@ -273,11 +262,13 @@ public final class TrapdoorLockGameTest implements FabricGameTest {
       final TestContext context, final Block trapdoor) {
     final DoorLock lock = fitted(context, trapdoor, true);
 
-    withTrapdoorLocksOff(
-        () -> {
-          flip(context);
-          context.assertTrue(isOpen(context), "With trapdoor locks off a lock stops nothing");
-        });
+    TestSettings.of(HatchConfig.TRAPDOOR_LOCKS_ENABLED, false)
+        .during(
+            context,
+            () -> {
+              flip(context);
+              context.assertTrue(isOpen(context), "With trapdoor locks off a lock stops nothing");
+            });
 
     context.assertTrue(
         lockOn(context).equals(Optional.of(lock)), "Turning the setting off keeps the lock");
@@ -288,7 +279,8 @@ public final class TrapdoorLockGameTest implements FabricGameTest {
     context.setBlockState(TRAPDOOR, trapdoor);
     final PlayerEntity player = holdingALock(context);
 
-    withTrapdoorLocksOff(() -> use(context, player));
+    TestSettings.of(HatchConfig.TRAPDOOR_LOCKS_ENABLED, false)
+        .during(context, () -> use(context, player));
 
     context.assertTrue(lockOn(context).isEmpty(), "With trapdoor locks off none can be fitted");
     context.assertTrue(!player.getStackInHand(Hand.MAIN_HAND).isEmpty(), "A refused lock is kept");
@@ -337,20 +329,6 @@ public final class TrapdoorLockGameTest implements FabricGameTest {
       final TestContext context, final Block trapdoor, final boolean locked) {
     context.setBlockState(TRAPDOOR, trapdoor);
     return LockTestSupport.fit(context, TRAPDOOR, locked);
-  }
-
-  private static void withTrapdoorLocksOff(final Runnable body) {
-    final ServerConfigService service =
-        ServerConfigHolder.service()
-            .orElseThrow(
-                () -> new IllegalStateException("A started server should have a config service"));
-    final HeistCraftConfig original = service.get();
-    try {
-      service.update(original.withHatches(original.hatches().withTrapdoorLocksEnabled(false)));
-      body.run();
-    } finally {
-      service.update(original);
-    }
   }
 
   private static PlayerEntity holdingALock(final TestContext context) {

@@ -1,6 +1,6 @@
 package com.grahambartley.heistcraft.keyhole;
 
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.lock.DoorLock;
 import com.grahambartley.heistcraft.lock.LockComponents;
 import com.grahambartley.heistcraft.lock.pick.PickTarget;
@@ -49,7 +49,7 @@ public class KeyholeSwitchBlockEntity extends BlockEntity implements PickTarget 
 
   @Override
   public boolean isPickable() {
-    return ServerConfigHolder.current().switches().keyholePickingEnabled();
+    return WorldConfig.current().switches().keyholePickingEnabled();
   }
 
   @Override

@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.gametest;
 
+import com.grahambartley.heistcraft.config.LocksmithConfig;
 import com.grahambartley.heistcraft.locksmith.LocksmithShop;
 import com.grahambartley.heistcraft.locksmith.LocksmithShops;
 import com.grahambartley.heistcraft.locksmith.Locksmiths;
@@ -163,9 +164,8 @@ public final class LocksmithShopGameTest implements FabricGameTest {
                       context.assertTrue(anyHouse, shop + " lost its vanilla houses");
                     });
 
-    LocksmithTestSupport.withLocksmithConfig(
-        config -> config.withLocksmithShopsEnabled(false), noShops);
-    LocksmithTestSupport.withLocksmithConfig(config -> config.withLocksmithEnabled(false), noShops);
+    TestSettings.of(LocksmithConfig.LOCKSMITH_SHOPS_ENABLED, false).during(context, noShops);
+    TestSettings.of(LocksmithConfig.LOCKSMITH_ENABLED, false).during(context, noShops);
     context.complete();
   }
 }

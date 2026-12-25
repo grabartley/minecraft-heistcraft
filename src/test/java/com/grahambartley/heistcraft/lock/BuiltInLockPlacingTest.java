@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.lock;
 
+import static com.grahambartley.heistcraft.config.ConfigFixtures.with;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -77,9 +78,7 @@ class BuiltInLockPlacingTest {
   @CsvSource({"true", "false"})
   @DisplayName("the door starts in the configured state")
   void startsAsConfigured(final boolean startsLocked) {
-    final HeistCraftConfig config =
-        HeistCraftConfig.DEFAULT.withBuiltInLocks(
-            BuiltInLockConfig.DEFAULT.withBuiltInStartsLocked(startsLocked));
+    final HeistCraftConfig config = with(BuiltInLockConfig.BUILT_IN_STARTS_LOCKED, startsLocked);
 
     assertEquals(
         startsLocked,
@@ -91,9 +90,7 @@ class BuiltInLockPlacingTest {
   @DisplayName("with either setting off a new item places with no lock")
   void aNewItemPlacesBareWithTheFeatureOff(final boolean locks, final boolean builtIn) {
     final HeistCraftConfig config =
-        HeistCraftConfig.DEFAULT
-            .withLocks(LockConfig.DEFAULT.withLocksEnabled(locks))
-            .withBuiltInLocks(BuiltInLockConfig.DEFAULT.withBuiltInLocksEnabled(builtIn));
+        with(LockConfig.LOCKS_ENABLED, locks, BuiltInLockConfig.BUILT_IN_LOCKS_ENABLED, builtIn);
 
     assertTrue(plan(Optional.empty(), Optional.empty(), config).isEmpty());
   }
@@ -101,9 +98,7 @@ class BuiltInLockPlacingTest {
   @Test
   @DisplayName("with the feature off an item with an id still keeps its lock")
   void anIdIsNeverLostToASetting() {
-    final HeistCraftConfig config =
-        HeistCraftConfig.DEFAULT.withBuiltInLocks(
-            BuiltInLockConfig.DEFAULT.withBuiltInLocksEnabled(false));
+    final HeistCraftConfig config = with(BuiltInLockConfig.BUILT_IN_LOCKS_ENABLED, false);
 
     assertEquals(
         KEPT,

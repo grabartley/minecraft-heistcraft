@@ -1,9 +1,8 @@
 package com.grahambartley.heistcraft.gametest.vault;
 
 import com.grahambartley.heistcraft.HeistCraft;
-import com.grahambartley.heistcraft.config.HeistCraftConfig;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
-import com.grahambartley.heistcraft.config.ServerConfigService;
+import com.grahambartley.heistcraft.config.HeistConfig;
+import com.grahambartley.heistcraft.gametest.TestSettings;
 import com.grahambartley.heistcraft.gametest.TestWaits;
 import com.grahambartley.heistcraft.lock.DoorLock;
 import com.grahambartley.heistcraft.lock.DoorLocks;
@@ -62,18 +61,16 @@ public final class VaultRerollGameTest implements FabricGameTest {
   private static final String OLD_SAVE_BATCH = "vault-reroll-old-save";
   private static final String POST_SUFFIX = "_post";
   private static final int WAITED = 60;
-  private static HeistCraftConfig original;
+  private static TestSettings.Restore settings;
 
   @BeforeBatch(batchId = OFF_BATCH)
   public void rerollOff(final ServerWorld world) {
-    final ServerConfigService service = ServerConfigHolder.service().orElseThrow();
-    original = service.get();
-    service.update(original.withHeists(original.heists().withInteriorRerollEnabled(false)));
+    settings = TestSettings.of(HeistConfig.INTERIOR_REROLL_ENABLED, false).apply(world);
   }
 
   @AfterBatch(batchId = OFF_BATCH)
   public void rerollBack(final ServerWorld world) {
-    ServerConfigHolder.service().orElseThrow().update(original);
+    settings.close();
   }
 
   private static boolean topBoxIn(final ServerWorld world, final BlockBox box) {

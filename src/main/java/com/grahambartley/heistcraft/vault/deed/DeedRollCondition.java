@@ -1,7 +1,7 @@
 package com.grahambartley.heistcraft.vault.deed;
 
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
 import com.grahambartley.heistcraft.config.VaultConfig;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.vault.loot.BoxAtOrigin;
 import com.grahambartley.heistcraft.vault.loot.VaultLootTypes;
 import com.mojang.serialization.MapCodec;
@@ -28,7 +28,7 @@ public record DeedRollCondition() implements LootCondition {
 
   @Override
   public boolean test(final LootContext context) {
-    final VaultConfig config = ServerConfigHolder.current().vaults();
+    final VaultConfig config = WorldConfig.current().vaults();
     return BoxAtOrigin.isTopPrize(context)
         && BoxAtOrigin.siteOf(context).isPresent()
         && DeedRules.rolled(

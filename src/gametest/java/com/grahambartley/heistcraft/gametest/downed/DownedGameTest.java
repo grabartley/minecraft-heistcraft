@@ -1,8 +1,6 @@
 package com.grahambartley.heistcraft.gametest.downed;
 
-import com.grahambartley.heistcraft.config.HeistCraftConfig;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
-import com.grahambartley.heistcraft.config.ServerConfigService;
+import com.grahambartley.heistcraft.config.HeistConfig;
 import com.grahambartley.heistcraft.crew.Crew;
 import com.grahambartley.heistcraft.crew.CrewOutcome;
 import com.grahambartley.heistcraft.crew.CrewState;
@@ -14,6 +12,7 @@ import com.grahambartley.heistcraft.downed.CrawlClips;
 import com.grahambartley.heistcraft.downed.Downed;
 import com.grahambartley.heistcraft.downed.Reviving;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
+import com.grahambartley.heistcraft.gametest.TestSettings;
 import com.grahambartley.heistcraft.gametest.crew.CrewPlans;
 import com.grahambartley.heistcraft.gametest.crew.CrewTestSupport;
 import com.grahambartley.heistcraft.gametest.gunsmith.FirearmTestSupport;
@@ -109,15 +108,11 @@ public final class DownedGameTest implements FabricGameTest {
 
   @GameTest(templateName = VaultTestRig.TEMPLATE, batchId = SETTING_BATCH, tickLimit = LIMIT)
   public void withTheSettingOffAPlayerDies(TestContext context) {
-    final ServerConfigService service = ServerConfigHolder.service().orElseThrow();
-    final HeistCraftConfig original = service.get();
     final DownedPair pair = DownedPair.inside(context);
     pair.at(
         DownedPair.CAN_BE_HURT,
         () -> {
-          service.update(original.withHeists(original.heists().withDownedEnabled(false)));
-          pair.kill();
-          service.update(original);
+          TestSettings.of(HeistConfig.DOWNED_ENABLED, false).during(context, pair::kill);
           pair.assertDead("With downedEnabled off nobody goes down");
           pair.finish();
         });

@@ -1,24 +1,22 @@
 package com.grahambartley.heistcraft.config;
 
+import com.grahambartley.shared.config.api.ConfigSection;
+import com.grahambartley.shared.config.api.Setting;
+import com.grahambartley.shared.config.api.SettingUnit;
+
 public record GateLeverConfig(boolean gateLeversEnabled, int gateLeverRange) {
 
-  public static final boolean DEFAULT_GATE_LEVERS_ENABLED = true;
-  public static final int DEFAULT_GATE_LEVER_RANGE = 16;
-  public static final int LOWEST_GATE_LEVER_RANGE = 1;
-  public static final int HIGHEST_GATE_LEVER_RANGE = 64;
+  public static final Setting<Boolean> GATE_LEVERS_ENABLED =
+      Setting.bool("gateLeversEnabled", true);
+  public static final Setting<Integer> GATE_LEVER_RANGE =
+      Setting.integer("gateLeverRange", 16, 1, 64).unit(SettingUnit.BLOCKS);
 
-  public static final GateLeverConfig DEFAULT =
-      new GateLeverConfig(DEFAULT_GATE_LEVERS_ENABLED, DEFAULT_GATE_LEVER_RANGE);
+  static final ConfigSection SECTION =
+      ConfigSection.world("gateLevers", GATE_LEVERS_ENABLED, GATE_LEVER_RANGE);
 
-  public GateLeverConfig {
-    gateLeverRange = Math.clamp(gateLeverRange, LOWEST_GATE_LEVER_RANGE, HIGHEST_GATE_LEVER_RANGE);
-  }
+  public static final GateLeverConfig DEFAULT = from(Setting::defaultValue);
 
-  public GateLeverConfig withGateLeversEnabled(final boolean updated) {
-    return new GateLeverConfig(updated, gateLeverRange);
-  }
-
-  public GateLeverConfig withGateLeverRange(final int updated) {
-    return new GateLeverConfig(gateLeversEnabled, updated);
+  static GateLeverConfig from(final SettingReader settings) {
+    return new GateLeverConfig(settings.get(GATE_LEVERS_ENABLED), settings.get(GATE_LEVER_RANGE));
   }
 }

@@ -3,8 +3,8 @@ package com.grahambartley.heistcraft.alarm;
 import com.grahambartley.heistcraft.advancement.DoorMilestone;
 import com.grahambartley.heistcraft.advancement.ModCriteria;
 import com.grahambartley.heistcraft.config.AlarmConfig;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
 import com.grahambartley.heistcraft.config.SoundReach;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.keyhole.KeyholeSignal;
 import com.grahambartley.heistcraft.knock.DoorbellRinging;
 import com.grahambartley.heistcraft.lock.DoorLock;
@@ -33,7 +33,7 @@ public final class AlarmListener {
   }
 
   static void onTampered(final ServerWorld world, final BlockPos anchor, final LockTamper tamper) {
-    final AlarmConfig config = ServerConfigHolder.current().alarms();
+    final AlarmConfig config = WorldConfig.current().alarms();
     final Optional<DoorLock> lock = PickTargets.at(world, anchor);
     if (lock.isEmpty()
         || !AlarmDecision.rings(config, lock.get().alarmed(), tamper)

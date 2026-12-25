@@ -2,7 +2,7 @@ package com.grahambartley.heistcraft.lock;
 
 import com.grahambartley.heistcraft.attachment.DoorRemovalCause;
 import com.grahambartley.heistcraft.config.HeistCraftConfig;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.hatch.ModHatches;
 import com.grahambartley.heistcraft.registry.ModDoors;
 import java.util.Map;
@@ -54,14 +54,14 @@ public final class BuiltInLocks {
                     Optional.ofNullable(stack.get(LockComponents.builtInMetal())),
                     LockAlarms.isFitted(stack),
                     slot,
-                    ServerConfigHolder.current(),
+                    WorldConfig.current(),
                     () -> LockMinting.mint(stack.copyWithCount(1))))
         .ifPresent(placing -> place(world, anchor, placing, player));
   }
 
   public static ItemStack keptOnDrop(
       final ServerWorld world, final BlockPos anchor, final Block door, final ItemStack drop) {
-    final HeistCraftConfig config = ServerConfigHolder.current();
+    final HeistCraftConfig config = WorldConfig.current();
     if (!isBuiltIn(door, config)) {
       return drop;
     }

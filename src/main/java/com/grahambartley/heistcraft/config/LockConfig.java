@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.config;
 
-import java.util.function.UnaryOperator;
+import com.grahambartley.shared.config.api.ConfigSection;
+import com.grahambartley.shared.config.api.Setting;
 
 public record LockConfig(
     boolean locksEnabled,
@@ -9,49 +10,42 @@ public record LockConfig(
     boolean dropLockOnBreak,
     PickingConfig picking) {
 
-  public static final boolean DEFAULT_LOCKS_ENABLED = true;
-  public static final boolean DEFAULT_LOCKPICKING_ENABLED = true;
-  public static final int DEFAULT_KEYRING_CAPACITY = 12;
-  public static final int SMALLEST_KEYRING_CAPACITY = 1;
-  public static final int LARGEST_KEYRING_CAPACITY = 64;
-  public static final boolean DEFAULT_DROP_LOCK_ON_BREAK = true;
+  public static final Setting<Boolean> LOCKS_ENABLED = Setting.bool("locksEnabled", true);
+  public static final Setting<Boolean> LOCKPICKING_ENABLED =
+      Setting.bool("lockpickingEnabled", true);
+  public static final Setting<Integer> KEYRING_CAPACITY =
+      Setting.integer("keyringCapacity", 12, 1, 64);
+  public static final Setting<Boolean> DROP_LOCK_ON_BREAK = Setting.bool("dropLockOnBreak", true);
 
-  public static final LockConfig DEFAULT =
-      new LockConfig(
-          DEFAULT_LOCKS_ENABLED,
-          DEFAULT_LOCKPICKING_ENABLED,
-          DEFAULT_KEYRING_CAPACITY,
-          DEFAULT_DROP_LOCK_ON_BREAK,
-          PickingConfig.DEFAULT);
+  static final ConfigSection SECTION =
+      ConfigSection.world(
+          "locks",
+          LOCKS_ENABLED,
+          LOCKPICKING_ENABLED,
+          KEYRING_CAPACITY,
+          DROP_LOCK_ON_BREAK,
+          PickDurations.GOLD,
+          PickDurations.COPPER,
+          PickDurations.IRON,
+          PickDurations.DIAMOND,
+          PickingConfig.MINIGAME_ENABLED);
 
-  public LockConfig {
-    keyringCapacity =
-        Math.clamp((long) keyringCapacity, SMALLEST_KEYRING_CAPACITY, LARGEST_KEYRING_CAPACITY);
-    picking = picking == null ? PickingConfig.DEFAULT : picking;
-  }
+  public static final LockConfig DEFAULT = from(Setting::defaultValue);
 
-  public LockConfig withKeyringCapacity(final int capacity) {
-    return new LockConfig(locksEnabled, lockpickingEnabled, capacity, dropLockOnBreak, picking);
-  }
-
-  public LockConfig withLocksEnabled(final boolean enabled) {
-    return new LockConfig(enabled, lockpickingEnabled, keyringCapacity, dropLockOnBreak, picking);
-  }
-
-  public LockConfig withLockpickingEnabled(final boolean enabled) {
-    return new LockConfig(locksEnabled, enabled, keyringCapacity, dropLockOnBreak, picking);
-  }
-
-  public LockConfig withDropLockOnBreak(final boolean dropping) {
-    return new LockConfig(locksEnabled, lockpickingEnabled, keyringCapacity, dropping, picking);
-  }
-
-  public LockConfig withPicking(final UnaryOperator<PickingConfig> change) {
-    return withPicking(change.apply(picking));
-  }
-
-  public LockConfig withPicking(final PickingConfig replacement) {
+  static LockConfig from(final SettingReader settings) {
     return new LockConfig(
-        locksEnabled, lockpickingEnabled, keyringCapacity, dropLockOnBreak, replacement);
+        settings.get(LOCKS_ENABLED),
+        settings.get(LOCKPICKING_ENABLED),
+        settings.get(KEYRING_CAPACITY),
+        settings.get(DROP_LOCK_ON_BREAK),
+        PickingConfig.from(settings));
+  }
+
+  public LockConfig alwaysOn() {
+    return new LockConfig(true, true, keyringCapacity, dropLockOnBreak, picking);
+  }
+
+  public LockConfig switchedOff() {
+    return new LockConfig(false, lockpickingEnabled, keyringCapacity, dropLockOnBreak, picking);
   }
 }

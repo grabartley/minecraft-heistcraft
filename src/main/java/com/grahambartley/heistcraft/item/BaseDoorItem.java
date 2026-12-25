@@ -5,8 +5,7 @@ import com.grahambartley.heistcraft.advancement.ModCriteria;
 import com.grahambartley.heistcraft.block.BaseDoorBlock;
 import com.grahambartley.heistcraft.config.HeistCraftConfig;
 import com.grahambartley.heistcraft.config.MultiBlockConfig;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
-import com.grahambartley.heistcraft.config.option.OptionLabels;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.frame.FrameDetection;
 import com.grahambartley.heistcraft.frame.FrameDetector;
 import com.grahambartley.heistcraft.frame.Opening;
@@ -59,7 +58,7 @@ public class BaseDoorItem extends TallBlockItem {
     if (!context.canPlace()) {
       return ActionResult.FAIL;
     }
-    final HeistCraftConfig config = ServerConfigHolder.current();
+    final HeistCraftConfig config = WorldConfig.current();
     final Optional<RefusalReason> unwelcome = getDoorBlock().refusalUnder(config);
     if (unwelcome.isPresent()) {
       RefusalFeedback.give(context.getPlayer(), unwelcome.get());
@@ -115,10 +114,9 @@ public class BaseDoorItem extends TallBlockItem {
                 lines.add(
                     Text.translatable(
                             BUILT_IN_KEY,
-                            OptionLabels.choice(
-                                stack
-                                    .getOrDefault(LockComponents.builtInMetal(), LockMetal.IRON)
-                                    .metal()),
+                            stack
+                                .getOrDefault(LockComponents.builtInMetal(), LockMetal.IRON)
+                                .label(),
                             LockLabel.shortIdOf(id))
                         .formatted(Formatting.GRAY)));
   }

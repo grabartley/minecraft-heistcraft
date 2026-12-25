@@ -1,13 +1,13 @@
 package com.grahambartley.heistcraft.gametest.vault;
 
-import com.grahambartley.heistcraft.config.PickingConfig;
+import com.grahambartley.heistcraft.config.LockConfig;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
+import com.grahambartley.heistcraft.gametest.TestSettings;
 import com.grahambartley.heistcraft.gametest.TestWaits;
 import com.grahambartley.heistcraft.gametest.crew.CrewTestSupport;
-import com.grahambartley.heistcraft.gametest.lock.LockTestSupport;
+import com.grahambartley.heistcraft.gametest.lock.MinigameTestSupport;
 import com.grahambartley.heistcraft.lock.LockItems;
 import com.grahambartley.heistcraft.lock.LockMetal;
-import com.grahambartley.heistcraft.lock.pick.PickAttempts;
 import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.grahambartley.heistcraft.vault.loot.BoxLock;
 import com.grahambartley.heistcraft.vault.loot.CrewTake;
@@ -46,20 +46,12 @@ public final class CrewBoxGameTest implements FabricGameTest {
 
   @BeforeBatch(batchId = PICK_BATCH)
   public void pickOnATimer(final ServerWorld world) {
-    PickAttempts.shared().clear();
-    LockTestSupport.applyLockConfig(
-        locks ->
-            locks.withPicking(
-                locks
-                    .picking()
-                    .withDurations(LockTestSupport.FAST_PICKS)
-                    .withMinigameEnabled(false)));
+    MinigameTestSupport.picking(world, false);
   }
 
   @AfterBatch(batchId = PICK_BATCH)
   public void pickWithTheMinigameAgain(final ServerWorld world) {
-    PickAttempts.shared().clear();
-    LockTestSupport.applyLockConfig(locks -> locks.withPicking(PickingConfig.DEFAULT));
+    MinigameTestSupport.restore();
   }
 
   private static VaultTestRig rig(final TestContext context) {
@@ -245,14 +237,16 @@ public final class CrewBoxGameTest implements FabricGameTest {
   public void withLockpickingOffTheCrewBoxIsSimplyOpen(final TestContext context) {
     final VaultTestRig rig = rig(context);
     final ServerPlayerEntity player = survivor(context).player();
-    LockTestSupport.withLockConfig(
-        locks -> locks.withLockpickingEnabled(false),
-        () -> {
-          VaultLootSupport.use(context, player, BOX);
-          context.assertTrue(
-              VaultLootSupport.isViewing(player), "With lockpicking off the twin lock is ignored");
-          player.closeHandledScreen();
-        });
+    TestSettings.of(LockConfig.LOCKPICKING_ENABLED, false)
+        .during(
+            context,
+            () -> {
+              VaultLootSupport.use(context, player, BOX);
+              context.assertTrue(
+                  VaultLootSupport.isViewing(player),
+                  "With lockpicking off the twin lock is ignored");
+              player.closeHandledScreen();
+            });
     rig.finish(player);
   }
 }

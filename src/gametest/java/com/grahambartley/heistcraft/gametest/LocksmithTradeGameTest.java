@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.gametest;
 
+import com.grahambartley.heistcraft.config.LocksmithConfig;
 import com.grahambartley.heistcraft.gametest.lock.LockTestSupport;
 import com.grahambartley.heistcraft.knock.Doorbells;
 import com.grahambartley.heistcraft.lock.KeyAccess;
@@ -333,26 +334,28 @@ public final class LocksmithTradeGameTest implements FabricGameTest {
     final VillagerEntity villager =
         LocksmithTestSupport.locksmith(context, STALL, LocksmithTrades.NOVICE);
 
-    LocksmithTestSupport.withLocksmithConfig(
-        config -> config.withKeyCopyEnabled(false),
-        () -> {
-          LocksmithTestSupport.trade(player, villager);
-          context.assertFalse(
-              villager.getOffers().stream().anyMatch(LocksmithTradeGameTest::cutsKeys),
-              "Key copying off should leave no row");
-          player.closeHandledScreen();
-        });
-    LocksmithTestSupport.withLocksmithConfig(
-        config -> config.withKeyCopyEmeralds(5),
-        () -> {
-          LocksmithTestSupport.trade(player, villager);
-          context.assertTrue(
-              villager.getOffers().stream()
-                  .filter(LocksmithTradeGameTest::cutsKeys)
-                  .allMatch(offer -> offer.getOriginalFirstBuyItem().getCount() == 5),
-              "A new price should show on the next trade");
-          player.closeHandledScreen();
-        });
+    TestSettings.of(LocksmithConfig.KEY_COPY_ENABLED, false)
+        .during(
+            context,
+            () -> {
+              LocksmithTestSupport.trade(player, villager);
+              context.assertFalse(
+                  villager.getOffers().stream().anyMatch(LocksmithTradeGameTest::cutsKeys),
+                  "Key copying off should leave no row");
+              player.closeHandledScreen();
+            });
+    TestSettings.of(LocksmithConfig.KEY_COPY_EMERALDS, 5)
+        .during(
+            context,
+            () -> {
+              LocksmithTestSupport.trade(player, villager);
+              context.assertTrue(
+                  villager.getOffers().stream()
+                      .filter(LocksmithTradeGameTest::cutsKeys)
+                      .allMatch(offer -> offer.getOriginalFirstBuyItem().getCount() == 5),
+                  "A new price should show on the next trade");
+              player.closeHandledScreen();
+            });
     ConnectedTestPlayer.finish(context, player);
   }
 

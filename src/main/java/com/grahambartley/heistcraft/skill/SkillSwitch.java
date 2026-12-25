@@ -1,7 +1,7 @@
 package com.grahambartley.heistcraft.skill;
 
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
 import com.grahambartley.heistcraft.config.SkillConfig;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import java.util.function.Supplier;
 import net.minecraft.entity.player.PlayerEntity;
 
@@ -20,6 +20,6 @@ public final class SkillSwitch {
   }
 
   static SkillConfig server() {
-    return ServerConfigHolder.current().skills();
+    return WorldConfig.current().skills();
   }
 }

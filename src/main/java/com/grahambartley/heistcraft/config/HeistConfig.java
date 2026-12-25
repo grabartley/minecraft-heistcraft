@@ -1,5 +1,11 @@
 package com.grahambartley.heistcraft.config;
 
+import com.grahambartley.shared.config.api.ConfigSection;
+import com.grahambartley.shared.config.api.Setting;
+import com.grahambartley.shared.config.api.SettingUnit;
+import java.util.List;
+import java.util.stream.Stream;
+
 public record HeistConfig(
     int crewMaxSize,
     int suspicionGain,
@@ -11,160 +17,50 @@ public record HeistConfig(
     CrewShares crewShares,
     boolean downedEnabled) {
 
-  public static final int DEFAULT_CREW_MAX_SIZE = 4;
-  public static final int LOWEST_CREW_MAX_SIZE = 2;
-  public static final int HIGHEST_CREW_MAX_SIZE = 8;
-  public static final int DEFAULT_SUSPICION_GAIN = 100;
-  public static final int LOWEST_SUSPICION_GAIN = 10;
-  public static final int HIGHEST_SUSPICION_GAIN = 500;
-  public static final int DEFAULT_NOTICE_SPEED = 100;
-  public static final int LOWEST_NOTICE_SPEED = 25;
-  public static final int HIGHEST_NOTICE_SPEED = 400;
-  public static final boolean DEFAULT_AWARENESS_INDICATORS = true;
-  public static final int DEFAULT_MARK_SECONDS = 60;
-  public static final int LOWEST_MARK_SECONDS = 10;
-  public static final int HIGHEST_MARK_SECONDS = 600;
-  public static final boolean DEFAULT_INTERIOR_REROLL_ENABLED = true;
-  public static final int DEFAULT_PLAN_BONUS = 15;
-  public static final int LOWEST_PLAN_BONUS = 0;
-  public static final int HIGHEST_PLAN_BONUS = 100;
-  public static final boolean DEFAULT_DOWNED_ENABLED = true;
+  public static final Setting<Integer> CREW_MAX_SIZE = Setting.integer("crewMaxSize", 4, 2, 8);
+  public static final Setting<Integer> SUSPICION_GAIN =
+      Setting.integer("suspicionGain", 100, 10, 500).unit(SettingUnit.PERCENT);
+  public static final Setting<Integer> NOTICE_SPEED =
+      Setting.integer("noticeSpeed", 100, 25, 400).unit(SettingUnit.PERCENT);
+  public static final Setting<Boolean> AWARENESS_INDICATORS =
+      Setting.bool("awarenessIndicators", true);
+  public static final Setting<Integer> MARK_SECONDS =
+      Setting.integer("markSeconds", 60, 10, 600).unit(SettingUnit.SECONDS);
+  public static final Setting<Boolean> INTERIOR_REROLL_ENABLED =
+      Setting.bool("interiorRerollEnabled", true);
+  public static final Setting<Integer> PLAN_BONUS =
+      Setting.integer("planBonus", 15, 0, 100).unit(SettingUnit.PERCENT);
+  public static final Setting<Boolean> DOWNED_ENABLED = Setting.bool("downedEnabled", true);
 
-  public static final HeistConfig DEFAULT =
-      new HeistConfig(
-          DEFAULT_CREW_MAX_SIZE,
-          DEFAULT_SUSPICION_GAIN,
-          DEFAULT_NOTICE_SPEED,
-          DEFAULT_AWARENESS_INDICATORS,
-          DEFAULT_MARK_SECONDS,
-          DEFAULT_INTERIOR_REROLL_ENABLED,
-          DEFAULT_PLAN_BONUS,
-          CrewShares.DEFAULT,
-          DEFAULT_DOWNED_ENABLED);
+  private static final List<Setting<?>> SETTINGS =
+      List.of(
+          CREW_MAX_SIZE,
+          SUSPICION_GAIN,
+          NOTICE_SPEED,
+          AWARENESS_INDICATORS,
+          MARK_SECONDS,
+          INTERIOR_REROLL_ENABLED,
+          PLAN_BONUS,
+          DOWNED_ENABLED);
 
-  public HeistConfig {
-    crewMaxSize = Math.clamp(crewMaxSize, LOWEST_CREW_MAX_SIZE, HIGHEST_CREW_MAX_SIZE);
-    suspicionGain = Math.clamp(suspicionGain, LOWEST_SUSPICION_GAIN, HIGHEST_SUSPICION_GAIN);
-    noticeSpeed = Math.clamp(noticeSpeed, LOWEST_NOTICE_SPEED, HIGHEST_NOTICE_SPEED);
-    markSeconds = Math.clamp(markSeconds, LOWEST_MARK_SECONDS, HIGHEST_MARK_SECONDS);
-    planBonus = Math.clamp(planBonus, LOWEST_PLAN_BONUS, HIGHEST_PLAN_BONUS);
-    crewShares = crewShares == null ? CrewShares.DEFAULT : crewShares;
-  }
+  static final ConfigSection SECTION =
+      ConfigSection.world(
+          "heists",
+          Stream.concat(SETTINGS.stream(), CrewShares.BY_CREW_SIZE.stream())
+              .toArray(Setting<?>[]::new));
 
-  public HeistConfig withCrewMaxSize(final int updated) {
+  public static final HeistConfig DEFAULT = from(Setting::defaultValue);
+
+  static HeistConfig from(final SettingReader settings) {
     return new HeistConfig(
-        updated,
-        suspicionGain,
-        noticeSpeed,
-        awarenessIndicators,
-        markSeconds,
-        interiorRerollEnabled,
-        planBonus,
-        crewShares,
-        downedEnabled);
-  }
-
-  public HeistConfig withSuspicionGain(final int updated) {
-    return new HeistConfig(
-        crewMaxSize,
-        updated,
-        noticeSpeed,
-        awarenessIndicators,
-        markSeconds,
-        interiorRerollEnabled,
-        planBonus,
-        crewShares,
-        downedEnabled);
-  }
-
-  public HeistConfig withNoticeSpeed(final int updated) {
-    return new HeistConfig(
-        crewMaxSize,
-        suspicionGain,
-        updated,
-        awarenessIndicators,
-        markSeconds,
-        interiorRerollEnabled,
-        planBonus,
-        crewShares,
-        downedEnabled);
-  }
-
-  public HeistConfig withAwarenessIndicators(final boolean updated) {
-    return new HeistConfig(
-        crewMaxSize,
-        suspicionGain,
-        noticeSpeed,
-        updated,
-        markSeconds,
-        interiorRerollEnabled,
-        planBonus,
-        crewShares,
-        downedEnabled);
-  }
-
-  public HeistConfig withMarkSeconds(final int updated) {
-    return new HeistConfig(
-        crewMaxSize,
-        suspicionGain,
-        noticeSpeed,
-        awarenessIndicators,
-        updated,
-        interiorRerollEnabled,
-        planBonus,
-        crewShares,
-        downedEnabled);
-  }
-
-  public HeistConfig withInteriorRerollEnabled(final boolean updated) {
-    return new HeistConfig(
-        crewMaxSize,
-        suspicionGain,
-        noticeSpeed,
-        awarenessIndicators,
-        markSeconds,
-        updated,
-        planBonus,
-        crewShares,
-        downedEnabled);
-  }
-
-  public HeistConfig withPlanBonus(final int updated) {
-    return new HeistConfig(
-        crewMaxSize,
-        suspicionGain,
-        noticeSpeed,
-        awarenessIndicators,
-        markSeconds,
-        interiorRerollEnabled,
-        updated,
-        crewShares,
-        downedEnabled);
-  }
-
-  public HeistConfig withCrewShares(final CrewShares updated) {
-    return new HeistConfig(
-        crewMaxSize,
-        suspicionGain,
-        noticeSpeed,
-        awarenessIndicators,
-        markSeconds,
-        interiorRerollEnabled,
-        planBonus,
-        updated,
-        downedEnabled);
-  }
-
-  public HeistConfig withDownedEnabled(final boolean updated) {
-    return new HeistConfig(
-        crewMaxSize,
-        suspicionGain,
-        noticeSpeed,
-        awarenessIndicators,
-        markSeconds,
-        interiorRerollEnabled,
-        planBonus,
-        crewShares,
-        updated);
+        settings.get(CREW_MAX_SIZE),
+        settings.get(SUSPICION_GAIN),
+        settings.get(NOTICE_SPEED),
+        settings.get(AWARENESS_INDICATORS),
+        settings.get(MARK_SECONDS),
+        settings.get(INTERIOR_REROLL_ENABLED),
+        settings.get(PLAN_BONUS),
+        CrewShares.from(settings),
+        settings.get(DOWNED_ENABLED));
   }
 }

@@ -1,26 +1,15 @@
 package com.grahambartley.heistcraft.config;
 
+import com.grahambartley.shared.config.api.Setting;
+import com.grahambartley.shared.config.api.SettingUnit;
+
 public record AutomaticDoorConfig(boolean enabled, int detectionDistance) {
 
-  public static final boolean DEFAULT_ENABLED = true;
-  public static final int NEAREST_DETECTION_DISTANCE = 1;
-  public static final int FARTHEST_DETECTION_DISTANCE = 8;
-  public static final int DEFAULT_DETECTION_DISTANCE = 3;
+  public static final Setting<Boolean> ENABLED = Setting.bool("automaticOpeningEnabled", true);
+  public static final Setting<Integer> DETECTION_DISTANCE =
+      Setting.integer("automaticDetectionDistance", 3, 1, 8).unit(SettingUnit.BLOCKS);
 
-  public static final AutomaticDoorConfig DEFAULT =
-      new AutomaticDoorConfig(DEFAULT_ENABLED, DEFAULT_DETECTION_DISTANCE);
-
-  public AutomaticDoorConfig {
-    detectionDistance =
-        Math.max(
-            NEAREST_DETECTION_DISTANCE, Math.min(FARTHEST_DETECTION_DISTANCE, detectionDistance));
-  }
-
-  public AutomaticDoorConfig withEnabled(final boolean updated) {
-    return new AutomaticDoorConfig(updated, detectionDistance);
-  }
-
-  public AutomaticDoorConfig withDetectionDistance(final int updated) {
-    return new AutomaticDoorConfig(enabled, updated);
+  static AutomaticDoorConfig from(final SettingReader settings) {
+    return new AutomaticDoorConfig(settings.get(ENABLED), settings.get(DETECTION_DISTANCE));
   }
 }

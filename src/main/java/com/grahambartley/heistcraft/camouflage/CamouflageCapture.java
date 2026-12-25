@@ -1,6 +1,6 @@
 package com.grahambartley.heistcraft.camouflage;
 
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.structure.DoorStructure;
 import java.util.Optional;
 import net.minecraft.block.BlockState;
@@ -14,7 +14,7 @@ public final class CamouflageCapture {
   private CamouflageCapture() {}
 
   public static void capture(final ServerWorld world, final DoorStructure structure) {
-    final boolean copiesTinted = ServerConfigHolder.current().camouflage().copiesTinted();
+    final boolean copiesTinted = WorldConfig.current().camouflage().copiesTinted();
     final Direction across = structure.widthDirection();
     final LookPlan.Surroundings<BlockState> around =
         new LookPlan.Surroundings<>() {

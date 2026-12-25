@@ -15,9 +15,9 @@ import static com.grahambartley.heistcraft.gametest.gunsmith.FirearmTestSupport.
 
 import com.grahambartley.heistcraft.HeistCraft;
 import com.grahambartley.heistcraft.config.GoreConfig;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
 import com.grahambartley.heistcraft.explosive.GrenadeBursts;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
+import com.grahambartley.heistcraft.gametest.TestSettings;
 import com.grahambartley.heistcraft.gametest.gunsmith.FirearmTestSupport;
 import com.grahambartley.heistcraft.gunsmith.Firearm;
 import com.grahambartley.heistcraft.gunsmith.Round;
@@ -99,7 +99,11 @@ public final class DismembermentGameTest implements FabricGameTest {
   private static final Map<UUID, Luck> LUCK = new ConcurrentHashMap<>();
   private static final Map<UUID, Optional<Spray>> SPRAYED = new ConcurrentHashMap<>();
 
-  private static GoreConfig previousGore = GoreConfig.DEFAULT;
+  private static final TestSettings GORE_ON =
+      TestSettings.of(GoreConfig.DISMEMBERMENT_ENABLED, true)
+          .and(GoreConfig.PLAYERS_CAN_BE_MAIMED, true);
+
+  private static TestSettings.Restore settings;
 
   static {
     ServerLivingEntityEvents.AFTER_DAMAGE.addPhaseOrdering(LUCK_PHASE, Event.DEFAULT_PHASE);
@@ -128,32 +132,27 @@ public final class DismembermentGameTest implements FabricGameTest {
     return victim;
   }
 
-  private static void setUp(final ServerWorld world, final GoreConfig gore) {
+  private static void setUp(final ServerWorld world, final TestSettings gore) {
     setUp(world, gore, true);
   }
 
-  private static void setUp(final ServerWorld world, final GoreConfig gore, final boolean pvp) {
+  private static void setUp(final ServerWorld world, final TestSettings gore, final boolean pvp) {
     FirearmTestSupport.holdSteady();
     FirearmTestSupport.setPvp(world, pvp);
-    previousGore = ServerConfigHolder.current().gore();
-    setGore(gore);
+    settings = gore.apply(world);
   }
 
   private static void tearDown(final ServerWorld world) {
-    setGore(previousGore);
+    settings.close();
     FirearmTestSupport.restorePvp(world);
     FirearmTestSupport.letGo();
     LUCK.clear();
     SPRAYED.clear();
   }
 
-  private static void setGore(final GoreConfig gore) {
-    ServerConfigHolder.service().orElseThrow().update(ServerConfigHolder.current().withGore(gore));
-  }
-
   @BeforeBatch(batchId = BATCH)
   public void on(final ServerWorld world) {
-    setUp(world, GoreConfig.DEFAULT);
+    setUp(world, GORE_ON);
   }
 
   @AfterBatch(batchId = BATCH)
@@ -163,7 +162,7 @@ public final class DismembermentGameTest implements FabricGameTest {
 
   @BeforeBatch(batchId = OFF_BATCH)
   public void off(final ServerWorld world) {
-    setUp(world, GoreConfig.DEFAULT.withDismembermentEnabled(false));
+    setUp(world, GORE_ON.and(GoreConfig.DISMEMBERMENT_ENABLED, false));
   }
 
   @AfterBatch(batchId = OFF_BATCH)
@@ -173,7 +172,7 @@ public final class DismembermentGameTest implements FabricGameTest {
 
   @BeforeBatch(batchId = PLAYERS_BATCH)
   public void players(final ServerWorld world) {
-    setUp(world, GoreConfig.DEFAULT);
+    setUp(world, GORE_ON);
   }
 
   @AfterBatch(batchId = PLAYERS_BATCH)
@@ -183,7 +182,7 @@ public final class DismembermentGameTest implements FabricGameTest {
 
   @BeforeBatch(batchId = PLAYERS_OFF_BATCH)
   public void playersOff(final ServerWorld world) {
-    setUp(world, GoreConfig.DEFAULT.withPlayersCanBeMaimed(false));
+    setUp(world, GORE_ON.and(GoreConfig.PLAYERS_CAN_BE_MAIMED, false));
   }
 
   @AfterBatch(batchId = PLAYERS_OFF_BATCH)
@@ -193,7 +192,7 @@ public final class DismembermentGameTest implements FabricGameTest {
 
   @BeforeBatch(batchId = NO_PVP_BATCH)
   public void noPvp(final ServerWorld world) {
-    setUp(world, GoreConfig.DEFAULT, false);
+    setUp(world, GORE_ON, false);
   }
 
   @AfterBatch(batchId = NO_PVP_BATCH)

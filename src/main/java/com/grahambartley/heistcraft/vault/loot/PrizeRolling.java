@@ -1,6 +1,6 @@
 package com.grahambartley.heistcraft.vault.loot;
 
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.vault.seal.VaultWards;
 import com.grahambartley.heistcraft.vault.site.VaultFixture;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
@@ -74,7 +74,7 @@ public final class PrizeRolling {
   }
 
   static UUID ownerFor(final ServerPlayerEntity player) {
-    return ServerConfigHolder.current().vaults().perPlayerLoot()
+    return WorldConfig.current().vaults().perPlayerLoot()
         ? player.getUuid()
         : DepositBoxBlockEntity.SHARED_SHARE;
   }

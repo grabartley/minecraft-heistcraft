@@ -1,12 +1,12 @@
 package com.grahambartley.heistcraft.gametest.vault;
 
-import com.grahambartley.heistcraft.config.HeistCraftConfig;
 import com.grahambartley.heistcraft.config.PickTier;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.VaultConfig;
 import com.grahambartley.heistcraft.fence.FenceOffers;
 import com.grahambartley.heistcraft.fence.FenceSoftFooting;
 import com.grahambartley.heistcraft.fence.Fences;
 import com.grahambartley.heistcraft.fence.LockOil;
+import com.grahambartley.heistcraft.gametest.TestSettings;
 import com.grahambartley.heistcraft.gametest.lock.LockTestSupport;
 import com.grahambartley.heistcraft.lock.LockItems;
 import com.grahambartley.heistcraft.lock.pick.PickCondition;
@@ -57,20 +57,11 @@ public final class FenceGameTest implements FabricGameTest {
     return stack;
   }
 
-  private static void vaultsOn(final TestContext context, final boolean on) {
-    final HeistCraftConfig config = ServerConfigHolder.current();
-    ServerConfigHolder.service()
-        .orElseThrow()
-        .update(config.withVaults(config.vaults().withVaultsEnabled(on)));
-  }
-
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 20)
   public void anHonestTradeRefusesAStolenStack(final TestContext context) {
-    vaultsOn(context, true);
     final TradedItem honest = new TradedItem(Items.EMERALD, 1);
     final boolean refused = !honest.matches(stolen(1));
     final boolean cleanSpends = honest.matches(new ItemStack(Items.EMERALD));
-    vaultsOn(context, false);
     context.assertTrue(refused, "An honest trade should refuse it");
     context.assertTrue(cleanSpends, "Clean money still spends");
     context.complete();
@@ -78,11 +69,9 @@ public final class FenceGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 20)
   public void aFenceTakesStolenEmeraldsAndNothingElse(final TestContext context) {
-    vaultsOn(context, true);
     final VillagerEntity fence = Fences.spawnAt(context.getWorld(), context.getAbsolutePos(WHERE));
     FenceOffers.settle(fence, 0);
     final TradeOffer laundering = fence.getOffers().get(0);
-    vaultsOn(context, false);
     context.assertTrue(
         laundering.getFirstBuyItem().matches(stolen(3)), "Stolen money should spend here");
     context.assertFalse(
@@ -96,18 +85,25 @@ public final class FenceGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 20)
   public void withVaultsOffAFenceKeepsTradingAndTakesBothKinds(final TestContext context) {
-    vaultsOn(context, false);
-    final VillagerEntity fence = Fences.spawnAt(context.getWorld(), context.getAbsolutePos(WHERE));
-    FenceOffers.settle(fence, 0);
-    context.assertFalse(fence.getOffers().isEmpty(), "A standing Fence should keep trading");
-    final TradedItem price = fence.getOffers().get(0).getFirstBuyItem();
-    final int count = price.count();
-    context.assertTrue(price.matches(stolen(count)), "Stolen money should spend here");
-    context.assertTrue(price.matches(new ItemStack(Items.EMERALD, count)), "So should clean money");
-    context.assertTrue(
-        new TradedItem(Items.EMERALD, 1).matches(stolen(1)),
-        "With vaults off nobody is stuck with stolen money");
-    fence.discard();
+    TestSettings.of(VaultConfig.VAULTS_ENABLED, false)
+        .during(
+            context,
+            () -> {
+              final VillagerEntity fence =
+                  Fences.spawnAt(context.getWorld(), context.getAbsolutePos(WHERE));
+              FenceOffers.settle(fence, 0);
+              context.assertFalse(
+                  fence.getOffers().isEmpty(), "A standing Fence should keep trading");
+              final TradedItem price = fence.getOffers().get(0).getFirstBuyItem();
+              final int count = price.count();
+              context.assertTrue(price.matches(stolen(count)), "Stolen money should spend here");
+              context.assertTrue(
+                  price.matches(new ItemStack(Items.EMERALD, count)), "So should clean money");
+              context.assertTrue(
+                  new TradedItem(Items.EMERALD, 1).matches(stolen(1)),
+                  "With vaults off nobody is stuck with stolen money");
+              fence.discard();
+            });
     context.complete();
   }
 
@@ -135,7 +131,6 @@ public final class FenceGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 20)
   public void aFenceLeavesHisOffersAloneWhileTrading(final TestContext context) {
-    vaultsOn(context, true);
     final VillagerEntity fence = Fences.spawnAt(context.getWorld(), context.getAbsolutePos(WHERE));
     fence.setAiDisabled(true);
     fence.getOffers().clear();
@@ -145,7 +140,6 @@ public final class FenceGameTest implements FabricGameTest {
     fence.setCustomer(null);
     FenceOffers.settle(fence, 0);
     final boolean filled = !fence.getOffers().isEmpty();
-    vaultsOn(context, false);
     fence.discard();
     context.assertTrue(untouched, "An open trade screen should keep its offers");
     context.assertTrue(filled, "With nobody trading the offers should settle");
@@ -154,7 +148,6 @@ public final class FenceGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 20)
   public void aTradeAskingForAnotherComponentStillRefusesStolenMoney(final TestContext context) {
-    vaultsOn(context, true);
     final TradedItem named =
         new TradedItem(Items.EMERALD, 1)
             .withComponents(
@@ -162,7 +155,6 @@ public final class FenceGameTest implements FabricGameTest {
     final ItemStack stolen = stolen(1);
     stolen.set(DataComponentTypes.CUSTOM_NAME, Text.literal("Named"));
     final boolean refused = !named.matches(stolen);
-    vaultsOn(context, false);
     context.assertTrue(refused, "Only the stolen component should let stolen money through");
     context.complete();
   }
@@ -211,7 +203,6 @@ public final class FenceGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 20)
   public void aFenceWithOldLessonsLearnsTheNewOnes(final TestContext context) {
-    vaultsOn(context, true);
     final VillagerEntity fence = Fences.spawnAt(context.getWorld(), context.getAbsolutePos(WHERE));
     fence.setAiDisabled(true);
     FenceOffers.settle(fence, 0);

@@ -411,11 +411,11 @@ public final class VaultLootGameTest implements FabricGameTest {
     final VaultTestRig rig = rig(context).with(VaultFixture.LOCKER, BOX);
     VaultLootSupport.place(context, BOX, DepositBoxKind.LOCKER);
     final ServerPlayerEntity player = survivor(context);
-    rig.heatTo(VaultConfig.DEFAULT_HEAT_ALARM - 1);
+    rig.heatTo(VaultConfig.HEAT_ALARM.defaultValue() - 1);
     VaultLootSupport.use(context, player, BOX);
     context.assertFalse(
         VaultLootSupport.isViewing(player), "A footlocker stays shut before the alarm");
-    rig.heatTo(VaultConfig.DEFAULT_HEAT_ALARM);
+    rig.heatTo(VaultConfig.HEAT_ALARM.defaultValue());
     VaultLootSupport.use(context, player, BOX);
     context.assertTrue(VaultLootSupport.isViewing(player), "A footlocker opens at the alarm");
     player.closeHandledScreen();
@@ -428,7 +428,7 @@ public final class VaultLootGameTest implements FabricGameTest {
     VaultLootSupport.place(context, BOX, DepositBoxKind.LOCKER);
     final ServerPlayerEntity first = survivor(context);
     final ServerPlayerEntity second = survivor(context);
-    rig.heatTo(VaultConfig.DEFAULT_HEAT_ALARM);
+    rig.heatTo(VaultConfig.HEAT_ALARM.defaultValue());
     VaultLootSupport.use(context, first, BOX);
     VaultLootSupport.use(context, second, BOX);
     final List<ItemStack> firstShare = VaultLootSupport.shown(first);

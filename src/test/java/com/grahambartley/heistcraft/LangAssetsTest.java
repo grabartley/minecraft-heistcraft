@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.grahambartley.heistcraft.config.HeistCraftConfig;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -15,6 +16,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
@@ -56,6 +58,14 @@ class LangAssetsTest {
         assertFalse(other.get(key).getAsString().isBlank(), translation.getFileName() + " " + key);
       }
     }
+  }
+
+  @Test
+  @DisplayName("every setting has a label and a description")
+  void describesEverySetting() {
+    assertEquals(
+        List.of(),
+        List.copyOf(HeistCraftConfig.SPEC.missingLangKeys(EnglishText.shipped().keySet())));
   }
 
   private static List<String> marks(final String text) {

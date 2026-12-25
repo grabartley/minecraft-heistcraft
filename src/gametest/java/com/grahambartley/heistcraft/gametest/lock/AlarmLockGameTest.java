@@ -42,7 +42,7 @@ public final class AlarmLockGameTest implements FabricGameTest {
   private static final BlockPos DOOR = LockTestSupport.LOWER_HALF;
   private static final BlockPos NEARBY = DOOR.south(2);
   private static final BlockPos BEYOND_THE_RADIUS =
-      DOOR.south(AlarmConfig.DEFAULT_ALARM_RADIUS + 4);
+      DOOR.south(AlarmConfig.ALARM_RADIUS.defaultValue() + 4);
   private static final String ALARM = DoorSoundEvents.ALARM.getId().toString();
   private static final String CHIME = "heistcraft:" + ModSounds.CHIME_NAME;
 

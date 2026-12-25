@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.fence;
 
+import static com.grahambartley.heistcraft.config.ConfigFixtures.with;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -22,8 +23,8 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class FencePlanTest {
 
-  private static final VaultConfig ON = VaultConfig.DEFAULT.withVaultsEnabled(true);
-  private static final VaultConfig OFF = VaultConfig.DEFAULT.withVaultsEnabled(false);
+  private static final VaultConfig ON = VaultConfig.DEFAULT;
+  private static final VaultConfig OFF = with(VaultConfig.VAULTS_ENABLED, false).vaults();
 
   private static List<FenceGood> goods(final int level, final VaultConfig vaults) {
     return FencePlan.deals(level, vaults, FenceConfig.DEFAULT, ShippedVaultTypes.all(), 0).stream()
@@ -82,7 +83,7 @@ class FencePlanTest {
   void fenceOff() {
     final List<FenceDeal> deals =
         FencePlan.deals(
-            5, ON, FenceConfig.DEFAULT.withFenceEnabled(false), ShippedVaultTypes.all(), 0);
+            5, ON, with(FenceConfig.FENCE_ENABLED, false).fence(), ShippedVaultTypes.all(), 0);
     assertEquals(31, deals.size());
     assertTrue(deals.stream().noneMatch(deal -> deal.good() == FenceGood.LAUNDERED_EMERALDS));
   }
@@ -137,14 +138,16 @@ class FencePlanTest {
     assertEquals(
         holds,
         FencePlan.stolenMoneyRuleHolds(
-            VaultConfig.DEFAULT.withVaultsEnabled(vaultsOn),
-            FenceConfig.DEFAULT.withFenceEnabled(fenceOn).withStolenOnly(stolenOnly)));
+            with(VaultConfig.VAULTS_ENABLED, vaultsOn).vaults(),
+            with(FenceConfig.FENCE_ENABLED, fenceOn, FenceConfig.STOLEN_ONLY, stolenOnly).fence()));
   }
 
   @Test
   @DisplayName("no drill is sold while drills are off")
   void drillOff() {
-    assertFalse(goods(5, ON.withDrillEnabled(false)).contains(FenceGood.THERMAL_DRILL));
+    assertFalse(
+        goods(5, with(VaultConfig.DRILL_ENABLED, false).vaults())
+            .contains(FenceGood.THERMAL_DRILL));
   }
 
   @Test
@@ -152,7 +155,7 @@ class FencePlanTest {
   void noLaundering() {
     assertTrue(
         FencePlan.deals(
-                1, ON, FenceConfig.DEFAULT.withStolenOnly(false), ShippedVaultTypes.all(), 0)
+                1, ON, with(FenceConfig.STOLEN_ONLY, false).fence(), ShippedVaultTypes.all(), 0)
             .stream()
             .noneMatch(deal -> deal.good() == FenceGood.LAUNDERED_EMERALDS));
   }
@@ -162,7 +165,7 @@ class FencePlanTest {
   void pricesScale() {
     final List<FenceDeal> dear =
         FencePlan.deals(
-            5, ON, FenceConfig.DEFAULT.withFencePriceScale(400), ShippedVaultTypes.all(), 0);
+            5, ON, with(FenceConfig.FENCE_PRICE_SCALE, 400).fence(), ShippedVaultTypes.all(), 0);
     assertTrue(
         dear.stream().allMatch(deal -> deal.emeralds() <= FencePlan.MOST_EMERALDS_IN_A_SLOT));
     assertEquals(FencePlan.STOLEN_PER_LAUNDERED_EMERALD, dear.get(0).emeralds());
@@ -220,7 +223,7 @@ class FencePlanTest {
         FencePlan.deals(
                 1,
                 ON,
-                FenceConfig.DEFAULT.withFencePriceScale(priceScale),
+                with(FenceConfig.FENCE_PRICE_SCALE, priceScale).fence(),
                 ShippedVaultTypes.all(),
                 wantedLevel)
             .stream()

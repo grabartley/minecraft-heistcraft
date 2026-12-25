@@ -3,7 +3,7 @@ package com.grahambartley.heistcraft.gametest;
 import com.grahambartley.heistcraft.animation.MotionClips;
 import com.grahambartley.heistcraft.block.VaultSwing;
 import com.grahambartley.heistcraft.config.BuiltInLockConfig;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.frame.RefusalReason;
 import com.grahambartley.heistcraft.gametest.lock.LockTestSupport;
 import com.grahambartley.heistcraft.hatch.HatchDefinition;
@@ -45,7 +45,7 @@ public final class HatchStyleGameTest implements FabricGameTest {
   private static final int SIZE = 3;
   private static final String VAULT = "vault_hatch";
   private static final int VAULT_SWING =
-      VaultSwing.ticksFor(BuiltInLockConfig.DEFAULT_VAULT_DOOR_SECONDS);
+      VaultSwing.ticksFor(BuiltInLockConfig.VAULT_DOOR_SECONDS.defaultValue());
   private static final int TICK_LIMIT = 300;
 
   private static DoorStructure placed(
@@ -115,8 +115,7 @@ public final class HatchStyleGameTest implements FabricGameTest {
     final DoorStructure structure = placed(context, hatch);
     final boolean builtIn = hatch.definition().builtInLock().isPresent();
     context.assertTrue(
-        LockFitting.of(
-                context.getWorld().getBlockState(structure.origin()), ServerConfigHolder.current())
+        LockFitting.of(context.getWorld().getBlockState(structure.origin()), WorldConfig.current())
             == (builtIn ? LockFitting.BUILT_IN : LockFitting.TAKES_A_LOCK),
         "Only the vault hatch brings its own lock");
     LockTestSupport.fit(context, DoorTestSupport.relative(context, structure.origin()), true);

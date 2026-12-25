@@ -1,7 +1,7 @@
 package com.grahambartley.heistcraft.loot;
 
 import com.grahambartley.heistcraft.config.LootConfig;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -31,7 +31,6 @@ public record WorldLootChanceCondition(float chance) implements LootCondition {
 
   @Override
   public boolean test(final LootContext context) {
-    return context.getRandom().nextFloat()
-        < chanceUnder(ServerConfigHolder.current().loot(), chance);
+    return context.getRandom().nextFloat() < chanceUnder(WorldConfig.current().loot(), chance);
   }
 }

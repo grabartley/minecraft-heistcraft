@@ -1,7 +1,7 @@
 package com.grahambartley.heistcraft.vault.loot;
 
 import com.grahambartley.heistcraft.config.LockConfig;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.lock.DoorLock;
 import com.grahambartley.heistcraft.lock.LockFeedback;
 import com.grahambartley.heistcraft.lock.LockOutcome;
@@ -17,7 +17,7 @@ public final class BoxPicking {
   private BoxPicking() {}
 
   public static boolean locksApply() {
-    final LockConfig locks = ServerConfigHolder.current().locks();
+    final LockConfig locks = WorldConfig.current().locks();
     return locks.locksEnabled() && locks.lockpickingEnabled();
   }
 
@@ -36,8 +36,7 @@ public final class BoxPicking {
     }
     final LockOutcome outcome =
         Lockpicks.isLockpick(player.getMainHandStack())
-            ? onABox(
-                LockUse.beginPicking(pos, player, lock.get(), ServerConfigHolder.current().locks()))
+            ? onABox(LockUse.beginPicking(pos, player, lock.get(), WorldConfig.current().locks()))
             : LockOutcome.BOX_LOCKED;
     LockFeedback.give(world, pos, player, outcome);
     return true;

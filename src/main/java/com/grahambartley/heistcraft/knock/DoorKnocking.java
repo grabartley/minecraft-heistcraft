@@ -3,8 +3,8 @@ package com.grahambartley.heistcraft.knock;
 import com.grahambartley.heistcraft.advancement.DoorMilestone;
 import com.grahambartley.heistcraft.advancement.ModCriteria;
 import com.grahambartley.heistcraft.config.KnockConfig;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
 import com.grahambartley.heistcraft.config.SoundReach;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.hatch.HatchBlock;
 import com.grahambartley.heistcraft.sound.SoundCue;
 import com.grahambartley.heistcraft.sound.SoundPlayer;
@@ -54,7 +54,7 @@ public final class DoorKnocking {
       return false;
     }
     final BlockState state = world.getBlockState(pos);
-    final KnockConfig knocks = ServerConfigHolder.current().knocking().knocks();
+    final KnockConfig knocks = WorldConfig.current().knocking().knocks();
     if (!KnockDecision.knocks(
             state.getBlock() instanceof DoorBlock || state.getBlock() instanceof HatchBlock,
             player.getMainHandStack().isEmpty(),

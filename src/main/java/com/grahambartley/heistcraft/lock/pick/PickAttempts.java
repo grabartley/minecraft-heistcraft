@@ -3,7 +3,7 @@ package com.grahambartley.heistcraft.lock.pick;
 import com.grahambartley.heistcraft.config.LockConfig;
 import com.grahambartley.heistcraft.config.PickDurations;
 import com.grahambartley.heistcraft.config.PickTier;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.lock.DoorLock;
 import com.grahambartley.heistcraft.lock.LockFeedback;
 import com.grahambartley.heistcraft.lock.LockOutcome;
@@ -99,7 +99,7 @@ public final class PickAttempts {
       return;
     }
     final LockConfig locks =
-        TrapdoorLocks.rulesFor(ServerConfigHolder.current(), world.getBlockState(attempt.anchor()));
+        TrapdoorLocks.rulesFor(WorldConfig.current(), world.getBlockState(attempt.anchor()));
     final Optional<DoorLock> carrying =
         PickTargets.stillPickable(world, attempt.anchor(), attempt.lockId());
     final PickEnding ending =

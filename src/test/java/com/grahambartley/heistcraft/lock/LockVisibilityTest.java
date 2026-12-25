@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.lock;
 
+import static com.grahambartley.heistcraft.config.ConfigFixtures.with;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -64,7 +65,7 @@ class LockVisibilityTest {
         enabled,
         drawnOn(
             new DoorBlock(BlockSetType.OAK, AbstractBlock.Settings.create()),
-            HeistCraftConfig.DEFAULT.withLocks(LockConfig.DEFAULT.withLocksEnabled(enabled))));
+            with(LockConfig.LOCKS_ENABLED, enabled)));
   }
 
   @Test
@@ -73,7 +74,6 @@ class LockVisibilityTest {
     assertFalse(
         drawnOn(
             new TrapdoorBlock(BlockSetType.OAK, AbstractBlock.Settings.create()),
-            HeistCraftConfig.DEFAULT.withHatches(
-                HatchConfig.DEFAULT.withTrapdoorLocksEnabled(false))));
+            with(HatchConfig.TRAPDOOR_LOCKS_ENABLED, false)));
   }
 }

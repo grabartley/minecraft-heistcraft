@@ -1,5 +1,10 @@
 package com.grahambartley.heistcraft.config;
 
+import com.grahambartley.shared.config.api.ConfigSection;
+import com.grahambartley.shared.config.api.ConfigValues;
+import com.grahambartley.shared.config.api.Setting;
+import com.grahambartley.shared.config.api.SettingUnit;
+
 public record MultiBlockConfig(
     int minDoorHeight,
     int maxDoorHeight,
@@ -7,44 +12,75 @@ public record MultiBlockConfig(
     int maxDoorWidth,
     boolean splitWideDoorsIntoDoubleDoors) {
 
-  public static final int DEFAULT_MIN_DOOR_HEIGHT = DoorBounds.LOWEST_HEIGHT;
-  public static final int DEFAULT_MAX_DOOR_HEIGHT = 5;
-  public static final int DEFAULT_MIN_DOOR_WIDTH = DoorBounds.NARROWEST_WIDTH;
-  public static final int DEFAULT_MAX_DOOR_WIDTH = 5;
-  public static final boolean DEFAULT_SPLIT_WIDE_DOORS_INTO_DOUBLE_DOORS = true;
+  private static final String MIN_HEIGHT_ABOVE_MAX =
+      "heistcraft.bounds.min_height_above_max_height";
+  private static final String MIN_WIDTH_ABOVE_MAX = "heistcraft.bounds.min_width_above_max_width";
 
-  public static final MultiBlockConfig DEFAULT =
-      new MultiBlockConfig(
-          DEFAULT_MIN_DOOR_HEIGHT,
-          DEFAULT_MAX_DOOR_HEIGHT,
-          DEFAULT_MIN_DOOR_WIDTH,
-          DEFAULT_MAX_DOOR_WIDTH,
-          DEFAULT_SPLIT_WIDE_DOORS_INTO_DOUBLE_DOORS);
+  public static final Setting<Integer> MIN_DOOR_HEIGHT =
+      Setting.integer("minDoorHeight", 2, 2, Integer.MAX_VALUE)
+          .unit(SettingUnit.BLOCKS)
+          .rule(
+              MultiBlockConfig::heightsInOrder,
+              MIN_HEIGHT_ABOVE_MAX,
+              MultiBlockConfig::lowerMinHeight);
+  public static final Setting<Integer> MAX_DOOR_HEIGHT =
+      Setting.integer("maxDoorHeight", 5, 2, Integer.MAX_VALUE)
+          .unit(SettingUnit.BLOCKS)
+          .rule(
+              MultiBlockConfig::heightsInOrder,
+              MIN_HEIGHT_ABOVE_MAX,
+              MultiBlockConfig::lowerMinHeight);
+  public static final Setting<Integer> MIN_DOOR_WIDTH =
+      Setting.integer("minDoorWidth", 1, 1, Integer.MAX_VALUE)
+          .unit(SettingUnit.BLOCKS)
+          .rule(
+              MultiBlockConfig::widthsInOrder,
+              MIN_WIDTH_ABOVE_MAX,
+              MultiBlockConfig::lowerMinWidth);
+  public static final Setting<Integer> MAX_DOOR_WIDTH =
+      Setting.integer("maxDoorWidth", 5, 1, Integer.MAX_VALUE)
+          .unit(SettingUnit.BLOCKS)
+          .rule(
+              MultiBlockConfig::widthsInOrder,
+              MIN_WIDTH_ABOVE_MAX,
+              MultiBlockConfig::lowerMinWidth);
+  public static final Setting<Boolean> SPLIT_WIDE_DOORS_INTO_DOUBLE_DOORS =
+      Setting.bool("splitWideDoorsIntoDoubleDoors", true);
 
-  public MultiBlockConfig {
-    final DoorBounds adopted =
-        new DoorBounds(minDoorHeight, maxDoorHeight, minDoorWidth, maxDoorWidth).clamped();
-    minDoorHeight = adopted.minHeight();
-    maxDoorHeight = adopted.maxHeight();
-    minDoorWidth = adopted.minWidth();
-    maxDoorWidth = adopted.maxWidth();
-  }
+  static final ConfigSection SECTION =
+      ConfigSection.world(
+              "size",
+              MIN_DOOR_HEIGHT,
+              MAX_DOOR_HEIGHT,
+              MIN_DOOR_WIDTH,
+              MAX_DOOR_WIDTH,
+              SPLIT_WIDE_DOORS_INTO_DOUBLE_DOORS)
+          .jsonKey("multiBlock");
 
-  public DoorBounds bounds() {
-    return new DoorBounds(minDoorHeight, maxDoorHeight, minDoorWidth, maxDoorWidth);
-  }
+  public static final MultiBlockConfig DEFAULT = from(Setting::defaultValue);
 
-  public MultiBlockConfig withBounds(final DoorBounds bounds) {
+  static MultiBlockConfig from(final SettingReader settings) {
     return new MultiBlockConfig(
-        bounds.minHeight(),
-        bounds.maxHeight(),
-        bounds.minWidth(),
-        bounds.maxWidth(),
-        splitWideDoorsIntoDoubleDoors);
+        settings.get(MIN_DOOR_HEIGHT),
+        settings.get(MAX_DOOR_HEIGHT),
+        settings.get(MIN_DOOR_WIDTH),
+        settings.get(MAX_DOOR_WIDTH),
+        settings.get(SPLIT_WIDE_DOORS_INTO_DOUBLE_DOORS));
   }
 
-  public MultiBlockConfig withSplitWideDoorsIntoDoubleDoors(final boolean splitting) {
-    return new MultiBlockConfig(
-        minDoorHeight, maxDoorHeight, minDoorWidth, maxDoorWidth, splitting);
+  private static boolean heightsInOrder(final ConfigValues values) {
+    return values.get(MIN_DOOR_HEIGHT) <= values.get(MAX_DOOR_HEIGHT);
+  }
+
+  private static boolean widthsInOrder(final ConfigValues values) {
+    return values.get(MIN_DOOR_WIDTH) <= values.get(MAX_DOOR_WIDTH);
+  }
+
+  private static ConfigValues lowerMinHeight(final ConfigValues values) {
+    return values.with(MIN_DOOR_HEIGHT, values.get(MAX_DOOR_HEIGHT));
+  }
+
+  private static ConfigValues lowerMinWidth(final ConfigValues values) {
+    return values.with(MIN_DOOR_WIDTH, values.get(MAX_DOOR_WIDTH));
   }
 }

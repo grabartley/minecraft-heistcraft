@@ -127,7 +127,7 @@ public final class AccessoryInfo {
         LockItems.keyring(),
         List.of(
             Text.translatable(KEYRING_FILLING_KEY),
-            Text.translatable(KEYRING_ACCESS_KEY, LockConfig.DEFAULT_KEYRING_CAPACITY),
+            Text.translatable(KEYRING_ACCESS_KEY, LockConfig.DEFAULT.keyringCapacity()),
             Text.translatable(KEYRING_LIMITS_KEY)));
   }
 
@@ -171,9 +171,9 @@ public final class AccessoryInfo {
             Text.translatable(DOORBELL_PLACING_KEY),
             Text.translatable(
                 DOORBELL_CHIME_KEY,
-                DoorbellConfig.DEFAULT_RADIUS,
+                DoorbellConfig.RADIUS.defaultValue(),
                 seconds(
-                    Math.max(DoorbellBlock.PRESS_TICKS, DoorbellConfig.DEFAULT_COOLDOWN_TICKS))),
+                    Math.max(DoorbellBlock.PRESS_TICKS, DoorbellConfig.COOLDOWN.defaultValue()))),
             Text.translatable(DOORBELL_NO_SIGNAL_KEY)));
   }
 
@@ -182,7 +182,7 @@ public final class AccessoryInfo {
         GateLevers.NAME,
         gateLever,
         List.of(
-            Text.translatable(GATE_LEVER_LINKING_KEY, GateLeverConfig.DEFAULT_GATE_LEVER_RANGE),
+            Text.translatable(GATE_LEVER_LINKING_KEY, GateLeverConfig.DEFAULT.gateLeverRange()),
             Text.translatable(GATE_LEVER_PULLING_KEY),
             Text.translatable(GATE_LEVER_MANY_KEY),
             Text.translatable(GATE_LEVER_NO_SIGNAL_KEY)));
@@ -196,7 +196,7 @@ public final class AccessoryInfo {
             Text.translatable(LOCKSMITH_BENCH_JOB_KEY),
             Text.translatable(LOCKSMITH_BENCH_TRADES_KEY),
             Text.translatable(
-                LOCKSMITH_BENCH_COPYING_KEY, LocksmithConfig.DEFAULT_KEY_COPY_EMERALDS)));
+                LOCKSMITH_BENCH_COPYING_KEY, LocksmithConfig.DEFAULT.keyCopyEmeralds())));
   }
 
   static RecipeViewerInfo forAlarmTumbler() {
@@ -205,8 +205,8 @@ public final class AccessoryInfo {
         LockItems.alarmTumbler(),
         List.of(
             Text.translatable(ALARM_CRAFTING_KEY),
-            Text.translatable(ALARM_TRIGGER_KEY, AlarmConfig.DEFAULT_ALARM_RADIUS),
-            Text.translatable(ALARM_REACH_KEY, AlarmConfig.DEFAULT_ALARM_DOORBELL_RADIUS),
+            Text.translatable(ALARM_TRIGGER_KEY, AlarmConfig.DEFAULT.alarmRadius()),
+            Text.translatable(ALARM_REACH_KEY, AlarmConfig.DEFAULT.alarmDoorbellRadius()),
             Text.translatable(ALARM_LOOKS_KEY)));
   }
 
@@ -217,7 +217,7 @@ public final class AccessoryInfo {
         List.of(
             Text.translatable(KEYHOLE_CRAFTING_KEY),
             Text.translatable(KEYHOLE_BINDING_KEY),
-            Text.translatable(KEYHOLE_USING_KEY, seconds(SwitchConfig.DEFAULT_KEYHOLE_PULSE_TICKS)),
+            Text.translatable(KEYHOLE_USING_KEY, seconds(SwitchConfig.DEFAULT.keyholePulseTicks())),
             Text.translatable(KEYHOLE_LOCKS_KEY),
             Text.translatable(
                 PickTiers.isPickable(metal) ? KEYHOLE_PICKING_KEY : KEYHOLE_UNPICKABLE_KEY)));

@@ -1,7 +1,7 @@
 package com.grahambartley.heistcraft.vault.loot;
 
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
 import com.grahambartley.heistcraft.config.VaultConfig;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.mojang.serialization.MapCodec;
 import java.util.Set;
@@ -27,7 +27,7 @@ public record SealDueCondition() implements LootCondition {
 
   @Override
   public boolean test(final LootContext context) {
-    final VaultConfig config = ServerConfigHolder.current().vaults();
+    final VaultConfig config = WorldConfig.current().vaults();
     return BoxAtOrigin.isTopPrize(context)
         && BoxAtOrigin.siteOf(context)
             .filter(site -> VaultTypes.of(context.getWorld(), site.type()).dropsSeals(config))

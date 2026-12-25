@@ -1,6 +1,6 @@
 package com.grahambartley.heistcraft.plan.follow;
 
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.crew.Crew;
 import com.grahambartley.heistcraft.crew.CrewPlan;
 import com.grahambartley.heistcraft.crew.CrewViews;
@@ -124,7 +124,7 @@ public final class PlanBonus {
   }
 
   private static int percent() {
-    return ServerConfigHolder.current().heists().planBonus();
+    return WorldConfig.current().heists().planBonus();
   }
 
   private record Judged(PlanVerdict verdict, List<UUID> missing, int take) {}

@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.block;
 
+import static com.grahambartley.heistcraft.config.ConfigFixtures.with;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -107,7 +108,7 @@ class SlidingDoorBlockTest {
   void refusedWhileDisabled() {
     assertEquals(
         Optional.of(RefusalReason.SLIDING_DOORS_DISABLED),
-        DOOR.refusalUnder(HeistCraftConfig.DEFAULT.withSlidingDoors(new SlidingDoorConfig(false))));
+        DOOR.refusalUnder(with(SlidingDoorConfig.SLIDING_DOORS_ENABLED, false)));
   }
 
   @Test
@@ -119,9 +120,7 @@ class SlidingDoorBlockTest {
             DoorSettings.wood(MapColor.OAK_TAN, DoorSettings.WOOD_STRENGTH).get());
 
     assertFalse(
-        swinging
-            .refusalUnder(HeistCraftConfig.DEFAULT.withSlidingDoors(new SlidingDoorConfig(false)))
-            .isPresent());
+        swinging.refusalUnder(with(SlidingDoorConfig.SLIDING_DOORS_ENABLED, false)).isPresent());
   }
 
   @Test

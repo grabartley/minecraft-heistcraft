@@ -2,6 +2,7 @@ package com.grahambartley.heistcraft.gametest;
 
 import com.grahambartley.heistcraft.block.SlidingDoorBlock;
 import com.grahambartley.heistcraft.block.entity.SlidingDoorBlockEntity;
+import com.grahambartley.heistcraft.config.SlidingDoorConfig;
 import com.grahambartley.heistcraft.frame.Opening;
 import com.grahambartley.heistcraft.frame.RefusalReason;
 import com.grahambartley.heistcraft.gametest.lock.LockTestSupport;
@@ -148,9 +149,8 @@ public final class SlidingDoorGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void collisionStaysAheadOfAClosingPanelEveryTick(TestContext context) {
     final DoorStructure door = SlidingTestSupport.place(context, 3, HEIGHT);
-    SlidingTestSupport.withSliding(
-        sliding -> sliding.withSlidingDoorsEnabled(false),
-        () -> SlidingTestSupport.interact(context, door.origin()));
+    TestSettings.of(SlidingDoorConfig.SLIDING_DOORS_ENABLED, false)
+        .during(context, () -> SlidingTestSupport.interact(context, door.origin()));
     assertCoverFollows(context, door, false, SHUT_COVER);
   }
 
@@ -158,12 +158,13 @@ public final class SlidingDoorGameTest implements FabricGameTest {
       final TestContext context, final DoorStructure door, final boolean open, final int[] last) {
     final long[] clicked = new long[1];
     final boolean[] partly = new boolean[1];
-    SlidingTestSupport.withSliding(
-        sliding -> sliding.withSlidingDoorsEnabled(true),
-        () -> {
-          clicked[0] = context.getWorld().getTime();
-          SlidingTestSupport.interact(context, door.origin());
-        });
+    TestSettings.of(SlidingDoorConfig.SLIDING_DOORS_ENABLED, true)
+        .during(
+            context,
+            () -> {
+              clicked[0] = context.getWorld().getTime();
+              SlidingTestSupport.interact(context, door.origin());
+            });
     context.assertTrue(
         DoorTestSupport.isOpenAt(context, door.origin()) == open,
         "The click should have set the door " + (open ? "opening" : "closing"));
@@ -521,18 +522,19 @@ public final class SlidingDoorGameTest implements FabricGameTest {
   public void withSlidingOffAPlacedDoorMovesAtOnce(TestContext context) {
     final DoorStructure door = SlidingTestSupport.place(context, 3, HEIGHT);
 
-    SlidingTestSupport.withSliding(
-        sliding -> sliding.withSlidingDoorsEnabled(false),
-        () -> {
-          DoorStructureToggle.setOpen(context.getWorld(), door, true, null);
-          context.assertTrue(
-              SlidingTestSupport.isSettled(context, door, true),
-              "With sliding off, a placed door should open at once rather than stick");
-          DoorStructureToggle.setOpen(context.getWorld(), door, false, null);
-          context.assertTrue(
-              SlidingTestSupport.isSettled(context, door, false),
-              "With sliding off, a placed door should shut at once");
-        });
+    TestSettings.of(SlidingDoorConfig.SLIDING_DOORS_ENABLED, false)
+        .during(
+            context,
+            () -> {
+              DoorStructureToggle.setOpen(context.getWorld(), door, true, null);
+              context.assertTrue(
+                  SlidingTestSupport.isSettled(context, door, true),
+                  "With sliding off, a placed door should open at once rather than stick");
+              DoorStructureToggle.setOpen(context.getWorld(), door, false, null);
+              context.assertTrue(
+                  SlidingTestSupport.isSettled(context, door, false),
+                  "With sliding off, a placed door should shut at once");
+            });
     context.complete();
   }
 
@@ -541,20 +543,21 @@ public final class SlidingDoorGameTest implements FabricGameTest {
     final BlockPos origin = SlidingTestSupport.buildPocketedWall(context, WIDTH, HEIGHT);
     final BlockPos clicked = context.getAbsolutePos(origin);
 
-    SlidingTestSupport.withSliding(
-        sliding -> sliding.withSlidingDoorsEnabled(false),
-        () -> {
-          final ActionResult placed =
-              DoorTestSupport.placeDoorItem(
-                  context,
-                  new ItemStack(SlidingTestSupport.shoji()),
-                  clicked,
-                  SlidingTestSupport.FACING);
-          context.assertTrue(
-              placed == ActionResult.FAIL, "Placement should be refused, got " + placed);
-          context.assertTrue(
-              context.getWorld().getBlockState(clicked).isAir(), "Nothing should be placed");
-        });
+    TestSettings.of(SlidingDoorConfig.SLIDING_DOORS_ENABLED, false)
+        .during(
+            context,
+            () -> {
+              final ActionResult placed =
+                  DoorTestSupport.placeDoorItem(
+                      context,
+                      new ItemStack(SlidingTestSupport.shoji()),
+                      clicked,
+                      SlidingTestSupport.FACING);
+              context.assertTrue(
+                  placed == ActionResult.FAIL, "Placement should be refused, got " + placed);
+              context.assertTrue(
+                  context.getWorld().getBlockState(clicked).isAir(), "Nothing should be placed");
+            });
     context.complete();
   }
 

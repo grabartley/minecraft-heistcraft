@@ -1,12 +1,13 @@
 package com.grahambartley.heistcraft.gametest.vault;
 
 import com.grahambartley.heistcraft.config.CrewShares;
+import com.grahambartley.heistcraft.config.VaultConfig;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
+import com.grahambartley.heistcraft.gametest.TestSettings;
 import com.grahambartley.heistcraft.gametest.TestWaits;
 import com.grahambartley.heistcraft.gametest.crew.CrewTestSupport;
 import com.grahambartley.heistcraft.lock.LockMetal;
 import com.grahambartley.heistcraft.vault.VaultTypes;
-import com.grahambartley.heistcraft.vault.failsafe.VaultRestoration;
 import com.grahambartley.heistcraft.vault.loot.BoxLock;
 import com.grahambartley.heistcraft.vault.loot.CrewTake;
 import com.grahambartley.heistcraft.vault.loot.DepositBoxBlock;
@@ -50,7 +51,6 @@ public final class CrewShareGameTest implements FabricGameTest {
   private static final int HALF = 50;
   private static final int LEAST_FULL_GETAWAY = 4;
   private static final int MOST_TENTH_GETAWAY = 1;
-  private static final double FAR_AWAY = 1_000.0;
 
   private static VaultTestRig rig(final TestContext context) {
     return VaultTestRig.build(context, VaultTypes.WAYSTATION, LockMetal.GOLD);
@@ -199,9 +199,7 @@ public final class CrewShareGameTest implements FabricGameTest {
     VaultLootSupport.use(context, player, BOX);
     VaultLootSupport.click(player, 0);
     player.closeHandledScreen();
-    player.refreshPositionAndAngles(
-        player.getX() + FAR_AWAY, player.getY(), player.getZ(), 0.0f, 0.0f);
-    VaultRestoration.rearm(context.getWorld(), rig.site());
+    rig.rearmAwayFrom(player);
     TestWaits.when(
         context,
         LIMIT - 20,
@@ -238,16 +236,17 @@ public final class CrewShareGameTest implements FabricGameTest {
             new ItemStack(Items.APPLE),
             new ItemStack(Items.CARROT),
             new ItemStack(Items.EMERALD, 9)));
-    VaultLootSupport.withVaults(
-        vaults -> vaults.withPerPlayerLoot(false),
-        () -> {
-          int slot = 0;
-          for (final ServerPlayerEntity taker : List.of(last, first, last)) {
-            VaultLootSupport.use(context, taker, BOX);
-            VaultLootSupport.click(taker, slot++);
-            taker.closeHandledScreen();
-          }
-        });
+    TestSettings.of(VaultConfig.PER_PLAYER_LOOT, false)
+        .during(
+            context,
+            () -> {
+              int slot = 0;
+              for (final ServerPlayerEntity taker : List.of(last, first, last)) {
+                VaultLootSupport.use(context, taker, BOX);
+                VaultLootSupport.click(taker, slot++);
+                taker.closeHandledScreen();
+              }
+            });
     RescueBoxes.depositLeftovers(context.getWorld(), rig.site(), box);
     context.assertTrue(
         rescue.share(first.getUuid()).isEmpty(), "Shared loot should wait for one player only");
@@ -275,9 +274,7 @@ public final class CrewShareGameTest implements FabricGameTest {
       VaultLootSupport.takeEverything(player);
       player.closeHandledScreen();
     }
-    player.refreshPositionAndAngles(
-        player.getX() + FAR_AWAY, player.getY(), player.getZ(), 0.0f, 0.0f);
-    VaultRestoration.rearm(context.getWorld(), rig.site());
+    rig.rearmAwayFrom(player);
     TestWaits.when(
         context,
         LIMIT - 20,

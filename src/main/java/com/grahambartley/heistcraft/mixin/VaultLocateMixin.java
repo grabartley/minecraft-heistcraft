@@ -1,6 +1,6 @@
 package com.grahambartley.heistcraft.mixin;
 
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.vault.world.VaultLocate;
 import net.minecraft.registry.entry.RegistryEntryList;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
@@ -19,6 +19,6 @@ public abstract class VaultLocateMixin {
       argsOnly = true)
   private RegistryEntryList<Structure> heistCraft$skipVaultsThatCannotGenerate(
       final RegistryEntryList<Structure> structures) {
-    return VaultLocate.searchable(structures, ServerConfigHolder.current().vaults());
+    return VaultLocate.searchable(structures, WorldConfig.current().vaults());
   }
 }

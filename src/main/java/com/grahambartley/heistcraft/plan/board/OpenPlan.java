@@ -1,6 +1,6 @@
 package com.grahambartley.heistcraft.plan.board;
 
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.crew.Crew;
 import com.grahambartley.heistcraft.crew.CrewPlan;
 import com.grahambartley.heistcraft.crew.CrewViews;
@@ -70,7 +70,7 @@ public record OpenPlan(
         crew.leader().equals(player.getUuid()),
         crewInside(),
         PlanRuns.of(server).book().holdsTake(binding.site(), crew.id()),
-        ServerConfigHolder.current().heists().planBonus(),
+        WorldConfig.current().heists().planBonus(),
         waysOffered(),
         crew.members().stream()
             .map(member -> new PlanSheet.Member(member, CrewViews.nameOf(server, member)))

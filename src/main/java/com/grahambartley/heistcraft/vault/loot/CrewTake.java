@@ -1,7 +1,7 @@
 package com.grahambartley.heistcraft.vault.loot;
 
 import com.grahambartley.heistcraft.config.CrewShares;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.crew.Crews;
 import com.grahambartley.heistcraft.vault.site.VaultRun;
 import java.util.Collection;
@@ -46,7 +46,7 @@ public record CrewTake(int percent, int secondsLeft) {
   }
 
   private static CrewShares shares() {
-    return ServerConfigHolder.current().heists().crewShares();
+    return WorldConfig.current().heists().crewShares();
   }
 
   public boolean earned() {

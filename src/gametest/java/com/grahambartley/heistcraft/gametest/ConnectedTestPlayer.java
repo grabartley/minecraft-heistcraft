@@ -1,11 +1,9 @@
 package com.grahambartley.heistcraft.gametest;
 
-import com.grahambartley.heistcraft.config.HeistCraftConfig;
 import com.grahambartley.heistcraft.network.GlassCutPayload;
 import com.grahambartley.heistcraft.network.GuardMarksPayload;
 import com.grahambartley.heistcraft.network.HeistResultPayload;
 import com.grahambartley.heistcraft.network.RangedSoundPayload;
-import com.grahambartley.heistcraft.network.SyncServerConfigPayload;
 import com.grahambartley.heistcraft.network.VaultBandPayload;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
 import com.grahambartley.heistcraft.vault.result.HeistResult;
@@ -46,6 +44,9 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameMode;
 
 public final class ConnectedTestPlayer implements AutoCloseable {
+
+  public static final CustomPayload.Id<?> SETTINGS =
+      new CustomPayload.Id<>(Identifier.of("gb_config", "sync"));
 
   private static final String PLAYER_NAME = "sync-test-player";
   private static final Identifier CHANNEL_ANNOUNCEMENT = Identifier.ofVanilla("register");
@@ -105,6 +106,18 @@ public final class ConnectedTestPlayer implements AutoCloseable {
     return this;
   }
 
+  public int receivedSettings() {
+    channel.flushOutbound();
+    int count = 0;
+    for (final Object message : channel.outboundMessages()) {
+      if (message instanceof CustomPayloadS2CPacket packet
+          && packet.payload().getId().equals(SETTINGS)) {
+        count++;
+      }
+    }
+    return count;
+  }
+
   public List<HeatBand> receivedBands() {
     channel.flushOutbound();
     final List<HeatBand> bands = new ArrayList<>();
@@ -127,17 +140,6 @@ public final class ConnectedTestPlayer implements AutoCloseable {
       }
     }
     return results;
-  }
-
-  public List<HeistCraftConfig> receivedConfigs() {
-    final List<HeistCraftConfig> configs = new ArrayList<>();
-    for (final Object message : channel.outboundMessages()) {
-      if (message instanceof CustomPayloadS2CPacket packet
-          && packet.payload() instanceof SyncServerConfigPayload payload) {
-        configs.add(payload.config());
-      }
-    }
-    return configs;
   }
 
   public List<RangedSoundPayload> receivedSounds() {

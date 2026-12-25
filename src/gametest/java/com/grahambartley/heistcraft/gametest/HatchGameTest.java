@@ -1,9 +1,6 @@
 package com.grahambartley.heistcraft.gametest;
 
 import com.grahambartley.heistcraft.config.HatchConfig;
-import com.grahambartley.heistcraft.config.HeistCraftConfig;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
-import com.grahambartley.heistcraft.config.ServerConfigService;
 import com.grahambartley.heistcraft.hatch.HatchBlock;
 import com.grahambartley.heistcraft.hatch.RegisteredHatch;
 import com.grahambartley.heistcraft.knock.DoorKnocking;
@@ -12,7 +9,6 @@ import com.grahambartley.heistcraft.structure.DoorStructureToggle;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
-import java.util.function.UnaryOperator;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityType;
@@ -35,7 +31,7 @@ public final class HatchGameTest implements FabricGameTest {
   private static final String CONFIG_BATCH = "hatch-config";
   private static final String STYLE = "oak_hatch";
   private static final int TICK_LIMIT = 120;
-  private static final int BIGGEST = HatchConfig.DEFAULT_MAX_HATCH_SIZE;
+  private static final int BIGGEST = HatchConfig.MAX_HATCH_SIZE.defaultValue();
 
   private static RegisteredHatch oak() {
     return HatchTestSupport.hatch(STYLE);
@@ -63,20 +59,6 @@ public final class HatchGameTest implements FabricGameTest {
 
   private static int settle() {
     return HatchTestSupport.settleTicks(oak().block());
-  }
-
-  private static void withLimits(final UnaryOperator<HatchConfig> change, final Runnable body) {
-    final ServerConfigService service =
-        ServerConfigHolder.service()
-            .orElseThrow(
-                () -> new IllegalStateException("A started server should have a config service"));
-    final HeistCraftConfig original = service.get();
-    try {
-      service.update(original.withHatches(change.apply(original.hatches())));
-      body.run();
-    } finally {
-      service.update(original);
-    }
   }
 
   @CustomTestProvider
@@ -167,9 +149,11 @@ public final class HatchGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = CONFIG_BATCH, tickLimit = TICK_LIMIT)
   public void turningSplittingOffKeepsOneLeaf(final TestContext context) {
-    withLimits(
-        limits -> limits.withSplitWideHatches(false),
-        () -> context.assertFalse(placed(context, 2, 2).isDouble(), "Splitting is switched off"));
+    TestSettings.of(HatchConfig.SPLIT_WIDE_HATCHES, false)
+        .during(
+            context,
+            () ->
+                context.assertFalse(placed(context, 2, 2).isDouble(), "Splitting is switched off"));
     context.complete();
   }
 
@@ -187,9 +171,8 @@ public final class HatchGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = CONFIG_BATCH, tickLimit = TICK_LIMIT)
   public void anOpeningBelowTheMinimumIsRefused(final TestContext context) {
     HatchTestSupport.floorWithHole(context, 1, 3);
-    withLimits(
-        limits -> limits.withMinHatchSize(2),
-        () -> assertRefused(context, HatchTestSupport.firstCell()));
+    TestSettings.of(HatchConfig.MIN_HATCH_SIZE, 2)
+        .during(context, () -> assertRefused(context, HatchTestSupport.firstCell()));
     context.complete();
   }
 

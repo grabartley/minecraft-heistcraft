@@ -1,23 +1,24 @@
 package com.grahambartley.heistcraft.config;
 
+import com.grahambartley.shared.config.api.Setting;
+import com.grahambartley.shared.config.api.SettingUnit;
+
 public final class SoundReach {
 
-  public static final int SMALLEST_RADIUS = 1;
-  public static final int LARGEST_RADIUS = 64;
-  public static final int QUIETEST_VOLUME = 1;
-  public static final int LOUDEST_VOLUME = 100;
+  private static final int LARGEST_RADIUS = 64;
+  private static final int LOUDEST_VOLUME = 100;
 
   private SoundReach() {}
 
-  public static int clampRadius(final int radius) {
-    return Math.clamp((long) radius, SMALLEST_RADIUS, LARGEST_RADIUS);
+  static Setting<Integer> radius(final String key, final int defaultBlocks) {
+    return Setting.integer(key, defaultBlocks, 1, LARGEST_RADIUS).unit(SettingUnit.BLOCKS);
   }
 
-  public static int clampVolume(final int volume) {
-    return Math.clamp((long) volume, QUIETEST_VOLUME, LOUDEST_VOLUME);
+  static Setting<Integer> volume(final String key, final int defaultPercent) {
+    return Setting.integer(key, defaultPercent, 1, LOUDEST_VOLUME).unit(SettingUnit.PERCENT);
   }
 
   public static float gainOf(final int volume) {
-    return clampVolume(volume) / (float) LOUDEST_VOLUME;
+    return volume / (float) LOUDEST_VOLUME;
   }
 }

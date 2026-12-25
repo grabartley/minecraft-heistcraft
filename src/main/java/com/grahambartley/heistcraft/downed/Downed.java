@@ -1,7 +1,7 @@
 package com.grahambartley.heistcraft.downed;
 
 import com.grahambartley.heistcraft.HeistCraft;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.crew.CrewRoles;
 import com.grahambartley.heistcraft.crew.CrewSync;
 import com.grahambartley.heistcraft.crew.Crews;
@@ -87,7 +87,7 @@ public final class Downed {
 
   public static boolean takes(final LivingEntity victim, final DamageSource source) {
     if (!(victim instanceof ServerPlayerEntity player)
-        || !ServerConfigHolder.current().heists().downedEnabled()
+        || !WorldConfig.current().heists().downedEnabled()
         || source.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY)
         || bleeding(player).isPresent()
         || PlayerPredicate.NEVER_DOWNED.matches(player)) {

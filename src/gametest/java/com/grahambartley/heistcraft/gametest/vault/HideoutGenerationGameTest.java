@@ -1,11 +1,11 @@
 package com.grahambartley.heistcraft.gametest.vault;
 
-import com.grahambartley.heistcraft.config.HeistCraftConfig;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
-import com.grahambartley.heistcraft.config.ServerConfigService;
+import com.grahambartley.heistcraft.config.FenceConfig;
+import com.grahambartley.heistcraft.config.VaultConfig;
 import com.grahambartley.heistcraft.fence.Hideout;
 import com.grahambartley.heistcraft.fence.Hideouts;
 import com.grahambartley.heistcraft.gametest.AuditWorld;
+import com.grahambartley.heistcraft.gametest.TestSettings;
 import com.grahambartley.heistcraft.mixin.SinglePoolElementAccessor;
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -39,35 +39,32 @@ public final class HideoutGenerationGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = "hideout-generation", tickLimit = TICK_LIMIT)
   public void everyStyleOfVillageHoldsOneHideoutAtFullChance(final TestContext context) {
-    final ServerConfigService service = ServerConfigHolder.service().orElseThrow();
-    final HeistCraftConfig original = service.get();
     final ServerWorld world = AuditWorld.OVERWORLD.of(context.getWorld().getServer());
-    service.update(
-        original
-            .withVaults(original.vaults().withVaultsEnabled(true))
-            .withFence(original.fence().withFenceEnabled(true).withHideoutChance(100)));
-    try {
-      final Map<Hideout, List<StructureStart>> villages = villages(world);
-      villages.forEach(
-          (style, starts) -> {
-            context.assertTrue(
-                starts.size() == VILLAGES_PER_STYLE,
-                style + " found only " + starts.size() + " real villages");
-            for (final StructureStart start : starts) {
-              context.assertTrue(
-                  houses(start) == 1 && Hideouts.heldBy(start),
-                  style
-                      + " village at "
-                      + start.getPos()
-                      + " has "
-                      + houses(start)
-                      + " hideout houses, den placed: "
-                      + Hideouts.heldBy(start));
-            }
-          });
-    } finally {
-      service.update(original);
-    }
+    TestSettings.of(VaultConfig.VAULTS_ENABLED, true)
+        .and(FenceConfig.FENCE_ENABLED, true)
+        .and(FenceConfig.HIDEOUT_CHANCE, 100)
+        .during(
+            context,
+            () -> {
+              final Map<Hideout, List<StructureStart>> villages = villages(world);
+              villages.forEach(
+                  (style, starts) -> {
+                    context.assertTrue(
+                        starts.size() == VILLAGES_PER_STYLE,
+                        style + " found only " + starts.size() + " real villages");
+                    for (final StructureStart start : starts) {
+                      context.assertTrue(
+                          houses(start) == 1 && Hideouts.heldBy(start),
+                          style
+                              + " village at "
+                              + start.getPos()
+                              + " has "
+                              + houses(start)
+                              + " hideout houses, den placed: "
+                              + Hideouts.heldBy(start));
+                    }
+                  });
+            });
     context.complete();
   }
 

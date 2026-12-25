@@ -1,6 +1,8 @@
 package com.grahambartley.heistcraft.gametest.lock;
 
+import com.grahambartley.heistcraft.config.LockConfig;
 import com.grahambartley.heistcraft.gametest.DoorTestSupport;
+import com.grahambartley.heistcraft.gametest.TestSettings;
 import com.grahambartley.heistcraft.lock.DoorLock;
 import com.grahambartley.heistcraft.lock.DoorLocks;
 import com.grahambartley.heistcraft.lock.LockItems;
@@ -263,12 +265,14 @@ public final class LockUseGameTest implements FabricGameTest {
     LockTestSupport.placeVanillaDoor(context, LockTestSupport.LOWER_HALF);
     final DoorLock lock = LockTestSupport.fit(context, LockTestSupport.LOWER_HALF, true);
 
-    LockTestSupport.withLockConfig(
-        locks -> locks.withLocksEnabled(false),
-        () ->
-            context.assertTrue(
-                DoorLocks.at(context.getWorld(), absoluteDoor(context)).equals(Optional.of(lock)),
-                "Switching the system off must not quietly unlock every door on the server"));
+    TestSettings.of(LockConfig.LOCKS_ENABLED, false)
+        .during(
+            context,
+            () ->
+                context.assertTrue(
+                    DoorLocks.at(context.getWorld(), absoluteDoor(context))
+                        .equals(Optional.of(lock)),
+                    "Switching the system off must not quietly unlock every door on the server"));
     context.complete();
   }
 

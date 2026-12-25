@@ -4,7 +4,7 @@ import com.grahambartley.heistcraft.animation.DoorTravelTime;
 import com.grahambartley.heistcraft.animation.MotionClips;
 import com.grahambartley.heistcraft.block.SlidingDoorBlock;
 import com.grahambartley.heistcraft.block.entity.SlidingDoorBlockEntity;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.door.DoorOperationGates;
 import com.grahambartley.heistcraft.door.SilentDoors;
 import com.grahambartley.heistcraft.sound.PanelSoundTrack;
@@ -102,7 +102,7 @@ public final class SlidingDoorToggle {
   }
 
   public static int travelTicks(final DoorStructure structure, final Block block) {
-    if (!ServerConfigHolder.current().slidingDoors().slidingDoorsEnabled()) {
+    if (!WorldConfig.current().slidingDoors().slidingDoorsEnabled()) {
       return 0;
     }
     return DoorTravelTime.ticks(

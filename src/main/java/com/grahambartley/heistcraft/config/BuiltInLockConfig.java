@@ -1,6 +1,9 @@
 package com.grahambartley.heistcraft.config;
 
 import com.grahambartley.heistcraft.lock.LockMetal;
+import com.grahambartley.shared.config.api.ConfigSection;
+import com.grahambartley.shared.config.api.Setting;
+import com.grahambartley.shared.config.api.SettingUnit;
 
 public record BuiltInLockConfig(
     boolean builtInLocksEnabled,
@@ -10,86 +13,38 @@ public record BuiltInLockConfig(
     boolean builtInStartsLocked,
     int vaultDoorSeconds) {
 
-  public static final boolean DEFAULT_BUILT_IN_LOCKS_ENABLED = true;
-  public static final LockMetal DEFAULT_VAULT_DOOR_METAL = LockMetal.IRON;
-  public static final LockMetal DEFAULT_NETHERITE_DOOR_METAL = LockMetal.NETHERITE;
-  public static final LockMetal DEFAULT_VAULT_HATCH_METAL = LockMetal.IRON;
-  public static final boolean DEFAULT_BUILT_IN_STARTS_LOCKED = false;
-  public static final int DEFAULT_VAULT_DOOR_SECONDS = 6;
-  public static final int LOWEST_VAULT_DOOR_SECONDS = 2;
-  public static final int HIGHEST_VAULT_DOOR_SECONDS = 20;
+  public static final Setting<Boolean> BUILT_IN_LOCKS_ENABLED =
+      Setting.bool("builtInLocksEnabled", true);
+  public static final Setting<LockMetal> VAULT_DOOR_METAL =
+      Setting.choice("vaultDoorMetal", LockMetal.IRON);
+  public static final Setting<LockMetal> NETHERITE_DOOR_METAL =
+      Setting.choice("netheriteDoorMetal", LockMetal.NETHERITE);
+  public static final Setting<LockMetal> VAULT_HATCH_METAL =
+      Setting.choice("vaultHatchMetal", LockMetal.IRON);
+  public static final Setting<Boolean> BUILT_IN_STARTS_LOCKED =
+      Setting.bool("builtInStartsLocked", false);
+  public static final Setting<Integer> VAULT_DOOR_SECONDS =
+      Setting.integer("vaultDoorSeconds", 6, 2, 20).unit(SettingUnit.SECONDS);
 
-  public static final BuiltInLockConfig DEFAULT =
-      new BuiltInLockConfig(
-          DEFAULT_BUILT_IN_LOCKS_ENABLED,
-          DEFAULT_VAULT_DOOR_METAL,
-          DEFAULT_NETHERITE_DOOR_METAL,
-          DEFAULT_VAULT_HATCH_METAL,
-          DEFAULT_BUILT_IN_STARTS_LOCKED,
-          DEFAULT_VAULT_DOOR_SECONDS);
+  static final ConfigSection SECTION =
+      ConfigSection.world(
+          "builtInLocks",
+          BUILT_IN_LOCKS_ENABLED,
+          VAULT_DOOR_METAL,
+          NETHERITE_DOOR_METAL,
+          VAULT_HATCH_METAL,
+          BUILT_IN_STARTS_LOCKED,
+          VAULT_DOOR_SECONDS);
 
-  public BuiltInLockConfig {
-    vaultDoorSeconds =
-        Math.clamp(vaultDoorSeconds, LOWEST_VAULT_DOOR_SECONDS, HIGHEST_VAULT_DOOR_SECONDS);
-  }
+  public static final BuiltInLockConfig DEFAULT = from(Setting::defaultValue);
 
-  public BuiltInLockConfig withBuiltInLocksEnabled(final boolean updated) {
+  static BuiltInLockConfig from(final SettingReader settings) {
     return new BuiltInLockConfig(
-        updated,
-        vaultDoorMetal,
-        netheriteDoorMetal,
-        vaultHatchMetal,
-        builtInStartsLocked,
-        vaultDoorSeconds);
-  }
-
-  public BuiltInLockConfig withVaultDoorMetal(final LockMetal updated) {
-    return new BuiltInLockConfig(
-        builtInLocksEnabled,
-        updated,
-        netheriteDoorMetal,
-        vaultHatchMetal,
-        builtInStartsLocked,
-        vaultDoorSeconds);
-  }
-
-  public BuiltInLockConfig withNetheriteDoorMetal(final LockMetal updated) {
-    return new BuiltInLockConfig(
-        builtInLocksEnabled,
-        vaultDoorMetal,
-        updated,
-        vaultHatchMetal,
-        builtInStartsLocked,
-        vaultDoorSeconds);
-  }
-
-  public BuiltInLockConfig withVaultHatchMetal(final LockMetal updated) {
-    return new BuiltInLockConfig(
-        builtInLocksEnabled,
-        vaultDoorMetal,
-        netheriteDoorMetal,
-        updated,
-        builtInStartsLocked,
-        vaultDoorSeconds);
-  }
-
-  public BuiltInLockConfig withBuiltInStartsLocked(final boolean updated) {
-    return new BuiltInLockConfig(
-        builtInLocksEnabled,
-        vaultDoorMetal,
-        netheriteDoorMetal,
-        vaultHatchMetal,
-        updated,
-        vaultDoorSeconds);
-  }
-
-  public BuiltInLockConfig withVaultDoorSeconds(final int updated) {
-    return new BuiltInLockConfig(
-        builtInLocksEnabled,
-        vaultDoorMetal,
-        netheriteDoorMetal,
-        vaultHatchMetal,
-        builtInStartsLocked,
-        updated);
+        settings.get(BUILT_IN_LOCKS_ENABLED),
+        settings.get(VAULT_DOOR_METAL),
+        settings.get(NETHERITE_DOOR_METAL),
+        settings.get(VAULT_HATCH_METAL),
+        settings.get(BUILT_IN_STARTS_LOCKED),
+        settings.get(VAULT_DOOR_SECONDS));
   }
 }

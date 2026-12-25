@@ -111,8 +111,8 @@ public final class DoorTestSupport {
   public static int settledAfterLongestSwing(final Block block) {
     return DoorTravelTime.ticks(
             MotionClips.of(block),
-            MultiBlockConfig.DEFAULT_MAX_DOOR_WIDTH,
-            MultiBlockConfig.DEFAULT_MAX_DOOR_HEIGHT)
+            MultiBlockConfig.MAX_DOOR_WIDTH.defaultValue(),
+            MultiBlockConfig.MAX_DOOR_HEIGHT.defaultValue())
         + AnimatedLeafToggle.STEP_TICKS
         + 2;
   }

@@ -1,26 +1,26 @@
 package com.grahambartley.heistcraft.config;
 
+import com.grahambartley.shared.config.api.ConfigSection;
+import com.grahambartley.shared.config.api.Setting;
+
 public record SlidingDoorConfig(boolean slidingDoorsEnabled, AutomaticDoorConfig automatic) {
 
-  public static final boolean DEFAULT_SLIDING_DOORS_ENABLED = true;
+  public static final Setting<Boolean> SLIDING_DOORS_ENABLED =
+      Setting.bool("slidingDoorsEnabled", true);
 
-  public static final SlidingDoorConfig DEFAULT =
-      new SlidingDoorConfig(DEFAULT_SLIDING_DOORS_ENABLED);
+  static final ConfigSection SECTION =
+      ConfigSection.world(
+              "sliding",
+              SLIDING_DOORS_ENABLED,
+              AutomaticDoorConfig.ENABLED,
+              AutomaticDoorConfig.DETECTION_DISTANCE)
+          .jsonKey("slidingDoors");
 
-  public SlidingDoorConfig {
-    automatic = automatic == null ? AutomaticDoorConfig.DEFAULT : automatic;
-  }
+  public static final SlidingDoorConfig DEFAULT = from(Setting::defaultValue);
 
-  public SlidingDoorConfig(final boolean slidingDoorsEnabled) {
-    this(slidingDoorsEnabled, AutomaticDoorConfig.DEFAULT);
-  }
-
-  public SlidingDoorConfig withSlidingDoorsEnabled(final boolean updated) {
-    return new SlidingDoorConfig(updated, automatic);
-  }
-
-  public SlidingDoorConfig withAutomatic(final AutomaticDoorConfig updated) {
-    return new SlidingDoorConfig(slidingDoorsEnabled, updated);
+  static SlidingDoorConfig from(final SettingReader settings) {
+    return new SlidingDoorConfig(
+        settings.get(SLIDING_DOORS_ENABLED), AutomaticDoorConfig.from(settings));
   }
 
   public boolean opensAutomaticDoorsOnApproach() {

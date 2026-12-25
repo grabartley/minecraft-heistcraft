@@ -1,0 +1,172 @@
+{
+  "multiBlock": {
+    "minDoorHeight": 3,
+    "maxDoorHeight": 6,
+    "minDoorWidth": 2,
+    "maxDoorWidth": 6,
+    "splitWideDoorsIntoDoubleDoors": false
+  },
+  "slidingDoors": {
+    "slidingDoorsEnabled": false,
+    "automaticOpeningEnabled": false,
+    "automaticDetectionDistance": 4
+  },
+  "locks": {
+    "locksEnabled": false,
+    "lockpickingEnabled": false,
+    "keyringCapacity": 13,
+    "dropLockOnBreak": false,
+    "minigameEnabled": false,
+    "pickDurations": {
+      "gold": 41,
+      "copper": 61,
+      "iron": 101,
+      "diamond": 161
+    }
+  },
+  "knocking": {
+    "knockingEnabled": false,
+    "knockRadius": 17,
+    "knockVolume": 99,
+    "doorbellsEnabled": false,
+    "doorbellRadius": 25,
+    "doorbellVolume": 81,
+    "doorbellCooldown": 41
+  },
+  "advancements": {
+    "advancementGoalXp": 51,
+    "advancementChallengeXp": 101
+  },
+  "loot": {
+    "worldLootEnabled": false,
+    "worldLootWeight": 101,
+    "lockLootEnabled": false,
+    "pickLootEnabled": false
+  },
+  "camouflage": {
+    "camouflageHidesLock": false,
+    "camouflagePickByHand": false,
+    "camouflageCopiesTinted": false
+  },
+  "hatches": {
+    "minHatchSize": 2,
+    "maxHatchSize": 6,
+    "splitWideHatches": false,
+    "trapdoorLocksEnabled": false
+  },
+  "builtInLocks": {
+    "builtInLocksEnabled": false,
+    "vaultDoorMetal": "gold",
+    "netheriteDoorMetal": "gold",
+    "vaultHatchMetal": "gold",
+    "builtInStartsLocked": true,
+    "vaultDoorSeconds": 7
+  },
+  "gateLevers": {
+    "gateLeversEnabled": false,
+    "gateLeverRange": 17
+  },
+  "fence": {
+    "fenceEnabled": false,
+    "hideoutChance": 34,
+    "fencePriceScale": 101,
+    "stolenOnly": false
+  },
+  "switches": {
+    "keyholesEnabled": false,
+    "keyholePulseTicks": 101,
+    "keyholeLatchEnabled": false,
+    "keyholePickingEnabled": false
+  },
+  "alarms": {
+    "alarmsEnabled": false,
+    "alarmRadius": 33,
+    "alarmVolume": 99,
+    "alarmCooldownTicks": 201,
+    "alarmDoorbellRadius": 9,
+    "alarmOnGiveUp": false
+  },
+  "locksmith": {
+    "locksmithEnabled": false,
+    "locksmithShopsEnabled": false,
+    "keyCopyEnabled": false,
+    "keyCopyEmeralds": 2
+  },
+  "vaults": {
+    "vaultsEnabled": false,
+    "waystationEnabled": false,
+    "customsHouseEnabled": false,
+    "mintEnabled": false,
+    "bankEnabled": false,
+    "deepReserveEnabled": false,
+    "blackTreasuryEnabled": false,
+    "vaultRarity": 101,
+    "waystationRarity": 101,
+    "customsHouseRarity": 101,
+    "mintRarity": 101,
+    "bankRarity": 101,
+    "deepReserveRarity": 101,
+    "blackTreasuryRarity": 101,
+    "heatStirring": 26,
+    "heatAlarm": 61,
+    "heatFailsafe": 91,
+    "heatResetMinutes": 6,
+    "disconnectHoldMinutes": 61,
+    "sealsPerReserve": 2,
+    "heatGain": 101,
+    "heatCooling": 101,
+    "enemyScale": 101,
+    "failsafesEnabled": false,
+    "failsafeWarningSeconds": 31,
+    "failsafeLavaDestroysItems": false,
+    "rearmDays": 8,
+    "perPlayerLoot": false,
+    "vaultLootScale": 101,
+    "drillEnabled": false,
+    "drillSeconds": 181,
+    "sealsRequired": 4,
+    "deedsEnabled": false,
+    "deedChance": 6,
+    "skeletonKeyEnabled": false
+  },
+  "heists": {
+    "crewMaxSize": 5,
+    "suspicionGain": 101,
+    "noticeSpeed": 101,
+    "awarenessIndicators": false,
+    "markSeconds": 61,
+    "interiorRerollEnabled": false,
+    "planBonus": 16,
+    "crewShareScale": [
+      99,
+      76,
+      61,
+      51,
+      46
+    ],
+    "downedEnabled": false
+  },
+  "guns": {
+    "gunDamage": 101,
+    "explosivesBreakBlocks": false,
+    "explosivesBreakBlocksInWard": true
+  },
+  "wanted": {
+    "wantedEnabled": false,
+    "bountyPartiesEnabled": false,
+    "wantedDecayDays": 3,
+    "bountyIntervalMinutes": 21
+  },
+  "gore": {
+    "dismembermentEnabled": false,
+    "playersCanBeMaimed": false
+  },
+  "jobs": {
+    "villageChestsOwned": false,
+    "grudgeFadePerDay": 21
+  },
+  "skills": {
+    "skillsEnabled": false,
+    "skillXpScale": 101
+  }
+}

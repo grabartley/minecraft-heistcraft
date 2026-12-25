@@ -1,6 +1,6 @@
 package com.grahambartley.heistcraft.vault.deed;
 
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.vault.VaultEvents;
 import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
@@ -52,7 +52,7 @@ public final class DeedItem extends Item implements SealedDoorTool {
     final long now = world.getTime();
     final DeedRules.Verdict verdict =
         DeedRules.judge(
-            ServerConfigHolder.current().vaults().deedsEnabled(),
+            WorldConfig.current().vaults().deedsEnabled(),
             ownVault,
             site.filter(found -> found.run().band() == HeatBand.QUIET).isPresent(),
             site.filter(found -> CONFIRMATIONS.isConfirming(player.getUuid(), found.key(), now))

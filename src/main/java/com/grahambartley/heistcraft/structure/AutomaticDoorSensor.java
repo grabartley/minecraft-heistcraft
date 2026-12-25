@@ -1,8 +1,8 @@
 package com.grahambartley.heistcraft.structure;
 
 import com.grahambartley.heistcraft.block.entity.AutomaticDoorBlockEntity;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
 import com.grahambartley.heistcraft.config.SlidingDoorConfig;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import java.util.Optional;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.player.PlayerEntity;
@@ -27,7 +27,7 @@ public final class AutomaticDoorSensor {
     if (!(world instanceof ServerWorld server) || !isCheckTick(server.getTime(), pos)) {
       return;
     }
-    final SlidingDoorConfig config = ServerConfigHolder.current().slidingDoors();
+    final SlidingDoorConfig config = WorldConfig.current().slidingDoors();
     if (!config.opensAutomaticDoorsOnApproach()) {
       return;
     }
@@ -72,8 +72,7 @@ public final class AutomaticDoorSensor {
 
   private static Optional<PlayerEntity> firstPlayerInRange(
       final ServerWorld world, final DoorStructure structure) {
-    final int distance =
-        ServerConfigHolder.current().slidingDoors().automatic().detectionDistance();
+    final int distance = WorldConfig.current().slidingDoors().automatic().detectionDistance();
     return world
         .getEntitiesByClass(
             PlayerEntity.class,

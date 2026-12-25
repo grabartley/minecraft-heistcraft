@@ -6,6 +6,7 @@ import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Consumer;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 
@@ -57,171 +58,61 @@ public record HeistDeeds(
   }
 
   public HeistDeeds withBox(final BlockPos box) {
-    return new HeistDeeds(
-        joined(boxes, Set.of(box.toImmutable())),
-        uniques,
-        emeralds,
-        loud,
-        disguised,
-        downs,
-        deaths,
-        skillExperience,
-        openedDepositBox,
-        coverBlown);
+    return edited(edit -> edit.boxes = joined(boxes, Set.of(box.toImmutable())));
   }
 
   public HeistDeeds withUniques(final Collection<Identifier> found) {
-    return new HeistDeeds(
-        boxes,
-        joined(uniques, found),
-        emeralds,
-        loud,
-        disguised,
-        downs,
-        deaths,
-        skillExperience,
-        openedDepositBox,
-        coverBlown);
+    return edited(edit -> edit.uniques = joined(uniques, found));
   }
 
   public HeistDeeds withEmeralds(final int more) {
-    return new HeistDeeds(
-        boxes,
-        uniques,
-        emeralds + more,
-        loud,
-        disguised,
-        downs,
-        deaths,
-        skillExperience,
-        openedDepositBox,
-        coverBlown);
+    return edited(edit -> edit.emeralds += more);
   }
 
   public HeistDeeds withEmeraldsSettled() {
-    return new HeistDeeds(
-        boxes,
-        uniques,
-        0,
-        loud,
-        disguised,
-        downs,
-        deaths,
-        skillExperience,
-        openedDepositBox,
-        coverBlown);
+    return edited(edit -> edit.emeralds = 0);
   }
 
   public HeistDeeds asLoud() {
-    return new HeistDeeds(
-        boxes,
-        uniques,
-        emeralds,
-        true,
-        disguised,
-        downs,
-        deaths,
-        skillExperience,
-        openedDepositBox,
-        coverBlown);
+    return edited(edit -> edit.loud = true);
   }
 
   public HeistDeeds asDisguised() {
-    return new HeistDeeds(
-        boxes,
-        uniques,
-        emeralds,
-        loud,
-        true,
-        downs,
-        deaths,
-        skillExperience,
-        openedDepositBox,
-        coverBlown);
+    return edited(edit -> edit.disguised = true);
   }
 
   public HeistDeeds withoutApproach() {
-    return new HeistDeeds(
-        boxes,
-        uniques,
-        emeralds,
-        false,
-        false,
-        downs,
-        deaths,
-        skillExperience,
-        openedDepositBox,
-        coverBlown);
+    return edited(
+        edit -> {
+          edit.loud = false;
+          edit.disguised = false;
+        });
   }
 
   public HeistDeeds withDown() {
-    return new HeistDeeds(
-        boxes,
-        uniques,
-        emeralds,
-        loud,
-        disguised,
-        downs + 1,
-        deaths,
-        skillExperience,
-        openedDepositBox,
-        coverBlown);
+    return edited(edit -> edit.downs++);
   }
 
   public HeistDeeds withDeath() {
-    return new HeistDeeds(
-        boxes,
-        uniques,
-        emeralds,
-        loud,
-        disguised,
-        downs,
-        deaths + 1,
-        skillExperience,
-        openedDepositBox,
-        coverBlown);
+    return edited(edit -> edit.deaths++);
   }
 
   public HeistDeeds withSkillExperience(final int paid) {
-    return new HeistDeeds(
-        boxes,
-        uniques,
-        emeralds,
-        loud,
-        disguised,
-        downs,
-        deaths,
-        paid,
-        openedDepositBox,
-        coverBlown);
+    return edited(edit -> edit.skillExperience = paid);
   }
 
   public HeistDeeds withDepositBoxOpened() {
-    return new HeistDeeds(
-        boxes,
-        uniques,
-        emeralds,
-        loud,
-        disguised,
-        downs,
-        deaths,
-        skillExperience,
-        true,
-        coverBlown);
+    return edited(edit -> edit.openedDepositBox = true);
   }
 
   public HeistDeeds withCoverBlown() {
-    return new HeistDeeds(
-        boxes,
-        uniques,
-        emeralds,
-        loud,
-        disguised,
-        downs,
-        deaths,
-        skillExperience,
-        openedDepositBox,
-        true);
+    return edited(edit -> edit.coverBlown = true);
+  }
+
+  private HeistDeeds edited(final Consumer<HeistDeedsEdit> change) {
+    final HeistDeedsEdit edit = new HeistDeedsEdit(this);
+    change.accept(edit);
+    return edit.toDeeds();
   }
 
   private static <T> Set<T> joined(final Set<T> set, final Collection<T> more) {

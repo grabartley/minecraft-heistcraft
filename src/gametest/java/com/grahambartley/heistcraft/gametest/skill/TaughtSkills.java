@@ -16,6 +16,11 @@ final class TaughtSkills {
   static void teach(
       final TestContext context, final ServerPlayerEntity player, final String... skills) {
     PlayerSkills.givePoints(player, HeistSkills.POOL, ONE_TREE);
+    learn(context, player, skills);
+  }
+
+  static void learn(
+      final TestContext context, final ServerPlayerEntity player, final String... skills) {
     for (final String skill : skills) {
       context.assertEquals(
           PlayerSkills.learn(player, Identifier.of("heistcraft", skill)),

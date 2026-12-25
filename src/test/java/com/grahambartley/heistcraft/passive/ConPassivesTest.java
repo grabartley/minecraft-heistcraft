@@ -6,10 +6,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.when;
 
 import com.grahambartley.heistcraft.MinecraftBootstrapExtension;
+import com.grahambartley.heistcraft.awareness.NoticeRules;
 import com.grahambartley.heistcraft.config.SkillConfig;
 import com.grahambartley.heistcraft.skill.ShippedSkills;
 import com.grahambartley.heistcraft.skill.SkillSwitch;
 import com.grahambartley.heistcraft.skill.SkilledPlayers;
+import com.grahambartley.heistcraft.vault.pocket.PocketRules;
 import com.grahambartley.shared.skills.api.PowerUse;
 import java.util.List;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -43,8 +45,8 @@ class ConPassivesTest {
   @DisplayName("Easy Stride lowers the tell of a sprint, then ends it")
   void easyStride(final int rank, final double tell) {
     final ServerPlayerEntity player = SkilledPlayers.knowing("con/easy_stride", rank);
-    assertEquals(tell, ConPassives.sprintingTell(player, 10));
-    assertEquals(8, ConPassives.staffOnlyTell(player, 8));
+    assertEquals(tell, ConPassives.sprintingTell(player, NoticeRules.SPRINTING_PER_SECOND));
+    assertEquals(8, ConPassives.staffOnlyTell(player, NoticeRules.STAFF_ONLY_PER_SECOND));
   }
 
   @ParameterizedTest(name = "rank {0}")
@@ -52,8 +54,8 @@ class ConPassivesTest {
   @DisplayName("Belongs Here lowers the tell of a guarded room, then ends it")
   void belongsHere(final int rank, final double tell) {
     final ServerPlayerEntity player = SkilledPlayers.knowing("con/belongs_here", rank);
-    assertEquals(tell, ConPassives.staffOnlyTell(player, 8));
-    assertEquals(10, ConPassives.sprintingTell(player, 10));
+    assertEquals(tell, ConPassives.staffOnlyTell(player, NoticeRules.STAFF_ONLY_PER_SECOND));
+    assertEquals(10, ConPassives.sprintingTell(player, NoticeRules.SPRINTING_PER_SECOND));
   }
 
   @ParameterizedTest(name = "rank {0}")
@@ -62,8 +64,8 @@ class ConPassivesTest {
   void lightFingers(
       final int rank, final int pickpocket, final int impression, final boolean alwaysKey) {
     final ServerPlayerEntity player = SkilledPlayers.knowing("con/light_fingers", rank);
-    assertEquals(pickpocket, ConPassives.pickpocketTicks(player, 40));
-    assertEquals(impression, ConPassives.keyImpressionTicks(player, 60));
+    assertEquals(pickpocket, ConPassives.pickpocketTicks(player, PocketRules.TICKS));
+    assertEquals(impression, ConPassives.keyImpressionTicks(player, PocketRules.IMPRESSION_TICKS));
     assertEquals(alwaysKey, ConPassives.alwaysFindsStaffKey(player));
   }
 
@@ -109,10 +111,10 @@ class ConPassivesTest {
     SkillSwitch.useClientSettings(() -> new SkillConfig(false, 100));
 
     assertEquals(List.of(), ConPassives.tellCuts(player));
-    assertEquals(10, ConPassives.sprintingTell(player, 10));
-    assertEquals(8, ConPassives.staffOnlyTell(player, 8));
-    assertEquals(40, ConPassives.pickpocketTicks(player, 40));
-    assertEquals(60, ConPassives.keyImpressionTicks(player, 60));
+    assertEquals(10, ConPassives.sprintingTell(player, NoticeRules.SPRINTING_PER_SECOND));
+    assertEquals(8, ConPassives.staffOnlyTell(player, NoticeRules.STAFF_ONLY_PER_SECOND));
+    assertEquals(40, ConPassives.pickpocketTicks(player, PocketRules.TICKS));
+    assertEquals(60, ConPassives.keyImpressionTicks(player, PocketRules.IMPRESSION_TICKS));
     assertFalse(ConPassives.alwaysFindsStaffKey(player));
     assertFalse(ConPassives.softensFirstBlownCover(player));
   }

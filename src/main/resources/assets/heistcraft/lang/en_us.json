@@ -875,7 +875,7 @@
   "heistcraft.info.sovereign_key.forging": "Forged from Seals at a Locksmith's Bench.",
   "heistcraft.info.skeleton_key.door": "Opens one sealed vault door below netherite, then breaks.",
   "heistcraft.info.skeleton_key.limits": "It does nothing to a player's lock. Found only in the Black Treasury.",
-  "heistcraft.info.staff_key.source": "Half of all Turnkeys carry one. Pickpocket him while he has not noticed you, or while he sleeps or is knocked out.",
+  "heistcraft.info.staff_key.source": "Half of all Turnkeys carry one, and Light Fingers at rank 3 finds one on any of them. Pickpocket him while he has not noticed you, or while he sleeps or is knocked out.",
   "heistcraft.info.staff_key.use": "Opens every staff door in the vault he guards until that vault re-arms. Vaults get staff doors in a later update.",
   "heistcraft.info.whisper_pick.use": "A lockpick rated for diamond locks that makes no scrape.",
   "heistcraft.info.whisper_pick.source": "Found only in the Black Treasury.",

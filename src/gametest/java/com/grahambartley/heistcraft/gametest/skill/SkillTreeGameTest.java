@@ -1,5 +1,8 @@
 package com.grahambartley.heistcraft.gametest.skill;
 
+import static com.grahambartley.heistcraft.gametest.skill.TaughtSkills.learn;
+import static com.grahambartley.heistcraft.gametest.skill.TaughtSkills.teach;
+
 import com.grahambartley.heistcraft.command.OperatorGate;
 import com.grahambartley.heistcraft.config.HeistCraftConfig;
 import com.grahambartley.heistcraft.config.ServerConfigHolder;
@@ -307,8 +310,7 @@ public final class SkillTreeGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void learnedPowersFillTheBarFromTheSecondSlotAndThenMoveAsPlaced(TestContext context) {
     final ServerPlayerEntity player = join(context, profile("juggler")).player();
-    PlayerSkills.givePoints(player, HeistSkills.POOL, 30);
-    learn(context, player, "ghost/light_feet", "ghost/low_profile", "con/straight_face");
+    teach(context, player, "ghost/light_feet", "ghost/low_profile", "con/straight_face");
     context.assertTrue(bar(player).isEmpty(), "Passives should leave the bar empty");
     learn(context, player, "ghost/whistle", "ghost/listen", "ghost/slip_away");
     learn(context, player, "con/smooth_talk", "con/give_an_order");
@@ -345,14 +347,6 @@ public final class SkillTreeGameTest implements FabricGameTest {
 
   private static Identifier skill(final String path) {
     return Identifier.of("heistcraft", path);
-  }
-
-  private static void learn(
-      final TestContext context, final ServerPlayerEntity player, final String... paths) {
-    for (final String path : paths) {
-      context.assertEquals(
-          PlayerSkills.learn(player, skill(path)), Optional.empty(), "learning " + path);
-    }
   }
 
   private static void assertBar(
@@ -394,7 +388,7 @@ public final class SkillTreeGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void learningEarnsTheTwoSkillAdvancements(TestContext context) {
     final ServerPlayerEntity player = join(context, profile("master")).player();
-    PlayerSkills.givePoints(player, HeistSkills.POOL, 30);
+    teach(context, player);
     final Identifier ghost = Identifier.of("heistcraft", "ghost");
     final List<Identifier> inOrder =
         SkillData.of(context.getWorld()).skills().entrySet().stream()

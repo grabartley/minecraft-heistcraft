@@ -16,6 +16,8 @@ import com.grahambartley.heistcraft.vault.disguise.Disguises;
 import com.grahambartley.heistcraft.vault.enemy.CountingOrderEntity;
 import com.grahambartley.heistcraft.vault.enemy.VaultEnemies;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
+import com.grahambartley.heistcraft.vault.heat.HeatSource;
+import com.grahambartley.heistcraft.vault.heat.VaultHeat;
 import com.grahambartley.heistcraft.vault.kit.gear.HeistGear;
 import com.grahambartley.heistcraft.vault.loot.VaultItems;
 import com.grahambartley.heistcraft.vault.pocket.Pickpocketing;
@@ -76,6 +78,20 @@ public final class ConPassivesGameTest implements FabricGameTest {
     guard.setHeadYaw(yaw);
     guard.stationAt(rig.site(), context.getAbsolutePos(GUARD));
     return guard;
+  }
+
+  private static ServerPlayerEntity smoothTalker(final TestContext context) {
+    return disguised(
+        context,
+        "talker",
+        "con/straight_face",
+        "con/smooth_talk",
+        "con/give_an_order",
+        "con/quick_change",
+        "con/easy_stride",
+        "con/belongs_here",
+        "con/surprise_inspection",
+        "con/nothing_to_see");
   }
 
   private static int suspicion(
@@ -177,18 +193,7 @@ public final class ConPassivesGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = "con-nothing-to-see", tickLimit = LIMIT)
   public void theFirstBlownCoverOfARunStirsAndTheSecondRaisesTheAlarm(final TestContext context) {
     final VaultTestRig rig = rig(context);
-    final ServerPlayerEntity player =
-        disguised(
-            context,
-            "talker",
-            "con/straight_face",
-            "con/smooth_talk",
-            "con/give_an_order",
-            "con/quick_change",
-            "con/easy_stride",
-            "con/belongs_here",
-            "con/surprise_inspection",
-            "con/nothing_to_see");
+    final ServerPlayerEntity player = smoothTalker(context);
     arm(player);
     turnkey(context, rig, FACING_THE_PLAYERS);
     when(
@@ -206,5 +211,18 @@ public final class ConPassivesGameTest implements FabricGameTest {
               rig.site().run().band() == HeatBand.ALARM, "The second should raise the alarm");
           rig.finish(player);
         });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = "con-already-ringing", tickLimit = LIMIT)
+  public void aSoftenedBlownCoverNeverCalmsAnAlarm(final TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerPlayerEntity player = smoothTalker(context);
+    VaultHeat.raiseToBand(
+        context.getWorld(), rig.site(), HeatBand.ALARM, HeatSource.COVER_BLOWN.by(player));
+    CoverBlowing.blow(context.getWorld(), rig.site(), player);
+    context.assertTrue(
+        rig.site().run().band() == HeatBand.ALARM,
+        "The alarm should keep ringing, not " + rig.site().run().band());
+    rig.finish(player);
   }
 }

@@ -59,6 +59,7 @@ public final class PickpocketingGameTest implements FabricGameTest {
   private static final int LIMIT = 200;
   private static final int LONG_ENOUGH = PocketRules.TICKS + 2;
   private static final int LONG_ENOUGH_FOR_WAX = PocketRules.IMPRESSION_TICKS + 2;
+  private static final int AT_ONCE = 2;
   private static final int HALFWAY = PocketRules.TICKS / 2;
   private static final int STILL_A_CRIME = PocketRules.TICKS + (int) CrimeLog.NOTICE_TICKS;
   private static final int BARELY_AWARE = 1;
@@ -185,8 +186,17 @@ public final class PickpocketingGameTest implements FabricGameTest {
 
   private static void stopsHalfway(
       final TestContext context, final BiConsumer<ServerPlayerEntity, CountingOrderEntity> how) {
+    stopsHalfway(context, ItemStack.EMPTY, how, LONG_ENOUGH);
+  }
+
+  private static void stopsHalfway(
+      final TestContext context,
+      final ItemStack offHand,
+      final BiConsumer<ServerPlayerEntity, CountingOrderEntity> how,
+      final int thenWait) {
     final VaultTestRig rig = rig(context);
     final ServerPlayerEntity thief = thief(context, BEHIND);
+    thief.setStackInHand(Hand.OFF_HAND, offHand);
     final CountingOrderEntity guard = bellringer(context, rig);
     assertPicking(context, thief, guard);
     context.waitAndRun(
@@ -195,7 +205,7 @@ public final class PickpocketingGameTest implements FabricGameTest {
           context.assertTrue(Pickpocketing.isPicking(thief), "The hand should still be in there");
           how.accept(thief, guard);
           context.waitAndRun(
-              LONG_ENOUGH,
+              thenWait,
               () -> {
                 context.assertFalse(Pickpocketing.isPicking(thief), "The hold should have ended");
                 context.assertTrue(
@@ -230,11 +240,21 @@ public final class PickpocketingGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
-  public void pickingUpAWaxTabletHalfwayTakesNothing(final TestContext context) {
+  public void pickingUpAWaxTabletEndsTheHoldAtOnce(final TestContext context) {
     stopsHalfway(
         context,
-        (thief, guard) ->
-            thief.setStackInHand(Hand.OFF_HAND, new ItemStack(HeistGear.waxTablet())));
+        ItemStack.EMPTY,
+        (thief, guard) -> thief.setStackInHand(Hand.OFF_HAND, new ItemStack(HeistGear.waxTablet())),
+        AT_ONCE);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void puttingAWaxTabletAwayHalfwayTakesNothing(final TestContext context) {
+    stopsHalfway(
+        context,
+        new ItemStack(HeistGear.waxTablet()),
+        (thief, guard) -> thief.setStackInHand(Hand.OFF_HAND, ItemStack.EMPTY),
+        LONG_ENOUGH);
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)

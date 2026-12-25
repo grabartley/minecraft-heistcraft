@@ -23,7 +23,7 @@ The shared library can also put an attribute modifier on a player straight from 
 
 **Cuts to tells travel with the tells.** `NoticeRules` multiplies whatever cuts a disguised player brings, so forged papers only have to add theirs to the list. `suspicionGain` is a server setting and not a cut, so the limit does not count it.
 
-**The run remembers that a cover was blown.** `CoverLedger` only says whether a cover is burned right now, not how many times it was blown before. The player's `HeistDeeds` can, because they last until the vault re-arms and are saved with it. Every blown cover is recorded, whether or not the player knows Nothing To See, so learning it part way through a run does not buy a second chance.
+**The run remembers that a cover was blown.** `CoverLedger` only says whether a cover is burned right now, not how many times it was blown before. The player's `HeistDeeds` can, because they last until the vault re-arms and are saved with it. Every blown cover is recorded, whether or not the player knows Nothing To See, so learning it part way through a run does not buy a second chance. The heist clock also notes a blown cover, but it judges the plan: it marks the whole crew, and only while a clock is running.
 
 **A pocket hold keeps the length it started with.** The client draws its ring from the length the server sends at the start. Swapping a wax tablet in or out changes the length, so it ends the hold.
 

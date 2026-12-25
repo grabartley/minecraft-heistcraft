@@ -17,6 +17,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityStatuses;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.network.ClientConnection;
 import net.minecraft.network.NetworkSide;
 import net.minecraft.network.RegistryByteBuf;
@@ -24,6 +27,8 @@ import net.minecraft.network.packet.CustomPayload;
 import net.minecraft.network.packet.c2s.common.CustomPayloadC2SPacket;
 import net.minecraft.network.packet.c2s.common.SyncedClientOptions;
 import net.minecraft.network.packet.s2c.common.CustomPayloadS2CPacket;
+import net.minecraft.network.packet.s2c.play.EntityStatusS2CPacket;
+import net.minecraft.network.packet.s2c.play.EntityTrackerUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.GameMessageS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlaySoundS2CPacket;
 import net.minecraft.network.packet.s2c.play.StopSoundS2CPacket;
@@ -194,6 +199,28 @@ public final class ConnectedTestPlayer implements AutoCloseable {
         .filter(GameMessageS2CPacket.class::isInstance)
         .map(message -> ((GameMessageS2CPacket) message).content())
         .toList();
+  }
+
+  public boolean toldOfDeath(final LivingEntity entity) {
+    channel.flushOutbound();
+    return channel.outboundMessages().stream()
+        .filter(EntityStatusS2CPacket.class::isInstance)
+        .map(EntityStatusS2CPacket.class::cast)
+        .anyMatch(
+            packet ->
+                packet.getStatus()
+                        == EntityStatuses.PLAY_DEATH_SOUND_OR_ADD_PROJECTILE_HIT_PARTICLES
+                    && packet.getEntity(entity.getWorld()) == entity);
+  }
+
+  public boolean toldOfTrackedValue(final Entity entity, final Object value) {
+    channel.flushOutbound();
+    return channel.outboundMessages().stream()
+        .filter(EntityTrackerUpdateS2CPacket.class::isInstance)
+        .map(EntityTrackerUpdateS2CPacket.class::cast)
+        .filter(packet -> packet.id() == entity.getId())
+        .flatMap(packet -> packet.trackedValues().stream())
+        .anyMatch(entry -> value.equals(entry.value()));
   }
 
   public List<Identifier> receivedSoundIds() {

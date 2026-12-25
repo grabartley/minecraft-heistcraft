@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Stream;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.entity.EntityType;
@@ -174,7 +175,8 @@ public final class GhostPassivesGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = "ghost-wire-catch", tickLimit = LIMIT)
-  public void aWiredGuardDiesInASneakingThiefsArms(final TestContext context) {
+  public void everyoneLearnsAtOnceThatAWiredGuardDiedInASneakingThiefsArms(
+      final TestContext context) {
     final VaultTestRig rig = rig(context);
     final ServerPlayerEntity player =
         thief(
@@ -186,6 +188,16 @@ public final class GhostPassivesGameTest implements FabricGameTest {
                 "dead_weight")
             .player();
     final CountingOrderEntity guard = turnkey(context, rig);
+    final ConnectedTestPlayer bystander =
+        ConnectedTestPlayer.join(context, "bystander").inSurvival().standingAt(context, BYSTANDER);
+    context.getWorld().getChunkManager().updatePosition(bystander.player());
+    final List<Boolean> toldOfCarrier = new ArrayList<>();
+    ServerTickEvents.END_SERVER_TICK.register(
+        server -> {
+          if (toldOfCarrier.isEmpty() && bystander.toldOfDeath(guard)) {
+            toldOfCarrier.add(bystander.toldOfTrackedValue(guard, player.getId()));
+          }
+        });
     player.setSneaking(true);
     context.runAtTick(
         1,
@@ -196,12 +208,16 @@ public final class GhostPassivesGameTest implements FabricGameTest {
           TestWaits.when(
               context,
               WIRE_TICKS,
-              () -> !guard.isAlive(),
-              "The wire should kill him",
+              () -> !toldOfCarrier.isEmpty(),
+              "The bystander should learn that the wire killed him",
               () -> {
                 context.assertTrue(guard.bodyState() == BodyState.DEAD, "He should be dead");
                 context.assertEquals(guard.carrierId(), player.getId(), "who has the guard");
-                rig.finish(player);
+                context.assertEquals(
+                    toldOfCarrier,
+                    List.of(true),
+                    "whether the bystander learned of the carrier with the death");
+                rig.finish(player, bystander.player());
               });
         });
   }

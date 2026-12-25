@@ -4,11 +4,15 @@ import java.util.Map;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.structure.StructureStart;
 import net.minecraft.util.math.ChunkPos;
+import net.minecraft.world.chunk.ChunkGenerationSteps;
 import net.minecraft.world.chunk.ChunkStatus;
 
 public final class StructureStarts {
 
-  private static final int REFERENCE_REACH = 8;
+  private static final int READER_REACH =
+      ChunkGenerationSteps.GENERATION
+          .get(ChunkStatus.STRUCTURE_REFERENCES)
+          .getAdditionalLevel(ChunkStatus.STRUCTURE_STARTS);
 
   private StructureStarts() {}
 
@@ -24,7 +28,7 @@ public final class StructureStarts {
   }
 
   private static void finishReadersOf(final ServerWorld world, final ChunkPos home) {
-    ChunkPos.stream(home, REFERENCE_REACH)
+    ChunkPos.stream(home, READER_REACH)
         .forEach(pos -> world.getChunk(pos.x, pos.z, ChunkStatus.STRUCTURE_REFERENCES));
   }
 }

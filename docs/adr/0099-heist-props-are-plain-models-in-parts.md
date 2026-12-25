@@ -27,4 +27,3 @@ GeckoLib was the other choice for the wagon and the carts. Its models draw one t
 - A plain model cannot play a Blockbench clip by itself. Wheels, dial and pole only turn about one point, so the code can turn them. The prize chest needs real motion, so its clips are exported to `animation/prize_chest.animation.json`, one bone for each part that is its own model, and whatever draws the opening has to move each part by the bone's keys.
 - A model has to stay between -16 and 32 on each axis, so the pole is a separate model placed in front of the wagon.
 - The coach is about 300 cubes, far more than a door may use. It is drawn by an entity, few at a time, and not baked into a chunk.
-- `HeistPropAssetsTest` checks each file's limits and texture slots. It cannot check that a vanilla texture name exists, as [ADR 0040](0040-a-style-may-draw-vanilla-textures-by-reference.md) records.

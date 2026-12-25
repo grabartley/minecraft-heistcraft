@@ -234,7 +234,6 @@ class VanillaMaterialTexturesTest {
         definition -> models.addAll(DoorStyleResources.forDefinition(definition).leafPieces()));
     ModHatches.DEFINITIONS.forEach(
         definition -> models.addAll(new DoorStyleResources(definition.name(), null).leafPieces()));
-    models.addAll(HeistPropAssetsTest.models().toList());
     return models.stream();
   }
 

@@ -8,7 +8,7 @@ The Blockbench projects are not in this repository. They live in the art folder,
 2. In the JSON, write vanilla textures with the `minecraft:` prefix.
 3. Copy the JSON into the repository. `.gitignore` keeps every `.bbmodel` out.
 
-`HeistPropAssetsTest` checks that each JSON fits what the game allows. A prop has to be added to its list.
+The game allows a cube to reach from -16 to 32 on each axis and to turn by 22.5 or 45 degrees about one axis. Look at a changed prop in the running game, since nothing checks its file.
 
 All numbers below are in model units, 16 to a block. North is the front of every model. A position is where the model's 8, 8, 8 goes. Block models without a position sit in their block as they are.
 

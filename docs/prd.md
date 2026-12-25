@@ -1076,7 +1076,7 @@ The Gunsmith's Bench makes guns, parts, ammo and bench-made mods, and takes mods
 | BENCH-3 | Its recipes are shapeless: the items can go in any slots. It makes parts, guns, ammo, speedloaders, bench-made mods, stealth weapons, fun guns, explosives and gear marked "at the bench". When the grid matches more than one recipe, every match is listed beside the output slot, as a stonecutter lists its recipes, and the player picks one |
 | BENCH-4 | Shift-clicking the output makes as many of the picked recipe (BENCH-3) as the grid allows, as a crafting table does, so a stack of rounds is one click |
 | BENCH-5 | Mods are fitted in the inventory (MOD-1) and taken off in the grid (MOD-4). The bench has no mod slots |
-| BENCH-6 | A worn suppressor is rebuilt in the grid with 2 iron ingots |
+| BENCH-6 | A worn suppressor is rebuilt in the grid with 2 iron ingots, into an ordinary suppressor. A worn heavy suppressor comes back as an ordinary one too |
 | BENCH-7 | Every bench recipe is data, of the `heistcraft:gunsmithing` recipe type, so a data pack can change it. EMI and JEI show them under one Gunsmithing category, written once (UI-8) |
 
 | Part | Made from | Also from |

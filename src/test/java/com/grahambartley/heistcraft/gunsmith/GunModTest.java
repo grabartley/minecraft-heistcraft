@@ -228,8 +228,7 @@ class GunModTest {
       value = GunMod.class,
       mode = EnumSource.Mode.EXCLUDE,
       names = {"NETHERITE_FINISH", "CAMO_FINISH", "ENGRAVED_FINISH"})
-  @DisplayName(
-      "every mod with a shape is drawn on the guns it fits, with models and textures that ship")
+  @DisplayName("every mod with a shape is drawn on the guns it fits, with models that ship")
   void drawn(final GunMod mod) throws IOException {
     final JsonObject drawing = json(ASSETS.resolve("gun_mod_models/" + mod.id() + ".json"));
     final JsonObject onGuns =
@@ -240,6 +239,23 @@ class GunModTest {
       final String model = Identifier.of(used.get("model").getAsString()).getPath();
       assertTrue(Files.exists(ASSETS.resolve("models/" + model + ".json")), gun + " " + model);
     }
+  }
+
+  @ParameterizedTest
+  @EnumSource(
+      value = GunMod.class,
+      names = {"NETHERITE_FINISH", "CAMO_FINISH", "ENGRAVED_FINISH"})
+  @DisplayName("the Gilding Kit decides every texture a finish changes, so gold covers any finish")
+  void gildingCoversTheFinish(final GunMod finish) throws IOException {
+    final Set<String> left = new HashSet<>(swaps(finish.id()));
+    left.removeAll(swaps("gilding_kit"));
+    assertEquals(Set.of(), left);
+  }
+
+  private static Set<String> swaps(final String mod) throws IOException {
+    return json(ASSETS.resolve("gun_mod_models/" + mod + ".json"))
+        .getAsJsonObject("textures")
+        .keySet();
   }
 
   private static void assertChanges(final GunMod mod, final Firearm gun, final String changes)

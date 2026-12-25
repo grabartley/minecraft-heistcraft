@@ -9,6 +9,7 @@ import static com.grahambartley.heistcraft.gametest.vault.GunfireScene.heardShot
 import static com.grahambartley.heistcraft.gametest.vault.GunfireScene.robber;
 import static com.grahambartley.heistcraft.gametest.vault.WatcherScene.awareness;
 
+import com.grahambartley.heistcraft.awareness.GunBeams;
 import com.grahambartley.heistcraft.awareness.HeistWatchers;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
 import com.grahambartley.heistcraft.gametest.gunsmith.FirearmTestSupport;
@@ -126,6 +127,8 @@ public final class WeaponModGameTest implements FabricGameTest {
                 null,
                 List.of(near, far)));
     context.assertTrue(Stuns.isBlind(near), "A guard 7 blocks away should be blinded");
+    context.assertEquals(
+        Stuns.blindFor(near), (long) GunBeams.BLIND_TICKS, "ticks the light blinds a guard for");
     context.assertFalse(Stuns.isBlind(far), "A guard 9 blocks away should see on");
     near.discard();
     far.discard();
@@ -225,5 +228,19 @@ public final class WeaponModGameTest implements FabricGameTest {
                 context.complete();
               });
         });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = "weapon-mod-concealed-late", tickLimit = LIMIT)
+  public void aGunFiredBeforeItsStockIsFoldedStaysInTheOpen(final TestContext context) {
+    final ServerPlayerEntity player = robber(context);
+    final ItemStack pistol = FirearmTestSupport.loaded(Firearm.SERVICE_PISTOL);
+    player.setStackInHand(Hand.MAIN_HAND, pistol);
+    GunfireScene.fire(player, pistol, 1.0);
+    FittedMods.fit(player, pistol, new ItemStack(Gunsmithing.mod(GunMod.FOLDING_STOCK)))
+        .orElseThrow();
+    context.assertFalse(
+        ConcealedGuns.hides(player, pistol), "Folding the stock does not hide a gun just fired");
+    ConnectedTestPlayer.leaveWithoutFinishing(context, player);
+    context.complete();
   }
 }

@@ -1,5 +1,7 @@
 package com.grahambartley.heistcraft.gunsmith;
 
+import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.minecraft.item.Item;
 
@@ -31,6 +33,9 @@ public enum GunMod {
   CAMO_FINISH("camo_finish", true),
   ENGRAVED_FINISH("engraved_finish", true);
 
+  private static final Set<String> IDS =
+      Stream.of(values()).map(GunMod::id).collect(Collectors.toUnmodifiableSet());
+
   private final String id;
   private final boolean crafted;
   private final int shots;
@@ -46,7 +51,7 @@ public enum GunMod {
   }
 
   public static boolean isId(final String name) {
-    return Stream.of(values()).map(GunMod::id).anyMatch(name::equals);
+    return IDS.contains(name);
   }
 
   public String id() {

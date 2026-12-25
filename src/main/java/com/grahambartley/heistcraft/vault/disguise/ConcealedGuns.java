@@ -52,12 +52,9 @@ public final class ConcealedGuns {
   }
 
   private static void show(final PlayerEntity player, final ItemStack gun) {
-    if (canHide(gun)) {
-      SHOWN
-          .computeIfAbsent(
-              player.getUuid(), id -> Collections.newSetFromMap(new IdentityHashMap<>()))
-          .add(gun);
-    }
+    SHOWN
+        .computeIfAbsent(player.getUuid(), id -> Collections.newSetFromMap(new IdentityHashMap<>()))
+        .add(gun);
   }
 
   private static void tick(final ServerWorld world) {

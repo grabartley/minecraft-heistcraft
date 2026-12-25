@@ -15,7 +15,7 @@ Three of the mods also reach into the awareness rules. A laser gives its holder 
 
 **The part a mod replaces is a part too.** A gun's own barrel, magazine and stock, and the marksman rifle's own scope, are split from its body and named as the standard part of their slot. Fitting a mod there takes the standard part away, so a drum magazine never sits inside the magazine it replaces.
 
-**A finish swaps the gun's textures.** A finish names the texture to draw in place of each metal. One finish covers all 15 guns, and the Gilding Kit works the same way. The second gold model for each gun, and the predicate that picked it, are gone.
+**A finish swaps the gun's textures.** A finish names the texture to draw in place of each metal. One finish covers all 15 guns, and the Gilding Kit works the same way. Each gun has one model, and gilding and finishes both draw on it.
 
 **Stats and fits are data, and only the awareness rules are code.** The Java side registers the items and listens to the module's events.
 
@@ -32,6 +32,6 @@ Three of the mods also reach into the awareness rules. A laser gives its holder 
 - A new mod is an item, a stats file, a model and a drawing file. A new gun also needs its slots placed.
 - A part placed badly is a wrong number in a data file, and no test can see that it looks wrong. Tests check that every slot of every gun has a place and that the muzzle point sits on the end of the barrel. The look has to be judged in the game.
 - Every gun but the pocket pistol has an optic slot, so a new gun needs a place for a red dot in its `gun_models` file.
-- Gold wins over a finish. A finish fitted to a gilded gun shows again once the Gilding Kit comes off.
+- Gold wins over a finish on every part. The Gilding Kit's file names each texture that any finish swaps, even one it leaves as it is, and a test holds it to that. A finish fitted to a gilded gun shows again once the Gilding Kit comes off.
 - The Fence does not sell mods yet, so the ones he will sell can only be had with commands until [#316](https://github.com/grabartley/minecraft-heistcraft/issues/316).
-- A resource pack that replaced the gilded gun models has to use the new finish file.
+- A resource pack changes how gilding looks through `gun_mod_models/gilding_kit.json`.

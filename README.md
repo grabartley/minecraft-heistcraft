@@ -193,9 +193,10 @@ can change all of these in the controls screen.
 
 ## Settings
 
-Settings belong to the world. With [Mod Menu](https://modrinth.com/mod/modmenu) installed, open them from the mod's
-entry in the mods list. Without it, use the commands below. Only operators can change them, and changes take effect
-straight away with no restart.
+With [Mod Menu](https://modrinth.com/mod/modmenu) installed, open the settings from the mod's entry in the mods list.
+Without it, use the commands below. Your own settings come first and stay on your computer. The rest belong to the
+world, and only operators can change them, or you in your own singleplayer world. Changes take effect straight away
+with no restart.
 
 <details>
 <summary><b>All settings</b></summary>
@@ -310,21 +311,31 @@ straight away with no restart.
 
 A new size limit applies to the next door placed. Doors already standing keep their size.
 
-Each player can also hide the awareness markers and screen wedges on their own screen, with
-`/awareness hud awarenessMarkers <true|false>` and `/awareness hud awarenessWedges <true|false>`, and choose how much
-blood and gore they see with `/gorelevel <full|reduced|off>`. These are kept on their own computer and need no
-operator.
+These belong to each player, on their own computer, and need no operator:
+
+| Setting | Default | What it does |
+|---|---|---|
+| `sirenLights` | On | Off hides the turning beams and red pulse of an alarmed vault |
+| `heatHud` | On | Off hides the heat panel inside a vault |
+| `showSettingsHint` | On | On points out where the settings are the next time you join a world, then turns itself off |
+| `aimToggle` | Off | On makes one press aim a gun and the next lower it |
+| `cameraShake` | 100 | How much gunshots and explosions shake your view, from 0 to 100% |
+| `awarenessMarkers` | On | Off hides the marker above a guard who is noticing you |
+| `awarenessWedges` | On | Off hides the wedges at the edge of the screen that point to a guard who is noticing you |
+| `gore` | Full | How much blood and gore you see: full, reduced or off |
 
 </details>
 
 <details>
 <summary><b>Commands</b></summary>
 
-Changing a setting needs operator permission. Anyone can run `status` and the `crew` commands, but only a crew's
-leader can invite and kick.
+Changing a setting needs operator permission. Leave out the value to see a setting's current value, range and default.
+Anyone can do that, and run `help`, `status` and the `crew` commands, but only a crew's leader can invite and kick.
 
 ```
+/heistcraft help
 /heistcraft status
+/heistcraft reset <section> [setting]
 /heistcraft size minDoorWidth <1..>
 /heistcraft size maxDoorWidth <1..>
 /heistcraft size minDoorHeight <2..>
@@ -355,8 +366,8 @@ leader can invite and kick.
 /heistcraft loot worldLootWeight <0..500>
 /heistcraft loot lockLootEnabled <true|false>
 /heistcraft loot pickLootEnabled <true|false>
-/heistcraft hatches minHatchSize <1 or more>
-/heistcraft hatches maxHatchSize <1 or more>
+/heistcraft hatches minHatchSize <1..>
+/heistcraft hatches maxHatchSize <1..>
 /heistcraft hatches splitWideHatches <true|false>
 /heistcraft hatches trapdoorLocksEnabled <true|false>
 /heistcraft builtInLocks builtInLocksEnabled <true|false>
@@ -450,6 +461,19 @@ leader can invite and kick.
 /heistcraft crew leave
 /heistcraft crew kick <player>
 /heistcraft crew list
+```
+
+Your own settings:
+
+```
+/heistcraftclient client sirenLights <true|false>
+/heistcraftclient client heatHud <true|false>
+/heistcraftclient client showSettingsHint <true|false>
+/gunsclient controls aimToggle <true|false>
+/gunsclient controls cameraShake <0..100>
+/awareness hud awarenessMarkers <true|false>
+/awareness hud awarenessWedges <true|false>
+/gorelevel <full|reduced|off>
 ```
 
 `<1..>` means 1 or more, with no upper limit. A value that breaks a rule, such as a minimum above its maximum, is refused with the reason and nothing changes. Settings are saved in `<world>/heistcraft/server-config.json`.

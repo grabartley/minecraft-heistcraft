@@ -1,6 +1,6 @@
 package com.grahambartley.heistcraft.keyhole;
 
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.lock.LockMetal;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -127,6 +127,6 @@ public class KeyholeSwitchBlock extends WallMountedBlock implements BlockEntityP
   }
 
   private static boolean signalling(final BlockState state) {
-    return state.get(POWERED) && ServerConfigHolder.current().switches().keyholesEnabled();
+    return state.get(POWERED) && WorldConfig.current().switches().keyholesEnabled();
   }
 }

@@ -125,7 +125,7 @@ public final class BonusPoolGameTest implements FabricGameTest {
         opened(context, player, BONUS_BOX),
         withBonus(context, rig, player, BONUS_BOX, DepositBoxKind.BONUS, FULL),
         "The bonus box should pay its table and the pool");
-    rig.heatTo(VaultConfig.DEFAULT_HEAT_ALARM);
+    rig.heatTo(VaultConfig.HEAT_ALARM.defaultValue());
     assertSame(
         context,
         opened(context, player, LOCKER),
@@ -143,7 +143,7 @@ public final class BonusPoolGameTest implements FabricGameTest {
     final ServerPlayerEntity member = survivor(context);
     CrewTestSupport.crewOf(leader, member);
     rig.spendInside(VaultRun.EARNING_SECONDS, leader, member);
-    rig.heatTo(VaultConfig.DEFAULT_HEAT_ALARM);
+    rig.heatTo(VaultConfig.HEAT_ALARM.defaultValue());
     for (final ServerPlayerEntity player : List.of(leader, member)) {
       assertSame(
           context,
@@ -168,7 +168,7 @@ public final class BonusPoolGameTest implements FabricGameTest {
     final ServerPlayerEntity late = survivor(context);
     CrewTestSupport.crewOf(leader, late);
     rig.spendInside(VaultRun.EARNING_SECONDS - 1, late);
-    rig.heatTo(VaultConfig.DEFAULT_HEAT_ALARM);
+    rig.heatTo(VaultConfig.HEAT_ALARM.defaultValue());
     VaultLootSupport.use(context, late, LOCKER);
     context.assertFalse(VaultLootSupport.isViewing(late), "59 seconds inside is not enough");
     context.assertFalse(

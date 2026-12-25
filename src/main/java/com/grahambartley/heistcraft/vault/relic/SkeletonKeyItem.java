@@ -1,6 +1,6 @@
 package com.grahambartley.heistcraft.vault.relic;
 
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.lock.LockMetal;
 import com.grahambartley.heistcraft.lock.LockUseEvents;
 import net.minecraft.item.Item;
@@ -28,7 +28,7 @@ public final class SkeletonKeyItem extends Item implements SealedDoorTool {
       final ServerPlayerEntity player,
       final ItemStack held,
       final BlockHitResult hit) {
-    if (!ServerConfigHolder.current().vaults().skeletonKeyEnabled()) {
+    if (!WorldConfig.current().vaults().skeletonKeyEnabled()) {
       player.sendMessage(Text.translatable(DISABLED_KEY), true);
       return ActionResult.SUCCESS;
     }

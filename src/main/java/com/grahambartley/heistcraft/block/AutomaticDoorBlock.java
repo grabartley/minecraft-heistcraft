@@ -2,7 +2,7 @@ package com.grahambartley.heistcraft.block;
 
 import com.grahambartley.heistcraft.block.entity.AutomaticDoorBlockEntity;
 import com.grahambartley.heistcraft.block.entity.ModBlockEntities;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.door.DoorInteractionPipeline;
 import com.grahambartley.heistcraft.sound.DoorSoundEvents;
 import com.grahambartley.heistcraft.structure.AutomaticDoorSensor;
@@ -75,7 +75,7 @@ public class AutomaticDoorBlock extends PartingDoorBlock {
       final boolean open,
       final Entity opener) {
     if (!open
-        && ServerConfigHolder.current().slidingDoors().opensAutomaticDoorsOnApproach()
+        && WorldConfig.current().slidingDoors().opensAutomaticDoorsOnApproach()
         && AutomaticDoorSensor.anyPlayerInRange(world, structure)) {
       return false;
     }

@@ -1,6 +1,6 @@
 package com.grahambartley.heistcraft.vault.world;
 
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.lock.DoorLocks;
 import com.grahambartley.heistcraft.structure.DoorStructureDismantler;
 import com.grahambartley.heistcraft.structure.DoorStructures;
@@ -45,7 +45,7 @@ public final class InteriorRebuild {
   private InteriorRebuild() {}
 
   public static boolean enabled() {
-    return ServerConfigHolder.current().heists().interiorRerollEnabled();
+    return WorldConfig.current().heists().interiorRerollEnabled();
   }
 
   public static long seed(final ServerWorld world, final VaultSite site) {

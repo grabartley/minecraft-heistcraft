@@ -1,29 +1,17 @@
 package com.grahambartley.heistcraft.config;
 
+import com.grahambartley.shared.config.api.ConfigSection;
+import com.grahambartley.shared.config.api.Setting;
+
 public record AdvancementConfig(int goalXp, int challengeXp) {
 
-  public static final int LOWEST_XP = 0;
-  public static final int HIGHEST_XP = 1000;
-  public static final int DEFAULT_GOAL_XP = 50;
-  public static final int DEFAULT_CHALLENGE_XP = 100;
+  public static final Setting<Integer> GOAL_XP = Setting.integer("advancementGoalXp", 50, 0, 1000);
+  public static final Setting<Integer> CHALLENGE_XP =
+      Setting.integer("advancementChallengeXp", 100, 0, 1000);
 
-  public static final AdvancementConfig DEFAULT =
-      new AdvancementConfig(DEFAULT_GOAL_XP, DEFAULT_CHALLENGE_XP);
+  static final ConfigSection SECTION = ConfigSection.world("advancements", GOAL_XP, CHALLENGE_XP);
 
-  public AdvancementConfig {
-    goalXp = clampXp(goalXp);
-    challengeXp = clampXp(challengeXp);
-  }
-
-  public AdvancementConfig withGoalXp(final int updated) {
-    return new AdvancementConfig(updated, challengeXp);
-  }
-
-  public AdvancementConfig withChallengeXp(final int updated) {
-    return new AdvancementConfig(goalXp, updated);
-  }
-
-  private static int clampXp(final int xp) {
-    return Math.clamp(xp, LOWEST_XP, HIGHEST_XP);
+  static AdvancementConfig from(final SettingReader settings) {
+    return new AdvancementConfig(settings.get(GOAL_XP), settings.get(CHALLENGE_XP));
   }
 }

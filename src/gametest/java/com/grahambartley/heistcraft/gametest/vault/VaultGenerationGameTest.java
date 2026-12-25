@@ -1,11 +1,9 @@
 package com.grahambartley.heistcraft.gametest.vault;
 
 import com.grahambartley.heistcraft.HeistCraft;
-import com.grahambartley.heistcraft.config.HeistCraftConfig;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
-import com.grahambartley.heistcraft.config.ServerConfigService;
 import com.grahambartley.heistcraft.config.VaultConfig;
 import com.grahambartley.heistcraft.gametest.AuditWorld;
+import com.grahambartley.heistcraft.gametest.TestSettings;
 import com.grahambartley.heistcraft.vault.VaultType;
 import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.grahambartley.heistcraft.vault.kit.SurveyJob;
@@ -17,13 +15,13 @@ import com.grahambartley.heistcraft.vault.world.VaultOpening;
 import com.grahambartley.heistcraft.vault.world.VaultPlacement;
 import com.grahambartley.heistcraft.vault.world.VaultReach;
 import com.grahambartley.heistcraft.vault.world.VaultStructure;
+import com.grahambartley.shared.config.api.Setting;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.function.UnaryOperator;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.registry.RegistryKey;
@@ -83,17 +81,6 @@ public final class VaultGenerationGameTest implements FabricGameTest {
   private static final int DROP_SECTIONS = 56;
   private static final int BOXES = 6;
 
-  private static void withVaults(final UnaryOperator<VaultConfig> change, final Runnable body) {
-    final ServerConfigService service = ServerConfigHolder.service().orElseThrow();
-    final HeistCraftConfig original = service.get();
-    try {
-      service.update(original.withVaults(change.apply(original.vaults())));
-      body.run();
-    } finally {
-      service.update(original);
-    }
-  }
-
   private record RealSpot(RealOverworld overworld, long seed, ChunkPos chunk) {}
 
   private static StructureStart realStart(
@@ -130,19 +117,21 @@ public final class VaultGenerationGameTest implements FabricGameTest {
     throw new IllegalStateException("No real start for " + set);
   }
 
-  private static Map<RegistryKey<VaultType>, RealSpot> realSpots(final ServerWorld world) {
+  private static Map<RegistryKey<VaultType>, RealSpot> realSpots(final TestContext context) {
+    final ServerWorld world = context.getWorld();
     final Map<RegistryKey<VaultType>, RealSpot> spots = new HashMap<>();
-    withVaults(
-        config -> config.withVaultsEnabled(true),
-        () ->
-            ONE_OF_EACH.forEach(
-                (type, name) ->
-                    spots.put(
-                        type,
-                        firstRealSpot(
-                            world,
-                            VaultTypes.name(type),
-                            (VaultStructure) VaultStructureRig.structure(world, name)))));
+    TestSettings.of(VaultConfig.VAULTS_ENABLED, true)
+        .during(
+            context,
+            () ->
+                ONE_OF_EACH.forEach(
+                    (type, name) ->
+                        spots.put(
+                            type,
+                            firstRealSpot(
+                                world,
+                                VaultTypes.name(type),
+                                (VaultStructure) VaultStructureRig.structure(world, name)))));
     return spots;
   }
 
@@ -213,49 +202,50 @@ public final class VaultGenerationGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = FAST)
   public void withVaultsOffNoneGenerateAcrossSeeds(TestContext context) {
     final ServerWorld world = context.getWorld();
-    final Map<RegistryKey<VaultType>, RealSpot> spots = realSpots(world);
-    withVaults(
-        config -> config.withVaultsEnabled(false),
-        () ->
-            ONE_OF_EACH.forEach(
-                (type, name) ->
-                    context.assertTrue(
-                        !generatesAt(world, name, spots.get(type)),
-                        name + " generated with vaults off")));
+    final Map<RegistryKey<VaultType>, RealSpot> spots = realSpots(context);
+    TestSettings.of(VaultConfig.VAULTS_ENABLED, false)
+        .during(
+            context,
+            () ->
+                ONE_OF_EACH.forEach(
+                    (type, name) ->
+                        context.assertTrue(
+                            !generatesAt(world, name, spots.get(type)),
+                            name + " generated with vaults off")));
     context.complete();
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = FAST)
   public void eachToggleWorksAlone(TestContext context) {
     final ServerWorld world = context.getWorld();
-    final Map<RegistryKey<VaultType>, RealSpot> spots = realSpots(world);
-    final VaultConfig allOff =
-        ServerConfigHolder.current()
-            .vaults()
-            .withVaultsEnabled(true)
-            .withWaystationEnabled(false)
-            .withCustomsHouseEnabled(false)
-            .withMintEnabled(false)
-            .withBankEnabled(false)
-            .withDeepReserveEnabled(false)
-            .withBlackTreasuryEnabled(false);
-    final Map<RegistryKey<VaultType>, UnaryOperator<VaultConfig>> toggles =
+    final Map<RegistryKey<VaultType>, RealSpot> spots = realSpots(context);
+    final TestSettings allOff =
+        TestSettings.of(VaultConfig.VAULTS_ENABLED, true)
+            .and(VaultConfig.WAYSTATION_ENABLED, false)
+            .and(VaultConfig.CUSTOMS_HOUSE_ENABLED, false)
+            .and(VaultConfig.MINT_ENABLED, false)
+            .and(VaultConfig.BANK_ENABLED, false)
+            .and(VaultConfig.DEEP_RESERVE_ENABLED, false)
+            .and(VaultConfig.BLACK_TREASURY_ENABLED, false);
+    final Map<RegistryKey<VaultType>, Setting<Boolean>> toggles =
         Map.of(
-            VaultTypes.WAYSTATION, config -> config.withWaystationEnabled(true),
-            VaultTypes.CUSTOMS_HOUSE, config -> config.withCustomsHouseEnabled(true),
-            VaultTypes.MINT, config -> config.withMintEnabled(true),
-            VaultTypes.BANK, config -> config.withBankEnabled(true),
-            VaultTypes.DEEP_RESERVE, config -> config.withDeepReserveEnabled(true));
+            VaultTypes.WAYSTATION, VaultConfig.WAYSTATION_ENABLED,
+            VaultTypes.CUSTOMS_HOUSE, VaultConfig.CUSTOMS_HOUSE_ENABLED,
+            VaultTypes.MINT, VaultConfig.MINT_ENABLED,
+            VaultTypes.BANK, VaultConfig.BANK_ENABLED,
+            VaultTypes.DEEP_RESERVE, VaultConfig.DEEP_RESERVE_ENABLED);
     toggles.forEach(
         (type, toggle) ->
-            withVaults(
-                config -> toggle.apply(allOff),
-                () ->
-                    ONE_OF_EACH.forEach(
-                        (other, name) ->
-                            context.assertTrue(
-                                generatesAt(world, name, spots.get(other)) == (other == type),
-                                name + " is wrong with only " + type + " on"))));
+            allOff
+                .and(toggle, true)
+                .during(
+                    context,
+                    () ->
+                        ONE_OF_EACH.forEach(
+                            (other, name) ->
+                                context.assertTrue(
+                                    generatesAt(world, name, spots.get(other)) == (other == type),
+                                    name + " is wrong with only " + type + " on"))));
     context.complete();
   }
 
@@ -264,26 +254,23 @@ public final class VaultGenerationGameTest implements FabricGameTest {
     final ServerWorld world = context.getWorld();
     final VaultPlacement placement = placement(world, "waystation");
     final double[] gaps = new double[3];
-    withVaults(config -> config.withVaultRarity(100), () -> gaps[0] = meanGapOverSeeds(placement));
-    withVaults(config -> config.withVaultRarity(200), () -> gaps[1] = meanGapOverSeeds(placement));
-    withVaults(
-        config -> config.withVaultRarity(100).withWaystationRarity(200),
-        () -> gaps[2] = meanGapOverSeeds(placement));
+    TestSettings.of(VaultConfig.VAULT_RARITY, 100)
+        .during(context, () -> gaps[0] = meanGapOverSeeds(placement));
+    TestSettings.of(VaultConfig.VAULT_RARITY, 200)
+        .during(context, () -> gaps[1] = meanGapOverSeeds(placement));
+    TestSettings.of(VaultConfig.VAULT_RARITY, 100)
+        .and(VaultConfig.WAYSTATION_RARITY, 200)
+        .during(context, () -> gaps[2] = meanGapOverSeeds(placement));
     context.assertTrue(
         gaps[1] >= gaps[0] * DOUBLE_SPREAD_AT_LEAST,
         "Double rarity should spread them: " + gaps[0] + " to " + gaps[1]);
     context.assertTrue(
         gaps[2] >= gaps[0] * DOUBLE_SPREAD_AT_LEAST,
         "A structure's own rarity should stack: " + gaps[0] + " to " + gaps[2]);
-    withVaults(
-        config -> config,
-        () ->
-            context.assertTrue(
-                placement
-                        .getStartChunk(SEEDS[1], 0, 0)
-                        .equals(placement.getStartChunk(SEEDS[1], 0, 0))
-                    && meanGap(placement, SEEDS[1]) == meanGap(placement, SEEDS[1]),
-                "One seed should give one layout"));
+    context.assertTrue(
+        placement.getStartChunk(SEEDS[1], 0, 0).equals(placement.getStartChunk(SEEDS[1], 0, 0))
+            && meanGap(placement, SEEDS[1]) == meanGap(placement, SEEDS[1]),
+        "One seed should give one layout");
     context.complete();
   }
 
@@ -292,25 +279,29 @@ public final class VaultGenerationGameTest implements FabricGameTest {
     final ServerWorld nether = nether(context);
     final Structure treasury = VaultStructureRig.structure(nether, "black_treasury");
     final VaultPlacement placement = placement(nether, "black_treasury");
-    withVaults(
-        config -> config.withVaultsEnabled(true),
-        () -> {
-          final ChunkPos target = worldFootedTreasury(nether, treasury, placement, SEEDS[0]);
-          final StructureStart start = startAt(nether, treasury, target, SEEDS[0]);
-          context.assertTrue(start.hasChildren(), "Its footing should hold");
-          withVaults(
-              config -> config.withBankEnabled(false).withDeepReserveEnabled(false),
-              () ->
-                  context.assertTrue(
-                      !startAt(nether, treasury, target, SEEDS[0]).hasChildren(),
-                      "A Treasury needs a Bank or a Reserve to earn its key from"));
-          withVaults(
-              config -> config.withBankEnabled(false),
-              () ->
-                  context.assertTrue(
-                      startAt(nether, treasury, target, SEEDS[0]).hasChildren(),
-                      "A Reserve alone is enough"));
-        });
+    TestSettings.of(VaultConfig.VAULTS_ENABLED, true)
+        .during(
+            context,
+            () -> {
+              final ChunkPos target = worldFootedTreasury(nether, treasury, placement, SEEDS[0]);
+              final StructureStart start = startAt(nether, treasury, target, SEEDS[0]);
+              context.assertTrue(start.hasChildren(), "Its footing should hold");
+              TestSettings.of(VaultConfig.BANK_ENABLED, false)
+                  .and(VaultConfig.DEEP_RESERVE_ENABLED, false)
+                  .during(
+                      context,
+                      () ->
+                          context.assertTrue(
+                              !startAt(nether, treasury, target, SEEDS[0]).hasChildren(),
+                              "A Treasury needs a Bank or a Reserve to earn its key from"));
+              TestSettings.of(VaultConfig.BANK_ENABLED, false)
+                  .during(
+                      context,
+                      () ->
+                          context.assertTrue(
+                              startAt(nether, treasury, target, SEEDS[0]).hasChildren(),
+                              "A Reserve alone is enough"));
+            });
     context.complete();
   }
 
@@ -319,9 +310,8 @@ public final class VaultGenerationGameTest implements FabricGameTest {
       batchId = "vault-generation-survey",
       tickLimit = UNTIL_THE_SURVEY_ENDS)
   public void aSurveyFindsATreasuryStartNoChunkHasGenerated(TestContext context) {
-    final ServerConfigService service = ServerConfigHolder.service().orElseThrow();
-    final HeistCraftConfig original = service.get();
-    service.update(original.withVaults(original.vaults().withVaultsEnabled(true)));
+    final TestSettings.Restore settings =
+        TestSettings.of(VaultConfig.VAULTS_ENABLED, true).apply(context.getWorld());
     final ServerWorld nether = nether(context);
     final Structure treasury = VaultStructureRig.structure(nether, "black_treasury");
     final long worldSeed =
@@ -339,7 +329,7 @@ public final class VaultGenerationGameTest implements FabricGameTest {
         () -> {
           job.work(System.nanoTime() + SURVEY_TICK_NANOS);
           if (job.isOver()) {
-            service.update(original);
+            settings.close();
             context.assertTrue(
                 job.best().equals(Optional.of(new SurveySearch.Chunk(target.x, target.z))),
                 "The survey should find the Treasury start from the grid alone");
@@ -350,9 +340,8 @@ public final class VaultGenerationGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = "vault-generation-treasury", tickLimit = LONG)
   public void aTreasuryPlacedOverTheRealNetherIsAdoptedChunkByChunk(TestContext context) {
-    final ServerConfigService service = ServerConfigHolder.service().orElseThrow();
-    final HeistCraftConfig original = service.get();
-    service.update(original.withVaults(original.vaults().withVaultsEnabled(true)));
+    final TestSettings.Restore settings =
+        TestSettings.of(VaultConfig.VAULTS_ENABLED, true).apply(context.getWorld());
     final ServerWorld nether = nether(context);
     final Structure treasury = VaultStructureRig.structure(nether, "black_treasury");
     final long worldSeed =
@@ -371,7 +360,7 @@ public final class VaultGenerationGameTest implements FabricGameTest {
               && site.fixtures(VaultFixture.BARRACKS).size() == 2
               && site.fixtures(VaultFixture.DEPOSIT_BOX).size() == BOXES) {
             context.assertTrue(site.wards().size() == 1, "One ward");
-            service.update(original);
+            settings.close();
             rig.remove();
             context.complete();
           }
@@ -430,15 +419,16 @@ public final class VaultGenerationGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = FAST)
   public void everyCustomsPierStandsInWaterAcrossSeeds(TestContext context) {
     final int[] starts = new int[1];
-    withVaults(
-        config -> config.withVaultsEnabled(true),
-        () ->
-            starts[0] =
-                realStarts(
-                    context,
-                    "customs_house",
-                    List.of("customs_house_temperate", "customs_house_cold"),
-                    "/pier_"));
+    TestSettings.of(VaultConfig.VAULTS_ENABLED, true)
+        .during(
+            context,
+            () ->
+                starts[0] =
+                    realStarts(
+                        context,
+                        "customs_house",
+                        List.of("customs_house_temperate", "customs_house_cold"),
+                        "/pier_"));
     context.assertTrue(starts[0] > 0, "No Customs House generated across the seeds");
     context.complete();
   }
@@ -446,9 +436,8 @@ public final class VaultGenerationGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = FAST)
   public void everyMintAditReachesOpenAirAcrossSeeds(TestContext context) {
     final int[] starts = new int[1];
-    withVaults(
-        config -> config.withVaultsEnabled(true),
-        () -> starts[0] = realStarts(context, "mint", List.of("mint"), "/mouth_"));
+    TestSettings.of(VaultConfig.VAULTS_ENABLED, true)
+        .during(context, () -> starts[0] = realStarts(context, "mint", List.of("mint"), "/mouth_"));
     context.assertTrue(starts[0] > 0, "No Mint generated across the seeds");
     context.complete();
   }

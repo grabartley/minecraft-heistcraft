@@ -1,47 +1,30 @@
 package com.grahambartley.heistcraft.config;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.IOException;
+import java.nio.file.Path;
 import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class HatchConfigTest {
 
-  @Test
-  @DisplayName("locks fit trapdoors by default")
-  void documentedDefaults() {
-    assertTrue(HatchConfig.DEFAULT.trapdoorLocksEnabled());
-  }
+  @TempDir Path world;
 
-  @Test
-  @DisplayName("hatches run from one to five blocks and split by default")
-  void documentedSizes() {
-    assertEquals(1, HatchConfig.DEFAULT.minHatchSize());
-    assertEquals(5, HatchConfig.DEFAULT.maxHatchSize());
-    assertTrue(HatchConfig.DEFAULT.splitWideHatches());
-  }
+  @ParameterizedTest(name = "from {0} to {1}")
+  @CsvSource({"1,5,1", "5,5,5", "6,5,5", "9,1,1"})
+  @DisplayName("a file's smallest hatch comes down to the largest when it is above it")
+  void theSmallestNeverPassesTheLargest(final int min, final int max, final int kept)
+      throws IOException {
+    final HatchConfig config =
+        ConfigFixtures.loaded(
+                world,
+                "hatches",
+                "{\"minHatchSize\": %d, \"maxHatchSize\": %d}".formatted(min, max))
+            .hatches();
 
-  @Test
-  @DisplayName("sizes out of range are clamped")
-  void clampsSizes() {
-    final HatchConfig clamped = new HatchConfig(9, 0, true, true);
-
-    assertEquals(1, clamped.maxHatchSize());
-    assertEquals(1, clamped.minHatchSize());
-  }
-
-  @Test
-  @DisplayName("the smallest hatch cannot pass the largest")
-  void flagsCrossedBounds() {
-    assertTrue(HatchConfig.violationOf(6, 5).isPresent());
-    assertTrue(HatchConfig.violationOf(5, 5).isEmpty());
-  }
-
-  @Test
-  @DisplayName("the setting can be turned off")
-  void changesTheSetting() {
-    assertFalse(HatchConfig.DEFAULT.withTrapdoorLocksEnabled(false).trapdoorLocksEnabled());
+    assertEquals(new HatchConfig(kept, max, true, true), config);
   }
 }

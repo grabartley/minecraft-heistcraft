@@ -1992,7 +1992,7 @@ An operator on a headless box, over SSH, with no client mod installed, changes a
 | CFG-6 | A minimum above its maximum is reconciled downward on load, logged, and written back |
 | CFG-7 | The command path rejects an invalid value with a clear message rather than silently clamping it |
 | CFG-8 | Every mutating configuration command node requires operator permission level 2. The crew commands change no configuration, and CREW-2 sets their level. The skill commands need level 2 too (TREE-18) |
-| CFG-9 | A status command reports current values in readable form |
+| CFG-9 | A status command reports current values in readable form, and a reset command puts one option or a whole section back to its defaults |
 | CFG-10 | Changes take effect without a restart |
 | CFG-11 | Changes persist across restart |
 | CFG-12 | Every setting reachable from a configuration screen is also reachable from the command tree, and the two share their validation rather than reimplementing it |
@@ -2024,7 +2024,7 @@ An operator on a headless box, over SSH, with no client mod installed, changes a
 
 #### Feature Sections
 
-Every feature below has one settings section, following the same shape: one typed settings record with its bounds, one command branch at `/heistcraft <section>`, one headed group on the configuration screen, a tooltip for every setting, and one part of the status output. Where a number stated in use cases 5.1, 5.3 to 5.12, 5.14 to 5.19, 5.27, 5.29, 5.31 and 5.35 is an option, its default is here.
+Every feature below has one settings section, following the same shape: one typed settings record, one command branch at `/heistcraft <section>`, one headed group on the configuration screen, a tooltip for every setting, and one part of the status output. Where a number stated in use cases 5.1, 5.3 to 5.12, 5.14 to 5.19, 5.27, 5.29, 5.31 and 5.35 is an option, its default is here.
 
 | Section | Option | Default | Range |
 |---|---|---|---|
@@ -2139,9 +2139,9 @@ Every feature below has one settings section, following the same shape: one type
 
 There is no option to make a vault's shell breakable, and no option that lets anyone but creative and spectator players through it.
 
-**Not supported:** a per-player configuration override; configuring the mod without operator permission; an option that exists only in the graphical screen; a client editing a server-owned value by editing its own files.
+**Not supported:** a per-player configuration override; configuring a server without operator permission; an option that exists only in the graphical screen; a client editing a server-owned value by editing its own files.
 
-**Enforcement:** the server. It is the only writer of configuration, and it gates every configuration change behind operator permission level 2.
+**Enforcement:** the server. It is the only writer of configuration, and it gates every configuration change behind operator permission level 2, except the one UI-10 allows.
 
 ### 5.34 Configure And Discover From The Client
 
@@ -2151,16 +2151,16 @@ A player opens the mod's configuration screen from Mod Menu and sees what the se
 
 | Requirement | Statement |
 |---|---|
-| UI-1 | The configuration screen presents every server option and every client state option with its current value |
+| UI-1 | The configuration screen presents every server option and every client state option with its current value, with client state first |
 | UI-2 | The screen shows what the server is running, not what the client's own file says |
 | UI-3 | A change to a server-owned value is sent to the server rather than applied locally |
 | UI-4 | A non-operator on a dedicated server sees current values, cannot change server-owned ones, and is shown why rather than having input silently discarded |
 | UI-5 | Numeric inputs are constrained to the same ranges the configuration enforces, and a rejected value is reported clearly |
-| UI-6 | Client state applies locally, persists per installation, and is sent nowhere. `goreLevel` (GORE-6), `awarenessMarkers` and `awarenessWedges` (AWARE-18), `cameraShake` (FEEL-5, 100% by default, from 0 to 100%) and `aimToggle` (AIM-1, off by default) are client state |
+| UI-6 | Client state applies locally, persists per installation, and is sent nowhere. `sirenLights`, `heatHud` (HEIST-70) and `showSettingsHint` (all on by default), `goreLevel` (GORE-6), `awarenessMarkers` and `awarenessWedges` (AWARE-18), `cameraShake` (FEEL-5, 100% by default, from 0 to 100%) and `aimToggle` (AIM-1, off by default) are client state |
 | UI-7 | The mod runs correctly with none of Mod Menu, EMI, or JEI installed, and with any combination of them |
 | UI-8 | Recipe viewer entries are written once and shared, so EMI and JEI show identical content |
 | UI-9 | The mod declares an icon, so it is identifiable in the mod list and on its distribution page |
-| UI-10 | Editability follows the player's permission level, not the player count. A player who holds operator permission in the world they are connected to may edit server-owned values, which in a world they host is ordinarily the case |
+| UI-10 | Editability follows the player's permission level, not the player count. A player who holds operator permission in the world they are connected to may edit server-owned values. In singleplayer, the world's owner may edit them on the screen with cheats off, as they may change the difficulty. A guest on a LAN world needs operator permission |
 | UI-11 | Every item the mod ships has a recipe viewer info entry that says what it does: each door, hatch, lock, and key, the keyring, each lockpick, the doorbell, the alarm tumbler, the keyhole switch, the Gate Lever, the Locksmith's Bench, and every heist item, gun, mod, and piece of heist gear |
 
 **Not supported:** a screen-only option; a client changing a server-owned value; a recipe viewer being required.
@@ -2305,7 +2305,7 @@ Operator permission carries no authority over locks. An operator holds no master
 | PERM-1 | Access to a lock is proven by holding a matching key, and by nothing else. PERM-7 lists the ways past a lock without one. A sealed vault door has its own ways in: HEIST-23, HEIST-24, HEIST-26, and HEIST-36 |
 | PERM-2 | There is no ownership, no trust list, and no permission model for doors |
 | PERM-3 | Operator permission governs configuration and the skill commands (TREE-18) only, and grants no privileged access to any lock |
-| PERM-4 | Every mutating configuration path requires operator permission level 2, whether reached from a command or from a screen |
+| PERM-4 | Every mutating configuration path requires operator permission level 2, whether reached from a command or from a screen. The one exception is the owner of a singleplayer world, on the screen (UI-10) |
 | PERM-5 | Every access decision is made on the server against server-held state |
 | PERM-6 | A client is never trusted to report which items it holds, whether it solved a pick, or what a configuration value is |
 | PERM-7 | A lock on a door nobody holds a key for is administered by nobody. It is opened by picking it, by Kick It In if the lock is gold or copper (5.12), by breaking the door, or, for a fitted lock, by breaking the lock with a breaching shell (LOCK-20), except on a sealed vault door |
@@ -2502,6 +2502,7 @@ Guns, gore, awareness and skill trees are written once, in the shared library re
 | LINK-9 | The shared `animation` module plays player clips in first and third person, blends them, and syncs them to other clients. It moves out of Nightborn, whose player clips become content on it. Guns, explosives and gear in both mods use it |
 | LINK-10 | The shared `menus` module holds the scrolling list of items the Gunsmith's Bench shows beside its output (BENCH-3), and the output slot itself. Volley's fletching station has both too |
 | LINK-11 | The shared `skills` module holds what both mods' skill trees do: experience and points, ranks and costs, needs, skills as data, the skill screen and its layout checks, the power bar and its pages, power keys, cooldowns, and a power's clip, sound and cue. It moves out of Nightborn, whose trees, saved data, default keys and balance stay as they are. Blood costs, stages, ranks, choosing bloodlines and paths, and mobs that use powers stay in Nightborn, on hooks the module provides. HeistCraft's three trees are content on it (5.12) |
+| LINK-12 | The shared `config` module holds the settings file, the settings commands, the sync to players and the configuration screen, all made from one declaration of each setting. HeistCraft keeps the declarations and the records its rules read |
 | LINK-7 | The shared `awareness` module holds the per-watcher, per-player awareness value and its four states, its sync to the client, the marker and wedge drawing, their sounds, and their client options. Each mod supplies its own watchers and what draws their notice, as HeistCraft does in AWARE-1 to AWARE-11 |
 
 ### Heists As Data

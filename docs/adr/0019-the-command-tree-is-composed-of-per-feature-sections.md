@@ -1,6 +1,6 @@
 # ADR 0019: The command tree is composed of per-feature sections
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR 0123](0123-settings-are-declared-once-on-the-shared-config-module.md)
 - **Date:** 2026-09-13
 
 ## Context

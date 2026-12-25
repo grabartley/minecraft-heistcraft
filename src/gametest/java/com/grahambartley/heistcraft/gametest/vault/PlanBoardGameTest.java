@@ -1,14 +1,13 @@
 package com.grahambartley.heistcraft.gametest.vault;
 
-import com.grahambartley.heistcraft.config.HeistCraftConfig;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
-import com.grahambartley.heistcraft.config.ServerConfigService;
+import com.grahambartley.heistcraft.config.HeistConfig;
 import com.grahambartley.heistcraft.crew.Approach;
 import com.grahambartley.heistcraft.crew.Crew;
 import com.grahambartley.heistcraft.crew.Crews;
 import com.grahambartley.heistcraft.crew.PlanChoices;
 import com.grahambartley.heistcraft.crew.Role;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
+import com.grahambartley.heistcraft.gametest.TestSettings;
 import com.grahambartley.heistcraft.gametest.TestWaits;
 import com.grahambartley.heistcraft.gametest.crew.CrewPlans;
 import com.grahambartley.heistcraft.gametest.crew.CrewTestSupport;
@@ -798,8 +797,6 @@ public final class PlanBoardGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = SETTING_BATCH, tickLimit = LIMIT)
   public void theBonusFollowsItsSetting(final TestContext context) {
-    final ServerConfigService service = ServerConfigHolder.service().orElseThrow();
-    final HeistCraftConfig original = service.get();
     final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.BANK, LockMetal.IRON);
     final ConnectedTestPlayer joined = planner(context, "plan-setting");
     final ServerPlayerEntity player = joined.player();
@@ -811,7 +808,8 @@ public final class PlanBoardGameTest implements FabricGameTest {
         rig,
         player,
         () -> {
-          service.update(original.withHeists(original.heists().withPlanBonus(40)));
+          final TestSettings.Restore settings =
+              TestSettings.of(HeistConfig.PLAN_BONUS, 40).apply(context.getWorld());
           takeWithThePrize(rig, player, 100);
           joined.standingAt(context, ABOVE_THE_SITE);
           TestWaits.when(
@@ -820,7 +818,7 @@ public final class PlanBoardGameTest implements FabricGameTest {
               () -> VaultItems.stolenCount(player) > 0,
               "A followed plan should pay",
               () -> {
-                service.update(original);
+                settings.close();
                 context.assertTrue(
                     VaultItems.stolenCount(player) == 40, "40% of 100 emeralds should be 40");
                 end(context, rig, player);

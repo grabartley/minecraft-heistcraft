@@ -1,11 +1,7 @@
 package com.grahambartley.heistcraft.gametest;
 
-import com.grahambartley.heistcraft.config.LocksmithConfig;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
-import com.grahambartley.heistcraft.config.ServerConfigService;
 import com.grahambartley.heistcraft.locksmith.Locksmiths;
 import java.util.function.Predicate;
-import java.util.function.UnaryOperator;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.item.Item;
@@ -73,28 +69,5 @@ public final class LocksmithTestSupport {
         + (player.currentScreenHandler.getCursorStack().isOf(item)
             ? player.currentScreenHandler.getCursorStack().getCount()
             : 0);
-  }
-
-  public static void withLocksmithConfig(
-      final UnaryOperator<LocksmithConfig> change, final Runnable body) {
-    final ServerConfigService service = service();
-    final var original = service.get();
-    try {
-      service.update(original.withLocksmith(change.apply(original.locksmith())));
-      body.run();
-    } finally {
-      service.update(original);
-    }
-  }
-
-  public static void applyLocksmithConfig(final UnaryOperator<LocksmithConfig> change) {
-    final ServerConfigService service = service();
-    service.update(service.get().withLocksmith(change.apply(service.get().locksmith())));
-  }
-
-  private static ServerConfigService service() {
-    return ServerConfigHolder.service()
-        .orElseThrow(
-            () -> new IllegalStateException("A started server should have a config service"));
   }
 }

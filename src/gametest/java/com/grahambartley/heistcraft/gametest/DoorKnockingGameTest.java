@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.gametest;
 
+import com.grahambartley.heistcraft.config.KnockConfig;
 import com.grahambartley.heistcraft.config.SoundReach;
 import com.grahambartley.heistcraft.gametest.lock.LockTestSupport;
 import com.grahambartley.heistcraft.knock.DoorKnocking;
@@ -142,9 +143,8 @@ public final class DoorKnockingGameTest implements FabricGameTest {
     LockTestSupport.placeVanillaDoor(context, DOOR);
     final ConnectedTestPlayer knocker = knocker(context);
 
-    KnockTestSupport.withKnocking(
-        knocking -> knocking.withKnocks(knocks -> knocks.withEnabled(false)),
-        () -> startHitting(context, knocker.player(), DOOR));
+    TestSettings.of(KnockConfig.ENABLED, false)
+        .during(context, () -> startHitting(context, knocker.player(), DOOR));
 
     context.assertTrue(
         KnockTestSupport.heardAt(context, knocker, DOOR).isEmpty(),
@@ -219,9 +219,8 @@ public final class DoorKnockingGameTest implements FabricGameTest {
     final ConnectedTestPlayer near = KnockTestSupport.listener(context, DOOR.south(3));
     final ConnectedTestPlayer far = KnockTestSupport.listener(context, DOOR.south(8));
 
-    KnockTestSupport.withKnocking(
-        knocking -> knocking.withKnocks(knocks -> knocks.withRadius(5)),
-        () -> startHitting(context, knocker.player(), DOOR));
+    TestSettings.of(KnockConfig.RADIUS, 5)
+        .during(context, () -> startHitting(context, knocker.player(), DOOR));
 
     context.assertTrue(
         KnockTestSupport.heardAt(context, near, DOOR).size() == 1,
@@ -238,9 +237,9 @@ public final class DoorKnockingGameTest implements FabricGameTest {
     LockTestSupport.placeVanillaDoor(context, DOOR);
     final ConnectedTestPlayer knocker = knocker(context);
 
-    KnockTestSupport.withKnocking(
-        knocking -> knocking.withKnocks(knocks -> knocks.withRadius(12).withVolume(40)),
-        () -> startHitting(context, knocker.player(), DOOR));
+    TestSettings.of(KnockConfig.RADIUS, 12)
+        .and(KnockConfig.VOLUME, 40)
+        .during(context, () -> startHitting(context, knocker.player(), DOOR));
 
     final var knocks = KnockTestSupport.heardAt(context, knocker, DOOR);
     context.assertTrue(knocks.size() == 1, "The knock should be heard, got " + knocks);

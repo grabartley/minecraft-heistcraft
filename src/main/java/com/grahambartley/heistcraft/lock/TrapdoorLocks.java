@@ -11,11 +11,11 @@ public final class TrapdoorLocks {
 
   public static LockConfig rulesFor(final HeistCraftConfig config, final BlockState state) {
     if (SealedLock.on(state)) {
-      return config.locks().withLocksEnabled(true).withLockpickingEnabled(true);
+      return config.locks().alwaysOn();
     }
     final boolean switchedOff =
         state.getBlock() instanceof TrapdoorBlock && !config.hatches().trapdoorLocksEnabled();
-    return switchedOff ? config.locks().withLocksEnabled(false) : config.locks();
+    return switchedOff ? config.locks().switchedOff() : config.locks();
   }
 
   public static boolean enforced(final HeistCraftConfig config, final BlockState state) {

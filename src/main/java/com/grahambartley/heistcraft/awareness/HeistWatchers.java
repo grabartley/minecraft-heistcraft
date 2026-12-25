@@ -2,7 +2,7 @@ package com.grahambartley.heistcraft.awareness;
 
 import com.grahambartley.heistcraft.HeistCraft;
 import com.grahambartley.heistcraft.awareness.CrimeLog.Act;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.explosive.ExplosiveClouds;
 import com.grahambartley.heistcraft.stun.StunEvents;
 import com.grahambartley.heistcraft.stun.Stuns;
@@ -45,7 +45,7 @@ public final class HeistWatchers {
               FallRule.of(QUIET_TICKS, FALL_PER_SECOND))
           .seeThrough(SEE_THROUGH)
           .blocksSight(ExplosiveClouds::hides)
-          .indicators(server -> ServerConfigHolder.current().heists().awarenessIndicators())
+          .indicators(server -> WorldConfig.current().heists().awarenessIndicators())
           .register();
 
   private HeistWatchers() {}

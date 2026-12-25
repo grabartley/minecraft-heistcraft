@@ -217,9 +217,9 @@ class FrameDetectorTest {
   void configuredMaximumsBoundTheOpening(final int maxWidth, final int maxHeight) {
     final MultiBlockConfig bounded =
         new MultiBlockConfig(
-            MultiBlockConfig.DEFAULT_MIN_DOOR_HEIGHT,
+            MultiBlockConfig.DEFAULT.minDoorHeight(),
             maxHeight,
-            MultiBlockConfig.DEFAULT_MIN_DOOR_WIDTH,
+            MultiBlockConfig.DEFAULT.minDoorWidth(),
             maxWidth,
             true);
     final Direction widthDirection = DoorOrientation.widthDirection(Direction.NORTH);
@@ -324,9 +324,9 @@ class FrameDetectorTest {
   void aLoweredMaximumStillPrefersTheDoorway() {
     final MultiBlockConfig bounded =
         new MultiBlockConfig(
-            MultiBlockConfig.DEFAULT_MIN_DOOR_HEIGHT,
+            MultiBlockConfig.DEFAULT.minDoorHeight(),
             5,
-            MultiBlockConfig.DEFAULT_MIN_DOOR_WIDTH,
+            MultiBlockConfig.DEFAULT.minDoorWidth(),
             3,
             true);
     final Direction widthDirection = DoorOrientation.widthDirection(Direction.NORTH);
@@ -382,9 +382,9 @@ class FrameDetectorTest {
   void anEvenMaximumWidthIsBiasedConsistently() {
     final MultiBlockConfig bounded =
         new MultiBlockConfig(
-            MultiBlockConfig.DEFAULT_MIN_DOOR_HEIGHT,
+            MultiBlockConfig.DEFAULT.minDoorHeight(),
             5,
-            MultiBlockConfig.DEFAULT_MIN_DOOR_WIDTH,
+            MultiBlockConfig.DEFAULT.minDoorWidth(),
             4,
             true);
     final Direction widthDirection = DoorOrientation.widthDirection(Direction.NORTH);
@@ -452,20 +452,6 @@ class FrameDetectorTest {
     assertEquals(
         new FrameDetection.Refused(RefusalReason.OPENING_TOO_SMALL),
         detect(space, BASE, Direction.NORTH, bounds(3, 5, 1, 5)));
-  }
-
-  @Test
-  @DisplayName("a minimum configured above the maximum still places at the maximum")
-  void aMinimumAboveTheMaximumStillPlaces() {
-    final MultiBlockConfig impossible = bounds(5, 3, 5, 2);
-    final Direction widthDirection = DoorOrientation.widthDirection(Direction.NORTH);
-    final OpeningSpace space =
-        OpeningSpaceFixture.empty().openRectangle(BASE, widthDirection, 9, 9);
-
-    final Opening opening = openingOf(detect(space, BASE, Direction.NORTH, impossible));
-
-    assertEquals(2, opening.width());
-    assertEquals(3, opening.height());
   }
 
   @Test

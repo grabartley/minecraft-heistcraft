@@ -4,7 +4,7 @@ import com.grahambartley.heistcraft.HeistCraft;
 import com.grahambartley.heistcraft.advancement.DoorbellGetaway;
 import com.grahambartley.heistcraft.advancement.DoorbellGetaways;
 import com.grahambartley.heistcraft.block.BaseDoorBlock;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.frame.Opening;
 import com.grahambartley.heistcraft.gametest.lock.LockTestSupport;
 import com.grahambartley.heistcraft.knock.DoorKnocking;
@@ -286,7 +286,7 @@ public final class AdvancementCriteriaGameTest implements FabricGameTest {
   @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void onlyTheKeyThatFillsTheRingIsHeadJanitor(TestContext context) {
     final ServerPlayerEntity player = placer(context);
-    final int capacity = ServerConfigHolder.current().locks().keyringCapacity();
+    final int capacity = WorldConfig.current().locks().keyringCapacity();
     final ItemStack ring = new ItemStack(LockItems.keyring());
 
     for (int key = 0; key < capacity; key++) {

@@ -1,6 +1,6 @@
 package com.grahambartley.heistcraft.locksmith;
 
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 import net.minecraft.registry.entry.RegistryEntry;
@@ -12,7 +12,7 @@ public final class LocksmithJobs {
 
   public static Predicate<RegistryEntry<PointOfInterestType>> unemployedSeek(
       final Predicate<RegistryEntry<PointOfInterestType>> vanilla) {
-    return seeking(vanilla, () -> ServerConfigHolder.current().locksmith().locksmithEnabled());
+    return seeking(vanilla, () -> WorldConfig.current().locksmith().locksmithEnabled());
   }
 
   static Predicate<RegistryEntry<PointOfInterestType>> seeking(

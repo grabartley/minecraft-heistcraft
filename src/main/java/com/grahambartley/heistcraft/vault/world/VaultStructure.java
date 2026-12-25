@@ -1,7 +1,7 @@
 package com.grahambartley.heistcraft.vault.world;
 
 import com.grahambartley.heistcraft.HeistCraft;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.vault.VaultType;
 import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.grahambartley.heistcraft.vault.roll.InteriorRoll;
@@ -170,7 +170,7 @@ public final class VaultStructure extends Structure {
 
   @Override
   protected Optional<StructurePosition> getStructurePosition(final Context context) {
-    if (!vault.value().generates(ServerConfigHolder.current().vaults())
+    if (!vault.value().generates(WorldConfig.current().vaults())
         || !VaultClearance.isClearOf(rules.avoids(), context)) {
       return Optional.empty();
     }

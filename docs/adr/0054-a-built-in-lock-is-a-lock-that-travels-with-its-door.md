@@ -1,6 +1,6 @@
 # ADR 0054: A built-in lock is a lock that travels with its door
 
-- **Status:** Accepted
+- **Status:** Accepted, amended by [ADR 0123](0123-settings-are-declared-once-on-the-shared-config-module.md), whose shared config module reads and offers the metal choices
 - **Date:** 2026-10-31
 
 ## Context

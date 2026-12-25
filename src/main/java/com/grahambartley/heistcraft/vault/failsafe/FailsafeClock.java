@@ -1,7 +1,7 @@
 package com.grahambartley.heistcraft.vault.failsafe;
 
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
 import com.grahambartley.heistcraft.config.VaultConfig;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.vault.VaultEvents;
 import com.grahambartley.heistcraft.vault.alarm.VaultAudience;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
@@ -42,7 +42,7 @@ public final class FailsafeClock {
 
   private static void onBandChanged(
       final ServerWorld world, final VaultSite site, final HeatBand from, final HeatBand to) {
-    final VaultConfig config = ServerConfigHolder.current().vaults();
+    final VaultConfig config = WorldConfig.current().vaults();
     final VaultSites sites = VaultSites.of(world);
     if (to == HeatBand.FAILSAFE && config.failsafesEnabled()) {
       final long at = world.getTime() + config.failsafeWarningSeconds() * (long) TICKS_PER_SECOND;

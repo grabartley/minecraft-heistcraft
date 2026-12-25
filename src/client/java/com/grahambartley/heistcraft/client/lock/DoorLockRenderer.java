@@ -2,6 +2,7 @@ package com.grahambartley.heistcraft.client.lock;
 
 import com.grahambartley.heistcraft.HeistCraftClient;
 import com.grahambartley.heistcraft.block.SlidingDoorBlock;
+import com.grahambartley.heistcraft.client.config.SyncedConfig;
 import com.grahambartley.heistcraft.client.render.LeafSwing;
 import com.grahambartley.heistcraft.client.render.SlidingPanelOffsets;
 import com.grahambartley.heistcraft.hatch.HatchBlock;
@@ -39,7 +40,7 @@ public final class DoorLockRenderer {
           if (world != null
               && context.matrixStack() != null
               && context.consumers() != null
-              && HeistCraftClient.serverConfig().get().locks().locksEnabled()) {
+              && SyncedConfig.current().locks().locksEnabled()) {
             renderAll(
                 world,
                 context.matrixStack(),
@@ -77,7 +78,7 @@ public final class DoorLockRenderer {
       final BlockPos pos,
       final DoorLock lock) {
     final BlockState state = world.getBlockState(pos);
-    if (!LockVisibility.isDrawn(state, HeistCraftClient.serverConfig().get())) {
+    if (!LockVisibility.isDrawn(state, SyncedConfig.current())) {
       return;
     }
     if (state.getBlock() instanceof TrapdoorBlock) {

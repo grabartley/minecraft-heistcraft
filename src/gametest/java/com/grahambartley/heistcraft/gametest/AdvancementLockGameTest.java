@@ -53,7 +53,7 @@ public final class AdvancementLockGameTest implements FabricGameTest {
 
   @BeforeBatch(batchId = TIMER_BATCH)
   public void pickOnTheTimer(ServerWorld world) {
-    MinigameTestSupport.picking(false);
+    MinigameTestSupport.picking(world, false);
   }
 
   @AfterBatch(batchId = TIMER_BATCH)
@@ -63,7 +63,7 @@ public final class AdvancementLockGameTest implements FabricGameTest {
 
   @BeforeBatch(batchId = MINIGAME_BATCH)
   public void pickInTheMinigame(ServerWorld world) {
-    MinigameTestSupport.picking(true);
+    MinigameTestSupport.picking(world, true);
   }
 
   @AfterBatch(batchId = MINIGAME_BATCH)

@@ -1,10 +1,6 @@
 package com.grahambartley.heistcraft.gametest;
 
 import com.grahambartley.heistcraft.HeistCraft;
-import com.grahambartley.heistcraft.config.AdvancementConfig;
-import com.grahambartley.heistcraft.config.HeistCraftConfig;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
-import com.grahambartley.heistcraft.config.ServerConfigService;
 import net.minecraft.advancement.AdvancementEntry;
 import net.minecraft.advancement.AdvancementProgress;
 import net.minecraft.block.Blocks;
@@ -52,19 +48,5 @@ public final class AdvancementTestSupport {
 
   public static void leave(final TestContext context, final ServerPlayerEntity player) {
     context.getWorld().getServer().getPlayerManager().remove(player);
-  }
-
-  public static void withExperience(final AdvancementConfig advancements, final Runnable body) {
-    final ServerConfigService service =
-        ServerConfigHolder.service()
-            .orElseThrow(
-                () -> new IllegalStateException("A started server should have a config service"));
-    final HeistCraftConfig original = service.get();
-    try {
-      service.update(original.withAdvancements(advancements));
-      body.run();
-    } finally {
-      service.update(original);
-    }
   }
 }

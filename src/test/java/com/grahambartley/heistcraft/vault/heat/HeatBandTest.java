@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.vault.heat;
 
+import static com.grahambartley.heistcraft.config.ConfigFixtures.with;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -32,7 +33,14 @@ class HeatBandTest {
   @DisplayName("bands follow the configured heat")
   void configured() {
     final VaultConfig config =
-        VaultConfig.DEFAULT.withHeatStirring(10).withHeatAlarm(30).withHeatFailsafe(50);
+        with(
+                VaultConfig.HEAT_STIRRING,
+                10,
+                VaultConfig.HEAT_ALARM,
+                30,
+                VaultConfig.HEAT_FAILSAFE,
+                50)
+            .vaults();
     assertEquals(HeatBand.STIRRING, HeatBand.of(10, config));
     assertEquals(HeatBand.ALARM, HeatBand.of(30, config));
     assertEquals(HeatBand.FAILSAFE, HeatBand.of(50, config));

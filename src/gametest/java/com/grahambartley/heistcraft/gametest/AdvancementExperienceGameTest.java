@@ -16,19 +16,25 @@ public final class AdvancementExperienceGameTest implements FabricGameTest {
 
   private static final String BATCH = "advancement-experience";
   private static final int TICK_LIMIT = 20;
-  private static final AdvancementConfig CUSTOM = new AdvancementConfig(7, 13);
+  private static final Pay SHIPPED =
+      new Pay(
+          AdvancementConfig.GOAL_XP.defaultValue(), AdvancementConfig.CHALLENGE_XP.defaultValue());
+  private static final Pay CUSTOM = new Pay(7, 13);
+  private static final Pay NOTHING = new Pay(0, 0);
 
-  private record Earning(String path, AdvancementConfig config, int experience) {}
+  private record Pay(int goal, int challenge) {}
+
+  private record Earning(String path, Pay pay, int experience) {}
 
   private static List<Earning> earnings() {
     return List.of(
-        new Earning("go_big_or_go_home", AdvancementConfig.DEFAULT, 50),
-        new Earning("nerves_of_steel", AdvancementConfig.DEFAULT, 100),
-        new Earning("it_fits", AdvancementConfig.DEFAULT, 0),
+        new Earning("go_big_or_go_home", SHIPPED, 50),
+        new Earning("nerves_of_steel", SHIPPED, 100),
+        new Earning("it_fits", SHIPPED, 0),
         new Earning("go_big_or_go_home", CUSTOM, 7),
         new Earning("nerves_of_steel", CUSTOM, 13),
-        new Earning("go_big_or_go_home", new AdvancementConfig(0, 0), 0),
-        new Earning("nerves_of_steel", new AdvancementConfig(0, 0), 0));
+        new Earning("go_big_or_go_home", NOTHING, 0),
+        new Earning("nerves_of_steel", NOTHING, 0));
   }
 
   @CustomTestProvider
@@ -41,7 +47,7 @@ public final class AdvancementExperienceGameTest implements FabricGameTest {
                     "advancementexperiencegametest."
                         + earning.path()
                         + "."
-                        + earning.config().goalXp()
+                        + earning.pay().goal()
                         + "."
                         + earning.experience(),
                     FabricGameTest.EMPTY_STRUCTURE,
@@ -56,11 +62,13 @@ public final class AdvancementExperienceGameTest implements FabricGameTest {
     final ServerPlayerEntity player = ConnectedTestPlayer.join(context).player();
     final int before = player.totalExperience;
 
-    AdvancementTestSupport.withExperience(
-        earning.config(),
-        () ->
-            AdvancementTestSupport.earn(
-                player, AdvancementTestSupport.entry(context, earning.path())));
+    TestSettings.of(AdvancementConfig.GOAL_XP, earning.pay().goal())
+        .and(AdvancementConfig.CHALLENGE_XP, earning.pay().challenge())
+        .during(
+            context,
+            () ->
+                AdvancementTestSupport.earn(
+                    player, AdvancementTestSupport.entry(context, earning.path())));
 
     context.assertEquals(
         before + earning.experience(), player.totalExperience, "Experience paid for " + earning);
@@ -77,7 +85,7 @@ public final class AdvancementExperienceGameTest implements FabricGameTest {
     AdvancementTestSupport.earn(player, goal);
 
     context.assertEquals(
-        before + AdvancementConfig.DEFAULT_GOAL_XP,
+        before + AdvancementConfig.GOAL_XP.defaultValue(),
         player.totalExperience,
         "A goal should pay once");
     ConnectedTestPlayer.finish(context, player);

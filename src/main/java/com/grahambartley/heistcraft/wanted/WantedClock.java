@@ -1,7 +1,7 @@
 package com.grahambartley.heistcraft.wanted;
 
 import com.grahambartley.heistcraft.HeistCraft;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.time.GameDays;
 import com.grahambartley.heistcraft.time.WorldStopwatch;
 import java.util.HashSet;
@@ -43,8 +43,7 @@ public final class WantedClock {
   }
 
   public static void pass(final MinecraftServer server, final long ticks) {
-    final long perLevel =
-        ServerConfigHolder.current().wanted().wantedDecayDays() * GameDays.TICKS_PER_DAY;
+    final long perLevel = WorldConfig.current().wanted().wantedDecayDays() * GameDays.TICKS_PER_DAY;
     final WantedRecords records = WantedRecords.of(server);
     for (final UUID id : records.wanted()) {
       final ServerPlayerEntity player = server.getPlayerManager().getPlayer(id);

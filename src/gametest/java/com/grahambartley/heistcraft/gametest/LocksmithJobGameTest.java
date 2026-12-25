@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.gametest;
 
+import com.grahambartley.heistcraft.config.LocksmithConfig;
 import com.grahambartley.heistcraft.gametest.lock.LockTestSupport;
 import com.grahambartley.heistcraft.locksmith.Locksmiths;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
@@ -28,6 +29,8 @@ public final class LocksmithJobGameTest implements FabricGameTest {
     return villager.getVillagerData().getProfession();
   }
 
+  private static TestSettings.Restore locksmithsOff;
+
   private static VillagerEntity unemployedBesideABench(final TestContext context) {
     context.setBlockState(BENCH, Locksmiths.bench());
     return context.spawnEntity(EntityType.VILLAGER, STANDING);
@@ -35,12 +38,12 @@ public final class LocksmithJobGameTest implements FabricGameTest {
 
   @BeforeBatch(batchId = NO_JOB_BATCH)
   public void turnLocksmithsOff(ServerWorld world) {
-    LocksmithTestSupport.applyLocksmithConfig(config -> config.withLocksmithEnabled(false));
+    locksmithsOff = TestSettings.of(LocksmithConfig.LOCKSMITH_ENABLED, false).apply(world);
   }
 
   @AfterBatch(batchId = NO_JOB_BATCH)
   public void turnLocksmithsOn(ServerWorld world) {
-    LocksmithTestSupport.applyLocksmithConfig(config -> config.withLocksmithEnabled(true));
+    locksmithsOff.close();
   }
 
   @GameTest(templateName = TEMPLATE, batchId = JOB_BATCH, tickLimit = TICK_LIMIT)

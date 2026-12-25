@@ -1,6 +1,6 @@
 package com.grahambartley.heistcraft.command;
 
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.crew.Crew;
 import com.grahambartley.heistcraft.crew.CrewNotices;
 import com.grahambartley.heistcraft.crew.CrewOutcome;
@@ -198,6 +198,6 @@ public final class CrewCommands {
   }
 
   private static int maxSize() {
-    return ServerConfigHolder.current().heists().crewMaxSize();
+    return WorldConfig.current().heists().crewMaxSize();
   }
 }

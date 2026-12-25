@@ -1,11 +1,8 @@
 package com.grahambartley.heistcraft.gametest;
 
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
-import com.grahambartley.heistcraft.config.ServerConfigService;
-import com.grahambartley.heistcraft.config.SlidingDoorConfig;
+import com.grahambartley.heistcraft.config.AutomaticDoorConfig;
 import com.grahambartley.heistcraft.gametest.lock.LockTestSupport;
 import com.grahambartley.heistcraft.structure.DoorStructure;
-import java.util.function.UnaryOperator;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityType;
@@ -44,13 +41,6 @@ public final class AutomaticDoorGameTest implements FabricGameTest {
     final BlockPos absolute = context.getAbsolutePos(relative);
     player.refreshPositionAndAngles(
         absolute.getX() + 0.5, absolute.getY(), absolute.getZ() + 0.5, 0.0f, 0.0f);
-  }
-
-  private static void updateSliding(final UnaryOperator<SlidingDoorConfig> change) {
-    final ServerConfigService service =
-        ServerConfigHolder.service()
-            .orElseThrow(() -> new IllegalStateException("A started server has a config service"));
-    service.update(service.get().withSlidingDoors(change.apply(service.get().slidingDoors())));
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
@@ -181,14 +171,16 @@ public final class AutomaticDoorGameTest implements FabricGameTest {
         });
   }
 
+  private static TestSettings.Restore automaticOff;
+
   @BeforeBatch(batchId = BY_HAND_BATCH)
   public void turnAutomaticOpeningOff(final ServerWorld world) {
-    updateSliding(sliding -> sliding.withAutomatic(sliding.automatic().withEnabled(false)));
+    automaticOff = TestSettings.of(AutomaticDoorConfig.ENABLED, false).apply(world);
   }
 
   @AfterBatch(batchId = BY_HAND_BATCH)
   public void turnAutomaticOpeningOn(final ServerWorld world) {
-    updateSliding(sliding -> sliding.withAutomatic(sliding.automatic().withEnabled(true)));
+    automaticOff.close();
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BY_HAND_BATCH, tickLimit = TICK_LIMIT)

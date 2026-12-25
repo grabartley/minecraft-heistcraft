@@ -1,8 +1,8 @@
 package com.grahambartley.heistcraft.wanted.bounty;
 
 import com.grahambartley.heistcraft.awareness.HeistWatchers;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
 import com.grahambartley.heistcraft.config.WantedConfig;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.stun.Stuns;
 import com.grahambartley.heistcraft.vault.enemy.CountingOrderEntity;
 import com.grahambartley.heistcraft.vault.enemy.VaultEnemies;
@@ -79,7 +79,7 @@ public final class BountyParties {
         .filter(member -> member.bountyParty().filter(id -> !hunts(server, id)).isPresent())
         .forEach(BountyParties::vanish);
     STRAGGLERS.clear();
-    final WantedConfig config = ServerConfigHolder.current().wanted();
+    final WantedConfig config = WorldConfig.current().wanted();
     final WantedRecords records = WantedRecords.of(server);
     for (final BountyParty party : records.parties()) {
       hunt(server, records, party, config.sendsBountyParties());

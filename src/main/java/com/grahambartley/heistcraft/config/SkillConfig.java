@@ -1,25 +1,24 @@
 package com.grahambartley.heistcraft.config;
 
+import com.grahambartley.shared.config.api.ConfigSection;
+import com.grahambartley.shared.config.api.Setting;
+import com.grahambartley.shared.config.api.SettingUnit;
+
 public record SkillConfig(boolean skillsEnabled, int skillXpScale) {
 
-  public static final boolean DEFAULT_SKILLS_ENABLED = true;
-  public static final int DEFAULT_SKILL_XP_SCALE = 100;
-  public static final int LOWEST_SKILL_XP_SCALE = 10;
-  public static final int HIGHEST_SKILL_XP_SCALE = 500;
+  public static final Setting<Boolean> SKILLS_ENABLED = Setting.bool("skillsEnabled", true);
+  public static final Setting<Integer> SKILL_XP_SCALE =
+      Setting.integer("skillXpScale", 100, 10, 500).unit(SettingUnit.PERCENT);
 
-  public static final SkillConfig DEFAULT =
-      new SkillConfig(DEFAULT_SKILLS_ENABLED, DEFAULT_SKILL_XP_SCALE);
+  public static final String SECTION_ID = "skills";
 
-  public SkillConfig {
-    skillXpScale = Math.clamp(skillXpScale, LOWEST_SKILL_XP_SCALE, HIGHEST_SKILL_XP_SCALE);
-  }
+  static final ConfigSection SECTION =
+      ConfigSection.world(SECTION_ID, SKILLS_ENABLED, SKILL_XP_SCALE);
 
-  public SkillConfig withSkillsEnabled(final boolean updated) {
-    return new SkillConfig(updated, skillXpScale);
-  }
+  public static final SkillConfig DEFAULT = from(Setting::defaultValue);
 
-  public SkillConfig withSkillXpScale(final int updated) {
-    return new SkillConfig(skillsEnabled, updated);
+  static SkillConfig from(final SettingReader settings) {
+    return new SkillConfig(settings.get(SKILLS_ENABLED), settings.get(SKILL_XP_SCALE));
   }
 
   public int scaled(final int experience) {

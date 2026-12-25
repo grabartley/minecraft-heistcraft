@@ -1,6 +1,6 @@
 package com.grahambartley.heistcraft.village.theft;
 
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.time.WorldStopwatch;
 import java.util.Map;
 import java.util.UUID;
@@ -39,7 +39,7 @@ public final class VillageClock {
       final VillageRecords records,
       final VillageRecord before,
       final long ticks) {
-    final int fadePerDay = ServerConfigHolder.current().jobs().grudgeFadePerDay();
+    final int fadePerDay = WorldConfig.current().jobs().grudgeFadePerDay();
     final Village village = before.village();
     final VillageRecord after = records.change(village, record -> record.passed(ticks, fadePerDay));
     for (final Map.Entry<UUID, Grudge> held : after.grudges().entrySet()) {

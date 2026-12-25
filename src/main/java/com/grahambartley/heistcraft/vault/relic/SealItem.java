@@ -1,6 +1,6 @@
 package com.grahambartley.heistcraft.vault.relic;
 
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.locksmith.LocksmithBenchBlock;
 import com.grahambartley.heistcraft.vault.loot.VaultItems;
 import net.minecraft.entity.player.PlayerEntity;
@@ -34,7 +34,7 @@ public final class SealItem extends Item {
   }
 
   private static void forge(final PlayerEntity player) {
-    final int required = ServerConfigHolder.current().vaults().sealsRequired();
+    final int required = WorldConfig.current().vaults().sealsRequired();
     final PlayerInventory inventory = player.getInventory();
     final int carried = inventory.count(VaultItems.seal());
     if (carried < required) {

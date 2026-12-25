@@ -1,7 +1,7 @@
 package com.grahambartley.heistcraft.gametest;
 
 import com.grahambartley.heistcraft.config.DoorbellConfig;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.gametest.lock.LockTestSupport;
 import com.grahambartley.heistcraft.knock.DoorbellBlock;
 import com.grahambartley.heistcraft.knock.Doorbells;
@@ -64,9 +64,8 @@ public final class DoorbellBlockGameTest implements FabricGameTest {
     hangBell(context);
     final ConnectedTestPlayer far = KnockTestSupport.listener(context, BELL.south(10));
 
-    KnockTestSupport.withKnocking(
-        knocking -> knocking.withDoorbells(doorbells -> doorbells.withRadius(6)),
-        () -> context.useBlock(BELL, presser(context)));
+    TestSettings.of(DoorbellConfig.RADIUS, 6)
+        .during(context, () -> context.useBlock(BELL, presser(context)));
 
     context.assertFalse(
         KnockTestSupport.soundsHeardAt(context, far, BELL).contains(CHIME),
@@ -123,8 +122,8 @@ public final class DoorbellBlockGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void aRungDoorbellStaysDownUntilItCanRingAgain(TestContext context) {
     context.assertTrue(
-        ServerConfigHolder.current().knocking().doorbells().cooldownTicks()
-            == DoorbellConfig.DEFAULT_COOLDOWN_TICKS,
+        WorldConfig.current().knocking().doorbells().cooldownTicks()
+            == DoorbellConfig.COOLDOWN.defaultValue(),
         "This test expects the shipped doorbell cooldown to be in force");
     hangBell(context);
 
@@ -137,7 +136,7 @@ public final class DoorbellBlockGameTest implements FabricGameTest {
                 bell(context).get(ButtonBlock.POWERED),
                 "A doorbell still ringing should stay down past a button's press time"));
     context.runAtTick(
-        DoorbellConfig.DEFAULT_COOLDOWN_TICKS + 5,
+        DoorbellConfig.COOLDOWN.defaultValue() + 5,
         () -> {
           context.assertFalse(
               bell(context).get(ButtonBlock.POWERED),
@@ -168,9 +167,8 @@ public final class DoorbellBlockGameTest implements FabricGameTest {
     hangBell(context);
     final ConnectedTestPlayer listener = KnockTestSupport.listener(context, BELL.south(2));
 
-    KnockTestSupport.withKnocking(
-        knocking -> knocking.withDoorbells(doorbells -> doorbells.withEnabled(false)),
-        () -> context.useBlock(BELL, presser(context)));
+    TestSettings.of(DoorbellConfig.ENABLED, false)
+        .during(context, () -> context.useBlock(BELL, presser(context)));
 
     context.assertFalse(
         KnockTestSupport.soundsHeardAt(context, listener, BELL).contains(CHIME),

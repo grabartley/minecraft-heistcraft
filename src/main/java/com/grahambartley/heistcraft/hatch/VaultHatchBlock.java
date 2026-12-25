@@ -1,7 +1,7 @@
 package com.grahambartley.heistcraft.hatch;
 
 import com.grahambartley.heistcraft.block.VaultSwing;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.frame.RefusalReason;
 import com.grahambartley.heistcraft.sound.SoundCue;
 import com.grahambartley.heistcraft.sound.TravelChange;
@@ -72,7 +72,7 @@ public class VaultHatchBlock extends HatchBlock {
   @Override
   public int swingTicksIn(
       final ServerWorld world, final DoorStructure structure, final LeafBand band) {
-    return VaultSwing.ticksFor(ServerConfigHolder.current().builtInLocks().vaultDoorSeconds());
+    return VaultSwing.ticksFor(WorldConfig.current().builtInLocks().vaultDoorSeconds());
   }
 
   @Override

@@ -1,6 +1,6 @@
 # ADR 0060: A village shop is always in the pool, and the generator decides
 
-- **Status:** Accepted
+- **Status:** Accepted, amended by [ADR 0123](0123-settings-are-declared-once-on-the-shared-config-module.md), whose shared config module loads the config before the server starts
 - **Date:** 2026-10-31
 
 ## Context

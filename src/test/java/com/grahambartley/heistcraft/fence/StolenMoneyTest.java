@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.fence;
 
+import static com.grahambartley.heistcraft.config.ConfigFixtures.with;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.grahambartley.heistcraft.config.FenceConfig;
@@ -29,8 +30,8 @@ class StolenMoneyTest {
       final boolean vaultsOn,
       final boolean refused) {
     final FenceConfig config =
-        FenceConfig.DEFAULT.withFenceEnabled(fenceOn).withStolenOnly(stolenOnly);
-    final VaultConfig vaults = VaultConfig.DEFAULT.withVaultsEnabled(vaultsOn);
+        with(FenceConfig.FENCE_ENABLED, fenceOn, FenceConfig.STOLEN_ONLY, stolenOnly).fence();
+    final VaultConfig vaults = with(VaultConfig.VAULTS_ENABLED, vaultsOn).vaults();
     assertEquals(refused, StolenMoney.isRefused(stamped, asks, vaults, config));
   }
 }

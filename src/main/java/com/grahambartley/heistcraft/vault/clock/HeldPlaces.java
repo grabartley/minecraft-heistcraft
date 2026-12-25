@@ -1,6 +1,6 @@
 package com.grahambartley.heistcraft.vault.clock;
 
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.vault.VaultOccupants;
 import com.grahambartley.heistcraft.vault.seal.VaultWards;
 import com.grahambartley.heistcraft.vault.site.VaultRun;
@@ -41,8 +41,7 @@ public final class HeldPlaces {
     }
     final ServerWorld world = player.getServerWorld();
     final long until =
-        world.getTime()
-            + ServerConfigHolder.current().vaults().disconnectHoldMinutes() * TICKS_PER_MINUTE;
+        world.getTime() + WorldConfig.current().vaults().disconnectHoldMinutes() * TICKS_PER_MINUTE;
     final VaultSites sites = VaultSites.of(world);
     sites
         .activeAt(player.getBlockPos())

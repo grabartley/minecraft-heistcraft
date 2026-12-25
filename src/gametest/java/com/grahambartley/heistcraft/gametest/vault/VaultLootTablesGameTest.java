@@ -1,6 +1,8 @@
 package com.grahambartley.heistcraft.gametest.vault;
 
+import com.grahambartley.heistcraft.config.VaultConfig;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
+import com.grahambartley.heistcraft.gametest.TestSettings;
 import com.grahambartley.heistcraft.lock.LockItems;
 import com.grahambartley.heistcraft.lock.LockMetal;
 import com.grahambartley.heistcraft.vault.VaultType;
@@ -171,12 +173,14 @@ public final class VaultLootTablesGameTest implements FabricGameTest {
     context.assertTrue(
         count(rollMany(context, rig.site(), player, 5), VaultItems.seal()) == 0,
         "A Bank holds no Seal while Deep Reserves generate");
-    VaultLootSupport.withVaults(
-        vaults -> vaults.withDeepReserveEnabled(false).withSealsPerReserve(2),
-        () ->
-            context.assertTrue(
-                count(rollMany(context, rig.site(), player, 1), VaultItems.seal()) == 2,
-                "The Bank's diamond level pays the Seals instead"));
+    TestSettings.of(VaultConfig.DEEP_RESERVE_ENABLED, false)
+        .and(VaultConfig.SEALS_PER_RESERVE, 2)
+        .during(
+            context,
+            () ->
+                context.assertTrue(
+                    count(rollMany(context, rig.site(), player, 1), VaultItems.seal()) == 2,
+                    "The Bank's diamond level pays the Seals instead"));
     rig.finish(player);
   }
 
@@ -185,24 +189,27 @@ public final class VaultLootTablesGameTest implements FabricGameTest {
     final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.WAYSTATION, LockMetal.GOLD);
     final ServerPlayerEntity player = survivor(context);
     VaultLootSupport.place(context, BOX, DepositBoxKind.TOP);
-    VaultLootSupport.withVaults(
-        vaults -> vaults.withDeedChance(100),
-        () -> {
-          final ItemStack deed =
-              rollMany(context, rig.site(), player, 1).stream()
-                  .filter(stack -> stack.isOf(VaultItems.deed()))
-                  .findFirst()
-                  .orElseThrow();
-          final SiteRecord record = deed.get(VaultItems.siteRecord());
-          context.assertTrue(
-              record != null && record.site() == rig.site().key(), "A Deed names its site");
-        });
-    VaultLootSupport.withVaults(
-        vaults -> vaults.withDeedChance(100).withDeedsEnabled(false),
-        () ->
-            context.assertTrue(
-                count(rollMany(context, rig.site(), player, 5), VaultItems.deed()) == 0,
-                "Deeds off rolls no Deed"));
+    TestSettings.of(VaultConfig.DEED_CHANCE, 100)
+        .during(
+            context,
+            () -> {
+              final ItemStack deed =
+                  rollMany(context, rig.site(), player, 1).stream()
+                      .filter(stack -> stack.isOf(VaultItems.deed()))
+                      .findFirst()
+                      .orElseThrow();
+              final SiteRecord record = deed.get(VaultItems.siteRecord());
+              context.assertTrue(
+                  record != null && record.site() == rig.site().key(), "A Deed names its site");
+            });
+    TestSettings.of(VaultConfig.DEED_CHANCE, 100)
+        .and(VaultConfig.DEEDS_ENABLED, false)
+        .during(
+            context,
+            () ->
+                context.assertTrue(
+                    count(rollMany(context, rig.site(), player, 5), VaultItems.deed()) == 0,
+                    "Deeds off rolls no Deed"));
     rig.finish(player);
   }
 
@@ -214,29 +221,28 @@ public final class VaultLootTablesGameTest implements FabricGameTest {
     VaultLootSupport.place(context, BOX, DepositBoxKind.TOP);
     final List<ItemStack> low = new ArrayList<>();
     final List<ItemStack> high = new ArrayList<>();
-    VaultLootSupport.withVaults(
-        vaults -> vaults.withVaultLootScale(25),
-        () -> low.addAll(rollMany(context, rig.site(), player, 20)));
-    VaultLootSupport.withVaults(
-        vaults -> vaults.withVaultLootScale(400),
-        () -> high.addAll(rollMany(context, rig.site(), player, 20)));
+    TestSettings.of(VaultConfig.VAULT_LOOT_SCALE, 25)
+        .during(context, () -> low.addAll(rollMany(context, rig.site(), player, 20)));
+    TestSettings.of(VaultConfig.VAULT_LOOT_SCALE, 400)
+        .during(context, () -> high.addAll(rollMany(context, rig.site(), player, 20)));
     context.assertTrue(high.size() > low.size() * 2, "A higher scale should roll more");
-    VaultLootSupport.withVaults(
-        vaults -> vaults.withVaultLootScale(25),
-        () -> {
-          for (int roll = 0; roll < 20; roll++) {
-            context.assertFalse(
-                PrizeRoll.of(
-                        context.getWorld(),
-                        rig.site(),
-                        context.getAbsolutePos(BOX),
-                        player,
-                        new UUID(415L, roll))
-                    .ordinary()
-                    .isEmpty(),
-                "A low scale should keep the ordinary prize");
-          }
-        });
+    TestSettings.of(VaultConfig.VAULT_LOOT_SCALE, 25)
+        .during(
+            context,
+            () -> {
+              for (int roll = 0; roll < 20; roll++) {
+                context.assertFalse(
+                    PrizeRoll.of(
+                            context.getWorld(),
+                            rig.site(),
+                            context.getAbsolutePos(BOX),
+                            player,
+                            new UUID(415L, roll))
+                        .ordinary()
+                        .isEmpty(),
+                    "A low scale should keep the ordinary prize");
+              }
+            });
     rig.finish(player);
   }
 
@@ -246,25 +252,28 @@ public final class VaultLootTablesGameTest implements FabricGameTest {
     final DepositBoxBlockEntity box = VaultLootSupport.place(context, BOX, DepositBoxKind.ORDINARY);
     final ServerPlayerEntity first = survivor(context);
     final ServerPlayerEntity second = survivor(context);
-    VaultLootSupport.withVaults(
-        vaults -> vaults.withPerPlayerLoot(false),
-        () -> {
-          VaultLootSupport.use(context, first, BOX);
-          VaultLootSupport.use(context, second, BOX);
-          final int rolled = VaultLootSupport.total(VaultLootSupport.shown(first));
-          context.assertTrue(
-              ItemStack.stacksEqual(VaultLootSupport.shown(first), VaultLootSupport.shown(second)),
-              "Both should see one roll");
-          VaultLootSupport.takeEverything(first);
-          VaultLootSupport.takeEverything(second);
-          context.assertTrue(
-              VaultLootSupport.carried(first) + VaultLootSupport.carried(second) == rolled,
-              "One shared roll should not be paid twice");
-          context.assertTrue(
-              box.share(DepositBoxBlockEntity.SHARED_SHARE).orElseThrow().isEmpty(), "Now empty");
-          first.closeHandledScreen();
-          second.closeHandledScreen();
-        });
+    TestSettings.of(VaultConfig.PER_PLAYER_LOOT, false)
+        .during(
+            context,
+            () -> {
+              VaultLootSupport.use(context, first, BOX);
+              VaultLootSupport.use(context, second, BOX);
+              final int rolled = VaultLootSupport.total(VaultLootSupport.shown(first));
+              context.assertTrue(
+                  ItemStack.stacksEqual(
+                      VaultLootSupport.shown(first), VaultLootSupport.shown(second)),
+                  "Both should see one roll");
+              VaultLootSupport.takeEverything(first);
+              VaultLootSupport.takeEverything(second);
+              context.assertTrue(
+                  VaultLootSupport.carried(first) + VaultLootSupport.carried(second) == rolled,
+                  "One shared roll should not be paid twice");
+              context.assertTrue(
+                  box.share(DepositBoxBlockEntity.SHARED_SHARE).orElseThrow().isEmpty(),
+                  "Now empty");
+              first.closeHandledScreen();
+              second.closeHandledScreen();
+            });
     rig.finish(first, second);
   }
 }

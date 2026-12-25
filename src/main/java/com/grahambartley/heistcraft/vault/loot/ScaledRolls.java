@@ -1,6 +1,6 @@
 package com.grahambartley.heistcraft.vault.loot;
 
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Set;
@@ -26,7 +26,7 @@ public record ScaledRolls(LootNumberProvider rolls) implements LootNumberProvide
         context,
         LootRollScale.scaled(
             rolls.nextFloat(context),
-            ServerConfigHolder.current().vaults().vaultLootScale(),
+            WorldConfig.current().vaults().vaultLootScale(),
             context.getRandom().nextFloat()));
   }
 

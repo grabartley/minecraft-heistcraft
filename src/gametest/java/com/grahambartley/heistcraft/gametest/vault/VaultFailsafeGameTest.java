@@ -1,8 +1,8 @@
 package com.grahambartley.heistcraft.gametest.vault;
 
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
-import com.grahambartley.heistcraft.config.ServerConfigService;
+import com.grahambartley.heistcraft.config.VaultConfig;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
+import com.grahambartley.heistcraft.gametest.TestSettings;
 import com.grahambartley.heistcraft.gametest.TestWaits;
 import com.grahambartley.heistcraft.lock.LockMetal;
 import com.grahambartley.heistcraft.vault.VaultTypes;
@@ -374,9 +374,8 @@ public final class VaultFailsafeGameTest implements FabricGameTest {
             .player();
     final List<ItemStack> rescued = new CopyOnWriteArrayList<>();
     final List<UUID> owners = new CopyOnWriteArrayList<>();
-    final ServerConfigService service = ServerConfigHolder.service().orElseThrow();
-    final var original = service.get();
-    service.update(original.withVaults(original.vaults().withFailsafeLavaDestroysItems(false)));
+    final TestSettings.Restore settings =
+        TestSettings.of(VaultConfig.FAILSAFE_LAVA_DESTROYS_ITEMS, false).apply(context.getWorld());
     ItemRescues.install(
         (world, site, owner, stack) -> {
           rescued.add(stack);
@@ -394,7 +393,7 @@ public final class VaultFailsafeGameTest implements FabricGameTest {
     context.waitAndRun(
         30,
         () -> {
-          service.update(original);
+          settings.close();
           ItemRescues.install(null);
           context.assertTrue(item.isRemoved(), "The item should have left the lava");
           context.assertTrue(rescued.size() == 1, "One deposit should arrive");
@@ -434,9 +433,8 @@ public final class VaultFailsafeGameTest implements FabricGameTest {
     rig.with(VaultFixture.FLUID_SOURCE, FAR_SOURCE);
     final ServerPlayerEntity watcher =
         ConnectedTestPlayer.join(context).standingAt(context, VaultTestRig.OUTSIDE).player();
-    final ServerConfigService service = ServerConfigHolder.service().orElseThrow();
-    final var original = service.get();
-    service.update(original.withVaults(original.vaults().withFailsafeWarningSeconds(5)));
+    final TestSettings.Restore settings =
+        TestSettings.of(VaultConfig.FAILSAFE_WARNING_SECONDS, 5).apply(context.getWorld());
     rig.heatTo(95);
     context.waitAndRun(
         60,
@@ -446,7 +444,7 @@ public final class VaultFailsafeGameTest implements FabricGameTest {
     context.waitAndRun(
         160,
         () -> {
-          service.update(original);
+          settings.close();
           context.assertTrue(countInWard(context, FluidTags.WATER) > 0, "The trap should run");
           rig.heatTo(0);
           context.waitAndRun(
@@ -464,11 +462,7 @@ public final class VaultFailsafeGameTest implements FabricGameTest {
   public void withNobodyThereTheFailsafeWaitsAndKeepsItsWarning(TestContext context) {
     final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.MINT, LockMetal.IRON);
     rig.with(VaultFixture.FLUID_SOURCE, FAR_SOURCE);
-    final ServerConfigService service = ServerConfigHolder.service().orElseThrow();
-    final var original = service.get();
-    service.update(original.withVaults(original.vaults().withFailsafeWarningSeconds(2)));
-    rig.heatTo(95);
-    service.update(original);
+    TestSettings.of(VaultConfig.FAILSAFE_WARNING_SECONDS, 5).during(context, () -> rig.heatTo(95));
     final long warned = rig.site().run().failsafeAtTick() - context.getWorld().getTime();
     context.waitAndRun(
         120,

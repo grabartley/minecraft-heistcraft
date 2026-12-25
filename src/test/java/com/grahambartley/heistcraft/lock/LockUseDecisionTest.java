@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.lock;
 
+import static com.grahambartley.heistcraft.config.ConfigFixtures.with;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -71,7 +72,8 @@ class LockUseDecisionTest {
       final boolean pickingEnabled,
       final LockOutcome expected) {
     final LockConfig locks =
-        LockConfig.DEFAULT.withLocksEnabled(locksEnabled).withLockpickingEnabled(pickingEnabled);
+        with(LockConfig.LOCKS_ENABLED, locksEnabled, LockConfig.LOCKPICKING_ENABLED, pickingEnabled)
+            .locks();
 
     assertEquals(
         expected,
@@ -109,7 +111,7 @@ class LockUseDecisionTest {
             LockFitting.BUILT_IN,
             KeyAccess.isKey(stackOf(held)),
             keyFits,
-            LockConfig.DEFAULT.withLocksEnabled(locksEnabled)));
+            with(LockConfig.LOCKS_ENABLED, locksEnabled).locks()));
   }
 
   private static ItemStack stackOf(final Held held) {

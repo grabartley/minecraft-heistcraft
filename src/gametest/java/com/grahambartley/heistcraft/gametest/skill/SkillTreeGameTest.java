@@ -3,14 +3,11 @@ package com.grahambartley.heistcraft.gametest.skill;
 import static com.grahambartley.heistcraft.gametest.skill.TaughtSkills.learn;
 import static com.grahambartley.heistcraft.gametest.skill.TaughtSkills.teach;
 
-import com.grahambartley.heistcraft.command.OperatorGate;
-import com.grahambartley.heistcraft.config.HeistCraftConfig;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
-import com.grahambartley.heistcraft.config.ServerConfigService;
 import com.grahambartley.heistcraft.config.SkillConfig;
 import com.grahambartley.heistcraft.gametest.AdvancementTestSupport;
 import com.grahambartley.heistcraft.gametest.CommandRun;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
+import com.grahambartley.heistcraft.gametest.TestSettings;
 import com.grahambartley.heistcraft.gametest.TestWaits;
 import com.grahambartley.heistcraft.gametest.vault.VaultLootSupport;
 import com.grahambartley.heistcraft.gametest.vault.VaultTestRig;
@@ -108,17 +105,6 @@ public final class SkillTreeGameTest implements FabricGameTest {
         () -> VaultOccupants.siteOf(player).isPresent(),
         "The robber should be seen inside",
         then);
-  }
-
-  private static void withSkills(final SkillConfig skills, final Runnable body) {
-    final ServerConfigService service = ServerConfigHolder.service().orElseThrow();
-    final HeistCraftConfig original = service.get();
-    try {
-      service.update(original.withSkills(skills));
-      body.run();
-    } finally {
-      service.update(original);
-    }
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
@@ -283,7 +269,7 @@ public final class SkillTreeGameTest implements FabricGameTest {
     final ConnectedTestPlayer first = join(context, profile);
     final String give = "heistcraft skills points student 5";
     context.assertFalse(CommandRun.execute(context, 0, give).succeeded(), "Needs level 2");
-    final CommandRun given = CommandRun.execute(context, OperatorGate.OP_PERMISSION_LEVEL, give);
+    final CommandRun given = CommandRun.execute(context, CommandRun.OPERATOR, give);
     context.assertTrue(given.succeeded(), given.toString());
     context.assertEquals(progress(first.player()).free(), 5, "points given");
     context.assertEquals(progress(first.player()).earned(), 0, "points earned");
@@ -299,8 +285,7 @@ public final class SkillTreeGameTest implements FabricGameTest {
     final ServerPlayerEntity back = join(context, profile).player();
     context.assertTrue(progress(back).owns(WHISTLE), "A relog should keep what was learned");
     final CommandRun reset =
-        CommandRun.execute(
-            context, OperatorGate.OP_PERMISSION_LEVEL, "heistcraft skills reset student");
+        CommandRun.execute(context, CommandRun.OPERATOR, "heistcraft skills reset student");
     context.assertTrue(reset.succeeded(), reset.toString());
     context.assertEquals(progress(back).free(), 5, "points after a reset");
     context.assertFalse(progress(back).owns(LIGHT_FEET), "A reset should forget every skill");
@@ -367,20 +352,22 @@ public final class SkillTreeGameTest implements FabricGameTest {
     PlayerSkills.learn(player, LIGHT_FEET);
     loot(context, player, ORDINARY, DepositBoxKind.ORDINARY);
 
-    withSkills(
-        new SkillConfig(false, 100),
-        () -> {
-          leave(context, rig, player);
-          context.assertEquals(progress(player).experience(), 0.0, "experience while off");
-          context.assertTrue(PlayerSkills.active(player).isEmpty(), "No skill should work");
-          context.assertTrue(progress(player).owns(LIGHT_FEET), "What was learned is kept");
-          final Optional<LearnRefusal> refusal = PlayerSkills.learn(player, LIGHT_FEET);
-          context.assertTrue(refusal.isPresent(), "Nothing can be learned while off");
-        });
+    TestSettings.of(SkillConfig.SKILLS_ENABLED, false)
+        .during(
+            context,
+            () -> {
+              leave(context, rig, player);
+              context.assertEquals(progress(player).experience(), 0.0, "experience while off");
+              context.assertTrue(PlayerSkills.active(player).isEmpty(), "No skill should work");
+              context.assertTrue(progress(player).owns(LIGHT_FEET), "What was learned is kept");
+              final Optional<LearnRefusal> refusal = PlayerSkills.learn(player, LIGHT_FEET);
+              context.assertTrue(refusal.isPresent(), "Nothing can be learned while off");
+            });
     context.assertTrue(
         PlayerSkills.active(player, LIGHT_FEET).isPresent(), "Back on, the skill works again");
 
-    withSkills(new SkillConfig(true, 200), () -> leave(context, rig, player));
+    TestSettings.of(SkillConfig.SKILL_XP_SCALE, 200)
+        .during(context, () -> leave(context, rig, player));
     context.assertEquals(progress(player).experience(), 100.0, "a quarter at double pay");
     rig.finish(player);
   }

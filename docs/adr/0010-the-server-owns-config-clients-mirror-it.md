@@ -1,6 +1,6 @@
 # ADR 0010: The server owns configuration, clients mirror it
 
-- **Status:** Accepted
+- **Status:** Accepted, amended by [ADR 0123](0123-settings-are-declared-once-on-the-shared-config-module.md), which moved the service, the bounds and the load to the shared config module
 - **Date:** 2026-09-07
 
 ## Context

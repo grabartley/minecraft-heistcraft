@@ -136,7 +136,7 @@ public final class KeyholeSwitchGameTest implements FabricGameTest {
         AdvancementTestSupport.earned(context, opener, "turn_the_key"),
         "The player who used the switch should earn Turn The Key");
     context.runAtTick(
-        SwitchConfig.DEFAULT_KEYHOLE_PULSE_TICKS + 6L,
+        SwitchConfig.KEYHOLE_PULSE_TICKS.defaultValue() + 6L,
         () -> {
           context.assertFalse(powered(context, beside), "The pulse should end");
           context.assertFalse(
@@ -178,7 +178,7 @@ public final class KeyholeSwitchGameTest implements FabricGameTest {
     context.assertTrue(powered(context, PLATE), "Sneaking with the key should latch on");
 
     context.runAtTick(
-        SwitchConfig.DEFAULT_KEYHOLE_PULSE_TICKS + 4L,
+        SwitchConfig.KEYHOLE_PULSE_TICKS.defaultValue() + 4L,
         () -> {
           context.assertTrue(powered(context, PLATE), "A latch has no time limit");
           use(context, player, PLATE);

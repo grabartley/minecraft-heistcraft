@@ -1,130 +1,96 @@
 package com.grahambartley.heistcraft.gametest;
 
 import com.grahambartley.heistcraft.block.BaseDoorBlock;
-import com.grahambartley.heistcraft.command.HeistCraftCommands;
-import com.grahambartley.heistcraft.command.OperatorGate;
-import com.grahambartley.heistcraft.command.SizeCommands;
-import com.grahambartley.heistcraft.command.StatusCommand;
-import com.grahambartley.heistcraft.config.ConfigFile;
 import com.grahambartley.heistcraft.config.HeistCraftConfig;
 import com.grahambartley.heistcraft.config.MultiBlockConfig;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
-import com.grahambartley.heistcraft.config.ServerConfigLoader;
-import com.grahambartley.heistcraft.config.ServerConfigService;
-import com.grahambartley.heistcraft.config.SizeBound;
+import com.grahambartley.heistcraft.config.VaultConfig;
+import com.grahambartley.heistcraft.config.WorldConfig;
+import com.grahambartley.heistcraft.lock.LockMetal;
 import com.grahambartley.heistcraft.structure.DoorStructure;
 import com.grahambartley.heistcraft.structure.DoorStructureToggle;
 import com.grahambartley.heistcraft.structure.DoorStructures;
-import java.time.Instant;
+import com.grahambartley.shared.config.api.ConfigFiles;
+import com.grahambartley.shared.config.api.ConfigValues;
+import com.grahambartley.shared.config.api.Setting;
+import com.grahambartley.shared.config.api.SettingsSync;
+import com.grahambartley.shared.config.api.WorldSettings;
+import com.grahambartley.shared.gametest.ReceivedPackets;
+import com.grahambartley.shared.gametest.TestPlayerSpec;
+import com.grahambartley.shared.gametest.TestPlayers;
 import java.util.List;
 import java.util.Optional;
-import java.util.function.Consumer;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.item.ItemStack;
+import net.minecraft.network.packet.CustomPayload;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
-import net.minecraft.test.TestFunction;
-import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
+import net.minecraft.util.WorldSavePath;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 
 public final class HeistCraftCommandsGameTest implements FabricGameTest {
 
-  private static final String BATCH = "heistcraft-commands";
+  private static final String SAVED_BATCH = "heistcraft-commands-saved";
+  private static final String EVERY_OPTION_BATCH = "heistcraft-commands-every-option";
+  private static final String LOWERED_BATCH = "heistcraft-commands-lowered-maximum";
+  private static final String RAISED_BATCH = "heistcraft-commands-raised-minimum";
+  private static final String PLACED_BATCH = "heistcraft-commands-placed-doors";
   private static final String TEMPLATE = "heistcraft:frame_pad";
   private static final int TICK_LIMIT = 40;
-
-  private static final int OPERATOR = OperatorGate.OP_PERMISSION_LEVEL;
-  private static final int ORDINARY_PLAYER = 0;
-
+  private static final BlockPos STAND = new BlockPos(1, 1, 1);
   private static final String STYLE = "glass_door";
   private static final Direction FACING = Direction.NORTH;
 
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void anAcceptedChangeSurvivesBeingReadBackFromTheWorldSave(TestContext context) {
-    withDefaults(
-        context,
-        () -> {
-          CommandRun.execute(context, OPERATOR, setBound(SizeBound.MAX_DOOR_HEIGHT, 3));
+  @GameTest(templateName = TEMPLATE, batchId = SAVED_BATCH, tickLimit = TICK_LIMIT)
+  public void aVaultChangeIsSavedAndReachesEveryConnectedPlayer(TestContext context) {
+    TestSettings.of(VaultConfig.VAULTS_ENABLED, true)
+        .during(
+            context,
+            () -> {
+              final ServerPlayerEntity first = watcher(context);
+              final ServerPlayerEntity second = watcher(context);
 
-          context.assertTrue(
-              storedConfig(context).multiBlock().maxDoorHeight() == 3,
-              "The change should survive the round trip, got " + storedConfig(context));
-        });
+              final CommandRun run =
+                  CommandRun.execute(
+                      context, CommandRun.OPERATOR, "heistcraft vaults vaultsEnabled false");
+
+              context.assertTrue(run.succeeded(), "The command should be accepted, got " + run);
+              context.assertFalse(
+                  WorldConfig.current().vaults().vaultsEnabled(), "Vaults should be off at once");
+              context.assertFalse(
+                  savedSettings(context).get(VaultConfig.VAULTS_ENABLED),
+                  "The world save should carry the change");
+              assertHolds(context, first, "The first player");
+              assertHolds(context, second, "The second player");
+            });
     context.complete();
   }
 
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void anAcceptedChangeReachesAlreadyConnectedPlayers(TestContext context) {
-    withDefaults(
-        context,
-        () -> {
-          try (ConnectedTestPlayer player = ConnectedTestPlayer.join(context)) {
-            player.forgetReceived();
+  @GameTest(templateName = TEMPLATE, batchId = EVERY_OPTION_BATCH, tickLimit = TICK_LIMIT)
+  public void everyOptionReachesPlayersWhoAreConnectedAndWhoJoin(TestContext context) {
+    TestSettings.asTheyAre(HeistCraftConfig.SPEC.worldSettings())
+        .during(
+            context,
+            () -> {
+              final ServerPlayerEntity connected = watcher(context);
+              HeistCraftConfig.SPEC.worldSettings().forEach(setting -> change(context, setting));
 
-            CommandRun.execute(context, OPERATOR, setBound(SizeBound.MAX_DOOR_WIDTH, 3));
-
-            final List<HeistCraftConfig> received = player.receivedConfigs();
-            context.assertTrue(
-                received.size() == 1, "Exactly one config should have arrived, got " + received);
-            context.assertTrue(
-                received.getFirst().multiBlock().maxDoorWidth() == 3,
-                "The connected player should have been sent the change, got " + received);
-          }
-        });
+              final ServerPlayerEntity joining = watcher(context);
+              assertHolds(context, connected, "The connected player");
+              assertHolds(context, joining, "The joining player");
+            });
     context.complete();
   }
 
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void statusIsReadableWithoutOperatorPermission(TestContext context) {
-    withDefaults(
-        context,
-        () -> {
-          final CommandRun run = CommandRun.execute(context, ORDINARY_PLAYER, status());
-
-          context.assertTrue(run.succeeded(), "Anybody may read the status, got " + run);
-          context.assertTrue(
-              run.said(DoorTestSupport.english(StatusCommand.HEADER_KEY)),
-              "Status should name itself, got " + run);
-        });
-    context.complete();
-  }
-
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void statusReportsTheBoundsThatAreActuallyInForce(TestContext context) {
-    withDefaults(
-        context,
-        () -> {
-          CommandRun.execute(context, OPERATOR, setBound(SizeBound.MAX_DOOR_HEIGHT, 3));
-
-          final CommandRun run = CommandRun.execute(context, OPERATOR, status());
-
-          context.assertTrue(
-              run.said(expectedSizeLine(ServerConfigHolder.current().multiBlock())),
-              "Status should report the bounds in force, got " + run);
-        });
-    context.complete();
-  }
-
-  private static String expectedSizeLine(final MultiBlockConfig multiBlock) {
-    return Text.translatable(
-            SizeCommands.STATUS_KEY,
-            multiBlock.minDoorHeight(),
-            multiBlock.maxDoorHeight(),
-            multiBlock.minDoorWidth(),
-            multiBlock.maxDoorWidth(),
-            Boolean.toString(multiBlock.splitWideDoorsIntoDoubleDoors()))
-        .getString();
-  }
-
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  @GameTest(templateName = TEMPLATE, batchId = LOWERED_BATCH, tickLimit = TICK_LIMIT)
   public void aLoweredMaximumAppliesToTheNextPlacementWithoutARestart(TestContext context) {
-    withDefaults(
+    atTheUsualSizes(
         context,
         () -> {
-          CommandRun.execute(context, OPERATOR, setBound(SizeBound.MAX_DOOR_HEIGHT, 3));
+          CommandRun.execute(context, CommandRun.OPERATOR, "heistcraft size maxDoorHeight 3");
 
           final BlockPos origin = DoorTestSupport.buildWall(context, FACING, 1, 4);
           final BlockPos absoluteOrigin = context.getAbsolutePos(origin);
@@ -134,17 +100,17 @@ public final class HeistCraftCommandsGameTest implements FabricGameTest {
           final DoorStructure placed = structureAt(context, absoluteOrigin);
           context.assertTrue(
               placed.height() == 3,
-              "The new maximum should bound the next placement, got " + placed.height());
+              "The lowered maximum should bound the next placement, got " + placed.height());
         });
     context.complete();
   }
 
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void aRaisedMinimumRefusesAnOpeningThatWasFineBefore(TestContext context) {
-    withDefaults(
+  @GameTest(templateName = TEMPLATE, batchId = RAISED_BATCH, tickLimit = TICK_LIMIT)
+  public void aRaisedMinimumRefusesAnOpeningThatWasFineAtTheUsualSizes(TestContext context) {
+    atTheUsualSizes(
         context,
         () -> {
-          CommandRun.execute(context, OPERATOR, setBound(SizeBound.MIN_DOOR_HEIGHT, 3));
+          CommandRun.execute(context, CommandRun.OPERATOR, "heistcraft size minDoorHeight 3");
 
           final BlockPos origin = DoorTestSupport.buildWall(context, FACING, 1, 2);
           final ItemStack held = new ItemStack(door().asItem(), 2);
@@ -152,15 +118,15 @@ public final class HeistCraftCommandsGameTest implements FabricGameTest {
               DoorTestSupport.placeDoorItem(context, held, context.getAbsolutePos(origin), FACING);
 
           context.assertTrue(
-              result == ActionResult.FAIL, "A doorway below the new minimum is refused");
+              result == ActionResult.FAIL, "A doorway below the raised minimum is refused");
           context.assertTrue(held.getCount() == 2, "A refusal should not consume the item");
         });
     context.complete();
   }
 
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  @GameTest(templateName = TEMPLATE, batchId = PLACED_BATCH, tickLimit = TICK_LIMIT)
   public void loweringTheMaximumLeavesDoorsAlreadyPlacedAlone(TestContext context) {
-    withDefaults(
+    atTheUsualSizes(
         context,
         () -> {
           final BlockPos origin = DoorTestSupport.buildWall(context, FACING, 1, 4);
@@ -168,7 +134,7 @@ public final class HeistCraftCommandsGameTest implements FabricGameTest {
           placeDoorAt(context, absoluteOrigin);
           final DoorStructure placed = structureAt(context, absoluteOrigin);
 
-          CommandRun.execute(context, OPERATOR, setBound(SizeBound.MAX_DOOR_HEIGHT, 3));
+          CommandRun.execute(context, CommandRun.OPERATOR, "heistcraft size maxDoorHeight 3");
 
           context.assertTrue(
               structureAt(context, absoluteOrigin).equals(placed),
@@ -185,26 +151,58 @@ public final class HeistCraftCommandsGameTest implements FabricGameTest {
     context.complete();
   }
 
-  private static void withDefaults(final TestContext context, final Runnable body) {
-    final ServerConfigService service = installedService();
-    final HeistCraftConfig original = service.get();
-    try {
-      service.update(HeistCraftConfig.DEFAULT);
-      body.run();
-    } finally {
-      service.update(original);
-    }
+  private static ServerPlayerEntity watcher(final TestContext context) {
+    return TestPlayers.join(context, TestPlayerSpec.at(STAND).declaring(SettingsSync.CHANNEL.id()));
   }
 
-  private static ServerConfigService installedService() {
-    return ServerConfigHolder.service()
-        .orElseThrow(
-            () -> new IllegalStateException("A started server should have a config service"));
+  private static void assertHolds(
+      final TestContext context, final ServerPlayerEntity player, final String who) {
+    final ConfigValues running = WorldSettings.values(HeistCraftConfig.SPEC);
+    final Optional<ConfigValues> held =
+        SettingsSync.received(
+            HeistCraftConfig.SPEC, ReceivedPackets.payloads(player, CustomPayload.class));
+    context.assertTrue(held.isPresent(), who + " should hold the server's settings");
+    final List<String> wrong =
+        HeistCraftConfig.SPEC.worldSettings().stream()
+            .filter(setting -> !held.get().get(setting).equals(running.get(setting)))
+            .map(Setting::id)
+            .toList();
+    context.assertTrue(wrong.isEmpty(), who + " should hold the server's " + wrong);
   }
 
-  private static HeistCraftConfig storedConfig(final TestContext context) {
-    return ConfigFile.load(
-        ServerConfigLoader.pathsFor(context.getWorld().getServer()), Instant.EPOCH);
+  private static void change(final TestContext context, final Setting<?> setting) {
+    final boolean changed =
+        otherValues(setting.defaultValue()).stream()
+            .map(value -> "heistcraft " + path(setting) + " " + value)
+            .anyMatch(
+                command -> CommandRun.execute(context, CommandRun.OPERATOR, command).succeeded());
+    context.assertTrue(changed, setting.id() + " should take another value");
+  }
+
+  private static List<String> otherValues(final Object value) {
+    return switch (value) {
+      case final Boolean on -> List.of(String.valueOf(!on));
+      case final Integer number -> List.of(String.valueOf(number + 1), String.valueOf(number - 1));
+      case final LockMetal metal ->
+          List.of((metal == LockMetal.GOLD ? LockMetal.COPPER : LockMetal.GOLD).metal());
+      default -> throw new IllegalStateException("No other value known for " + value);
+    };
+  }
+
+  private static String path(final Setting<?> setting) {
+    return setting.id().replace('.', ' ');
+  }
+
+  private static void atTheUsualSizes(final TestContext context, final Runnable body) {
+    TestSettings.of(
+            MultiBlockConfig.MIN_DOOR_HEIGHT, MultiBlockConfig.MIN_DOOR_HEIGHT.defaultValue())
+        .and(MultiBlockConfig.MAX_DOOR_HEIGHT, MultiBlockConfig.MAX_DOOR_HEIGHT.defaultValue())
+        .during(context, body);
+  }
+
+  private static ConfigValues savedSettings(final TestContext context) {
+    return ConfigFiles.loadWorld(
+        HeistCraftConfig.SPEC, context.getWorld().getServer().getSavePath(WorldSavePath.ROOT));
   }
 
   private static BaseDoorBlock door() {
@@ -220,28 +218,5 @@ public final class HeistCraftCommandsGameTest implements FabricGameTest {
     final Optional<DoorStructure> placed = DoorStructures.at(context.getWorld(), absolutePos);
     return placed.orElseThrow(
         () -> new IllegalStateException("No door structure at " + absolutePos));
-  }
-
-  private static String setBound(final SizeBound bound, final int value) {
-    return HeistCraftCommands.ROOT
-        + " "
-        + SizeCommands.NODE
-        + " "
-        + bound.optionName()
-        + " "
-        + value;
-  }
-
-  private static String status() {
-    return HeistCraftCommands.ROOT + " " + StatusCommand.NODE;
-  }
-
-  private TestFunction test(final String name, final Consumer<TestContext> body) {
-    return new TestFunction(BATCH, BATCH + "." + name, TEMPLATE, TICK_LIMIT, 0L, true, body);
-  }
-
-  @FunctionalInterface
-  private interface PerBoundBody {
-    void run(TestContext context, SizeBound bound);
   }
 }

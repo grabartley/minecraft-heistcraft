@@ -11,6 +11,7 @@ import com.grahambartley.heistcraft.structure.DoorStructure;
 import com.grahambartley.heistcraft.structure.DoorStructureToggle;
 import com.grahambartley.heistcraft.structure.LeafSweeps;
 import com.grahambartley.heistcraft.vault.VaultType;
+import com.grahambartley.heistcraft.vault.failsafe.VaultRestoration;
 import com.grahambartley.heistcraft.vault.heat.VaultHeat;
 import com.grahambartley.heistcraft.vault.seal.SealedDoors;
 import com.grahambartley.heistcraft.vault.seal.VaultBlocks;
@@ -48,6 +49,7 @@ public final class VaultTestRig {
   public static final BlockPos ENTRANCE = new BlockPos(4, 1, 0);
   private static final int DOOR_WIDTH = 2;
   private static final int DOOR_HEIGHT = 3;
+  private static final double FAR_AWAY = 1_000.0;
   private static final int BARRACKS_REACH = 1;
   private static final int SITE_KEY_BASE = 2_000_000;
   private static final int SITE_KEY_SPREAD = 1_000_000;
@@ -179,6 +181,17 @@ public final class VaultTestRig {
 
   public void remove() {
     VaultSites.of(context.getWorld()).remove(key);
+  }
+
+  public void rearmAwayFrom(final ServerPlayerEntity robber) {
+    robber.refreshPositionAndAngles(
+        robber.getX() + FAR_AWAY, robber.getY(), robber.getZ(), 0.0f, 0.0f);
+    final ServerWorld world = context.getWorld();
+    final VaultSite site = site();
+    world
+        .getPlayers(player -> site.nearby(player.getBlockPos()))
+        .forEach(player -> ConnectedTestPlayer.leaveWithoutFinishing(context, player));
+    VaultRestoration.rearm(world, site);
   }
 
   public void finish(final ServerPlayerEntity... players) {

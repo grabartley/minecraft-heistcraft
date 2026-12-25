@@ -3,7 +3,7 @@ package com.grahambartley.heistcraft.lock;
 import com.grahambartley.heistcraft.config.HeistCraftConfig;
 import com.grahambartley.heistcraft.config.LockConfig;
 import com.grahambartley.heistcraft.config.PickTier;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.door.DoorPowerSettling;
 import com.grahambartley.heistcraft.lock.pick.PickAttempts;
 import com.grahambartley.heistcraft.lock.pick.PickTiers;
@@ -47,7 +47,7 @@ public final class LockUse {
       final BlockPos anchor,
       final PlayerEntity player,
       final ItemStack held) {
-    final HeistCraftConfig config = ServerConfigHolder.current();
+    final HeistCraftConfig config = WorldConfig.current();
     final BlockState state = world.getBlockState(anchor);
     if (LockUseEvents.BEFORE_USE.invoker().handles(world, anchor, state, player)) {
       return ActionResult.SUCCESS;

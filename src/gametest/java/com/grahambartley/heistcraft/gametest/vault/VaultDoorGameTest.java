@@ -36,7 +36,7 @@ public final class VaultDoorGameTest implements FabricGameTest {
   private static final String TEMPLATE = LockTestSupport.FRAME_TEMPLATE;
   private static final String BATCH = "vault-doors";
   private static final int SWING =
-      VaultSwing.ticksFor(BuiltInLockConfig.DEFAULT_VAULT_DOOR_SECONDS);
+      VaultSwing.ticksFor(BuiltInLockConfig.VAULT_DOOR_SECONDS.defaultValue());
   private static final int TICK_LIMIT = 300;
   private static final String STYLE = "vault_door";
   private static final Direction FACING = Direction.NORTH;

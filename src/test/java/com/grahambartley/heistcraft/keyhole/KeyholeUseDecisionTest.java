@@ -59,7 +59,7 @@ class KeyholeUseDecisionTest {
       final boolean pick,
       final KeyholeOutcome expected) {
     final SwitchConfig config =
-        new SwitchConfig(enabled, SwitchConfig.DEFAULT_KEYHOLE_PULSE_TICKS, latch, picking);
+        new SwitchConfig(enabled, SwitchConfig.DEFAULT.keyholePulseTicks(), latch, picking);
 
     assertEquals(
         expected,

@@ -1,25 +1,19 @@
 package com.grahambartley.heistcraft.config;
 
+import com.grahambartley.shared.config.api.ConfigSection;
+import com.grahambartley.shared.config.api.Setting;
+
 public record JobConfig(boolean villageChestsOwned, int grudgeFadePerDay) {
 
-  public static final boolean DEFAULT_VILLAGE_CHESTS_OWNED = true;
-  public static final int DEFAULT_GRUDGE_FADE_PER_DAY = 20;
-  public static final int LEAST_GRUDGE_FADE_PER_DAY = 1;
-  public static final int MOST_GRUDGE_FADE_PER_DAY = 200;
+  public static final Setting<Boolean> VILLAGE_CHESTS_OWNED =
+      Setting.bool("villageChestsOwned", true);
+  public static final Setting<Integer> GRUDGE_FADE_PER_DAY =
+      Setting.integer("grudgeFadePerDay", 20, 1, 200);
 
-  public static final JobConfig DEFAULT =
-      new JobConfig(DEFAULT_VILLAGE_CHESTS_OWNED, DEFAULT_GRUDGE_FADE_PER_DAY);
+  static final ConfigSection SECTION =
+      ConfigSection.world("jobs", VILLAGE_CHESTS_OWNED, GRUDGE_FADE_PER_DAY);
 
-  public JobConfig {
-    grudgeFadePerDay =
-        Math.clamp(grudgeFadePerDay, LEAST_GRUDGE_FADE_PER_DAY, MOST_GRUDGE_FADE_PER_DAY);
-  }
-
-  public JobConfig withVillageChestsOwned(final boolean updated) {
-    return new JobConfig(updated, grudgeFadePerDay);
-  }
-
-  public JobConfig withGrudgeFadePerDay(final int updated) {
-    return new JobConfig(villageChestsOwned, updated);
+  static JobConfig from(final SettingReader settings) {
+    return new JobConfig(settings.get(VILLAGE_CHESTS_OWNED), settings.get(GRUDGE_FADE_PER_DAY));
   }
 }

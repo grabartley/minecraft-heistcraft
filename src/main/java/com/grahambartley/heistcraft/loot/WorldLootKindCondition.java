@@ -1,6 +1,6 @@
 package com.grahambartley.heistcraft.loot;
 
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.loot.condition.LootCondition;
@@ -24,6 +24,6 @@ public record WorldLootKindCondition(WorldLootKind kind) implements LootConditio
 
   @Override
   public boolean test(final LootContext context) {
-    return kind.isEnabledIn(ServerConfigHolder.current().loot());
+    return kind.isEnabledIn(WorldConfig.current().loot());
   }
 }

@@ -1,6 +1,6 @@
 package com.grahambartley.heistcraft.camouflage;
 
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.lock.DoorLocks;
 import com.grahambartley.heistcraft.sound.SoundCue;
 import com.grahambartley.heistcraft.sound.SoundPlayer;
@@ -37,7 +37,7 @@ public final class CamouflagePick {
             world.getBlockState(pos),
             player,
             player.getStackInHand(hand),
-            ServerConfigHolder.current(),
+            WorldConfig.current(),
             DoorLocks.at(server, pos));
     final Optional<DoorStructure> structure = DoorStructures.at(server, pos);
     if (look.isEmpty()

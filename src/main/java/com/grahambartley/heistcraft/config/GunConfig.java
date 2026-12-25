@@ -1,34 +1,30 @@
 package com.grahambartley.heistcraft.config;
 
+import com.grahambartley.shared.config.api.ConfigSection;
+import com.grahambartley.shared.config.api.Setting;
+import com.grahambartley.shared.config.api.SettingUnit;
+
 public record GunConfig(
     int gunDamage, boolean explosivesBreakBlocks, boolean explosivesBreakBlocksInWard) {
 
-  public static final int DEFAULT_GUN_DAMAGE = 100;
-  public static final int LOWEST_GUN_DAMAGE = 10;
-  public static final int HIGHEST_GUN_DAMAGE = 500;
-  public static final boolean DEFAULT_EXPLOSIVES_BREAK_BLOCKS = true;
-  public static final boolean DEFAULT_EXPLOSIVES_BREAK_BLOCKS_IN_WARD = false;
+  public static final Setting<Integer> GUN_DAMAGE =
+      Setting.integer("gunDamage", 100, 10, 500).unit(SettingUnit.PERCENT);
+  public static final Setting<Boolean> EXPLOSIVES_BREAK_BLOCKS =
+      Setting.bool("explosivesBreakBlocks", true);
+  public static final Setting<Boolean> EXPLOSIVES_BREAK_BLOCKS_IN_WARD =
+      Setting.bool("explosivesBreakBlocksInWard", false);
 
-  public static final GunConfig DEFAULT =
-      new GunConfig(
-          DEFAULT_GUN_DAMAGE,
-          DEFAULT_EXPLOSIVES_BREAK_BLOCKS,
-          DEFAULT_EXPLOSIVES_BREAK_BLOCKS_IN_WARD);
+  static final ConfigSection SECTION =
+      ConfigSection.world(
+          "guns", GUN_DAMAGE, EXPLOSIVES_BREAK_BLOCKS, EXPLOSIVES_BREAK_BLOCKS_IN_WARD);
 
-  public GunConfig {
-    gunDamage = Math.clamp(gunDamage, LOWEST_GUN_DAMAGE, HIGHEST_GUN_DAMAGE);
-  }
+  public static final GunConfig DEFAULT = from(Setting::defaultValue);
 
-  public GunConfig withGunDamage(final int updated) {
-    return new GunConfig(updated, explosivesBreakBlocks, explosivesBreakBlocksInWard);
-  }
-
-  public GunConfig withExplosivesBreakBlocks(final boolean updated) {
-    return new GunConfig(gunDamage, updated, explosivesBreakBlocksInWard);
-  }
-
-  public GunConfig withExplosivesBreakBlocksInWard(final boolean updated) {
-    return new GunConfig(gunDamage, explosivesBreakBlocks, updated);
+  static GunConfig from(final SettingReader settings) {
+    return new GunConfig(
+        settings.get(GUN_DAMAGE),
+        settings.get(EXPLOSIVES_BREAK_BLOCKS),
+        settings.get(EXPLOSIVES_BREAK_BLOCKS_IN_WARD));
   }
 
   public double scaled(final double damage) {

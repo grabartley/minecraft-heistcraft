@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.gunsmith;
 
+import static com.grahambartley.heistcraft.config.ConfigFixtures.with;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -25,7 +26,7 @@ import org.junit.jupiter.params.provider.EnumSource;
 @ExtendWith(MinecraftBootstrapExtension.class)
 class GunDamageTest {
 
-  private static final GunConfig DOUBLED = GunConfig.DEFAULT.withGunDamage(200);
+  private static final GunConfig DOUBLED = with(GunConfig.GUN_DAMAGE, 200).guns();
 
   @BeforeAll
   static void register() {

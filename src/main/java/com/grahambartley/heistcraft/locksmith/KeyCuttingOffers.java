@@ -1,7 +1,7 @@
 package com.grahambartley.heistcraft.locksmith;
 
 import com.grahambartley.heistcraft.config.LocksmithConfig;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.lock.LockItems;
 import com.grahambartley.heistcraft.lock.LockMetal;
 import java.util.Optional;
@@ -23,7 +23,7 @@ public final class KeyCuttingOffers {
   private KeyCuttingOffers() {}
 
   public static void settle(final TradeOfferList offers) {
-    final LocksmithConfig config = ServerConfigHolder.current().locksmith();
+    final LocksmithConfig config = WorldConfig.current().locksmith();
     final OptionalInt row =
         IntStream.range(0, offers.size())
             .filter(index -> KeyCutting.isCuttingOffer(offers.get(index)))

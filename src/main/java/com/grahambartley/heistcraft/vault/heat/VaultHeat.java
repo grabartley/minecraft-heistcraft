@@ -1,7 +1,7 @@
 package com.grahambartley.heistcraft.vault.heat;
 
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
 import com.grahambartley.heistcraft.config.VaultConfig;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.hearing.HeardNoise;
 import com.grahambartley.heistcraft.vault.VaultEvents;
 import com.grahambartley.heistcraft.vault.site.VaultRun;
@@ -36,7 +36,7 @@ public final class VaultHeat {
     if (!HeatRules.counts(cause.source(), run.band())) {
       return;
     }
-    final VaultConfig config = ServerConfigHolder.current().vaults();
+    final VaultConfig config = WorldConfig.current().vaults();
     setHeat(
         world,
         site,
@@ -49,7 +49,7 @@ public final class VaultHeat {
 
   public static void raiseToBand(
       final ServerWorld world, final VaultSite site, final HeatBand band, final HeatCause cause) {
-    final VaultConfig config = ServerConfigHolder.current().vaults();
+    final VaultConfig config = WorldConfig.current().vaults();
     setHeat(
         world,
         site,
@@ -87,7 +87,7 @@ public final class VaultHeat {
       return;
     }
     final VaultSites sites = VaultSites.of(world);
-    final VaultConfig config = ServerConfigHolder.current().vaults();
+    final VaultConfig config = WorldConfig.current().vaults();
     final VaultSite latest = sites.latest(site);
     final HeatBand from = latest.run().band();
     final int rise = heat - latest.run().heat();

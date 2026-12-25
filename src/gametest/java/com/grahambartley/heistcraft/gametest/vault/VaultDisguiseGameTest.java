@@ -3,11 +3,10 @@ package com.grahambartley.heistcraft.gametest.vault;
 import static com.grahambartley.heistcraft.gametest.TestWaits.when;
 import static com.grahambartley.heistcraft.gametest.vault.VaultEnemySupport.stationed;
 
-import com.grahambartley.heistcraft.config.HeistCraftConfig;
+import com.grahambartley.heistcraft.config.HeistConfig;
 import com.grahambartley.heistcraft.config.PickTier;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
-import com.grahambartley.heistcraft.config.ServerConfigService;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
+import com.grahambartley.heistcraft.gametest.TestSettings;
 import com.grahambartley.heistcraft.gametest.lock.LockTestSupport;
 import com.grahambartley.heistcraft.gunsmith.Firearm;
 import com.grahambartley.heistcraft.gunsmith.GunMod;
@@ -329,9 +328,8 @@ public final class VaultDisguiseGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = GAIN_BATCH, tickLimit = LIMIT)
   public void theGainSettingSpeedsSuspicion(TestContext context) {
-    final ServerConfigService service = ServerConfigHolder.service().orElseThrow();
-    final HeistCraftConfig original = service.get();
-    service.update(original.withHeists(original.heists().withSuspicionGain(HIGHEST_GAIN)));
+    final TestSettings.Restore settings =
+        TestSettings.of(HeistConfig.SUSPICION_GAIN, HIGHEST_GAIN).apply(context.getWorld());
     final VaultTestRig rig = rig(context);
     final ServerPlayerEntity player = disguised(context);
     player.setStackInHand(Hand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
@@ -342,7 +340,7 @@ public final class VaultDisguiseGameTest implements FabricGameTest {
         () -> state(context, rig, player) == CoverState.BLOWN,
         "At five times the gain an armed player is found out within two checks",
         () -> {
-          service.update(original);
+          settings.close();
           rig.finish(player);
         });
   }

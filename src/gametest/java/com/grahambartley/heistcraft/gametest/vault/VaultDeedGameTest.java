@@ -1,6 +1,8 @@
 package com.grahambartley.heistcraft.gametest.vault;
 
+import com.grahambartley.heistcraft.config.VaultConfig;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
+import com.grahambartley.heistcraft.gametest.TestSettings;
 import com.grahambartley.heistcraft.gametest.TestWaits;
 import com.grahambartley.heistcraft.lock.DoorLock;
 import com.grahambartley.heistcraft.lock.DoorLocks;
@@ -200,12 +202,13 @@ public final class VaultDeedGameTest implements FabricGameTest {
   public void deedsTurnedOffDoNothing(TestContext context) {
     final VaultTestRig rig = rig(context);
     final ServerPlayerEntity player = holder(context, deedFor(context, rig.site()));
-    VaultLootSupport.withVaults(
-        vaults -> vaults.withDeedsEnabled(false),
-        () -> {
-          rig.use(player);
-          rig.use(player);
-        });
+    TestSettings.of(VaultConfig.DEEDS_ENABLED, false)
+        .during(
+            context,
+            () -> {
+              rig.use(player);
+              rig.use(player);
+            });
     context.assertFalse(rig.site().run().retired(), "With Deeds off a Deed does nothing");
     context.assertTrue(player.getMainHandStack().isOf(VaultItems.deed()), "The Deed is kept");
     rig.finish(player);

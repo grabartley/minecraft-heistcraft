@@ -1,8 +1,6 @@
 package com.grahambartley.heistcraft.gametest.lock;
 
-import com.grahambartley.heistcraft.config.LockConfig;
 import com.grahambartley.heistcraft.config.PickTier;
-import com.grahambartley.heistcraft.config.PickingConfig;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
 import com.grahambartley.heistcraft.gametest.DoorTestSupport;
 import com.grahambartley.heistcraft.lock.DoorLock;
@@ -44,7 +42,7 @@ public final class LockPickingGameTest implements FabricGameTest {
 
   @BeforeBatch(batchId = BATCH)
   public void pickQuicklyAndNeverSnapByAccident(ServerWorld world) {
-    pickFast();
+    pickFast(world);
   }
 
   @AfterBatch(batchId = BATCH)
@@ -52,26 +50,12 @@ public final class LockPickingGameTest implements FabricGameTest {
     restorePickingDefaults();
   }
 
-  private static void pickFast() {
-    PickAttempts.shared().clear();
-    LockTestSupport.applyLockConfig(
-        locks ->
-            locks
-                .withPicking(
-                    locks
-                        .picking()
-                        .withDurations(LockTestSupport.FAST_PICKS)
-                        .withMinigameEnabled(false))
-                .withLockpickingEnabled(true));
+  private static void pickFast(final ServerWorld world) {
+    MinigameTestSupport.picking(world, false);
   }
 
   private static void restorePickingDefaults() {
-    PickAttempts.shared().clear();
-    LockTestSupport.applyLockConfig(
-        locks ->
-            locks
-                .withPicking(PickingConfig.DEFAULT)
-                .withLockpickingEnabled(LockConfig.DEFAULT_LOCKPICKING_ENABLED));
+    MinigameTestSupport.restore();
   }
 
   @CustomTestProvider

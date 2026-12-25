@@ -1,16 +1,16 @@
 package com.grahambartley.heistcraft.gametest.vault;
 
-import com.grahambartley.heistcraft.config.HeistCraftConfig;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.FenceConfig;
+import com.grahambartley.heistcraft.config.VaultConfig;
 import com.grahambartley.heistcraft.fence.Fences;
 import com.grahambartley.heistcraft.fence.Hideout;
 import com.grahambartley.heistcraft.fence.HideoutFences;
 import com.grahambartley.heistcraft.fence.Hideouts;
+import com.grahambartley.heistcraft.gametest.TestSettings;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
-import java.util.function.UnaryOperator;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityType;
@@ -84,21 +84,10 @@ public final class HideoutGameTest implements FabricGameTest {
     return tests;
   }
 
-  private static void withConfig(
-      final UnaryOperator<HeistCraftConfig> edit, final Runnable action) {
-    final HeistCraftConfig before = ServerConfigHolder.current();
-    ServerConfigHolder.service().orElseThrow().update(edit.apply(before));
-    try {
-      action.run();
-    } finally {
-      ServerConfigHolder.service().orElseThrow().update(before);
-    }
-  }
-
-  private static HeistCraftConfig chance(final HeistCraftConfig config, final int chance) {
-    return config
-        .withVaults(config.vaults().withVaultsEnabled(true))
-        .withFence(config.fence().withFenceEnabled(true).withHideoutChance(chance));
+  private static TestSettings hideoutChance(final int chance) {
+    return TestSettings.of(VaultConfig.VAULTS_ENABLED, true)
+        .and(FenceConfig.FENCE_ENABLED, true)
+        .and(FenceConfig.HIDEOUT_CHANCE, chance);
   }
 
   private static List<StructurePoolElement> offered(
@@ -127,30 +116,25 @@ public final class HideoutGameTest implements FabricGameTest {
   }
 
   private void fullChancePlacesOne(final TestContext context, final Hideout hideout) {
-    withConfig(
-        config -> chance(config, 100),
-        () ->
-            context.assertTrue(
-                Hideouts.isHideout(offered(context.getWorld(), hideout).getFirst()),
-                "A rolled village should try its hideout first"));
+    hideoutChance(100)
+        .during(
+            context,
+            () ->
+                context.assertTrue(
+                    Hideouts.isHideout(offered(context.getWorld(), hideout).getFirst()),
+                    "A rolled village should try its hideout first"));
     context.complete();
   }
 
   private void switchesRemoveIt(final TestContext context, final Hideout hideout) {
-    final List<UnaryOperator<HeistCraftConfig>> offs =
+    final List<TestSettings> offs =
         List.of(
-            config -> chance(config, 0),
-            config -> {
-              final HeistCraftConfig on = chance(config, 100);
-              return on.withVaults(on.vaults().withVaultsEnabled(false));
-            },
-            config -> {
-              final HeistCraftConfig on = chance(config, 100);
-              return on.withFence(on.fence().withFenceEnabled(false));
-            });
-    for (final UnaryOperator<HeistCraftConfig> off : offs) {
-      withConfig(
-          off,
+            hideoutChance(0),
+            hideoutChance(100).and(VaultConfig.VAULTS_ENABLED, false),
+            hideoutChance(100).and(FenceConfig.FENCE_ENABLED, false));
+    for (final TestSettings off : offs) {
+      off.during(
+          context,
           () ->
               context.assertTrue(
                   offered(context.getWorld(), hideout).stream().noneMatch(Hideouts::isHideout),
@@ -172,31 +156,35 @@ public final class HideoutGameTest implements FabricGameTest {
   }
 
   private void ledgerGetsOneFence(final TestContext context, final Hideout hideout) {
-    withConfig(
-        config -> chance(config, 100),
-        () -> {
-          final ServerWorld world = context.getWorld();
-          final BlockPos ledger = ledger(context);
-          context.assertTrue(HideoutFences.settle(world, ledger), "He should move in");
-          context.assertFalse(HideoutFences.settle(world, ledger), "Only one Fence");
-          final List<VillagerEntity> villagers =
-              world.getEntitiesByType(EntityType.VILLAGER, context.getTestBox(), villager -> true);
-          context.assertTrue(villagers.size() == 1, "One villager should stand there");
-          context.assertTrue(Fences.isFence(villagers.getFirst()), "He should be a Fence");
-          context.assertTrue(villagers.getFirst().isPersistent(), "He should never despawn");
-          context.assertFalse(villagers.getFirst().isInsideWall(), "He should not be in a wall");
-        });
+    hideoutChance(100)
+        .during(
+            context,
+            () -> {
+              final ServerWorld world = context.getWorld();
+              final BlockPos ledger = ledger(context);
+              context.assertTrue(HideoutFences.settle(world, ledger), "He should move in");
+              context.assertFalse(HideoutFences.settle(world, ledger), "Only one Fence");
+              final List<VillagerEntity> villagers =
+                  world.getEntitiesByType(
+                      EntityType.VILLAGER, context.getTestBox(), villager -> true);
+              context.assertTrue(villagers.size() == 1, "One villager should stand there");
+              context.assertTrue(Fences.isFence(villagers.getFirst()), "He should be a Fence");
+              context.assertTrue(villagers.getFirst().isPersistent(), "He should never despawn");
+              context.assertFalse(
+                  villagers.getFirst().isInsideWall(), "He should not be in a wall");
+            });
     context.killAllEntities();
     context.complete();
   }
 
   private void noFenceWhenOff(final TestContext context, final Hideout hideout) {
-    withConfig(
-        config -> config.withVaults(config.vaults().withVaultsEnabled(false)),
-        () ->
-            context.assertFalse(
-                HideoutFences.settle(context.getWorld(), ledger(context)),
-                "No Fence with vaults off"));
+    TestSettings.of(VaultConfig.VAULTS_ENABLED, false)
+        .during(
+            context,
+            () ->
+                context.assertFalse(
+                    HideoutFences.settle(context.getWorld(), ledger(context)),
+                    "No Fence with vaults off"));
     context.complete();
   }
 
@@ -243,21 +231,22 @@ public final class HideoutGameTest implements FabricGameTest {
   }
 
   private void survivesARaid(final TestContext context, final Hideout hideout) {
-    withConfig(
-        config -> chance(config, 100),
-        () -> {
-          final VillagerEntity fence = movedIn(context);
-          final ServerWorld world = context.getWorld();
-          final BlockPos upstairs = origin(context).add(4, GROUND + 1, 4);
-          for (final EntityType<? extends HostileEntity> raider :
-              List.of(EntityType.VINDICATOR, EntityType.PILLAGER)) {
-            final HostileEntity spawned = raider.create(world);
-            spawned.refreshPositionAndAngles(upstairs, 0.0f, 0.0f);
-            spawned.setPersistent();
-            world.spawnEntity(spawned);
-            spawned.setTarget(fence);
-          }
-        });
+    hideoutChance(100)
+        .during(
+            context,
+            () -> {
+              final VillagerEntity fence = movedIn(context);
+              final ServerWorld world = context.getWorld();
+              final BlockPos upstairs = origin(context).add(4, GROUND + 1, 4);
+              for (final EntityType<? extends HostileEntity> raider :
+                  List.of(EntityType.VINDICATOR, EntityType.PILLAGER)) {
+                final HostileEntity spawned = raider.create(world);
+                spawned.refreshPositionAndAngles(upstairs, 0.0f, 0.0f);
+                spawned.setPersistent();
+                world.spawnEntity(spawned);
+                spawned.setTarget(fence);
+              }
+            });
     context.runAtTick(
         WATCH_TICKS - 1,
         () -> {
@@ -275,21 +264,22 @@ public final class HideoutGameTest implements FabricGameTest {
   }
 
   private void fenceKeepsToTheFloor(final TestContext context, final Hideout hideout) {
-    withConfig(
-        config -> chance(config, 100),
-        () -> {
-          final VillagerEntity fence = movedIn(context);
-          final BlockPos ledger = ledger(context);
-          final int floor = ledger.getY();
-          context.runAtEveryTick(
-              () ->
-                  context.assertTrue(
-                      !fence.isOnGround() || fence.getBlockPos().getY() == floor,
-                      "The Fence climbed onto furniture at "
-                          + fence.getBlockPos().subtract(ledger)
-                          + " from the ledger, standing on "
-                          + context.getWorld().getBlockState(fence.getBlockPos().down())));
-        });
+    hideoutChance(100)
+        .during(
+            context,
+            () -> {
+              final VillagerEntity fence = movedIn(context);
+              final BlockPos ledger = ledger(context);
+              final int floor = ledger.getY();
+              context.runAtEveryTick(
+                  () ->
+                      context.assertTrue(
+                          !fence.isOnGround() || fence.getBlockPos().getY() == floor,
+                          "The Fence climbed onto furniture at "
+                              + fence.getBlockPos().subtract(ledger)
+                              + " from the ledger, standing on "
+                              + context.getWorld().getBlockState(fence.getBlockPos().down())));
+            });
     context.runAtTick(
         WATCH_TICKS - 1,
         () -> {

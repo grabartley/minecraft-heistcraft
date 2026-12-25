@@ -1,7 +1,7 @@
 package com.grahambartley.heistcraft.vault.alarm;
 
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
 import com.grahambartley.heistcraft.config.VaultConfig;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.network.VaultHeatPayload;
 import com.grahambartley.heistcraft.vault.VaultEvents;
 import com.grahambartley.heistcraft.vault.VaultOccupants;
@@ -46,7 +46,7 @@ public final class VaultHeatSync {
       final ServerPlayerEntity player,
       final Optional<HeatSource> source,
       final int rise) {
-    final VaultConfig config = ServerConfigHolder.current().vaults();
+    final VaultConfig config = WorldConfig.current().vaults();
     final VaultRun run = site.run();
     return new VaultHeatPayload(
         true,

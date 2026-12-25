@@ -5,7 +5,7 @@ import com.grahambartley.heistcraft.advancement.ModCriteria;
 import com.grahambartley.heistcraft.block.BaseDoorBlock;
 import com.grahambartley.heistcraft.block.entity.SlidingDoorBlockEntity;
 import com.grahambartley.heistcraft.config.HeistCraftConfig;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.frame.RefusalFeedback;
 import com.grahambartley.heistcraft.frame.RefusalReason;
 import com.grahambartley.heistcraft.sound.DoorSoundEvents;
@@ -27,7 +27,7 @@ public final class GateLeverPulling {
 
   public static void pull(
       final ServerWorld world, final BlockPos lever, final PlayerEntity player) {
-    final HeistCraftConfig config = ServerConfigHolder.current();
+    final HeistCraftConfig config = WorldConfig.current();
     final Optional<BlockPos> gate = GateLeverStates.gateOf(world, lever);
     final boolean loaded = gate.filter(pos -> GateLeverStates.isLoaded(world, pos)).isPresent();
     final Optional<DoorStructure> structure =

@@ -1,6 +1,6 @@
 package com.grahambartley.heistcraft.vault.failsafe;
 
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.vault.alarm.VaultAudience;
 import com.grahambartley.heistcraft.vault.loot.DroppedItemOwners;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
@@ -22,7 +22,7 @@ public final class LavaItemRescue {
   public static boolean rescues(final ItemEntity item, final DamageSource source) {
     if (!(item.getWorld() instanceof ServerWorld world)
         || !source.isIn(DamageTypeTags.IS_FIRE)
-        || ServerConfigHolder.current().vaults().failsafeLavaDestroysItems()) {
+        || WorldConfig.current().vaults().failsafeLavaDestroysItems()) {
       return false;
     }
     final BlockPos pos = item.getBlockPos();

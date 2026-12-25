@@ -1,6 +1,6 @@
 package com.grahambartley.heistcraft.keyhole;
 
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.sound.SoundCue;
 import com.grahambartley.heistcraft.sound.SoundPlayer;
 import net.minecraft.block.Block;
@@ -18,7 +18,7 @@ public final class KeyholeSignal {
 
   public static void pulse(final ServerWorld world, final BlockPos pos) {
     if (world.getBlockEntity(pos) instanceof KeyholeSwitchBlockEntity entity) {
-      final int ticks = ServerConfigHolder.current().switches().keyholePulseTicks();
+      final int ticks = WorldConfig.current().switches().keyholePulseTicks();
       entity.pulseUntil(world.getTime() + ticks);
       show(world, pos, true);
       world.scheduleBlockTick(pos, world.getBlockState(pos).getBlock(), ticks);

@@ -1,7 +1,7 @@
 package com.grahambartley.heistcraft.vault.world;
 
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
 import com.grahambartley.heistcraft.config.VaultConfig;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.vault.VaultType;
 import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.mojang.serialization.Codec;
@@ -64,14 +64,14 @@ public final class VaultPlacement extends RandomSpreadStructurePlacement {
 
   @Override
   public int getSpacing() {
-    final VaultConfig config = ServerConfigHolder.current().vaults();
+    final VaultConfig config = WorldConfig.current().vaults();
     return VaultSpread.scaled(
         baseSpacing(), config.vaultRarity(), vault.value().rarityPercent(config));
   }
 
   @Override
   public int getSeparation() {
-    final VaultConfig config = ServerConfigHolder.current().vaults();
+    final VaultConfig config = WorldConfig.current().vaults();
     return VaultSpread.separation(
         getSpacing(),
         VaultSpread.scaled(

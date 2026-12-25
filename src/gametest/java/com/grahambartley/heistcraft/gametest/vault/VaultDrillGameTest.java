@@ -3,6 +3,7 @@ package com.grahambartley.heistcraft.gametest.vault;
 import com.grahambartley.heistcraft.config.VaultConfig;
 import com.grahambartley.heistcraft.gametest.AdvancementTestSupport;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
+import com.grahambartley.heistcraft.gametest.TestSettings;
 import com.grahambartley.heistcraft.lock.DoorLock;
 import com.grahambartley.heistcraft.lock.DoorLocks;
 import com.grahambartley.heistcraft.lock.LockMetal;
@@ -128,7 +129,7 @@ public final class VaultDrillGameTest implements FabricGameTest {
     final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.WAYSTATION, LockMetal.GOLD);
     final ServerPlayerEntity player = holdingADrill(context);
 
-    VaultLootSupport.withVaults(vaults -> vaults.withDrillEnabled(false), () -> rig.use(player));
+    TestSettings.of(VaultConfig.DRILL_ENABLED, false).during(context, () -> rig.use(player));
 
     context.assertFalse(stateOf(context, rig).isOf(VaultKit.drillBlock()), "Nothing mounts");
     context.assertTrue(player.getMainHandStack().isOf(VaultKit.thermalDrill()), "The drill stays");
@@ -213,7 +214,7 @@ public final class VaultDrillGameTest implements FabricGameTest {
         ConnectedTestPlayer.join(context).inSurvival().standingAt(context, FAR).player();
     rig.use(player);
     final ThermalDrillBlockEntity drill = drillOn(context, rig);
-    drill.advanceTo(VaultConfig.DEFAULT_DRILL_SECONDS - 1);
+    drill.advanceTo(VaultConfig.DRILL_SECONDS.defaultValue() - 1);
 
     ThermalDrilling.second(context.getWorld(), drill);
 

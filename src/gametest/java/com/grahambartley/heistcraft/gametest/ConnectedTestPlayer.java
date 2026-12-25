@@ -1,11 +1,9 @@
 package com.grahambartley.heistcraft.gametest;
 
-import com.grahambartley.heistcraft.config.HeistCraftConfig;
 import com.grahambartley.heistcraft.network.GlassCutPayload;
 import com.grahambartley.heistcraft.network.GuardMarksPayload;
 import com.grahambartley.heistcraft.network.HeistResultPayload;
 import com.grahambartley.heistcraft.network.RangedSoundPayload;
-import com.grahambartley.heistcraft.network.SyncServerConfigPayload;
 import com.grahambartley.heistcraft.network.VaultBandPayload;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
 import com.grahambartley.heistcraft.vault.result.HeistResult;
@@ -127,17 +125,6 @@ public final class ConnectedTestPlayer implements AutoCloseable {
       }
     }
     return results;
-  }
-
-  public List<HeistCraftConfig> receivedConfigs() {
-    final List<HeistCraftConfig> configs = new ArrayList<>();
-    for (final Object message : channel.outboundMessages()) {
-      if (message instanceof CustomPayloadS2CPacket packet
-          && packet.payload() instanceof SyncServerConfigPayload payload) {
-        configs.add(payload.config());
-      }
-    }
-    return configs;
   }
 
   public List<RangedSoundPayload> receivedSounds() {

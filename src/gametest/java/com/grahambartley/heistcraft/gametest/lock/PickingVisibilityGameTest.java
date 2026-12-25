@@ -27,7 +27,7 @@ public final class PickingVisibilityGameTest implements FabricGameTest {
 
   @BeforeBatch(batchId = TIMED_BATCH)
   public void runTheTimerRatherThanTheMinigame(ServerWorld world) {
-    MinigameTestSupport.picking(false);
+    MinigameTestSupport.picking(world, false);
   }
 
   @AfterBatch(batchId = TIMED_BATCH)
@@ -37,7 +37,7 @@ public final class PickingVisibilityGameTest implements FabricGameTest {
 
   @BeforeBatch(batchId = MINIGAME_BATCH)
   public void openTheMinigame(ServerWorld world) {
-    MinigameTestSupport.picking(true);
+    MinigameTestSupport.picking(world, true);
   }
 
   @AfterBatch(batchId = MINIGAME_BATCH)

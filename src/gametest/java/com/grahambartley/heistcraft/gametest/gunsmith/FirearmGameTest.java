@@ -14,9 +14,9 @@ import static com.grahambartley.heistcraft.gametest.gunsmith.FirearmTestSupport.
 import static com.grahambartley.heistcraft.gametest.gunsmith.FirearmTestSupport.setPvp;
 import static com.grahambartley.heistcraft.gametest.gunsmith.FirearmTestSupport.shooter;
 
-import com.grahambartley.heistcraft.config.HeistCraftConfig;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.GunConfig;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
+import com.grahambartley.heistcraft.gametest.TestSettings;
 import com.grahambartley.heistcraft.gunsmith.Firearm;
 import com.grahambartley.heistcraft.gunsmith.Gunsmithing;
 import com.grahambartley.heistcraft.gunsmith.Round;
@@ -74,7 +74,7 @@ public final class FirearmGameTest implements FabricGameTest {
           new Target("turnkey", VaultEnemies.TURNKEY, 2, 0.0),
           new Target("bailiff", VaultEnemies.BAILIFF, 14, 4.0));
 
-  private static int previousGunDamage = HeistCraftConfig.DEFAULT.guns().gunDamage();
+  private static TestSettings.Restore settings;
 
   @BeforeBatch(batchId = BATCH)
   public void holdSteady(final ServerWorld world) {
@@ -89,21 +89,13 @@ public final class FirearmGameTest implements FabricGameTest {
   @BeforeBatch(batchId = DOUBLED_BATCH)
   public void doubleGunDamage(final ServerWorld world) {
     holdSteady(world);
-    previousGunDamage = ServerConfigHolder.current().guns().gunDamage();
-    setGunDamage(DOUBLED);
+    settings = TestSettings.of(GunConfig.GUN_DAMAGE, DOUBLED).apply(world);
   }
 
   @AfterBatch(batchId = DOUBLED_BATCH)
   public void restoreGunDamage(final ServerWorld world) {
-    setGunDamage(previousGunDamage);
+    settings.close();
     letGo(world);
-  }
-
-  private static void setGunDamage(final int percent) {
-    final HeistCraftConfig now = ServerConfigHolder.current();
-    ServerConfigHolder.service()
-        .orElseThrow()
-        .update(now.withGuns(now.guns().withGunDamage(percent)));
   }
 
   private static float afterArmour(final MobEntity target, final double blow) {

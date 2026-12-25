@@ -1,9 +1,9 @@
 package com.grahambartley.heistcraft.gametest.wanted;
 
-import com.grahambartley.heistcraft.config.HeistCraftConfig;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
-import com.grahambartley.heistcraft.config.ServerConfigService;
+import com.grahambartley.heistcraft.config.WantedConfig;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
+import com.grahambartley.heistcraft.gametest.TestSettings;
 import com.grahambartley.heistcraft.gametest.vault.VaultTestRig;
 import com.grahambartley.heistcraft.vault.enemy.CountingOrderEntity;
 import com.grahambartley.heistcraft.vault.enemy.VaultEnemies;
@@ -128,7 +128,7 @@ public final class BountyPartyGameTest implements FabricGameTest {
         () -> {
           final ServerPlayerEntity player = hunted(context);
           standOn(player, ground(context.getWorld(), OPEN_COUNTRY));
-          final int interval = ServerConfigHolder.current().wanted().bountyIntervalMinutes() * 60;
+          final int interval = WorldConfig.current().wanted().bountyIntervalMinutes() * 60;
           seconds(player, interval - 1);
           context.assertTrue(partyAfter(player).isEmpty(), "A second before the interval ends");
           seconds(player, 1);
@@ -210,18 +210,16 @@ public final class BountyPartyGameTest implements FabricGameTest {
     final WantedRecords records = WantedRecords.of(player.getServer());
     seconds(player, 1);
     context.assertEquals(1, records.of(player.getUuid()).huntedSeconds(), "The next is on its way");
-    final ServerConfigService service = ServerConfigHolder.service().orElseThrow();
-    final HeistCraftConfig config = service.get();
-    try {
-      service.update(config.withWanted(config.wanted().withBountyPartiesEnabled(false)));
-      seconds(player, 5);
-      context.assertTrue(members.stream().allMatch(Entity::isRemoved), "The party is gone");
-      context.assertEquals(WantedRecord.HUNTED, WantedLevels.of(player), "The level stays");
-      context.assertEquals(
-          1, records.of(player.getUuid()).huntedSeconds(), "No other party gets closer");
-    } finally {
-      service.update(config);
-    }
+    TestSettings.of(WantedConfig.BOUNTY_PARTIES_ENABLED, false)
+        .during(
+            context,
+            () -> {
+              seconds(player, 5);
+              context.assertTrue(members.stream().allMatch(Entity::isRemoved), "The party is gone");
+              context.assertEquals(WantedRecord.HUNTED, WantedLevels.of(player), "The level stays");
+              context.assertEquals(
+                  1, records.of(player.getUuid()).huntedSeconds(), "No other party gets closer");
+            });
     ConnectedTestPlayer.finish(context, player);
   }
 

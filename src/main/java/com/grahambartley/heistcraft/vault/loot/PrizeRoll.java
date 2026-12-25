@@ -1,6 +1,6 @@
 package com.grahambartley.heistcraft.vault.loot;
 
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.grahambartley.heistcraft.vault.roll.InteriorRoll;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
@@ -69,7 +69,7 @@ public record PrizeRoll(List<ItemStack> ordinary, Optional<ItemStack> unique) {
                     uniques.roll(
                         Random.create(uniqueSeed(run, box, owner)),
                         UniqueLuck.extraPoints(player, site.type()),
-                        ServerConfigHolder.current().vaults(),
+                        WorldConfig.current().vaults(),
                         Registries.ITEM::containsId));
     return new PrizeRoll(ordinary, unique.map(id -> new ItemStack(Registries.ITEM.get(id))));
   }

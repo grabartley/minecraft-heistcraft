@@ -2,7 +2,7 @@ package com.grahambartley.heistcraft.lock;
 
 import com.grahambartley.heistcraft.advancement.DoorMilestone;
 import com.grahambartley.heistcraft.advancement.ModCriteria;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.sound.SoundCue;
 import com.grahambartley.heistcraft.sound.SoundPlayer;
 import java.util.List;
@@ -142,6 +142,6 @@ public class KeyringItem extends Item {
   }
 
   private static int capacity() {
-    return ServerConfigHolder.current().locks().keyringCapacity();
+    return WorldConfig.current().locks().keyringCapacity();
   }
 }

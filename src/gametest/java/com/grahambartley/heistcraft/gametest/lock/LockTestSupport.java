@@ -1,11 +1,7 @@
 package com.grahambartley.heistcraft.gametest.lock;
 
 import com.grahambartley.heistcraft.block.BaseDoorBlock;
-import com.grahambartley.heistcraft.config.HeistCraftConfig;
-import com.grahambartley.heistcraft.config.LockConfig;
 import com.grahambartley.heistcraft.config.PickDurations;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
-import com.grahambartley.heistcraft.config.ServerConfigService;
 import com.grahambartley.heistcraft.frame.Opening;
 import com.grahambartley.heistcraft.gametest.DoorTestSupport;
 import com.grahambartley.heistcraft.lock.DoorLock;
@@ -20,7 +16,6 @@ import com.grahambartley.heistcraft.structure.DoorStructure;
 import com.grahambartley.heistcraft.structure.DoorStructurePlacer;
 import java.util.List;
 import java.util.UUID;
-import java.util.function.UnaryOperator;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.block.enums.DoubleBlockHalf;
@@ -124,14 +119,6 @@ public final class LockTestSupport {
     return lock;
   }
 
-  public static void applyLockConfig(final UnaryOperator<LockConfig> change) {
-    final ServerConfigService service =
-        ServerConfigHolder.service()
-            .orElseThrow(
-                () -> new IllegalStateException("A started server should have a config service"));
-    service.update(service.get().withLocks(change.apply(service.get().locks())));
-  }
-
   public static DoorStructure wideDoor(final TestContext context) {
     final BlockPos origin =
         DoorTestSupport.buildWall(context, Direction.NORTH, WIDE_DOOR_SIZE, WIDE_DOOR_SIZE);
@@ -143,19 +130,5 @@ public final class LockTestSupport {
                 context.getAbsolutePos(origin), Direction.NORTH, WIDE_DOOR_SIZE, WIDE_DOOR_SIZE),
             false)
         .orElseThrow(() -> new IllegalStateException("The wide door should have been placed"));
-  }
-
-  public static void withLockConfig(final UnaryOperator<LockConfig> change, final Runnable body) {
-    final ServerConfigService service =
-        ServerConfigHolder.service()
-            .orElseThrow(
-                () -> new IllegalStateException("A started server should have a config service"));
-    final HeistCraftConfig original = service.get();
-    try {
-      service.update(original.withLocks(change.apply(original.locks())));
-      body.run();
-    } finally {
-      service.update(original);
-    }
   }
 }

@@ -1,12 +1,10 @@
 package com.grahambartley.heistcraft.gametest.vault;
 
-import com.grahambartley.heistcraft.config.HeistCraftConfig;
 import com.grahambartley.heistcraft.config.LootConfig;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
-import com.grahambartley.heistcraft.config.ServerConfigService;
 import com.grahambartley.heistcraft.gametest.AdvancementTestSupport;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
 import com.grahambartley.heistcraft.gametest.KnockTestSupport;
+import com.grahambartley.heistcraft.gametest.TestSettings;
 import com.grahambartley.heistcraft.gametest.lock.LockTestSupport;
 import com.grahambartley.heistcraft.gametest.lock.MinigameTestSupport;
 import com.grahambartley.heistcraft.lock.DoorLock;
@@ -23,8 +21,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
-import java.util.function.Supplier;
-import java.util.function.UnaryOperator;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -95,20 +91,6 @@ public final class WorldLootGameTest implements FabricGameTest {
     return Set.copyOf(LockItems.all());
   }
 
-  private static <T> T withLoot(final UnaryOperator<LootConfig> change, final Supplier<T> body) {
-    final ServerConfigService service =
-        ServerConfigHolder.service()
-            .orElseThrow(
-                () -> new IllegalStateException("A started server should have a config service"));
-    final HeistCraftConfig original = service.get();
-    try {
-      service.update(original.withLoot(change.apply(original.loot())));
-      return body.get();
-    } finally {
-      service.update(original);
-    }
-  }
-
   @CustomTestProvider
   public Collection<TestFunction> everyListedChestRollsItsItems() {
     return WorldLootChests.all().stream()
@@ -151,7 +133,8 @@ public final class WorldLootGameTest implements FabricGameTest {
   @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void turningWorldLootOffTakesEffectOnTheNextRoll(TestContext context) {
     final Set<Item> rolled =
-        withLoot(loot -> loot.withWorldLootEnabled(false), () -> itemsFrom(context, DUNGEON));
+        TestSettings.of(LootConfig.WORLD_LOOT_ENABLED, false)
+            .returning(context, () -> itemsFrom(context, DUNGEON));
 
     rolled.retainAll(modItems());
     context.assertTrue(rolled.isEmpty(), "With the option off nothing of ours rolls: " + rolled);
@@ -161,7 +144,8 @@ public final class WorldLootGameTest implements FabricGameTest {
   @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void aWeightOfZeroRollsNothing(TestContext context) {
     final Set<Item> rolled =
-        withLoot(loot -> loot.withWorldLootWeight(0), () -> itemsFrom(context, DUNGEON));
+        TestSettings.of(LootConfig.WORLD_LOOT_WEIGHT, 0)
+            .returning(context, () -> itemsFrom(context, DUNGEON));
 
     rolled.retainAll(modItems());
     context.assertTrue(rolled.isEmpty(), "A weight of 0 should roll nothing: " + rolled);
@@ -173,7 +157,8 @@ public final class WorldLootGameTest implements FabricGameTest {
     final Item pick = LockItems.lockpick();
     final long usual = count(context, pick);
     final long boosted =
-        withLoot(loot -> loot.withWorldLootWeight(300), () -> count(context, pick));
+        TestSettings.of(LootConfig.WORLD_LOOT_WEIGHT, 300)
+            .returning(context, () -> count(context, pick));
 
     context.assertTrue(boosted > usual * 2, usual + " at 100% but " + boosted + " at 300%");
     context.complete();
@@ -187,11 +172,13 @@ public final class WorldLootGameTest implements FabricGameTest {
 
     context.assertEquals(
         0L,
-        withLoot(loot -> loot.withLockLootEnabled(false), () -> count(context, lock)),
+        TestSettings.of(LootConfig.LOCK_LOOT_ENABLED, false)
+            .returning(context, () -> count(context, lock)),
         "Locks are off");
     context.assertEquals(
         picks,
-        withLoot(loot -> loot.withLockLootEnabled(false), () -> count(context, pick)),
+        TestSettings.of(LootConfig.LOCK_LOOT_ENABLED, false)
+            .returning(context, () -> count(context, pick)),
         "Turning locks off should not make picks commoner");
     context.complete();
   }
@@ -204,11 +191,13 @@ public final class WorldLootGameTest implements FabricGameTest {
 
     context.assertEquals(
         0L,
-        withLoot(loot -> loot.withPickLootEnabled(false), () -> count(context, pick)),
+        TestSettings.of(LootConfig.PICK_LOOT_ENABLED, false)
+            .returning(context, () -> count(context, pick)),
         "Picks are off");
     context.assertEquals(
         locks,
-        withLoot(loot -> loot.withPickLootEnabled(false), () -> count(context, lock)),
+        TestSettings.of(LootConfig.PICK_LOOT_ENABLED, false)
+            .returning(context, () -> count(context, lock)),
         "Turning picks off should not make locks commoner");
     context.complete();
   }
@@ -217,7 +206,8 @@ public final class WorldLootGameTest implements FabricGameTest {
   public void addedLootNeverReplacesWhatTheChestHolds(TestContext context) {
     final LootTable dungeon = table(context, DUNGEON);
     final List<List<ItemStack>> without =
-        withLoot(loot -> loot.withWorldLootEnabled(false), () -> rollEachSeed(context, dungeon));
+        TestSettings.of(LootConfig.WORLD_LOOT_ENABLED, false)
+            .returning(context, () -> rollEachSeed(context, dungeon));
     final List<List<ItemStack>> with = rollEachSeed(context, dungeon);
 
     for (int seed = 0; seed < ROLLS; seed++) {

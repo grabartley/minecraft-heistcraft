@@ -25,7 +25,7 @@ public final class VaultItemInfo {
             "seal",
             VaultItems.seal(),
             Text.translatable(KEY_PREFIX + "seal.source"),
-            Text.translatable(KEY_PREFIX + "seal.forging", VaultConfig.DEFAULT_SEALS_REQUIRED)),
+            Text.translatable(KEY_PREFIX + "seal.forging", VaultConfig.DEFAULT.sealsRequired())),
         page(
             "sovereign_key",
             VaultItems.sovereignKey(),

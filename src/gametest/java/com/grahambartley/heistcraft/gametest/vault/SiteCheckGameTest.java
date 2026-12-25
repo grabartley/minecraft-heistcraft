@@ -1,10 +1,10 @@
 package com.grahambartley.heistcraft.gametest.vault;
 
 import com.grahambartley.heistcraft.HeistCraft;
-import com.grahambartley.heistcraft.config.HeistCraftConfig;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
-import com.grahambartley.heistcraft.config.ServerConfigService;
+import com.grahambartley.heistcraft.config.FenceConfig;
+import com.grahambartley.heistcraft.config.VaultConfig;
 import com.grahambartley.heistcraft.gametest.AuditWorld;
+import com.grahambartley.heistcraft.gametest.TestSettings;
 import com.grahambartley.heistcraft.gametest.audit.AuditFault;
 import com.grahambartley.heistcraft.gametest.audit.AuditGrid;
 import com.grahambartley.heistcraft.gametest.audit.AuditRule;
@@ -107,7 +107,7 @@ public final class SiteCheckGameTest implements FabricGameTest {
   private final List<Walk> walks = new ArrayList<>();
   private final List<String> audited = new ArrayList<>();
   private final List<String> socketedSites = new ArrayList<>();
-  private static HeistCraftConfig original;
+  private static TestSettings.Restore settings;
   private static ExecutorService walkers;
   private static Semaphore freeWalkers;
 
@@ -115,12 +115,11 @@ public final class SiteCheckGameTest implements FabricGameTest {
 
   @BeforeBatch(batchId = BATCH)
   public void structuresOn(final ServerWorld world) {
-    final ServerConfigService service = ServerConfigHolder.service().orElseThrow();
-    original = service.get();
-    service.update(
-        original
-            .withVaults(original.vaults().withVaultsEnabled(true))
-            .withFence(original.fence().withFenceEnabled(true).withHideoutChance(100)));
+    settings =
+        TestSettings.of(VaultConfig.VAULTS_ENABLED, true)
+            .and(FenceConfig.FENCE_ENABLED, true)
+            .and(FenceConfig.HIDEOUT_CHANCE, 100)
+            .apply(world);
     world.getServer().getSaveProperties().getGeneratorOptions().generateStructures = true;
     walkers = Executors.newFixedThreadPool(WALKS_AT_ONCE);
     freeWalkers = new Semaphore(WALKS_AT_ONCE);
@@ -130,7 +129,7 @@ public final class SiteCheckGameTest implements FabricGameTest {
   public void structuresBack(final ServerWorld world) {
     walkers.shutdownNow();
     world.getServer().getSaveProperties().getGeneratorOptions().generateStructures = false;
-    ServerConfigHolder.service().orElseThrow().update(original);
+    settings.close();
   }
 
   @GameTest(templateName = VaultTestRig.TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)

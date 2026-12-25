@@ -3,13 +3,13 @@ package com.grahambartley.heistcraft.gametest.skill;
 import static com.grahambartley.heistcraft.gametest.TestWaits.when;
 import static com.grahambartley.heistcraft.gametest.skill.TaughtSkills.teach;
 
-import com.grahambartley.heistcraft.config.PickingConfig;
 import com.grahambartley.heistcraft.config.VaultConfig;
 import com.grahambartley.heistcraft.downed.Downed;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
 import com.grahambartley.heistcraft.gametest.crew.CrewTestSupport;
 import com.grahambartley.heistcraft.gametest.gunsmith.FirearmTestSupport;
 import com.grahambartley.heistcraft.gametest.lock.LockTestSupport;
+import com.grahambartley.heistcraft.gametest.lock.MinigameTestSupport;
 import com.grahambartley.heistcraft.gametest.vault.VaultLootSupport;
 import com.grahambartley.heistcraft.gametest.vault.VaultTestRig;
 import com.grahambartley.heistcraft.gunsmith.Firearm;
@@ -198,7 +198,8 @@ public final class LoudPassivesGameTest implements FabricGameTest {
     final ThermalDrillBlockEntity drill =
         (ThermalDrillBlockEntity) context.getWorld().getBlockEntity(rig.door().origin().north());
     context.assertTrue(
-        SKILLED_DRILL_SECONDS < VaultConfig.DEFAULT_DRILL_SECONDS, "It should be a shorter wait");
+        SKILLED_DRILL_SECONDS < VaultConfig.DRILL_SECONDS.defaultValue(),
+        "It should be a shorter wait");
     drill.advanceTo(SKILLED_DRILL_SECONDS - 1);
     ThermalDrilling.second(context.getWorld(), drill);
     context.assertFalse(rig.lock().locked(), "The lock should spring after 126 seconds");
@@ -234,18 +235,12 @@ public final class LoudPassivesGameTest implements FabricGameTest {
 
   @BeforeBatch(batchId = PICKED)
   public void pickQuickly(final ServerWorld world) {
-    LockTestSupport.applyLockConfig(
-        locks ->
-            locks.withPicking(
-                locks
-                    .picking()
-                    .withDurations(LockTestSupport.FAST_PICKS)
-                    .withMinigameEnabled(false)));
+    MinigameTestSupport.picking(world, false);
   }
 
   @AfterBatch(batchId = PICKED)
   public void pickAsUsual(final ServerWorld world) {
-    LockTestSupport.applyLockConfig(locks -> locks.withPicking(PickingConfig.DEFAULT));
+    MinigameTestSupport.restore();
   }
 
   @GameTest(templateName = TEMPLATE, batchId = PICKED, tickLimit = LIMIT)

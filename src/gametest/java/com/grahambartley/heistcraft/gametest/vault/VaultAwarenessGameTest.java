@@ -21,10 +21,9 @@ import com.grahambartley.heistcraft.awareness.CrimeLog;
 import com.grahambartley.heistcraft.awareness.CrimeReports;
 import com.grahambartley.heistcraft.awareness.HeistWatchers;
 import com.grahambartley.heistcraft.awareness.Onlookers;
-import com.grahambartley.heistcraft.config.HeistCraftConfig;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
-import com.grahambartley.heistcraft.config.ServerConfigService;
+import com.grahambartley.heistcraft.config.HeistConfig;
 import com.grahambartley.heistcraft.config.VaultConfig;
+import com.grahambartley.heistcraft.gametest.TestSettings;
 import com.grahambartley.heistcraft.stun.Stuns;
 import com.grahambartley.heistcraft.vault.disguise.CoverBlowing;
 import com.grahambartley.heistcraft.vault.enemy.BailiffEntity;
@@ -77,7 +76,7 @@ public final class VaultAwarenessGameTest implements FabricGameTest {
   private static final List<String> SEE_THROUGH_DOORS =
       List.of("barred_door", "glass_door", "glass_hatch", "portcullis_door", "stained_glass_door");
 
-  private static HeistCraftConfig savedConfig;
+  private static TestSettings.Restore settings;
 
   private static void strike(final LivingEntity watcher, final ServerPlayerEntity player) {
     watcher.damage(player.getDamageSources().playerAttack(player), 1.0f);
@@ -162,7 +161,7 @@ public final class VaultAwarenessGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void atAlarmAGuardIsAlertedTheMomentHeSeesAnIntruder(TestContext context) {
     final VaultTestRig rig = rig(context);
-    rig.heatTo(VaultConfig.DEFAULT_HEAT_ALARM);
+    rig.heatTo(VaultConfig.HEAT_ALARM.defaultValue());
     final ServerPlayerEntity player = player(context);
     final CountingOrderEntity guard = guard(context, rig, VaultEnemies.TURNKEY, FACING_THE_MIDDLE);
     when(
@@ -288,29 +287,29 @@ public final class VaultAwarenessGameTest implements FabricGameTest {
   }
 
   @BeforeBatch(batchId = SPEED_BATCH)
-  public void saveConfigBeforeSpeed(ServerWorld world) {
-    savedConfig = ServerConfigHolder.service().orElseThrow().get();
+  public void noticeAtTheUsualSpeed(ServerWorld world) {
+    settings =
+        TestSettings.of(HeistConfig.NOTICE_SPEED, HeistConfig.NOTICE_SPEED.defaultValue())
+            .apply(world);
   }
 
   @AfterBatch(batchId = SPEED_BATCH)
-  public void restoreConfigAfterSpeed(ServerWorld world) {
-    ServerConfigHolder.service().orElseThrow().update(savedConfig);
+  public void putTheSpeedBack(ServerWorld world) {
+    settings.close();
   }
 
   @BeforeBatch(batchId = INDICATOR_BATCH)
-  public void saveConfigBeforeIndicators(ServerWorld world) {
-    savedConfig = ServerConfigHolder.service().orElseThrow().get();
+  public void indicatorsOn(ServerWorld world) {
+    settings = TestSettings.of(HeistConfig.AWARENESS_INDICATORS, true).apply(world);
   }
 
   @AfterBatch(batchId = INDICATOR_BATCH)
-  public void restoreConfigAfterIndicators(ServerWorld world) {
-    ServerConfigHolder.service().orElseThrow().update(savedConfig);
+  public void putTheIndicatorsBack(ServerWorld world) {
+    settings.close();
   }
 
   @GameTest(templateName = TEMPLATE, batchId = SPEED_BATCH, tickLimit = LIMIT)
   public void theNoticeSpeedSettingScalesHowFastAwarenessFills(TestContext context) {
-    final ServerConfigService service = ServerConfigHolder.service().orElseThrow();
-    final HeistCraftConfig original = service.get();
     final VaultTestRig rig = rig(context).withBarracks(MIDDLE);
     final ServerPlayerEntity player = player(context);
     final CountingOrderEntity guard = guard(context, rig, VaultEnemies.TURNKEY, FACING_THE_MIDDLE);
@@ -321,7 +320,7 @@ public final class VaultAwarenessGameTest implements FabricGameTest {
         "A guard facing a trespasser should start to notice them",
         () -> {
           final double atDefault = awareness(guard, player);
-          service.update(original.withHeists(original.heists().withNoticeSpeed(LOWEST_SPEED)));
+          TestSettings.set(context.getWorld(), HeistConfig.NOTICE_SPEED, LOWEST_SPEED);
           when(
               context,
               10,
@@ -342,14 +341,11 @@ public final class VaultAwarenessGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = INDICATOR_BATCH, tickLimit = LIMIT)
   public void theIndicatorSettingSwitchesTheIndicators(TestContext context) {
-    final ServerConfigService service = ServerConfigHolder.service().orElseThrow();
-    final HeistCraftConfig original = service.get();
     final var server = context.getWorld().getServer();
-    service.update(original.withHeists(original.heists().withAwarenessIndicators(true)));
     context.assertTrue(
         HeistWatchers.CHANNEL.indicatorsOn(server),
         "Switching the setting on shows the indicators");
-    service.update(original.withHeists(original.heists().withAwarenessIndicators(false)));
+    TestSettings.set(context.getWorld(), HeistConfig.AWARENESS_INDICATORS, false);
     context.assertFalse(
         HeistWatchers.CHANNEL.indicatorsOn(server),
         "Switching the setting off hides the indicators");

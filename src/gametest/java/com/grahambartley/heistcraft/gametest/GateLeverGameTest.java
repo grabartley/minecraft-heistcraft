@@ -1,6 +1,6 @@
 package com.grahambartley.heistcraft.gametest;
 
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.gate.GateLeverBlock;
 import com.grahambartley.heistcraft.gate.GateLeverBlockEntity;
 import com.grahambartley.heistcraft.gate.GateLeverLinks;
@@ -283,7 +283,7 @@ public final class GateLeverGameTest implements FabricGameTest {
     final BlockState cell = context.getWorld().getBlockState(gate.origin());
 
     context.assertTrue(
-        LockVisibility.isDrawn(cell, ServerConfigHolder.current()),
+        LockVisibility.isDrawn(cell, WorldConfig.current()),
         "A lock holding a gate shut should not be invisible");
     context.assertEquals(
         gate.width(),

@@ -1,19 +1,20 @@
 package com.grahambartley.heistcraft.config;
 
+import com.grahambartley.shared.config.api.ConfigSection;
+import com.grahambartley.shared.config.api.Setting;
+
 public record GoreConfig(boolean dismembermentEnabled, boolean playersCanBeMaimed) {
 
-  public static final boolean DEFAULT_DISMEMBERMENT_ENABLED = true;
-  public static final boolean DEFAULT_PLAYERS_CAN_BE_MAIMED = true;
+  public static final Setting<Boolean> DISMEMBERMENT_ENABLED =
+      Setting.bool("dismembermentEnabled", true);
+  public static final Setting<Boolean> PLAYERS_CAN_BE_MAIMED =
+      Setting.bool("playersCanBeMaimed", true);
 
-  public static final GoreConfig DEFAULT =
-      new GoreConfig(DEFAULT_DISMEMBERMENT_ENABLED, DEFAULT_PLAYERS_CAN_BE_MAIMED);
+  static final ConfigSection SECTION =
+      ConfigSection.world("gore", DISMEMBERMENT_ENABLED, PLAYERS_CAN_BE_MAIMED);
 
-  public GoreConfig withDismembermentEnabled(final boolean updated) {
-    return new GoreConfig(updated, playersCanBeMaimed);
-  }
-
-  public GoreConfig withPlayersCanBeMaimed(final boolean updated) {
-    return new GoreConfig(dismembermentEnabled, updated);
+  static GoreConfig from(final SettingReader settings) {
+    return new GoreConfig(settings.get(DISMEMBERMENT_ENABLED), settings.get(PLAYERS_CAN_BE_MAIMED));
   }
 
   public boolean allowsLostParts(final boolean player) {

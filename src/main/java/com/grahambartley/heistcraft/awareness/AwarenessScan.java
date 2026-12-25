@@ -3,7 +3,7 @@ package com.grahambartley.heistcraft.awareness;
 import com.grahambartley.heistcraft.awareness.NoticeRules.Facts;
 import com.grahambartley.heistcraft.awareness.NoticeRules.Tells;
 import com.grahambartley.heistcraft.config.HeistConfig;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.lock.pick.PickAttempts;
 import com.grahambartley.heistcraft.lock.pick.PuzzleAttempts;
 import com.grahambartley.heistcraft.passive.ConPassives;
@@ -229,7 +229,7 @@ public final class AwarenessScan {
           intact ? tellsOf(player, site.get()) : Tells.NONE,
           NoticeRate.lightAt(world, player.getEyePos()),
           GuardSight.visibleWithin(player),
-          ServerConfigHolder.current().heists());
+          WorldConfig.current().heists());
     }
 
     private static Tells tellsOf(final ServerPlayerEntity player, final VaultSite site) {

@@ -1,6 +1,6 @@
 package com.grahambartley.heistcraft.explosive;
 
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.WorldConfig;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
 import net.minecraft.entity.Entity;
 import net.minecraft.server.world.ServerWorld;
@@ -24,7 +24,7 @@ public final class Blasts {
     world.createExplosion(
         null,
         world.getDamageSources().explosion(source, owner),
-        new ExplosiveBlockRule(VaultSites.of(world), ServerConfigHolder.current().guns()),
+        new ExplosiveBlockRule(VaultSites.of(world), WorldConfig.current().guns()),
         at.x,
         at.y,
         at.z,

@@ -1,6 +1,8 @@
 package com.grahambartley.heistcraft.gametest.lock;
 
+import com.grahambartley.heistcraft.config.LockConfig;
 import com.grahambartley.heistcraft.gametest.DoorTestSupport;
+import com.grahambartley.heistcraft.gametest.TestSettings;
 import com.grahambartley.heistcraft.lock.DoorLock;
 import com.grahambartley.heistcraft.lock.DoorLocks;
 import com.grahambartley.heistcraft.lock.LockIdentity;
@@ -139,14 +141,15 @@ public final class LockBreakingGameTest implements FabricGameTest {
     LockTestSupport.placeVanillaDoor(context, LockTestSupport.LOWER_HALF);
     LockTestSupport.fit(context, LockTestSupport.LOWER_HALF, true);
 
-    LockTestSupport.withLockConfig(
-        locks -> locks.withDropLockOnBreak(false),
-        () -> {
-          breakDoor(context, DoorTestSupport.survivalPlayer(context));
-          context.assertTrue(
-              droppedLockIds(context).isEmpty(),
-              "With dropping off, a locked door should destroy its lock");
-        });
+    TestSettings.of(LockConfig.DROP_LOCK_ON_BREAK, false)
+        .during(
+            context,
+            () -> {
+              breakDoor(context, DoorTestSupport.survivalPlayer(context));
+              context.assertTrue(
+                  droppedLockIds(context).isEmpty(),
+                  "With dropping off, a locked door should destroy its lock");
+            });
     context.complete();
   }
 
@@ -158,14 +161,15 @@ public final class LockBreakingGameTest implements FabricGameTest {
     LockTestSupport.placeVanillaDoor(context, LockTestSupport.LOWER_HALF);
     final DoorLock lock = LockTestSupport.fit(context, LockTestSupport.LOWER_HALF, false);
 
-    LockTestSupport.withLockConfig(
-        locks -> locks.withDropLockOnBreak(false),
-        () -> {
-          breakDoor(context, DoorTestSupport.survivalPlayer(context));
-          context.assertTrue(
-              droppedLockIds(context).contains(lock.id()),
-              "Destroying the lock is the price of forcing a locked door, not of tidying up an open one");
-        });
+    TestSettings.of(LockConfig.DROP_LOCK_ON_BREAK, false)
+        .during(
+            context,
+            () -> {
+              breakDoor(context, DoorTestSupport.survivalPlayer(context));
+              context.assertTrue(
+                  droppedLockIds(context).contains(lock.id()),
+                  "Destroying the lock is the price of forcing a locked door, not of tidying up an open one");
+            });
     context.complete();
   }
 

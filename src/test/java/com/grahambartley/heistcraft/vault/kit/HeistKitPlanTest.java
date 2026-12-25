@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.vault.kit;
 
+import static com.grahambartley.heistcraft.config.ConfigFixtures.with;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -19,13 +20,14 @@ import org.junit.jupiter.api.Test;
 
 class HeistKitPlanTest {
 
-  private static final VaultConfig ON = VaultConfig.DEFAULT.withVaultsEnabled(true);
-  private static final VaultConfig OFF = VaultConfig.DEFAULT.withVaultsEnabled(false);
+  private static final VaultConfig ON = VaultConfig.DEFAULT;
+  private static final VaultConfig OFF = with(VaultConfig.VAULTS_ENABLED, false).vaults();
 
   private static final Map<RegistryKey<VaultType>, VaultType> VAULTS = ShippedVaultTypes.all();
 
   private static List<RegistryKey<VaultType>> surveys(final VaultConfig config) {
-    return HeistKitPlan.deals(config, FenceConfig.DEFAULT.withFenceEnabled(false), VAULTS).stream()
+    return HeistKitPlan.deals(config, with(FenceConfig.FENCE_ENABLED, false).fence(), VAULTS)
+        .stream()
         .flatMap(deal -> deal.survey().stream())
         .flatMap(target -> target.vault().stream())
         .toList();
@@ -68,7 +70,7 @@ class HeistKitPlanTest {
   @Test
   @DisplayName("no Fence can be found when no village holds a hideout")
   void readsNoHideoutsAsNoFence() {
-    assertTrue(HeistKitPlan.noFenceCanBeFound(ON, FenceConfig.DEFAULT.withHideoutChance(0)));
+    assertTrue(HeistKitPlan.noFenceCanBeFound(ON, with(FenceConfig.HIDEOUT_CHANCE, 0).fence()));
   }
 
   @Test
@@ -93,7 +95,7 @@ class HeistKitPlanTest {
   @DisplayName("with the Fence off or vaults off a master sells no hideout map")
   void noFenceNoHideoutMap() {
     final List<KitDeal> fenceOff =
-        HeistKitPlan.deals(ON, FenceConfig.DEFAULT.withFenceEnabled(false), VAULTS);
+        HeistKitPlan.deals(ON, with(FenceConfig.FENCE_ENABLED, false).fence(), VAULTS);
     final List<KitDeal> vaultsOff = HeistKitPlan.deals(OFF, FenceConfig.DEFAULT, VAULTS);
     assertTrue(
         Stream.concat(fenceOff.stream(), vaultsOff.stream())
@@ -103,7 +105,7 @@ class HeistKitPlanTest {
   @Test
   @DisplayName("with the Fence off a master sells every tool and one map per structure")
   void noFenceSellsEverything() {
-    final FenceConfig off = FenceConfig.DEFAULT.withFenceEnabled(false);
+    final FenceConfig off = with(FenceConfig.FENCE_ENABLED, false).fence();
     final List<KitDeal> deals = HeistKitPlan.deals(ON, off, VAULTS);
     assertEquals(
         List.of(
@@ -124,7 +126,7 @@ class HeistKitPlanTest {
   @DisplayName("with the Fence off a master sells all the heist gear at the Fence's prices")
   void noFenceSellsTheGear() {
     final List<String> gear =
-        HeistKitPlan.deals(ON, FenceConfig.DEFAULT.withFenceEnabled(false), VAULTS).stream()
+        HeistKitPlan.deals(ON, with(FenceConfig.FENCE_ENABLED, false).fence(), VAULTS).stream()
             .flatMap(
                 deal ->
                     deal.gear().stream()
@@ -159,7 +161,7 @@ class HeistKitPlanTest {
     assertTrue(
         Stream.concat(
                 HeistKitPlan.deals(ON, FenceConfig.DEFAULT, VAULTS).stream(),
-                HeistKitPlan.deals(OFF, FenceConfig.DEFAULT.withFenceEnabled(false), VAULTS)
+                HeistKitPlan.deals(OFF, with(FenceConfig.FENCE_ENABLED, false).fence(), VAULTS)
                     .stream())
             .allMatch(deal -> deal.gear().isEmpty()));
   }
@@ -167,9 +169,10 @@ class HeistKitPlanTest {
   @Test
   @DisplayName("a structure that does not generate has no map")
   void onlyGeneratingStructures() {
-    final VaultConfig noBank = ON.withBankEnabled(false);
+    final VaultConfig noBank = with(VaultConfig.BANK_ENABLED, false).vaults();
     assertFalse(surveys(noBank).contains(VaultTypes.BANK));
-    final VaultConfig noSeals = noBank.withDeepReserveEnabled(false);
+    final VaultConfig noSeals =
+        with(VaultConfig.BANK_ENABLED, false, VaultConfig.DEEP_RESERVE_ENABLED, false).vaults();
     assertFalse(surveys(noSeals).contains(VaultTypes.BLACK_TREASURY));
   }
 
@@ -177,7 +180,9 @@ class HeistKitPlanTest {
   @DisplayName("drillEnabled off takes the drill off the shelf")
   void noDrillOff() {
     assertTrue(
-        HeistKitPlan.deals(ON.withDrillEnabled(false), FenceConfig.DEFAULT, VAULTS).stream()
+        HeistKitPlan.deals(
+                with(VaultConfig.DRILL_ENABLED, false).vaults(), FenceConfig.DEFAULT, VAULTS)
+            .stream()
             .noneMatch(deal -> deal.item() == KitItem.THERMAL_DRILL));
   }
 
@@ -185,7 +190,7 @@ class HeistKitPlanTest {
   @DisplayName("maps are sold cheapest first, at the price each vault type names")
   void pricesComeFromTheData() {
     final List<Integer> prices =
-        HeistKitPlan.deals(ON, FenceConfig.DEFAULT.withFenceEnabled(false), VAULTS).stream()
+        HeistKitPlan.deals(ON, with(FenceConfig.FENCE_ENABLED, false).fence(), VAULTS).stream()
             .filter(deal -> deal.survey().isPresent())
             .map(KitDeal::emeralds)
             .toList();

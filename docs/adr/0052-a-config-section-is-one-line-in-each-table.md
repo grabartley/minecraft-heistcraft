@@ -1,6 +1,6 @@
 # ADR 0052: A config section is one line in each table
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR 0123](0123-settings-are-declared-once-on-the-shared-config-module.md)
 - **Date:** 2026-10-31
 
 ## Context

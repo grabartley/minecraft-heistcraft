@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.hatch;
 
+import static com.grahambartley.heistcraft.config.ConfigFixtures.with;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
@@ -115,7 +116,7 @@ class HatchDetectorTest {
   void refusesASmallHole() {
     assertRefused(
         new Floor().hole(0, 0, 1, 4),
-        HatchConfig.DEFAULT.withMinHatchSize(2),
+        with(HatchConfig.MIN_HATCH_SIZE, 2).hatches(),
         RefusalReason.OPENING_TOO_SMALL);
   }
 

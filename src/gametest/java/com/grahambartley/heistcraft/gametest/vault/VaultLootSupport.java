@@ -1,9 +1,5 @@
 package com.grahambartley.heistcraft.gametest.vault;
 
-import com.grahambartley.heistcraft.config.HeistCraftConfig;
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
-import com.grahambartley.heistcraft.config.ServerConfigService;
-import com.grahambartley.heistcraft.config.VaultConfig;
 import com.grahambartley.heistcraft.vault.VaultType;
 import com.grahambartley.heistcraft.vault.bag.LootBags;
 import com.grahambartley.heistcraft.vault.loot.BoxScreenSize;
@@ -16,7 +12,6 @@ import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.shared.menus.api.ItemStore;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.UnaryOperator;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.BundleContentsComponent;
 import net.minecraft.entity.player.PlayerInventory;
@@ -123,28 +118,6 @@ public final class VaultLootSupport {
       count += LootBags.isBag(stack) ? total(ItemStore.contents(stack)) : stack.getCount();
     }
     return count;
-  }
-
-  static void withVaults(final UnaryOperator<VaultConfig> change, final Runnable body) {
-    final ServerConfigService service = ServerConfigHolder.service().orElseThrow();
-    final HeistCraftConfig original = service.get();
-    service.update(original.withVaults(change.apply(original.vaults())));
-    try {
-      body.run();
-    } finally {
-      service.update(original);
-    }
-  }
-
-  static void withVaultsAndNoFence(final UnaryOperator<VaultConfig> change, final Runnable body) {
-    final ServerConfigService service = ServerConfigHolder.service().orElseThrow();
-    final HeistCraftConfig original = service.get();
-    service.update(original.withFence(original.fence().withFenceEnabled(false)));
-    try {
-      withVaults(change, body);
-    } finally {
-      service.update(original);
-    }
   }
 
   static VaultSite inRun(final VaultSite site, final RegistryKey<VaultType> type, final int run) {

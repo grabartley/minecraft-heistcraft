@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import java.util.stream.LongStream;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -66,10 +67,28 @@ class HeatRulesTest {
   }
 
   @ParameterizedTest
-  @CsvSource({"10,100,10", "10,50,5", "10,500,50", "1,10,1", "4,10,1"})
-  @DisplayName("gain scales with the setting and never falls to nothing")
+  @CsvSource({"10,100,10", "10,50,5", "10,500,50", "1,10,1", "4,10,1", "0,500,0"})
+  @DisplayName("gain scales with the setting, and any at all never falls to nothing")
   void gained(final int amount, final int percent, final int expected) {
     assertEquals(expected, HeatRules.gained(amount, percent));
+  }
+
+  @ParameterizedTest(name = "{0} a second with {1} left, from second {2}")
+  @CsvSource({
+    "1, 1, 0, 8",
+    "1, 0.75, 0, 6",
+    "1, 0.5, 3, 4",
+    "1, 0.25, 0, 2",
+    "1, 0.25, 1234567, 2",
+    "4, 0.25, 5, 8"
+  })
+  @DisplayName("a cut heat is spread over the seconds, so eight of them add its share")
+  void inSecond(final int perSecond, final double left, final long from, final int inEight) {
+    assertEquals(
+        inEight,
+        LongStream.range(from, from + 8)
+            .mapToInt(second -> HeatRules.inSecond(perSecond, left, second))
+            .sum());
   }
 
   @ParameterizedTest

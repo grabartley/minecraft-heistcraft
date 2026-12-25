@@ -10,6 +10,7 @@ import com.grahambartley.heistcraft.lock.LockOutcome;
 import com.grahambartley.heistcraft.lock.LockTamper;
 import com.grahambartley.heistcraft.lock.LockTamperEvents;
 import com.grahambartley.heistcraft.lock.TrapdoorLocks;
+import com.grahambartley.heistcraft.passive.GhostPassives;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -66,8 +67,14 @@ public final class PickAttempts {
             player.getWorld().getRegistryKey(),
             anchor,
             player.getPos(),
-            durations.ticksFor(tier.get()) * PickTargets.picksNeeded(player.getWorld(), anchor)));
+            ticksToPick(player, anchor, durations.ticksFor(tier.get()))));
     return true;
+  }
+
+  private static int ticksToPick(
+      final PlayerEntity player, final BlockPos anchor, final int ticksPerPick) {
+    final int usual = ticksPerPick * PickTargets.picksNeeded(player.getWorld(), anchor);
+    return Math.max(1, (int) Math.round(usual * GhostPassives.pickStrainLeft(player)));
   }
 
   public void tick(final MinecraftServer server) {

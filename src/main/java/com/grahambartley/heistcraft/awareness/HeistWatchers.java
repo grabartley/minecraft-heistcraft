@@ -92,19 +92,25 @@ public final class HeistWatchers {
     return Onlookers.ORDER.canInclude(entity);
   }
 
-  public static double rangeOf(final LivingEntity watcher, final ServerPlayerEntity player) {
+  static double rangeOf(
+      final LivingEntity watcher, final ServerPlayerEntity player, final double visibleWithin) {
     final double base =
         watcher instanceof CountingOrderEntity guard ? GuardSight.rangeOf(guard) : SightRange.FULL;
-    return SightRange.of(base, player);
+    return GuardSight.rangeTo(base, player, visibleWithin);
   }
 
   public static Optional<Sighting> sighting(
       final LivingEntity watcher, final ServerPlayerEntity player) {
+    return sighting(watcher, player, GuardSight.visibleWithin(player));
+  }
+
+  static Optional<Sighting> sighting(
+      final LivingEntity watcher, final ServerPlayerEntity player, final double visibleWithin) {
     if (Stuns.seesNothing(watcher) || !notices(watcher, player)) {
       return Optional.empty();
     }
     return WatcherSight.player(
-        CHANNEL, Gaze.of(watcher), ViewCone.EYES, player, rangeOf(watcher, player));
+        CHANNEL, Gaze.of(watcher), ViewCone.EYES, player, rangeOf(watcher, player, visibleWithin));
   }
 
   public static boolean notices(final LivingEntity watcher, final ServerPlayerEntity player) {
@@ -132,8 +138,9 @@ public final class HeistWatchers {
   }
 
   public static void alertThoseWhoSee(final ServerWorld world, final ServerPlayerEntity player) {
+    final double visibleWithin = GuardSight.visibleWithin(player);
     for (final LivingEntity watcher : near(world, player)) {
-      sighting(watcher, player)
+      sighting(watcher, player, visibleWithin)
           .ifPresent(
               seen -> {
                 alert(watcher, player);
@@ -143,7 +150,9 @@ public final class HeistWatchers {
   }
 
   public static boolean isSeen(final ServerWorld world, final ServerPlayerEntity player) {
-    return near(world, player).stream().anyMatch(watcher -> sighting(watcher, player).isPresent());
+    final double visibleWithin = GuardSight.visibleWithin(player);
+    return near(world, player).stream()
+        .anyMatch(watcher -> sighting(watcher, player, visibleWithin).isPresent());
   }
 
   public static void forget(final Entity watcher) {

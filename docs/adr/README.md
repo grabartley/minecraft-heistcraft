@@ -121,6 +121,7 @@ The engineering standards for every mod in this family are the [shared mod stand
 | [0118](0118-only-the-counting-order-minds-a-robbery.md) | Only the Counting Order minds a robbery, and it knows a wanted face |
 | [0119](0119-a-village-holds-its-own-grudge.md) | A village holds its own grudge |
 | [0120](0120-a-fitted-mod-is-a-part-placed-by-data.md) | A fitted mod is a part placed by data |
+| [0121](0121-passive-skills-are-read-where-their-rule-lives.md) | Passive skills are read where their rule lives |
 
 ## Writing A New Record
 

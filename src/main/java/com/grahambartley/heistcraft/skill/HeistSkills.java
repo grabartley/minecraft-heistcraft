@@ -1,6 +1,8 @@
 package com.grahambartley.heistcraft.skill;
 
 import com.grahambartley.heistcraft.HeistCraft;
+import com.grahambartley.heistcraft.passive.GhostMovement;
+import com.grahambartley.heistcraft.passive.GhostPassives;
 import com.grahambartley.shared.skills.api.PointCurve;
 import com.grahambartley.shared.skills.api.SkillPool;
 import net.minecraft.util.Identifier;
@@ -13,12 +15,14 @@ public final class HeistSkills {
       SkillPool.builder(Identifier.of(HeistCraft.MOD_ID, "tricks"), CURVE)
           .capped()
           .enabledWhen(SkillSwitch::on)
+          .cooldownCut(GhostPassives::cooldownCuts)
           .register();
 
   private HeistSkills() {}
 
   public static void register() {
     NotReady.register();
+    GhostMovement.register();
     SkillNotices.register();
     RunExperience.register();
     SkillAdvancements.register();

@@ -148,7 +148,7 @@ public final class AwarenessScan {
     boolean aware = false;
     for (final LivingEntity watcher : HeistWatchers.near(world, player, who)) {
       final Watcher key = Watcher.of(watcher);
-      HeistWatchers.sighting(watcher, player)
+      HeistWatchers.sighting(watcher, player, seen.visibleWithin())
           .ifPresent(sighting -> judge(world, watcher, key, player, sighting, seen, now));
       if (CHANNEL.value(key, player) > 0.0) {
         aware = true;
@@ -175,7 +175,10 @@ public final class AwarenessScan {
       final double rate =
           NoticeRules.perSecond(
               facts,
-              NoticeRate.perSecond(sighting, HeistWatchers.rangeOf(watcher, player), seen.light()),
+              NoticeRate.perSecond(
+                  sighting,
+                  HeistWatchers.rangeOf(watcher, player, seen.visibleWithin()),
+                  seen.light()),
               seen.config().noticeSpeed(),
               seen.config().suspicionGain());
       if (rate > 0.0) {
@@ -205,6 +208,7 @@ public final class AwarenessScan {
       boolean recognised,
       Tells tellsAfar,
       int light,
+      double visibleWithin,
       HeistConfig config) {
 
     static Seen of(
@@ -233,6 +237,7 @@ public final class AwarenessScan {
           KnownFaces.recognised(player),
           tells,
           NoticeRate.lightAt(world, player.getEyePos()),
+          GuardSight.visibleWithin(player),
           ServerConfigHolder.current().heists());
     }
 

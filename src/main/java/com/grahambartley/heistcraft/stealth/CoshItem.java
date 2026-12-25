@@ -11,7 +11,6 @@ import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
@@ -45,14 +44,16 @@ public class CoshItem extends ClubItem {
       return false;
     }
     Provocations.struck(attacker, target);
-    Stuns.knockOut(target);
-    final ItemStack cosh = attacker.getMainHandStack();
-    SoundPlayer.shared()
-        .at(
-            attacker.getWorld(),
-            target.getEyePos(),
-            SoundCue.player(StealthSoundEvents.COSH_KNOCK_OUT, 0.7f, 1.0f).reaching(HEARD_WITHIN));
-    cosh.damage(1, attacker, EquipmentSlot.MAINHAND);
+    Stuns.knockOut(target, attacker);
+    attacker.getMainHandStack().damage(1, attacker, EquipmentSlot.MAINHAND);
+    if (!TakedownEvents.DROPPED.invoker().tryCatch(attacker, target)) {
+      SoundPlayer.shared()
+          .at(
+              attacker.getWorld(),
+              target.getEyePos(),
+              SoundCue.player(StealthSoundEvents.COSH_KNOCK_OUT, 0.7f, 1.0f)
+                  .reaching(HEARD_WITHIN));
+    }
     return true;
   }
 }

@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.stealth;
 
+import com.grahambartley.heistcraft.awareness.GuardSight;
 import com.grahambartley.heistcraft.awareness.HeistWatchers;
 import com.grahambartley.heistcraft.stun.StunEvents;
 import com.grahambartley.heistcraft.stun.Stuns;
@@ -50,7 +51,8 @@ public final class Unaware {
     if (HeistWatchers.canWatch(target)) {
       return HeistWatchers.alertedTo(target, attacker);
     }
-    return target instanceof MobEntity mob && mob.getTarget() == attacker || sees(target, attacker);
+    return target instanceof MobEntity mob && mob.getTarget() == attacker
+        || sees(target, attacker, GuardSight.visibleWithin(attacker));
   }
 
   static void noticed(final LivingEntity target, final ServerPlayerEntity attacker) {
@@ -67,8 +69,9 @@ public final class Unaware {
     }
     SIGHTINGS.prune(world.getTime());
     for (final ServerPlayerEntity player : world.getPlayers(Unaware::worthWatching)) {
+      final double visibleWithin = GuardSight.visibleWithin(player);
       for (final LivingEntity creature : near(world, player)) {
-        if (sees(creature, player)) {
+        if (sees(creature, player, visibleWithin)) {
           SIGHTINGS.saw(creature.getUuid(), player.getUuid(), world.getTime());
         }
       }
@@ -91,7 +94,8 @@ public final class Unaware {
                 && !HeistWatchers.canWatch(creature));
   }
 
-  private static boolean sees(final LivingEntity creature, final ServerPlayerEntity player) {
+  private static boolean sees(
+      final LivingEntity creature, final ServerPlayerEntity player, final double visibleWithin) {
     return creature.isAlive()
         && !creature.isSleeping()
         && !Stuns.seesNothing(creature)
@@ -100,7 +104,7 @@ public final class Unaware {
                 Gaze.of(creature),
                 ViewCone.EYES,
                 player,
-                SightRange.of(eyesight(creature), player))
+                GuardSight.rangeTo(eyesight(creature), player, visibleWithin))
             .isPresent();
   }
 

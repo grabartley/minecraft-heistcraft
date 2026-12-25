@@ -3,6 +3,7 @@ package com.grahambartley.heistcraft.vault.body;
 import com.grahambartley.heistcraft.HeistCraft;
 import com.grahambartley.heistcraft.movement.SpeedModifiers;
 import com.grahambartley.heistcraft.network.PutBodyDownPayload;
+import com.grahambartley.heistcraft.passive.GhostPassives;
 import com.grahambartley.heistcraft.vault.enemy.CountingOrderEntity;
 import com.grahambartley.shared.animation.api.Clip;
 import com.grahambartley.shared.animation.api.ClipChannel;
@@ -24,9 +25,6 @@ import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.attribute.EntityAttributeInstance;
-import net.minecraft.entity.attribute.EntityAttributeModifier;
-import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.ServerTask;
@@ -43,11 +41,9 @@ public final class BodyCarrying {
       new Clip(Identifier.of(HeistCraft.MOD_ID, "carry_body"), "carry_body");
 
   private static final Identifier BURDEN = Identifier.of(HeistCraft.MOD_ID, "carrying_body");
-  private static final double SPEED_LOST = -0.4;
+  private static final double WALKING_SPEED = 1.0;
+  private static final double CARRYING_SPEED = 0.6;
   private static final int BLEND_TICKS = 4;
-  private static final EntityAttributeModifier SLOWED =
-      new EntityAttributeModifier(
-          BURDEN, SPEED_LOST, EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
   private static final Map<UUID, CountingOrderEntity> CARRIED = new HashMap<>();
 
   private BodyCarrying() {}
@@ -62,7 +58,7 @@ public final class BodyCarrying {
     ServerPlayNetworking.registerGlobalReceiver(
         PutBodyDownPayload.ID, (payload, context) -> putDown(context.player()));
     ServerTickEvents.END_SERVER_TICK.register(
-        server -> List.copyOf(CARRIED.values()).forEach(guard -> guard.body().carryOn()));
+        server -> List.copyOf(CARRIED.values()).forEach(BodyCarrying::carryOn));
     ServerLifecycleEvents.SERVER_STOPPED.register(server -> CARRIED.clear());
   }
 
@@ -110,17 +106,26 @@ public final class BodyCarrying {
         true);
   }
 
+  private static void carryOn(final CountingOrderEntity guard) {
+    guard.body().carryOn();
+    guard.body().carrier().ifPresent(BodyCarrying::burden);
+  }
+
   public static void pickUp(final ServerPlayerEntity player, final CountingOrderEntity guard) {
+    take(player, guard);
+    player.playSoundToPlayer(
+        SoundEvents.ITEM_ARMOR_EQUIP_LEATHER.value(), player.getSoundCategory(), 0.8f, 0.7f);
+  }
+
+  static void take(final ServerPlayerEntity player, final CountingOrderEntity guard) {
     player.clearActiveItem();
     GunShooting.stopReloading(player);
     player.setSprinting(false);
-    burden(player).addTemporaryModifier(SLOWED);
+    burden(player);
     guard.body().pickUp(player);
     CARRIED.put(player.getUuid(), guard);
     PlayerClips.start(
         player, ClipPlay.held(CARRY, ClipChannel.POSE).blending(BLEND_TICKS, BLEND_TICKS));
-    player.playSoundToPlayer(
-        SoundEvents.ITEM_ARMOR_EQUIP_LEATHER.value(), player.getSoundCategory(), 0.8f, 0.7f);
     player.sendMessage(hint("heistcraft.body.put_down", GunKeyNames.USE), true);
   }
 
@@ -140,14 +145,15 @@ public final class BodyCarrying {
 
   public static void letGo(final ServerPlayerEntity player) {
     CARRIED.remove(player.getUuid());
-    burden(player).removeModifier(BURDEN);
+    SpeedModifiers.clear(player, BURDEN);
     PlayerClips.playing(player, ClipChannel.POSE)
         .filter(play -> play.clip().equals(CARRY))
         .ifPresent(play -> PlayerClips.stop(player, ClipChannel.POSE));
   }
 
-  private static EntityAttributeInstance burden(final ServerPlayerEntity player) {
-    return player.getAttributeInstance(EntityAttributes.GENERIC_MOVEMENT_SPEED);
+  private static void burden(final ServerPlayerEntity player) {
+    SpeedModifiers.scale(
+        player, BURDEN, GhostPassives.bodyCarrySpeed(player, CARRYING_SPEED) - WALKING_SPEED);
   }
 
   private static ActionResult withFullArms(final PlayerEntity player) {

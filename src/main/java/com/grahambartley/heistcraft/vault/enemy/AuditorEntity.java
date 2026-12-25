@@ -71,11 +71,6 @@ public final class AuditorEntity extends CountingOrderEntity {
   }
 
   @Override
-  public boolean canBePickpocketed() {
-    return false;
-  }
-
-  @Override
   protected void initGoals() {
     super.initGoals();
     goalSelector.add(3, new AuditorLevyGoal(this));

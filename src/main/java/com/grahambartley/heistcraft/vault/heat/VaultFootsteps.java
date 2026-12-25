@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.vault.heat;
 
 import com.grahambartley.heistcraft.fence.FenceSoftFooting;
+import com.grahambartley.heistcraft.passive.GhostPassives;
 import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.grahambartley.heistcraft.vault.seal.VaultWards;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
@@ -50,7 +51,16 @@ public final class VaultFootsteps {
                     world.getBlockState(feet.down()).isIn(BlockTags.DAMPENS_VIBRATIONS)
                         || FenceSoftFooting.walksSoftly(player),
                     isMasked(world, site, feet)))
-        .ifPresent(site -> VaultHeat.add(world, feet, HeatSource.LOUD_MOVEMENT.by(player)));
+        .ifPresent(
+            site ->
+                VaultHeat.addAmount(
+                    world,
+                    feet,
+                    HeatSource.LOUD_MOVEMENT.by(player),
+                    HeatRules.inSecond(
+                        HeatSource.LOUD_MOVEMENT.heat(),
+                        GhostPassives.sprintHeatLeft(player),
+                        world.getTime() / TICKS_PER_SECOND)));
   }
 
   private static boolean isMasked(

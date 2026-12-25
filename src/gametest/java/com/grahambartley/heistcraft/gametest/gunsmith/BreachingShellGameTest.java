@@ -11,6 +11,7 @@ import com.grahambartley.heistcraft.lock.DoorLocks;
 import com.grahambartley.heistcraft.structure.DoorStructure;
 import com.grahambartley.heistcraft.structure.DoorStructurePlacer;
 import com.grahambartley.heistcraft.structure.DoorStructureToggle;
+import java.util.Comparator;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
@@ -47,15 +48,22 @@ public final class BreachingShellGameTest implements FabricGameTest {
     return door;
   }
 
+  private static BlockPos panelAhead(final TestContext context, final DoorStructure door) {
+    return door.positionsWhen(DoorStructureToggle.isOpen(context.getWorld(), door)).stream()
+        .map(pos -> DoorTestSupport.relative(context, pos))
+        .min(
+            Comparator.comparingInt(
+                pos -> Math.abs(pos.getX() - FirearmTestSupport.SHOOTER.getX())))
+        .orElseThrow();
+  }
+
   private static void breach(
       final TestContext context, final ServerPlayerEntity player, final DoorStructure door) {
     FirearmTestSupport.fireAtBlock(
         context,
         player,
         FirearmTestSupport.loaded(Firearm.PUMP_SHOTGUN, Round.BREACHING_SHELL),
-        DoorTestSupport.relative(
-            context,
-            door.positionsWhen(DoorStructureToggle.isOpen(context.getWorld(), door)).get(0)));
+        panelAhead(context, door));
   }
 
   private static void whenTheLockBreaks(
@@ -142,7 +150,7 @@ public final class BreachingShellGameTest implements FabricGameTest {
               context,
               breacher,
               FirearmTestSupport.loaded(Firearm.PUMP_SHOTGUN, Round.BREACHING_SHELL),
-              () -> Vec3d.ofCenter(door.positionsWhen(false).get(0)),
+              () -> Vec3d.ofCenter(context.getAbsolutePos(panelAhead(context, door))),
               () ->
                   whenTheLockBreaks(
                       context, door, () -> ConnectedTestPlayer.finish(context, breacher)));
